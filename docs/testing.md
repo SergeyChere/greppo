@@ -24,6 +24,16 @@ Every change needs a test; integration tests are required (Definition of Done).
 - Every command has its own action in the cave, and what an action shows is
   what the terminal printed (the scroll ends on the same lines, the tag carries
   the same number). A fault inside the cave never stops the game.
+- The ghost of the goal is honest: it stands where the real thing will stand,
+  it is not a thing (`ls` does not list it), it shows only names and words
+  that the step's own text spells out — on every step of every project — and
+  it never does a step.
+- A name with a look gets its picture (and the "written into" picture), and
+  `things` lists exactly those names.
+- Sounds: played when sound is on, silent (not even a sound card) when it is
+  off, never a pile, never loud.
+- "Once more, slowly" shows the same action again and changes nothing: no
+  command runs, nothing is printed or saved.
 - The play screen stays light: what is always visible, what waits in the Menu
   and in "How to play", and that the game fits the window at every size.
 
@@ -48,8 +58,12 @@ Two files under `tests/`, run together by `npm test`:
   at real sprites, one look per pet stage, colours for every level and the
   Sandbox, and the table of actions: an action for every command of the game,
   only actions the engine has — the list is compared with `index.html` — with
-  the right variant, real sprites and no unknown keys). Fast; the first gate
-  in CI.
+  the right variant, real sprites and no unknown keys; name rules with
+  `word` / `has` / `ext` and a real `full` sprite, no word in two rules; the
+  table of sounds: 1–8 voices of the right shape, short and quiet, every sound
+  the engine plays has a recipe and every recipe is played — compared with
+  `index.html`; tips may only suggest commands that exist, the Sandbox's own
+  commands are read from `index.html` too). Fast; the first gate in CI.
 - **`tests/integration.test.mjs`** — headless Chromium via Playwright. Loads
   `index.html`, seeds `localStorage` for determinism, and drives the page like a
   child would. It covers: clean boot (no content errors), the region commands
@@ -105,6 +119,40 @@ Two files under `tests/`, run together by `npm test`:
     reported; a story of 24 commands prints the same and leaves the same
     folders with the cave on and off; and when something inside the cave is
     broken on purpose, the terminal still answers;
+  - **the ghost of the goal** — level 2 step by step: the dotted doorway for
+    the folder to make stands exactly where the real one is then dug, it is
+    not listed by `ls` and does not do the step; a star in the doorway when
+    the wanted thing is in another room (or outside); a pale bowl for
+    `bowl.txt`; a quill and the word for a word to write; Greppo's shadow in
+    the doorway to go through; a red cross for what must go, a ghost padlock
+    for what must be locked; a rename is a cross and a ghost side by side; a
+    step about a typed command has no ghost; the detective's "who did it?"
+    shows `solved.txt` but never the thief's name, and "do what the message
+    tells you" shows nothing; the ghost steps aside while an action plays,
+    works with reduced motion, and the step is done the same with the cave
+    off. While **every project** is played by its hints, every ghost on the
+    way is checked against the step's text (`dishonest()`);
+  - **a room you furnish** — `lamp.txt`, `tv.txt`, `sofa.txt` get their
+    pictures, `lampoon.txt` does not; writing into the lamp and the tv
+    switches them on, and the file still holds the word; a word among
+    several, in the plural or in capitals counts; every word rule of the
+    data is tried with a real file (and the "written" look); `things` lists
+    every name and is locked in the quest;
+  - **sounds** (with a pretend sound card that records what it is asked to
+    play) — the torch at the first `ls`, a pop at the second, knocks and the
+    opening doorway for `mkdir`, the scroll for `cat`; six files at once make
+    one sound; an action cut short stays silent; one sound card, nothing
+    loud; with sound off nothing is played and no sound card is made, and the
+    Menu switch turns the cave's sounds on; one sound per action with reduced
+    motion; no sounds table → a silent cave that still plays;
+  - **once more, slowly** — nothing to show before the first command; a click
+    shows the last action again at half speed (`data-replay`, `data-slow`)
+    with the same lines on the scroll; the terminal text and the save are
+    byte for byte the same afterwards; `mkdir` is dug again but the folder
+    exists once and is empty; `cd` starts again from where the walk began
+    while the prompt never moves; a shrug can be seen again; not offered in
+    another world; the sounds come again; a tap on a phone does not open the
+    keyboard; with reduced motion nothing breaks; "How to play" explains it;
   - **cave sizes** — 3× on a small laptop, 4× on a big screen, 2× in a short
     or narrow window, always with a terminal of a decent width beside it and
     nothing to scroll; name tags grow with the picture;
@@ -140,6 +188,20 @@ with text typed into the test, so the test keeps proving that the cave and the
 terminal agree. An action lasts a few seconds: assert right after `caveIdle`.
 For a long list of commands open the page with `reducedMotion: 'reduce'` —
 every action then shows its result at once.
+
+The ghost, the sounds and the replay are readable the same way.
+`goal(page)` is the list of ghosts (`#scene[data-goal]`: `door:den@5`,
+`thing:bowl.txt@0`, `write:bowl.txt:food`, `gone:spare.txt`, `lock:vault.txt`,
+`go:games`, `via:den`, with `..` for the way out); `wantTags(page)` the dotted
+tags; `dishonest(ghosts, text)` says which name or word of a ghost the step's
+text does not spell (it must return `''`). The dotted tags have class `want`
+and are **not** things: `cave(page)` leaves them out, and so must anything
+else that compares name tags with `ls`. The step changes a moment after the
+picture has caught up, so wait about 0.3 s after `caveIdle` before reading the
+ghost of the *next* step. `fakeAudio` (pass it as `init` to `freshPage`,
+together with `muted: false` in the seed) replaces the sound card with one
+that only writes down what it is asked to play (`window.__au`); `heard(page)`
+is the list of sounds the last command played in the cave (`data-snd`).
 
 Three helpers follow the tidy screen: `menuClick(page, id)` opens the Menu
 before pressing one of its buttons, `nowText(page)` reads the step to do now,

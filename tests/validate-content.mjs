@@ -232,7 +232,13 @@ const projectCount = Array.isArray(G.projects) ? G.projects.length : 0;
 
 // --- free-play tips for the Sandbox (what Greppo suggests after a command) ---
 const TIP_KEYS_EXTRA = new Set(['_', 'pipe', 'set']);          // fallback, any pipe, name=value
-const SANDBOX_WORDS = new Set(['projects', 'build']);           // commands that live outside `knowledge`
+// commands that live outside `knowledge`: the project commands and the Sandbox toys the engine has (SANDBOX_CMDS in index.html)
+const SANDBOX_WORDS = new Set(['projects', 'build']);
+{
+  const m = readFileSync(resolve(root, 'index.html'), 'utf8').match(/var SANDBOX_CMDS=NP\(\{([^}]*)\}\)/);
+  if (!m) fail('index.html: the list of Sandbox commands (SANDBOX_CMDS) was not found');
+  else m[1].split(',').forEach((kv) => { const k = kv.split(':')[0].trim(); if (/^[a-z]+$/.test(k)) SANDBOX_WORDS.add(k); });
+}
 const TIP_HOLDERS = ['{file}', '{dir}', '{var}'];
 let tipCount = 0;
 if (G.tips) {
@@ -298,7 +304,7 @@ if (G.puzzle) {
 }
 
 // --- the cave scene: pixel sprites, what a file looks like, a look per stage, colours per level ---
-let spriteCount = 0, actCount = 0;
+let spriteCount = 0, actCount = 0, soundCount = 0;
 if (!G.scene) fail('scene: content/scene.json is missing from the build');
 else {
   const S = G.scene;
@@ -334,14 +340,19 @@ else {
       const b = size(base);
       poses.forEach((n) => { const z = size(n); if (b && z && (z[0] !== b[0] || z[1] !== b[1])) fail(`scene: sprite ${n} must be the same size as ${base} (${b[0]}x${b[1]})`); });
     });
+    const thingWords = {};
     if (!Array.isArray(S.things)) fail('scene: things must be a list of name rules');
     else S.things.forEach((r, i) => {
       const where = `scene: things[${i}]`;
       if (!r || !size(r.sprite)) { fail(`${where} points at a sprite that does not exist: "${r && r.sprite}"`); return; }
-      const has = r.has || [], ext = r.ext || [];
-      if (!Array.isArray(has) || !Array.isArray(ext) || !(has.length + ext.length)) fail(`${where} needs "has" and/or "ext" (lists of text)`);
+      const has = r.has || [], ext = r.ext || [], word = r.word || [];
+      Object.keys(r).forEach((k) => { if (!['word', 'has', 'ext', 'sprite', 'full'].includes(k)) fail(`${where}: unknown key "${k}" (known: word, has, ext, sprite, full)`); });
+      if (r.full !== undefined && !size(r.full)) fail(`${where}: "full" (the look once something is written into the file) points at a sprite that does not exist: "${r.full}"`);
+      if (!Array.isArray(has) || !Array.isArray(ext) || !Array.isArray(word) || !(has.length + ext.length + word.length)) fail(`${where} needs "word", "has" and/or "ext" (lists of text)`);
       else {
         has.concat(ext).forEach((w) => { if (typeof w !== 'string' || !w || w !== w.toLowerCase() || /\s/.test(w)) fail(`${where}: "${w}" must be lower-case text without spaces (file names are compared in lower case)`); });
+        // a "word" is compared with the whole words of a file name (my-lamp.txt has the words my, lamp, txt), so it can only be letters
+        word.forEach((w) => { if (typeof w !== 'string' || !/^[a-z]+$/.test(w)) fail(`${where}: word "${w}" must be lower-case letters only`); else if (thingWords[w] !== undefined) fail(`${where}: the word "${w}" already belongs to things[${thingWords[w]}] — the first rule wins, so this one would never be used`); else thingWords[w] = i; });
         ext.forEach((w) => { if (typeof w === 'string' && w[0] !== '.') fail(`${where}: ext "${w}" must start with a dot`); });
       }
     });
@@ -366,13 +377,47 @@ else {
       S.biomes.forEach((b, i) => biome(b, `scene: biomes[${i}]`));
     }
     biome(S.sandbox, 'scene: sandbox');
+    // --- sounds: the short sounds of the actions. A sound is a few voices [wave, from Hz, to Hz, start s, length s, loudness]
+    //     and, if wanted, a seventh number: how much of the length is held before it fades (0 - 0.9).
+    //     Every sound the engine plays by name (scSnd('...') in index.html) must have a recipe, and every recipe must be played. ---
+    const html = readFileSync(resolve(root, 'index.html'), 'utf8');
+    const played = new Set();
+    (html.match(/\bscSnd\(([^;]*?)\)[;,}]/g) || []).forEach((call) => { (call.match(/[(?:]\s*'[a-z]+'/g) || []).forEach((m) => played.add(m.replace(/^[(?:]\s*'/, '').slice(0, -1))); });
+    const SND = S.sounds;
+    if (!SND || typeof SND !== 'object' || Array.isArray(SND)) fail('scene: sounds must be a table of name -> voices');
+    else {
+      Object.keys(SND).forEach((name) => {
+        const where = `scene: sounds.${name}`, v = SND[name];
+        soundCount++;
+        if (!/^[a-z]+$/.test(name)) fail(`${where}: a sound name is lower-case letters`);
+        if (!Array.isArray(v) || !v.length || v.length > 8) { fail(`${where} must be a list of 1-8 voices`); return; }
+        let end = 0;
+        v.forEach((q, qi) => {
+          if (!Array.isArray(q) || q.length < 6 || q.length > 7) { fail(`${where}[${qi}] must be [wave, from, to, start, length, loudness] (and, if wanted, how much of it is held)`); return; }
+          const [wave, f0, f1, t0, dur, vol, hold] = q;
+          if (!['sine', 'square', 'triangle', 'sawtooth', 'noise'].includes(wave)) fail(`${where}[${qi}]: "${wave}" is not a wave (sine, square, triangle, sawtooth, noise)`);
+          if (![f0, f1, t0, dur, vol].every((x) => typeof x === 'number' && isFinite(x))) { fail(`${where}[${qi}]: the five numbers must be numbers`); return; }
+          if (f0 < 20 || f0 > 8000 || f1 < 20 || f1 > 8000) fail(`${where}[${qi}]: pitches must be between 20 and 8000 Hz`);
+          if (t0 < 0 || dur < 0.01 || dur > 1) fail(`${where}[${qi}]: a voice starts at 0 or later and lasts 0.01-1 s`);
+          if (vol <= 0 || vol > 0.25) fail(`${where}[${qi}]: loudness must be above 0 and at most 0.25 (these are small sounds)`);
+          if (q.length === 7 && !(typeof hold === 'number' && hold >= 0 && hold <= 0.9)) fail(`${where}[${qi}]: the held part must be a number from 0 to 0.9`);
+          end = Math.max(end, t0 + dur);
+          // voices that sound together add up: keep the sum small too
+          const together = v.filter((o) => Array.isArray(o) && typeof o[3] === 'number' && typeof o[4] === 'number' && o[3] <= t0 && t0 < o[3] + o[4]).reduce((n, o) => n + (typeof o[5] === 'number' ? o[5] : 0), 0);
+          if (together > 0.4) fail(`${where}[${qi}]: the voices that sound together here add up to ${together.toFixed(2)} — 0.4 at most`);
+        });
+        if (end > 1.2) fail(`${where} lasts ${end.toFixed(2)} s — a sound of an action is short (1.2 s at most)`);
+        if (!played.has(name)) fail(`${where} is never played by the engine`);
+      });
+      played.forEach((name) => { if (!Object.prototype.hasOwnProperty.call(SND, name)) fail(`scene: the engine plays the sound "${name}", which has no recipe in sounds`); });
+    }
     // --- acts: what the cave shows for a command. The names on the right are the actions the engine has
     //     (SC_FX in index.html); "how" picks a variant of an action where it has several. ---
     const FX = { light: null, sign: null, here: null, map: null, pipe: null, search: null, scan: null, say: null, card: null, calendar: null, gauge: null, inspect: null, weigh: null, zap: null, shelf: null,
       trail: null, bounce: null, fetch: null, wake: null, loop: null, book: null, sweep: null, dance: null, visitor: null, rainbow: null, sparkle: null, crystal: null, wave: null,
       sheet: ['read', 'top', 'bottom', 'number', 'count', 'sort', 'uniq', 'mirror', 'swap', 'cut', 'search'], change: ['in', 'out', 'dig', 'copy'], tell: ['me', 'time', 'where', 'keep'], crew: ['list', 'busy'] };
     // the list above must be the engine's own: read the names out of index.html and compare
-    const engineFx = [...new Set((readFileSync(resolve(root, 'index.html'), 'utf8').match(/\bSC_FX\.([a-z]+)=function/g) || []).map((m) => m.slice(6, -9)))].sort();
+    const engineFx = [...new Set((html.match(/\bSC_FX\.([a-z]+)=function/g) || []).map((m) => m.slice(6, -9)))].sort();
     if (engineFx.join(' ') !== Object.keys(FX).sort().join(' ')) fail(`scene: the validator's list of cave actions is out of step with index.html (engine: ${engineFx.join(' ')})`);
     const A = S.acts;
     if (!A || typeof A !== 'object' || Array.isArray(A)) fail('scene: acts must be a table of command -> action');
@@ -406,4 +451,4 @@ if (errs.length) {
   errs.forEach((e) => console.error('   - ' + e));
   process.exit(1);
 }
-console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions` : ''}`);
+console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions, ${soundCount} sounds` : ''}`);

@@ -32,6 +32,10 @@ The whole file system is simulated in memory — no real shell, no real files.
   scroll, `sort` makes the lines change places). A new command needs an entry
   in `scene.json` `acts`; what an action shows must agree with what the
   terminal printed.
+- The cave shows a ghost of what the step wants (made from the step's `check`).
+  It shows WHAT, never HOW, and only names and words that the step's own text
+  spells out — a riddle keeps its answer. Sounds, looks of things and "once
+  more, slowly" are part of the view too: they never change a file or a step.
 - Keep the play screen light: the cave, Greppo's words, the step to do now, the
   terminal and six buttons. Explanations and rarely used controls go behind
   the Menu / "How to play" (see "The screen" in `docs/architecture.md`), not
@@ -51,8 +55,9 @@ The whole file system is simulated in memory — no real shell, no real files.
   each), `articles.json` (mini-articles / man pages), `tips.json` (free-play
   tips for the Sandbox), `projects/<id>.json` (one Sandbox project each),
   `puzzle.json` + `puzzle.svg` (the reward picture), `scene.json` (the cave:
-  sprites, file looks, hero gear per stage, colours per level, and `acts` —
-  which action each command plays). Declarative `check` objects. Edit these.
+  sprites, file looks by name, hero gear per stage, colours per level, `acts` —
+  which action each command plays — and `sounds`). Declarative `check`
+  objects. Edit these.
 - `content.js` — GENERATED from `content/` by `tools/build-content.mjs`
   (`window.GREPPO`). Committed so the site stays zero-build to serve, but never
   hand-edited.

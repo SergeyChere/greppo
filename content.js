@@ -1490,6 +1490,10 @@ window.GREPPO = {
       {
         "say": "Go inside your new folder.",
         "try": "cd {dir}"
+      },
+      {
+        "say": "A folder is a room in the cave. Give it a bed!",
+        "try": "touch {dir}/bed.txt"
       }
     ],
     "touch": [
@@ -1500,6 +1504,14 @@ window.GREPPO = {
       {
         "say": "See your new file in the list.",
         "try": "ls"
+      },
+      {
+        "say": "The name decides the look: a file called lamp is a lamp in the cave.",
+        "try": "touch lamp.txt"
+      },
+      {
+        "say": "Furnish your rooms! See every name that has a look of its own.",
+        "try": "things"
       }
     ],
     "echo": [
@@ -1518,6 +1530,10 @@ window.GREPPO = {
       {
         "say": "echo only prints. Add the words to a file with >>.",
         "try": "echo hello >> notes.txt"
+      },
+      {
+        "say": "Some things change when you write into them. Switch a lamp on!",
+        "try": "echo on >> lamp.txt"
       }
     ],
     "cp": [
@@ -1839,6 +1855,10 @@ window.GREPPO = {
       {
         "say": "Stuck? Every command is explained here.",
         "try": "help"
+      },
+      {
+        "say": "Your world is a house you can furnish. See what has a look.",
+        "try": "things"
       }
     ]
   },
@@ -2101,6 +2121,135 @@ window.GREPPO = {
         }
       ],
       "finish": "Your {base} is built, and it is saved in your world. Add more rooms and files whenever you like!"
+    },
+    {
+      "id": "room",
+      "title": "My room",
+      "icon": "🛋️",
+      "after": "make",
+      "order": 2,
+      "blurb": "A folder is a room, and the name of a file decides what it looks like. Furnish a room that is all yours.",
+      "vars": {
+        "room": {
+          "ask": "What will you call your room?",
+          "pick": [
+            "myroom",
+            "hideout",
+            "cabin",
+            "attic",
+            "studio"
+          ],
+          "fresh": "~/{room}"
+        }
+      },
+      "steps": [
+        {
+          "id": "room.1",
+          "show": "Dig out the room: make a folder called {room}.",
+          "cmd": "mkdir {room}",
+          "check": {
+            "isDir": "~/{room}"
+          },
+          "in": "~"
+        },
+        {
+          "id": "room.2",
+          "show": "Go inside {room}.",
+          "cmd": "cd {room}",
+          "check": {
+            "cwd": "~/{room}"
+          },
+          "in": "~"
+        },
+        {
+          "id": "room.3",
+          "show": "The name of a file decides what it looks like in the cave. Put a bed in: make the empty file bed.txt",
+          "cmd": "touch bed.txt",
+          "check": {
+            "isFile": "~/{room}/bed.txt"
+          },
+          "in": "~/{room}"
+        },
+        {
+          "id": "room.4",
+          "ask": "Now a lamp: make the empty file lamp.txt",
+          "cmd": "touch lamp.txt",
+          "check": {
+            "isFile": "~/{room}/lamp.txt"
+          },
+          "in": "~/{room}"
+        },
+        {
+          "id": "room.5",
+          "show": "Some things change when you write into them. Switch the lamp on: write the word on into lamp.txt",
+          "cmd": "echo on > lamp.txt",
+          "check": {
+            "fileHas": [
+              "~/{room}/lamp.txt",
+              "on"
+            ]
+          },
+          "in": "~/{room}"
+        },
+        {
+          "id": "room.6",
+          "ask": "Bring a pet to live here: make cat.txt — or dog.txt, fish.txt or bird.txt, if you like that one better.",
+          "cmd": "touch cat.txt",
+          "check": {
+            "or": [
+              {
+                "isFile": "~/{room}/cat.txt"
+              },
+              {
+                "isFile": "~/{room}/dog.txt"
+              },
+              {
+                "isFile": "~/{room}/fish.txt"
+              },
+              {
+                "isFile": "~/{room}/bird.txt"
+              }
+            ]
+          },
+          "open": true,
+          "in": "~/{room}"
+        },
+        {
+          "id": "room.7",
+          "ask": "Your pet is hungry. Make bowl.txt with the word food inside, in one go.",
+          "cmd": "echo food > bowl.txt",
+          "check": {
+            "fileHas": [
+              "~/{room}/bowl.txt",
+              "food"
+            ]
+          },
+          "in": "~/{room}"
+        },
+        {
+          "id": "room.8",
+          "ask": "Invent one more thing for {room} — a tv, a sofa, a rocket… Any name you like!",
+          "cmd": "touch tv.txt",
+          "check": {
+            "hasFiles": [
+              "~/{room}",
+              5
+            ]
+          },
+          "open": true,
+          "in": "~/{room}"
+        },
+        {
+          "id": "room.9",
+          "ask": "Light the torches and look at your room.",
+          "cmd": "ls",
+          "check": {
+            "ran": "ls"
+          },
+          "in": "~/{room}"
+        }
+      ],
+      "finish": "Your {room} is furnished, and it is saved in your world. Type things to see every name that has a look — and add what you like!"
     },
     {
       "id": "detective",
@@ -4636,6 +4785,527 @@ window.GREPPO = {
         "HCCCCCCCH",
         "HHHHHHHHH",
         ".HHHHHHH."
+      ],
+      "table": [
+        "nnnnnnnnnnnn",
+        "nssssssssssn",
+        "bbbbbbbbbbbb",
+        ".b........b.",
+        ".b........b.",
+        ".b........b.",
+        ".b........b."
+      ],
+      "chair": [
+        "n.......",
+        "n.......",
+        "n.......",
+        "n.......",
+        "nnnnnnnn",
+        "ssssssss",
+        "b......b",
+        "b......b",
+        "b......b"
+      ],
+      "lamp": [
+        "..HHHHH..",
+        ".HhhhhhH.",
+        "HhhhhhhhH",
+        "HHHHHHHHH",
+        "....H....",
+        "....H....",
+        "....H....",
+        "....H....",
+        "....H....",
+        "....H....",
+        "..HHHHH.."
+      ],
+      "lamp_on": [
+        "..AAAAA..",
+        ".AafffaA.",
+        "AafffffaA",
+        "AAAAAAAAA",
+        ".f..H..f.",
+        "....H....",
+        "....H....",
+        "....H....",
+        "....H....",
+        "....H....",
+        "..HHHHH.."
+      ],
+      "tv": [
+        "...h....h...",
+        "....h..h....",
+        "tttttttttttt",
+        "tzzzzzzzzzzt",
+        "tzzzzzzzzzzt",
+        "tzzzzzzzzzzt",
+        "tzzzzzzzzzzt",
+        "tttttttttttt",
+        "...tt..tt..."
+      ],
+      "tv_on": [
+        "...h....h...",
+        "....h..h....",
+        "tttttttttttt",
+        "tccccccaacct",
+        "tcccccaaaact",
+        "tccccccaacct",
+        "tggggggggggt",
+        "tttttttttttt",
+        "...tt..tt..."
+      ],
+      "sofa": [
+        ".uuuuuuuuuuuu.",
+        "uUuuuuuuuuuuUu",
+        "uUuuuuuuuuuuUu",
+        "uUUUUUUUUUUUUu",
+        "uuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuu",
+        "UUUUUUUUUUUUUU",
+        ".b..........b."
+      ],
+      "rug": [
+        ".rrrrrrrrrrrr.",
+        "raaaaaaaaaaaar",
+        "rarrrarrrarrar",
+        "raaaaaaaaaaaar",
+        ".rrrrrrrrrrrr."
+      ],
+      "plant": [
+        "...l.l...",
+        "..lLlLl..",
+        ".lLlLlLl.",
+        "..LlLlL..",
+        ".lLlLlLl.",
+        "..lLlLl..",
+        "....L....",
+        ".ooooooo.",
+        ".ooooooo.",
+        "..ooooo..",
+        "..ooooo.."
+      ],
+      "window": [
+        "nnnnnnnnnnn",
+        "nccccnccccn",
+        "nccwcnccccn",
+        "nccccnccccn",
+        "nnnnnnnnnnn",
+        "nccccnccccn",
+        "nccccncwwcn",
+        "nccccnccccn",
+        "nnnnnnnnnnn",
+        ".bbbbbbbbb."
+      ],
+      "shelf": [
+        "bbbbbbbbbbbb",
+        "brruuggaavvb",
+        "brruuggaavvb",
+        "bbbbbbbbbbbb",
+        "bggrraauuoob",
+        "bggrraauuoob",
+        "bbbbbbbbbbbb",
+        "bvvoorrgguub",
+        "bvvoorrgguub",
+        "bbbbbbbbbbbb",
+        "b..........b"
+      ],
+      "fridge": [
+        "hhhhhhhh",
+        "hxxxxxxh",
+        "hxxxxxHh",
+        "hxxxxxHh",
+        "hxxxxxxh",
+        "hhhhhhhh",
+        "hxxxxxxh",
+        "hxxxxxHh",
+        "hxxxxxHh",
+        "hxxxxxHh",
+        "hxxxxxxh",
+        "hxxxxxxh",
+        "hhhhhhhh"
+      ],
+      "bath": [
+        "............h.",
+        "...........hh.",
+        "wwwwwwwwwwwwww",
+        "wccccccccccccw",
+        ".wccccccccccw.",
+        ".wwwwwwwwwwww.",
+        "..H........H.."
+      ],
+      "toilet": [
+        "wwww....",
+        "wxxw....",
+        "wxxw....",
+        "wxxw....",
+        "wwwwwwww",
+        "wxxxxxxw",
+        ".wwwwww.",
+        "..wxxw..",
+        "..wxxw..",
+        ".wwwwww."
+      ],
+      "mirror": [
+        "..AAAA..",
+        ".AccccA.",
+        "AccwcccA",
+        "AcwccccA",
+        "AccccccA",
+        "AccccccA",
+        "AccccccA",
+        ".AccccA.",
+        "..AAAA..",
+        "...AA...",
+        "...AA...",
+        ".AAAAAA."
+      ],
+      "fish": [
+        "...hhhhh...",
+        "..hccccch..",
+        ".hccccccch.",
+        "hccooccccch",
+        "hcoookcccch",
+        "hccooccgcch",
+        ".hcccccgch.",
+        "..hhhhhhh.."
+      ],
+      "bird": [
+        "...uuu...",
+        "..uuuuu..",
+        "..ukuuuao",
+        ".uuuuuuu.",
+        "uuUUUuuu.",
+        ".uUUUuu..",
+        "..uuuu...",
+        "...A.A..."
+      ],
+      "teddy": [
+        ".nn....nn.",
+        "nnnn..nnnn",
+        ".nnnnnnnn.",
+        ".nknnnnkn.",
+        ".nnnbbnnn.",
+        "..nnnnnn..",
+        ".nnnnnnnn.",
+        "nnnppppnnn",
+        "nnnppppnnn",
+        ".nnnnnnnn.",
+        ".nn....nn."
+      ],
+      "phone": [
+        "tttttt",
+        "tcccct",
+        "tcccct",
+        "tcccct",
+        "tcccct",
+        "tcccct",
+        "tcccct",
+        "tcccct",
+        "tttttt",
+        "tthhtt",
+        "tttttt"
+      ],
+      "guitar": [
+        "...b...",
+        "...b...",
+        "...n...",
+        "...n...",
+        "...n...",
+        "...n...",
+        "..ooo..",
+        ".ooooo.",
+        ".ookoo.",
+        "..ooo..",
+        ".ooooo.",
+        "ooooooo",
+        "ooooooo",
+        ".ooooo."
+      ],
+      "car": [
+        "....rrrrrr....",
+        "...rccrccrr...",
+        "rrrrrrrrrrrrrr",
+        "rarrrrrrrrrrrr",
+        "rrrrrrrrrrrrrr",
+        ".ttt......ttt.",
+        "..t........t.."
+      ],
+      "rocket": [
+        "....w....",
+        "...www...",
+        "...wrw...",
+        "..wwwww..",
+        "..wcccw..",
+        "..wcccw..",
+        "..wwwww..",
+        "..wwwww..",
+        ".rwwwwwr.",
+        "rrwwwwwrr",
+        "rr.www.rr",
+        "...oao...",
+        "...oao...",
+        "....a...."
+      ],
+      "tree": [
+        "....LLL....",
+        "...LlLLL...",
+        "..LLLlLLL..",
+        ".LLlLLLLlL.",
+        ".LLLLlLLLL.",
+        "LLlLLLLLlLL",
+        "LLLLLlLLLLL",
+        ".LLLLLLLLL.",
+        "..LLLlLLL..",
+        "....bbb....",
+        "....bbb....",
+        "....bbb....",
+        "....bbb....",
+        "...bbbbb..."
+      ],
+      "fire": [
+        "...........",
+        "...........",
+        ".....h.....",
+        "....h......",
+        ".....h.....",
+        "...........",
+        "...........",
+        ".bnnnnnnnb.",
+        "bnbbnnnbbnb",
+        ".H.H.H.H.H."
+      ],
+      "fire_on": [
+        ".....o.....",
+        "....oao....",
+        "...oaaao...",
+        "...oafao...",
+        "..oaaffao..",
+        "..oafffao..",
+        "...oaaao...",
+        ".bnnnnnnnb.",
+        "bnbbnnnbbnb",
+        ".H.H.H.H.H."
+      ],
+      "tent": [
+        "......g......",
+        ".....gdg.....",
+        "....gdddg....",
+        "...gddkddg...",
+        "..gdddkdddg..",
+        ".gddddkddddg.",
+        "gdddddkdddddg",
+        "gdddddkdddddg",
+        "b...........b"
+      ],
+      "flag": [
+        "H........",
+        "Hrrrrrr..",
+        "Hrrrrrrr.",
+        "Hrraarrr.",
+        "Hrrrrrrr.",
+        "Hrrrrrr..",
+        "H........",
+        "H........",
+        "H........",
+        "H........",
+        "H........",
+        "HHH......"
+      ],
+      "sword": [
+        "..w..",
+        ".hwh.",
+        ".hwh.",
+        ".hwh.",
+        ".hwh.",
+        ".hwh.",
+        ".hwh.",
+        ".hwh.",
+        ".hwh.",
+        "AAAAA",
+        "..b..",
+        "..b..",
+        "..b..",
+        "..A.."
+      ],
+      "shield": [
+        "uuuuuuuuu",
+        "uUUUaUUUu",
+        "uUUUaUUUu",
+        "uaaaaaaau",
+        "uUUUaUUUu",
+        "uUUUaUUUu",
+        ".uUUaUUu.",
+        ".uUUaUUu.",
+        "..uUaUu..",
+        "...uuu..."
+      ],
+      "crown": [
+        "a....a....a",
+        "aa..aaa..aa",
+        "aaaaaaaaaaa",
+        "araaauaaara",
+        "aaaaaaaaaaa",
+        "AAAAAAAAAAA"
+      ],
+      "potion": [
+        "..nnn..",
+        "..hhh..",
+        "..hhh..",
+        ".hhhhh.",
+        "hvvvvvh",
+        "hvwvvvh",
+        "hvvvvvh",
+        "hvvvvvh",
+        ".hhhhh."
+      ],
+      "candle": [
+        ".....",
+        ".....",
+        ".....",
+        "..k..",
+        ".xxx.",
+        ".xxx.",
+        ".xxx.",
+        ".xxx.",
+        ".xxx.",
+        "AAAAA"
+      ],
+      "candle_on": [
+        "..o..",
+        ".oao.",
+        "..a..",
+        "..k..",
+        ".xxx.",
+        ".xxx.",
+        ".xxx.",
+        ".xxx.",
+        ".xxx.",
+        "AAAAA"
+      ],
+      "apple": [
+        "....b...",
+        "...bll..",
+        ".rrrbrr.",
+        "rrrrrrrr",
+        "rwrrrrrr",
+        "rrrrrrrr",
+        "rrrrrrrr",
+        ".rrrrrr.",
+        "..rr.rr."
+      ],
+      "cookie": [
+        "..nnnnn..",
+        ".nnnbnnn.",
+        "nnbnnnnnn",
+        "nnnnnbnnn",
+        "nbnnnnnnn",
+        "nnnnbnnbn",
+        ".nnnnnnn.",
+        "..nnnnn.."
+      ],
+      "cup": [
+        ".........",
+        ".........",
+        "hhhhhhh..",
+        "hxxxxxhhh",
+        "hxxxxxh.h",
+        "hxxxxxhhh",
+        ".hhhhh...",
+        "hhhhhhh.."
+      ],
+      "cup_full": [
+        "..h..h...",
+        ".h..h....",
+        "hhhhhhh..",
+        "hnnnnnhhh",
+        "hxxxxxh.h",
+        "hxxxxxhhh",
+        ".hhhhh...",
+        "hhhhhhh.."
+      ],
+      "bowl": [
+        "...........",
+        "...........",
+        "uuuuuuuuuuu",
+        ".uUUUUUUUu.",
+        "..uUUUUUu..",
+        "...uuuuu..."
+      ],
+      "bowl_full": [
+        "...nonon...",
+        "..nononon..",
+        "uuuuuuuuuuu",
+        ".uUUUUUUUu.",
+        "..uUUUUUu..",
+        "...uuuuu..."
+      ],
+      "icecream": [
+        "..mmm..",
+        ".mmmmm.",
+        "mmwmmmm",
+        "mmmmmmm",
+        ".xxxxx.",
+        ".nqnqn.",
+        ".nqnqn.",
+        "..nqn..",
+        "..nqn..",
+        "...n..."
+      ],
+      "star": [
+        "....a....",
+        "....a....",
+        "...aaa...",
+        "aaaaaaaaa",
+        ".aaaaaaa.",
+        "..aaaaa..",
+        "..aa.aa..",
+        ".aa...aa.",
+        ".a.....a."
+      ],
+      "moon": [
+        "...ffff.",
+        "..fff...",
+        ".fff....",
+        ".ff.....",
+        ".ff.....",
+        ".ff.....",
+        ".fff....",
+        "..fff...",
+        "...ffff."
+      ],
+      "sun": [
+        ".....a.....",
+        ".a...a...a.",
+        "..a.....a..",
+        "....aaa....",
+        "...aaaaa...",
+        "aa.aaaaa.aa",
+        "...aaaaa...",
+        "....aaa....",
+        "..a.....a..",
+        ".a...a...a.",
+        ".....a....."
+      ],
+      "bag": [
+        "...HHH...",
+        "..H...H..",
+        ".ddddddd.",
+        "ddddddddd",
+        "ddgggggdd",
+        "ddgdddgdd",
+        "ddgggggdd",
+        "ddddddddd",
+        "ddddddddd",
+        ".ddddddd."
+      ],
+      "hat": [
+        ".....V.....",
+        "....VVV....",
+        "....VaV....",
+        "...VVVVV...",
+        "..VVVVVVV..",
+        ".AAAAAAAAA.",
+        "VVVVVVVVVVV"
       ]
     },
     "acts": {
@@ -4845,6 +5515,11 @@ window.GREPPO = {
         "prop": "crystal",
         "toy": true
       },
+      "things": {
+        "fx": "book",
+        "prop": "openbook",
+        "toy": true
+      },
       "hello": {
         "fx": "wave",
         "prop": "heart",
@@ -4855,7 +5530,1272 @@ window.GREPPO = {
       "greppo": "hello",
       "pet": "hello"
     },
+    "sounds": {
+      "pop": [
+        [
+          "sine",
+          620,
+          930,
+          0,
+          0.07,
+          0.063
+        ]
+      ],
+      "drop": [
+        [
+          "sine",
+          600,
+          280,
+          0,
+          0.1,
+          0.064
+        ],
+        [
+          "noise",
+          1200,
+          700,
+          0.08,
+          0.04,
+          0.02
+        ]
+      ],
+      "hop": [
+        [
+          "triangle",
+          420,
+          840,
+          0,
+          0.11,
+          0.089
+        ]
+      ],
+      "lift": [
+        [
+          "sine",
+          330,
+          560,
+          0,
+          0.09,
+          0.109
+        ]
+      ],
+      "throw": [
+        [
+          "noise",
+          1600,
+          500,
+          0,
+          0.16,
+          0.022,
+          0.3
+        ],
+        [
+          "sine",
+          760,
+          340,
+          0,
+          0.14,
+          0.028
+        ]
+      ],
+      "dig": [
+        [
+          "noise",
+          1800,
+          600,
+          0,
+          0.06,
+          0.057
+        ],
+        [
+          "square",
+          220,
+          110,
+          0,
+          0.06,
+          0.048
+        ]
+      ],
+      "open": [
+        [
+          "noise",
+          1200,
+          350,
+          0,
+          0.26,
+          0.042,
+          0.2
+        ],
+        [
+          "sine",
+          300,
+          640,
+          0.04,
+          0.2,
+          0.05,
+          0.3
+        ]
+      ],
+      "crumble": [
+        [
+          "noise",
+          1400,
+          300,
+          0,
+          0.3,
+          0.039,
+          0.3
+        ],
+        [
+          "square",
+          150,
+          70,
+          0,
+          0.24,
+          0.025
+        ]
+      ],
+      "smash": [
+        [
+          "noise",
+          3000,
+          500,
+          0,
+          0.16,
+          0.058
+        ],
+        [
+          "square",
+          200,
+          90,
+          0,
+          0.1,
+          0.049
+        ]
+      ],
+      "write": [
+        [
+          "noise",
+          3200,
+          2400,
+          0,
+          0.035,
+          0.043
+        ],
+        [
+          "noise",
+          3000,
+          2200,
+          0.06,
+          0.035,
+          0.043
+        ],
+        [
+          "noise",
+          3400,
+          2500,
+          0.12,
+          0.04,
+          0.043
+        ]
+      ],
+      "lock": [
+        [
+          "square",
+          950,
+          700,
+          0,
+          0.03,
+          0.057
+        ],
+        [
+          "square",
+          480,
+          420,
+          0.05,
+          0.05,
+          0.066
+        ]
+      ],
+      "unlock": [
+        [
+          "square",
+          480,
+          520,
+          0,
+          0.03,
+          0.043
+        ],
+        [
+          "square",
+          900,
+          1000,
+          0.05,
+          0.03,
+          0.043
+        ],
+        [
+          "sine",
+          1200,
+          1600,
+          0.1,
+          0.09,
+          0.043
+        ]
+      ],
+      "rattle": [
+        [
+          "square",
+          820,
+          780,
+          0,
+          0.02,
+          0.045
+        ],
+        [
+          "square",
+          760,
+          720,
+          0.05,
+          0.02,
+          0.045
+        ],
+        [
+          "square",
+          820,
+          780,
+          0.1,
+          0.02,
+          0.045
+        ],
+        [
+          "square",
+          760,
+          720,
+          0.15,
+          0.02,
+          0.045
+        ]
+      ],
+      "door": [
+        [
+          "noise",
+          900,
+          350,
+          0,
+          0.2,
+          0.035,
+          0.3
+        ],
+        [
+          "sine",
+          330,
+          220,
+          0,
+          0.18,
+          0.044
+        ]
+      ],
+      "warp": [
+        [
+          "sine",
+          300,
+          1300,
+          0,
+          0.22,
+          0.028,
+          0.5
+        ],
+        [
+          "sine",
+          1300,
+          400,
+          0.2,
+          0.2,
+          0.02,
+          0.3
+        ]
+      ],
+      "torch": [
+        [
+          "noise",
+          500,
+          2200,
+          0,
+          0.32,
+          0.024,
+          0.4
+        ],
+        [
+          "sine",
+          330,
+          660,
+          0,
+          0.28,
+          0.029,
+          0.4
+        ]
+      ],
+      "ghost": [
+        [
+          "sine",
+          900,
+          1400,
+          0,
+          0.3,
+          0.018,
+          0.4
+        ],
+        [
+          "sine",
+          1350,
+          2000,
+          0.1,
+          0.3,
+          0.012,
+          0.4
+        ]
+      ],
+      "steps": [
+        [
+          "noise",
+          700,
+          400,
+          0,
+          0.035,
+          0.096
+        ],
+        [
+          "noise",
+          650,
+          380,
+          0.1,
+          0.035,
+          0.096
+        ],
+        [
+          "noise",
+          700,
+          400,
+          0.2,
+          0.035,
+          0.096
+        ],
+        [
+          "noise",
+          650,
+          380,
+          0.3,
+          0.035,
+          0.096
+        ]
+      ],
+      "boing": [
+        [
+          "sine",
+          320,
+          660,
+          0,
+          0.09,
+          0.082
+        ],
+        [
+          "sine",
+          660,
+          320,
+          0.23,
+          0.09,
+          0.061
+        ]
+      ],
+      "unroll": [
+        [
+          "noise",
+          1600,
+          2800,
+          0,
+          0.26,
+          0.016,
+          0.5
+        ]
+      ],
+      "tear": [
+        [
+          "noise",
+          3200,
+          900,
+          0,
+          0.14,
+          0.023,
+          0.3
+        ]
+      ],
+      "shuffle": [
+        [
+          "noise",
+          2200,
+          1800,
+          0,
+          0.03,
+          0.05
+        ],
+        [
+          "noise",
+          2500,
+          2000,
+          0.07,
+          0.03,
+          0.05
+        ],
+        [
+          "noise",
+          2200,
+          1800,
+          0.14,
+          0.03,
+          0.05
+        ],
+        [
+          "noise",
+          2600,
+          2100,
+          0.21,
+          0.03,
+          0.05
+        ]
+      ],
+      "squash": [
+        [
+          "sine",
+          560,
+          220,
+          0,
+          0.13,
+          0.061
+        ]
+      ],
+      "flip": [
+        [
+          "triangle",
+          360,
+          960,
+          0,
+          0.12,
+          0.099
+        ]
+      ],
+      "snip": [
+        [
+          "square",
+          1900,
+          1600,
+          0,
+          0.025,
+          0.054
+        ],
+        [
+          "square",
+          1700,
+          1400,
+          0.1,
+          0.025,
+          0.054
+        ]
+      ],
+      "stamp": [
+        [
+          "square",
+          320,
+          220,
+          0,
+          0.04,
+          0.096
+        ],
+        [
+          "square",
+          320,
+          220,
+          0.09,
+          0.04,
+          0.096
+        ],
+        [
+          "square",
+          320,
+          220,
+          0.18,
+          0.04,
+          0.096
+        ]
+      ],
+      "count": [
+        [
+          "sine",
+          620,
+          620,
+          0,
+          0.05,
+          0.039
+        ],
+        [
+          "sine",
+          700,
+          700,
+          0.085,
+          0.05,
+          0.039
+        ],
+        [
+          "sine",
+          780,
+          780,
+          0.17,
+          0.05,
+          0.039
+        ],
+        [
+          "sine",
+          880,
+          880,
+          0.255,
+          0.05,
+          0.039
+        ],
+        [
+          "sine",
+          990,
+          990,
+          0.34,
+          0.05,
+          0.039
+        ]
+      ],
+      "lens": [
+        [
+          "sine",
+          900,
+          1400,
+          0,
+          0.32,
+          0.013,
+          0.4
+        ]
+      ],
+      "chip": [
+        [
+          "square",
+          700,
+          700,
+          0,
+          0.03,
+          0.043
+        ]
+      ],
+      "page": [
+        [
+          "noise",
+          2600,
+          1500,
+          0,
+          0.09,
+          0.037
+        ]
+      ],
+      "map": [
+        [
+          "sine",
+          1320,
+          1320,
+          0.3,
+          0.07,
+          0.038
+        ],
+        [
+          "sine",
+          1760,
+          1760,
+          0.4,
+          0.1,
+          0.038
+        ]
+      ],
+      "orb": [
+        [
+          "sine",
+          1400,
+          1600,
+          0,
+          0.04,
+          0.038
+        ]
+      ],
+      "found": [
+        [
+          "sine",
+          880,
+          880,
+          0,
+          0.08,
+          0.05
+        ],
+        [
+          "sine",
+          1320,
+          1320,
+          0.08,
+          0.14,
+          0.05
+        ]
+      ],
+      "say": [
+        [
+          "sine",
+          520,
+          580,
+          0,
+          0.08,
+          0.048
+        ],
+        [
+          "sine",
+          520,
+          580,
+          0.24,
+          0.08,
+          0.024
+        ],
+        [
+          "sine",
+          520,
+          580,
+          0.48,
+          0.08,
+          0.012
+        ]
+      ],
+      "thunk": [
+        [
+          "square",
+          300,
+          150,
+          0.2,
+          0.08,
+          0.067
+        ],
+        [
+          "noise",
+          1100,
+          450,
+          0.2,
+          0.05,
+          0.053
+        ]
+      ],
+      "clock": [
+        [
+          "square",
+          1100,
+          1100,
+          0,
+          0.02,
+          0.041
+        ],
+        [
+          "square",
+          800,
+          800,
+          0.25,
+          0.02,
+          0.041
+        ],
+        [
+          "square",
+          1100,
+          1100,
+          0.5,
+          0.02,
+          0.041
+        ],
+        [
+          "square",
+          800,
+          800,
+          0.75,
+          0.02,
+          0.041
+        ]
+      ],
+      "fill": [
+        [
+          "sine",
+          260,
+          700,
+          0,
+          0.7,
+          0.033,
+          0.6
+        ]
+      ],
+      "scale": [
+        [
+          "sine",
+          1050,
+          1050,
+          0,
+          0.22,
+          0.027
+        ],
+        [
+          "sine",
+          1580,
+          1580,
+          0.02,
+          0.2,
+          0.016
+        ]
+      ],
+      "crew": [
+        [
+          "sine",
+          700,
+          760,
+          0.2,
+          0.05,
+          0.039
+        ],
+        [
+          "sine",
+          900,
+          960,
+          0.27,
+          0.05,
+          0.039
+        ],
+        [
+          "sine",
+          800,
+          860,
+          0.34,
+          0.05,
+          0.039
+        ],
+        [
+          "sine",
+          1000,
+          1060,
+          0.41,
+          0.05,
+          0.039
+        ]
+      ],
+      "zap": [
+        [
+          "sawtooth",
+          1500,
+          120,
+          0,
+          0.22,
+          0.037,
+          0.2
+        ],
+        [
+          "noise",
+          3000,
+          500,
+          0,
+          0.16,
+          0.025
+        ]
+      ],
+      "awake": [
+        [
+          "sine",
+          660,
+          660,
+          0,
+          0.08,
+          0.048
+        ],
+        [
+          "sine",
+          880,
+          880,
+          0.09,
+          0.08,
+          0.048
+        ],
+        [
+          "sine",
+          1320,
+          1320,
+          0.18,
+          0.16,
+          0.048
+        ]
+      ],
+      "plane": [
+        [
+          "noise",
+          800,
+          2600,
+          0,
+          0.3,
+          0.019,
+          0.5
+        ]
+      ],
+      "spell": [
+        [
+          "sine",
+          950,
+          1150,
+          0,
+          0.05,
+          0.039
+        ]
+      ],
+      "loop": [
+        [
+          "triangle",
+          400,
+          800,
+          0,
+          0.16,
+          0.029,
+          0.3
+        ],
+        [
+          "triangle",
+          800,
+          400,
+          0.16,
+          0.16,
+          0.029,
+          0.3
+        ],
+        [
+          "triangle",
+          400,
+          800,
+          0.32,
+          0.16,
+          0.029,
+          0.3
+        ]
+      ],
+      "sweep": [
+        [
+          "noise",
+          2600,
+          1400,
+          0,
+          0.22,
+          0.014,
+          0.3
+        ],
+        [
+          "noise",
+          2400,
+          1200,
+          0.26,
+          0.24,
+          0.014,
+          0.3
+        ]
+      ],
+      "nope": [
+        [
+          "triangle",
+          470,
+          390,
+          0,
+          0.11,
+          0.088
+        ],
+        [
+          "triangle",
+          370,
+          300,
+          0.14,
+          0.16,
+          0.088
+        ]
+      ],
+      "bonk": [
+        [
+          "square",
+          240,
+          120,
+          0,
+          0.09,
+          0.088
+        ],
+        [
+          "sine",
+          700,
+          350,
+          0.07,
+          0.12,
+          0.074
+        ]
+      ]
+    },
     "things": [
+      {
+        "word": [
+          "table",
+          "desk"
+        ],
+        "sprite": "table"
+      },
+      {
+        "word": [
+          "chair",
+          "stool",
+          "seat"
+        ],
+        "sprite": "chair"
+      },
+      {
+        "word": [
+          "lamp",
+          "light"
+        ],
+        "sprite": "lamp",
+        "full": "lamp_on"
+      },
+      {
+        "word": [
+          "tv",
+          "telly",
+          "television",
+          "screen"
+        ],
+        "sprite": "tv",
+        "full": "tv_on"
+      },
+      {
+        "word": [
+          "sofa",
+          "couch"
+        ],
+        "sprite": "sofa"
+      },
+      {
+        "word": [
+          "rug",
+          "carpet",
+          "mat"
+        ],
+        "sprite": "rug"
+      },
+      {
+        "word": [
+          "plant",
+          "flower",
+          "cactus"
+        ],
+        "sprite": "plant"
+      },
+      {
+        "word": [
+          "window"
+        ],
+        "sprite": "window"
+      },
+      {
+        "word": [
+          "shelf",
+          "shelves",
+          "bookshelf"
+        ],
+        "sprite": "shelf"
+      },
+      {
+        "word": [
+          "fridge",
+          "freezer"
+        ],
+        "sprite": "fridge"
+      },
+      {
+        "word": [
+          "bath",
+          "bathtub",
+          "tub"
+        ],
+        "sprite": "bath"
+      },
+      {
+        "word": [
+          "toilet",
+          "loo"
+        ],
+        "sprite": "toilet"
+      },
+      {
+        "word": [
+          "mirror"
+        ],
+        "sprite": "mirror"
+      },
+      {
+        "word": [
+          "fish",
+          "aquarium"
+        ],
+        "sprite": "fish"
+      },
+      {
+        "word": [
+          "bird",
+          "parrot"
+        ],
+        "sprite": "bird"
+      },
+      {
+        "word": [
+          "teddy",
+          "bear"
+        ],
+        "sprite": "teddy"
+      },
+      {
+        "word": [
+          "cat",
+          "kitten",
+          "kitty"
+        ],
+        "sprite": "cat"
+      },
+      {
+        "word": [
+          "dog",
+          "puppy"
+        ],
+        "sprite": "dog"
+      },
+      {
+        "word": [
+          "computer",
+          "pc",
+          "laptop"
+        ],
+        "sprite": "pc",
+        "full": "pc_on"
+      },
+      {
+        "word": [
+          "phone",
+          "tablet"
+        ],
+        "sprite": "phone"
+      },
+      {
+        "word": [
+          "guitar"
+        ],
+        "sprite": "guitar"
+      },
+      {
+        "word": [
+          "car",
+          "truck"
+        ],
+        "sprite": "car"
+      },
+      {
+        "word": [
+          "rocket",
+          "spaceship"
+        ],
+        "sprite": "rocket"
+      },
+      {
+        "word": [
+          "tree",
+          "forest"
+        ],
+        "sprite": "tree"
+      },
+      {
+        "word": [
+          "fire",
+          "campfire",
+          "fireplace"
+        ],
+        "sprite": "fire",
+        "full": "fire_on"
+      },
+      {
+        "word": [
+          "tent",
+          "camp"
+        ],
+        "sprite": "tent"
+      },
+      {
+        "word": [
+          "flag",
+          "banner"
+        ],
+        "sprite": "flag"
+      },
+      {
+        "word": [
+          "sword",
+          "blade"
+        ],
+        "sprite": "sword"
+      },
+      {
+        "word": [
+          "shield"
+        ],
+        "sprite": "shield"
+      },
+      {
+        "word": [
+          "crown",
+          "king",
+          "queen"
+        ],
+        "sprite": "crown"
+      },
+      {
+        "word": [
+          "potion",
+          "bottle",
+          "elixir"
+        ],
+        "sprite": "potion"
+      },
+      {
+        "word": [
+          "candle"
+        ],
+        "sprite": "candle",
+        "full": "candle_on"
+      },
+      {
+        "word": [
+          "apple",
+          "fruit"
+        ],
+        "sprite": "apple"
+      },
+      {
+        "word": [
+          "cookie",
+          "biscuit"
+        ],
+        "sprite": "cookie"
+      },
+      {
+        "word": [
+          "cup",
+          "mug",
+          "tea",
+          "cocoa",
+          "milk"
+        ],
+        "sprite": "cup",
+        "full": "cup_full"
+      },
+      {
+        "word": [
+          "bowl",
+          "dish"
+        ],
+        "sprite": "bowl",
+        "full": "bowl_full"
+      },
+      {
+        "word": [
+          "icecream",
+          "ice"
+        ],
+        "sprite": "icecream"
+      },
+      {
+        "word": [
+          "star"
+        ],
+        "sprite": "star"
+      },
+      {
+        "word": [
+          "moon"
+        ],
+        "sprite": "moon"
+      },
+      {
+        "word": [
+          "sun"
+        ],
+        "sprite": "sun"
+      },
+      {
+        "word": [
+          "bag",
+          "backpack"
+        ],
+        "sprite": "bag"
+      },
+      {
+        "word": [
+          "hat",
+          "cap"
+        ],
+        "sprite": "hat"
+      },
+      {
+        "word": [
+          "clock",
+          "watch"
+        ],
+        "sprite": "clock"
+      },
+      {
+        "word": [
+          "egg"
+        ],
+        "sprite": "egg"
+      },
+      {
+        "word": [
+          "box",
+          "crate"
+        ],
+        "sprite": "crate"
+      },
+      {
+        "word": [
+          "broom"
+        ],
+        "sprite": "broom"
+      },
+      {
+        "word": [
+          "lantern",
+          "torch"
+        ],
+        "sprite": "lantern"
+      },
+      {
+        "word": [
+          "heart",
+          "love"
+        ],
+        "sprite": "heart"
+      },
+      {
+        "word": [
+          "music",
+          "song"
+        ],
+        "sprite": "note"
+      },
       {
         "has": [
           "treasure",

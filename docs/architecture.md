@@ -295,6 +295,84 @@ A command that changes nothing in the room still does something you can see
 | a locked or unknown command | a padlock or "?" bubble and a shrug |
 | a finished task, a new stage | a jump with a star; a burst of sparks and new gear |
 
+### The ghost of the goal
+The step the player is on is shown in the cave as a **ghost** of what it
+wants, so the goal can be seen and not only read. `goalCheck()` hands the cave
+the check of the current step exactly as the content wrote it (a lesson task,
+or a project step) and the words of the step; `scWants()` turns the parts that
+describe a **state of the world** into ghosts:
+
+| the step wants | the ghost |
+| --- | --- |
+| a folder that is not there (`isDir`, the first missing folder of a longer path, `hasDirs`) | a dotted doorway with a dotted name tag, in the very place the real one will be dug |
+| a file that is not there (`isFile`, `fileHas`, `lines`, `locked`, `hasFiles`) | a pale thing with its look (a bowl, a lamp…) and a dotted tag |
+| a word in a file (`fileHas`), more lines (`lines`) | a quill over the file and a dotted tag: the word, or "+2 lines" |
+| something gone (`gone`) | a red cross over it |
+| something locked (`locked`) | a ghost padlock over it |
+| to be somewhere (`cd`, `cwd`, `cdHome`) | Greppo's shadow in the doorway that leads there (or in the way out) |
+| any of these, when it is in another room | a star in the doorway that leads to it (or in the way out) |
+
+Three rules keep the ghost honest, and tests hold them:
+
+- **WHAT, never HOW.** Parts of a check about what was typed or printed
+  (`ran`, `argHas`, `typed`, `out`, `cat`, `setVar`…) have no ghost. Showing
+  the command is the Hint's job.
+- **Only what the step's own text says.** A name or a word is shown only if
+  the text of the step spells it out (as a whole word; home is never a
+  secret). "Who did it? Write the name into solved.txt" gets the ghost of
+  `solved.txt` but not the name; "Now do what the message tells you" gets no
+  ghost at all. A word the text keeps back is a "?" on the tag. Riddles are
+  safe without the author doing anything.
+- **It only looks.** `scWants` reads the file system and the check; it never
+  changes a file and never decides that a step is done (that stays with
+  `checkTask`). A part that is already true has no ghost. With the cave
+  switched off nothing of this runs.
+
+The ghosts are drawn over the darkness (the goal can be seen before `ls`),
+pulse gently, stand still with "reduce motion", and step aside while an action
+is playing. The loop asks again every 240 ms, so a new lesson, a project step
+or the next question changes the ghost without a command.
+
+### Things with a look of their own
+The name of a file decides its sprite (`scene.json` → `things`, first rule
+that matches). A rule with `word` matches a whole word of the name
+(`lamp.txt`, `my-lamp2.txt`, `lamps.txt`, not `lampoon.txt`); `has` matches
+anywhere, `ext` at the end. A rule may have a second sprite, `full`, for the
+file once something is written into it: the lamp is switched on, the tv shows
+a picture, the bowl is full. So a child furnishes a folder with `touch` and
+changes things with `echo … >>` — in the Sandbox this makes every folder a
+room of a house. `things` (a Sandbox command) lists the names that have a
+look, straight from the data; the "My room" project teaches it.
+
+### Sounds
+An action has short sounds at its moments: the torches catch at `ls`, every
+swing of the pickaxe knocks, the scroll rustles, a deleted thing smashes.
+`scSnd(name)` plays a recipe from `scene.json` → `sounds`: a few voices
+`[wave, from Hz, to Hz, start s, length s, loudness, held part]` made with
+WebAudio (an oscillator that slides, or hiss through a sliding filter). The
+recipes are content; their loudness was set by measurement (each rendered
+with the game's own code and levelled against the old "ding": about a fifth
+of it for the soft ones, a third for most, less than half for the accents).
+
+- Sound follows the **Sound** switch of the Menu (`P.muted`); the old `sfx`
+  sounds (click, ding, error) stay as they were.
+- Never a pile: at most three sounds start in one instant; a heap of changes
+  shown at once has one sound; an action cut short by the next command is
+  silent for what was left of it; with "reduce motion" an action is one still
+  picture and has one sound — its last.
+- No table, or a name without a recipe: silence, never an error.
+
+### Once more, slowly
+A tap (or click) on the cave plays the last action again at half speed.
+`scSync` keeps the moment before the command (the room as it was, where
+Greppo stood, whether it was lit); `scReplay` puts the *picture* back to that
+moment and runs the same `scShow` again with the cave's clock at half pace.
+Nothing else happens: no command runs, nothing is printed, the files and the
+step are not touched. It is offered (a small "↻" in the corner, class
+`again` on `#scene`) only while nothing has changed since the command — the
+same world, the same folder, the same contents — so what is shown again is
+always true. On a phone the tap does not open the keyboard.
+
 ### How it is built
 - **model** — `scBuild(dir)` reads one folder into `{doors, items, moreD,
   moreF}`. Every node keeps the slot it first stood in (`WeakMap`), so things
@@ -361,7 +439,12 @@ A command that changes nothing in the room still does something you can see
   and `data-k` (its sprite), with class `off` while the room is dark. A scroll
   is `.sheet` with `data-title`, `data-rows` and rows `.rw` (class `gone` once
   a row has left); the map is `.cmap` with a `.rm[data-n][data-f]` per chamber;
-  tags are `.note`.
+  tags are `.note`. The ghost of the goal is `data-goal`
+  (`door:den@5 | write:bowl.txt:food` — kind, name, word, place) and its
+  dotted tags have class `want` (they are not things: anything that counts
+  name tags must leave them out). `data-snd` lists the sounds of the last
+  command; `data-replay` counts the taps that showed an action again and
+  `data-slow` is set while one plays.
 
 **Animations** in the Menu switches the cave off (`P.anim = false`) and the
 ASCII pet returns. With the system setting "reduce motion" the cave is still

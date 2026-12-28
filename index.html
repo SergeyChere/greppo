@@ -243,6 +243,15 @@
   .sl.sign{background:var(--amber);color:#2a1f08;font-weight:700;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;z-index:2;}
   @keyframes slpop{from{opacity:0;transform:translate(-50%,-50%) scale(.6);}}
   @media (prefers-reduced-motion:reduce){.sl.pop,.sl.sign{animation:none;}}
+  /* The ghost of what the step wants: a dotted tag for a folder or file that is not there yet, the word still to be written */
+  .sl.want{background:rgba(10,13,18,.6);color:var(--amber);outline:1px dashed var(--amber);outline-offset:-1px;font-style:italic;transition:opacity .25s;}
+  .sl.want.wr{font-style:normal;}
+  .sl.want img{image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:middle;}
+  #scene[data-busy="1"] .sl.want{opacity:0;}
+  /* "once more, slowly": a tap on the cave plays the last action again */
+  #scagain{display:none;position:absolute;right:5px;bottom:3px;z-index:6;font:700 15px/1 var(--mono);color:#fff;opacity:.45;pointer-events:none;}
+  #scene.again{cursor:pointer;}
+  #scene.again #scagain{display:block;}
   /* What an action shows over the cave for a moment: a tag, a scroll with the lines of a file, a board, the map */
   #scov{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;font:500 var(--slf,11px)/var(--sll,14px) var(--mono);}
   #scov img{image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:middle;}
@@ -427,7 +436,7 @@
     <div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name" id="barName">greppo</span><span class="blv" id="barLvl"></span><span class="blk" id="barLock" title="the secret word of this level"></span><span class="bst" id="barStage"></span></div>
     <div class="body">
       <div class="rail">
-        <div class="scwrap" id="scwrap" hidden><div class="scene" id="scene"><canvas id="scv" role="img" aria-label="Greppo's cave: a picture of the folder you are in. Sub-folders are doorways, files are things on the floor."></canvas><div id="sclabs"></div><div id="scov" aria-hidden="true"></div></div></div>
+        <div class="scwrap" id="scwrap" hidden><div class="scene" id="scene"><canvas id="scv" role="img" aria-label="Greppo's cave: a picture of the folder you are in. Sub-folders are doorways, files are things on the floor."></canvas><div id="sclabs"></div><div id="scov" aria-hidden="true"></div><span id="scagain" aria-hidden="true">↻</span></div></div>
         <pre class="pet" id="pet"></pre>
         <div class="stage" id="stage"></div>
         <div class="lvl" id="lvl"></div>
@@ -540,7 +549,7 @@
       <ul class="how">
         <li><b>Type a command</b> and press <b>Enter</b>. On a phone, tap the pieces in order and press <b>Check</b> &mdash; tap a piece again to take it back.</li>
         <li><b>Do the step</b> shown under the picture. Stuck? Press <b>Hint</b> &mdash; press it twice to see the whole command. You never type the ( ) brackets you see in lessons.</li>
-        <li><b>The cave</b> is the folder you are in: doorways are folders, things on the floor are files. <b>ls</b> lights it up, <b>cd</b> walks through a doorway, <b>cat</b> unrolls a scroll &mdash; every command does something there.</li>
+        <li><b>The cave</b> is the folder you are in: doorways are folders, things on the floor are files. <b>ls</b> lights it up, <b>cd</b> walks through a doorway, <b>cat</b> unrolls a scroll &mdash; every command does something there. A dotted outline is what the step wants. Tap the cave to see the last action again, slowly.</li>
         <li><b>Glowing letters:</b> every lesson gives you one. Spell the secret word and Greppo evolves. Each level you finish wins a piece of the <b>Puzzle</b> and opens a <b>Project</b> in your <b>Sandbox</b> &mdash; your own saved world.</li>
         <li>Type <b>help</b> to see every command you know, or <b>man ls</b> to read about one again.</li>
       </ul>
@@ -908,7 +917,7 @@
   }
 
   var FORTUNES=['A great adventure is near!','You will find a hidden treasure.','Press on, explorer!','Robots make good friends.','Curiosity makes you strong.','Today is a great day to learn.'];
-  var SANDBOX_CMDS=NP({meow:1,woof:1,dance:1,hello:1,hi:1,hey:1,greppo:1,pet:1,fortune:1,rainbow:1,sudo:1,magic:1,xyzzy:1,abracadabra:1,secret:1,eggs:1,ttt:1,tictactoe:1,battleship:1,bs:1,sudoku:1,games:1});
+  var SANDBOX_CMDS=NP({things:1,meow:1,woof:1,dance:1,hello:1,hi:1,hey:1,greppo:1,pet:1,fortune:1,rainbow:1,sudo:1,magic:1,xyzzy:1,abracadabra:1,secret:1,eggs:1,ttt:1,tictactoe:1,battleship:1,bs:1,sudoku:1,games:1});
   var PROJ_CMDS=NP({projects:1,builds:1,build:1,project:1});
   function funCmd(cmd,a,O){
     if(PROJ_CMDS[cmd]&&P.mode!=='sandbox'){O('<span class="hi">\ud83d\udd28 Projects are built in the Sandbox.</span> Press the <b>Projects</b> button (or type <b>sandbox</b>) \u2014 your quest is safe and waits for you.');return true;}
@@ -942,7 +951,13 @@
       case 'battleship': case 'bs': bsStart(O);return true;
       case 'sudoku': sudStart(O,a[0]&&/easy/i.test(a[0]));return true;
       case 'symbols': case 'operators': O(SYMBOLS);return true;
-      case 'games': O('<span class="hi">Games:</span>  ttt (tic-tac-toe)   ·   bs (battleship vs Greppo, use flag b3)   ·   sudoku (or sudoku easy)\n<span class="hi">Fun:</span>    meow  woof  dance  rainbow  fortune  magic   ·   ls -a finds hidden files   ·   symbols explains > >> ~ .. . *');return true;
+      case 'games': O('<span class="hi">Games:</span>  ttt (tic-tac-toe)   ·   bs (battleship vs Greppo, use flag b3)   ·   sudoku (or sudoku easy)\n<span class="hi">Fun:</span>    meow  woof  dance  rainbow  fortune  magic   ·   things lists what you can furnish your rooms with   ·   ls -a finds hidden files   ·   symbols explains > >> ~ .. . *');return true;
+      case 'things': (function(){
+        /* the names that have a look of their own in the cave, straight from the scene data */
+        var R=(window.GREPPO.scene&&window.GREPPO.scene.things)||[],w=[];
+        R.forEach(function(r){var n=(r.word||r.has||[])[0];if(n&&w.indexOf(n)<0)w.push(n);});
+        O('<span class="hi">The name of a file decides what it looks like in the cave.</span> Furnish your rooms!\nTry <b>touch lamp.txt</b> \u2014 and switch it on by writing into it: <b>echo on &gt;&gt; lamp.txt</b>\n<span class="dim">Names with a look of their own:</span> '+esc(w.join('  ')));
+      })();return true;
     }
     return false;
   }
@@ -1120,7 +1135,7 @@
     if('procGone' in c)return function(s){return !procs.some(function(q){return q.pid===c.procGone;});};
     return function(){return false;};
   }
-  function buildOne(id,v){var o={id:id,cmd:v.cmd,c:compileCheck(v.check)};if(v.ask)o.q=v.ask;else o.d=v.show;if(v.decoys)o.decoys=v.decoys;return o;}
+  function buildOne(id,v){var o={id:id,cmd:v.cmd,c:compileCheck(v.check),k:v.check};   /* k: the check as written, for the cave's ghost of the goal */if(v.ask)o.q=v.ask;else o.d=v.show;if(v.decoys)o.decoys=v.decoys;return o;}
   function buildTask(t){var o=buildOne(t.id,t);if(t.alts&&t.alts.length)o.alts=t.alts.map(function(v){return buildOne(t.id,v);});return o;}
   function buildLevels(){var G=window.GREPPO;if(!G||!G.levels)return [];return G.levels.map(function(lv){return {id:lv.id,word:lv.word,title:lv.title,lessons:lv.lessons.map(function(ls){return {id:ls.id,teach:ls.title,checkpoint:!!ls.checkpoint,slots:ls.letters||[0],tasks:ls.tasks.map(buildTask)};})};});}
   function validateContent(){
@@ -1149,12 +1164,14 @@
       var SC=G.scene,SP=SC.sprites||{};
       if(!SC.palette||!SC.sprites)errs.push('scene needs a palette and sprites');
       else{
-        ['hero','egg','paper','scroll','crate','lock','map','magnifier','scissors','lantern','quill','padlock','critter','pc','pc_on'].forEach(function(n){if(!SP[n])errs.push('scene sprite '+n+' is missing');});
+        ['hero','egg','paper','scroll','crate','lock','map','magnifier','scissors','lantern','quill','padlock','critter','pc','pc_on','i_star'].forEach(function(n){if(!SP[n])errs.push('scene sprite '+n+' is missing');});
         (SC.things||[]).forEach(function(r){if(!r||!SP[r.sprite])errs.push('scene thing rule points at a missing sprite: '+(r&&r.sprite));});
         if(!SC.stages||SC.stages.length!==G.stageNames.length)errs.push('scene needs one look per pet stage');
         else SC.stages.forEach(function(s,i){if(!s||!SP[s.base])errs.push('scene stage '+i+' has no base sprite');(s&&s.gear||[]).forEach(function(q){if(!q||!SP[q[0]])errs.push('scene stage '+i+' uses missing gear '+(q&&q[0]));});});
         if(!SC.biomes||SC.biomes.length!==G.levels.length)errs.push('scene needs cave colours for every level');
         if(!SC.acts||typeof SC.acts!=='object')errs.push('scene needs its table of actions (acts): what the cave shows for each command');
+        if(SC.sounds&&Object.keys(SC.sounds).some(function(k){var v=SC.sounds[k];return !Array.isArray(v)||!v.every(function(q){return Array.isArray(q)&&typeof q[0]==='string'&&q.length>=5;});}))errs.push('scene sounds must be lists of voices [wave, from, to, start, length, loudness]');
+        (SC.things||[]).forEach(function(r,ri){if(r&&r.full&&!SP[r.full])errs.push('scene things rule '+ri+' points at a missing sprite '+r.full);});
       }
     }
     return errs;
@@ -1471,6 +1488,15 @@
     })();
   }
   function done(){checkTask();save();}
+  /* What the step you are on wants: its check as the content wrote it, and the
+     words the child reads. Only the cave asks (it shows a ghost of the goal);
+     nothing here decides anything. */
+  function goalCheck(){
+    var t;
+    if(P.mode==='sandbox')t=proj&&proj.steps?proj.steps[proj.idx]:null;
+    else t=(!pendingWord&&curTasks&&P.task<curTasks.length)?curTasks[P.task]:null;
+    return t&&t.k?{k:t.k,text:String(t.q||t.d||'')}:null;
+  }
   function sparkleLine(){pr('<span class="spk">   \u2728  \u00b7  \u2b50  \u00b7  \u2728  \u00b7  \u2b50  \u00b7  \u2728</span>');}
   function checkTask(){
     if(inScript)return;
@@ -2153,6 +2179,7 @@
       if(g&&typeof WeakMap==='function'&&window.requestAnimationFrame){
         sc={wrap:wrap,el:document.getElementById('scene'),cv:cv,g:g,labs:document.getElementById('sclabs'),ov:document.getElementById('scov'),
             els:[],fx:[],urls:{},pd:null,pk:0,hold:null,errs:0,live:0,over:0,cw:6.6,
+            wants:[],goal:'',again:null,slow:1,replay:false,snds:[],sndT:-1e9,sndN:0,sndLate:'',hush:false,noise:null,
             L:null,room:null,slot:new WeakMap(),lit:new WeakSet(),hid:new WeakSet(),known:new WeakSet(),
             hx:1.4,px:1.4,hy:0,py:0,jy:0,face:1,walk:false,pose:'',q:[],parts:[],ghosts:[],emote:null,fade:0,flare:-1e9,cheer:false,
             cache:{},bg:null,bgKey:'',t:0,last:0,drawn:-1e9,healed:-1e9,stage:-1,blink:0,nextBlink:2500,busy:'',
@@ -2166,8 +2193,10 @@
           if(!scOn()||!sc.L)return;
           var p=scPlan();
           if(p.S===sc.L.S&&p.cols===sc.L.W&&p.rows===sc.L.H&&p.railW===sc.L.railW)return;
-          scFlush();scWipe();sc.L=null;sc.room=null;
+          scFlush();scWipe();sc.L=null;sc.room=null;sc.again=null;
         });
+        /* a tap on the cave: the last action once more, slowly (on a computer the keyboard stays in the command line) */
+        sc.el.addEventListener('click',function(){scReplay();if(!TOUCH){var i=document.getElementById('in');if(i&&!i.disabled)i.focus();}});
         requestAnimationFrame(scLoop);
       }
     }
@@ -2177,7 +2206,7 @@
   function scApply(){
     var on=scOn(),b=document.getElementById('bAnim');
     document.body.classList.toggle('scn',on);
-    if(sc){scWipe();sc.wrap.hidden=!on;if(on){if(sc.L)scFlush();sc.q=[];sc.L=null;sc.room=null;}else{var rl=sc.wrap.parentNode;rl.style.scrollPaddingTop='';rl.style.minHeight='';rl.style.flex='';rl.style.maxWidth='';rl.removeAttribute('data-s');}}
+    if(sc){scWipe();sc.again=null;sc.wrap.hidden=!on;if(on){if(sc.L)scFlush();sc.q=[];sc.L=null;sc.room=null;}else{var rl=sc.wrap.parentNode;rl.style.scrollPaddingTop='';rl.style.minHeight='';rl.style.flex='';rl.style.maxWidth='';rl.removeAttribute('data-s');}}
     if(b){b.hidden=!sc;b.textContent='Animations: '+(P.anim===false?'off':'on');}
     railFocus();
   }
@@ -2282,12 +2311,15 @@
   }
   /* which sprite a file gets: the first rule in scene.json that matches its name */
   function scKind(n){
-    var nm=n.name.toLowerCase(),R=SCN.things||[],i,j,k;
+    var nm=n.name.toLowerCase(),R=SCN.things||[],full=(n.content||'').length>0,tok=null,i,j,k,t;
+    function look(r){return full&&r.full?r.full:r.sprite;}        /* "full": how it looks once something is written into it (a lamp that is on, a bowl with food) */
     for(i=0;i<R.length;i++){
-      k=R[i].has||[];for(j=0;j<k.length;j++)if(nm.indexOf(k[j])>=0)return R[i].sprite;
-      k=R[i].ext||[];for(j=0;j<k.length;j++)if(nm.slice(-k[j].length)===k[j])return R[i].sprite;
+      k=R[i].word;                                                 /* a whole word of the name: my-lamp.txt, lamp2.txt, lamps.txt - but not "lampoon" */
+      if(k){tok=tok||nm.split(/[^a-z]+/);for(j=0;j<tok.length;j++){t=tok[j];if(t&&(k.indexOf(t)>=0||(t.length>3&&t.charAt(t.length-1)==='s'&&k.indexOf(t.slice(0,-1))>=0)))return look(R[i]);}}
+      k=R[i].has||[];for(j=0;j<k.length;j++)if(nm.indexOf(k[j])>=0)return look(R[i]);
+      k=R[i].ext||[];for(j=0;j<k.length;j++)if(nm.slice(-k[j].length)===k[j])return look(R[i]);
     }
-    return (n.content||'').length?'scroll':'paper';
+    return full?'scroll':'paper';
   }
   function scSig(dir){return (sc.hid.has(dir)?'a ':'')+keys(dir).map(function(k){var n=dir.ch[k];return k+(n.t==='d'?'/':':'+(n.content||'').length)+(n.locked?'!':'');}).join('|');}
   /* Read one folder into the picture model. Things keep the place they stood
@@ -2330,15 +2362,26 @@
         h+=span(q,fresh?' pop':'',' style="left:'+Math.round(q.x)+'px;top:'+Math.round(base*S+dir*(q.line?L.lh*1.5-1.5:L.lh/2-1))+'px'+(fresh?';animation-delay:'+((n++)*45)+'ms':'')+'">'+esc(q.show));
       });
     }
+    sc.wants=scWants();sc.goal=scGoalSig(sc.wants);sc.el.dataset.goal=sc.goal;
     if(r){
       r.doors.forEach(function(e){tag('d','d',e.name,e.name+'/',L.doors[e.i],!e.hide&&(lit||sc.known.has(e.n)));});
       if(r.moreD>0)tag('d','d more','','+'+r.moreD,L.doors[L.doors.length-1],lit);
       r.items.forEach(function(e){var s=L.items[e.i];tag(s.y===L.rowA?'a':'b','f'+(e.ghost?' g':''),e.name,e.name,s,!e.hide&&(lit||sc.known.has(e.n)),e.kind);});
       if(r.moreF>0){var ms=L.items[L.items.length-1];tag(ms.y===L.rowA?'a':'b','f more','','+'+r.moreF,ms,lit);}
+      sc.wants.forEach(function(w){          /* what the step wants and is not there yet: a dotted tag, whatever the light */
+        var s;
+        if(w.t==='door')tag('d','d want',w.name,w.name+'/',L.doors[w.i],true);
+        else if(w.t==='thing'){s=L.items[w.i];tag(s.y===L.rowA?'a':'b','f want',w.name,w.name,s,true,w.kind);}
+      });
       put(G.d,L.doorRow*16,-1);
       if(L.small)put(G.a,(L.rowA+1)*16,1);else put(G.a,L.rowA*16,-1);
       put(G.b,(L.floor1+1)*16,1);
       if(r.dir.parent)h+='<span class="sl x" data-n=".." style="left:'+Math.round(8*S)+'px;top:'+Math.round((L.lane*16+4)*S)+'px">..</span>';
+      sc.wants.forEach(function(w){          /* a word that still has to be written into a file */
+        if(w.t!=='write')return;
+        var b=scBox(w.e),hw=(String(w.text).length+2.5)*cw/2+5,x=Math.max(hw+2,Math.min(full-hw-2,b.cx*S));      /* kept inside the cave */
+        h+='<span class="sl want wr" data-n="'+scAttr(w.e.name)+'" style="left:'+Math.round(x)+'px;top:'+Math.round(scTagY(w.e)*S)+'px">'+scImg('quill',1)+' '+esc(w.text)+'</span>';
+      });
     }
     sc.labs.innerHTML=h;sc.shown=r?now:{};sc.shownRoom=r?r.dir:null;
     var d=sc.el.dataset;d.room=r?scPath(r.dir):'';d.lit=lit?'1':'0';
@@ -2358,7 +2401,9 @@
   }
   function scFlush(){
     var guard=0,a;
+    sc.hush=true;
     try{while(sc.q.length&&guard++<500){a=sc.q.shift();if(a.on)a.on(1);if(a.end)a.end();}}catch(err){scOuch(err);}
+    sc.hush=false;
     sc.q=[];sc.walk=false;sc.pose='';sc.hy=0;sc.py=0;sc.jy=0;sc.fade=0;sc.px=sc.hx;sc.ghosts=[];sc.pd=null;sc.hold=null;
     if(sc.room)scAll(sc.room).forEach(function(e){e.hide=false;e.lockHide=false;e.grow=1;});
   }
@@ -2379,7 +2424,7 @@
   function scThen(fn){scAct(0,null,fn);}
   function scEmote(icon,ms){scThen(function(){sc.emote={icon:icon,until:sc.t+(ms||1300)};});}
   /* a shrug: the command made no sense here */
-  function scMeh(){scEmote('i_huh',1300);scPose('huh',700);}
+  function scMeh(){scThen(function(){scSnd('nope');});scEmote('i_huh',1300);scPose('huh',700);}
   /* ... and that is all there is to show for it */
   function scNope(){scName('shrug');scMeh();}
   function scFade(v,d){var a=null;scAct(d,function(k){if(a===null)a=sc.fade;sc.fade=a+(v-a)*k;},function(){sc.fade=v;});}
@@ -2457,6 +2502,46 @@
   function scFly(name,a,b,d,arc,end,flip){
     scPlay(d,function(k){var z=scSize(name);scSpr(name,a[0]+(b[0]-a[0])*k-z[0]/2,a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*(arc||0)-z[1]/2,flip);},end);
   }
+  /* A short sound for a moment of an action. The recipes are content
+     (scene.json "sounds"): a few voices, each [wave, from Hz, to Hz, start s,
+     length s, loudness] and, if wanted, a seventh number: how much of the
+     length is held at full loudness before it fades (0 = it fades at once, a
+     knock; 0.5 = a whoosh). "noise" is hiss through a filter that slides.
+     Silent when sound is off. sc.snds remembers what the last command played. */
+  function scSnd(name){
+    if(!(SCN.sounds&&SCN.sounds[name])||P.muted||sc.hush)return;      /* hush: a new command cut the action short - what was left of it stays silent */
+    if(sc.still){sc.sndLate=name;return;}      /* no motion: an action is one still picture, so it gets one sound - its last (scSndLate) */
+    if(sc.t-sc.sndT<60){if(++sc.sndN>3)return;}else{sc.sndT=sc.t;sc.sndN=1;}      /* never a pile of sounds in one instant */
+    scTone(name);
+  }
+  function scSndLate(){var n=sc.sndLate;if(n){sc.sndLate='';scTone(n);}}
+  function scTone(name){
+    var R=SCN.sounds[name],t;
+    sc.snds.push(name);sc.el.dataset.snd=sc.snds.join(' ');
+    try{
+      if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+      if(actx.state==='suspended')actx.resume();
+      t=actx.currentTime+0.01;
+      R.forEach(function(v){
+        var g=actx.createGain(),t0=t+(v[3]||0),d=Math.max(0.02,v[4]||0.1),hiss=v[0]==='noise',vol=Math.min(0.3,v[5]||0.08)*(hiss?3:1),      /* hiss through a filter is much quieter than a tone */
+            hold=Math.max(0,Math.min(0.9,v[6]||0)),src,flt,i,n,b,ch;
+        g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+0.008);
+        if(hold)g.gain.setValueAtTime(vol,t0+Math.max(0.009,d*hold));
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+        if(hiss){
+          if(!sc.noise){n=Math.floor(actx.sampleRate*0.5);b=actx.createBuffer(1,n,actx.sampleRate);ch=b.getChannelData(0);for(i=0;i<n;i++)ch[i]=Math.random()*2-1;sc.noise=b;}
+          src=actx.createBufferSource();src.buffer=sc.noise;src.loop=true;flt=actx.createBiquadFilter();flt.type='bandpass';flt.Q.value=1.1;
+          flt.frequency.setValueAtTime(Math.max(40,v[1]),t0);flt.frequency.exponentialRampToValueAtTime(Math.max(40,v[2]),t0+d);
+          src.connect(flt);flt.connect(g);
+        }else{
+          src=actx.createOscillator();src.type=v[0];
+          src.frequency.setValueAtTime(Math.max(20,v[1]),t0);src.frequency.exponentialRampToValueAtTime(Math.max(20,v[2]),t0+d);
+          src.connect(g);
+        }
+        g.connect(actx.destination);src.start(t0);src.stop(t0+d+0.04);
+      });
+    }catch(e){}
+  }
   function scRing(x,y,col,d,r1){
     scFx(d,function(k){
       var g=sc.g,r=3+(r1||26)*k,n=Math.max(10,Math.round(r*1.7)),i,a;
@@ -2506,7 +2591,7 @@
       el=sh.el=scEl('sheet'+(o.cls?' '+o.cls:''),h,1e9);
       el.style.width=sh.w+'px';el.style[sh.right?'right':'left']='6px';el.setAttribute('data-title',title);
       sh.bd=el.querySelector('.bd');sh.ft=el.querySelector('.ft');sh.chips=el.querySelectorAll('.chip');sh.tubes=el.querySelectorAll('.tube');
-      shRows(sh,lines);
+      shRows(sh,lines);scSnd('unroll');
       sh.rows.forEach(function(r,i){r.el.style.animationDelay=(170+i*55)+'ms';});
     });
     scAct(o.wait==null?340:o.wait);
@@ -2514,7 +2599,7 @@
   }
   /* the scroll stays a while (longer when there is more to read), then rolls up */
   function shDone(sh,ms){scThen(function(){var i;if(!sh.el)return;for(i=0;i<sc.els.length;i++)if(sc.els[i].el===sh.el)sc.els[i].until=sc.t+(ms||2700+sh.rows.length*260);});}
-  function shChip(sh,n){scThen(function(){var i;if(!sh.el)return;for(i=0;i<sh.chips.length;i++)sh.chips[i].className='chip'+(i<n?' ok':(i===n?' go':''));for(i=0;i<sh.tubes.length;i++)sh.tubes[i].className='tube'+(i<n?' go':'');});}
+  function shChip(sh,n){scThen(function(){var i;if(!sh.el)return;if(n<sh.chips.length)scSnd('chip');for(i=0;i<sh.chips.length;i++)sh.chips[i].className='chip'+(i<n?' ok':(i===n?' go':''));for(i=0;i<sh.tubes.length;i++)sh.tubes[i].className='tube'+(i<n?' go':'');});}
   /* One step of work on the scroll, shown the way the command does it.
      A is the list of lines the step leaves behind; nB says how many rows the
      scroll shows when the step begins. */
@@ -2533,22 +2618,22 @@
         if(cut>0&&cut<n){t=document.createElement('div');t.className='tear';t.style.top=(cut*sh.lh)+'px';sh.bd.appendChild(t);sh.tear=t;}
       });
       scAct(520);
-      scThen(function(){drop('tear');each(function(r){r.el.classList.remove('hl');});shRows(sh,A,how==='top'?'fall':'rise');});
+      scThen(function(){if(sh.tear)scSnd('tear');drop('tear');each(function(r){r.el.classList.remove('hl');});shRows(sh,A,how==='top'?'fall':'rise');});
       scAct(320);return;
     }
-    if(how==='sort'){scAct(420);scThen(function(){shRows(sh,A,'walk');});scAct(520);scThen(function(){each(function(r){r.el.classList.remove('mv');});});return;}          /* the lines walk to their new places */
+    if(how==='sort'){scAct(420);scThen(function(){scSnd('shuffle');shRows(sh,A,'walk');});scAct(520);scThen(function(){each(function(r){r.el.classList.remove('mv');});});return;}          /* the lines walk to their new places */
     if(how==='uniq'){                         /* every line is held against the one above it; a line that repeats it turns red and is squeezed out */
       for(i=1;i<nB;i++)(function(i){
         scThen(function(){each(function(r,j){r.el.classList.toggle('cmp',j===i||j===i-1);if(j===i&&sh.rows[i-1].text===r.text)r.el.classList.add('dup');});});
         scAct(150);
       })(i);
       scThen(function(){each(function(r){r.el.classList.remove('cmp');});});
-      scAct(240);scThen(function(){shRows(sh,A,'squash');});scAct(340);return;
+      scAct(240);scThen(function(){if(sh.el&&sh.el.querySelector('.dup'))scSnd('squash');shRows(sh,A,'squash');});scAct(340);return;
     }
     if(how==='search'){                       /* grep: a magnifier runs down the page; lines without the word fade away */
       scThen(function(){
         if(!sh.el)return;
-        tool('lens','lens','magnifier');
+        tool('lens','lens','magnifier');scSnd('lens');
         each(function(r,i){r.el.style.transitionDelay=(i*55)+'ms';if(r.text.toLowerCase().indexOf(w)>=0)tx(r).innerHTML=hl(r.text);else r.el.classList.add('faint');});
       });
       scAct(600);
@@ -2556,7 +2641,7 @@
       scAct(320);return;
     }
     if(how==='count'){                        /* wc: every line is counted off, then the totals */
-      scThen(function(){if(sh.el)sh.el.classList.add('counting');each(function(r,i){r.el.insertAdjacentHTML('beforeend','<i class="tick" style="animation-delay:'+(i*85)+'ms">'+(i+1)+'</i>');});});
+      scThen(function(){scSnd('count');if(sh.el)sh.el.classList.add('counting');each(function(r,i){r.el.insertAdjacentHTML('beforeend','<i class="tick" style="animation-delay:'+(i*85)+'ms">'+(i+1)+'</i>');});});
       scAct(nB*85+260);
       scThen(function(){
         var m=/(\d+)\s+(\d+)\s+(\d+)/.exec(A[0]||'');
@@ -2570,6 +2655,7 @@
         if(!sh.el)return;
         if(sh.end||sh.rows.length!==Math.min(sh.max,A.length)){shRows(sh,A);return;}     /* not line for line: just show what came out */
         if(how==='cut')tool('snip','snip','scissors');
+        scSnd(how==='cut'?'snip':how==='number'?'stamp':'flip');
         each(function(r,i){
           var a=r.text,b=A[i],el=tx(r),h='',j,m;
           el.style.transitionDelay=(i*55)+'ms';
@@ -2623,7 +2709,7 @@
         '<span class="nm">'+esc(n.name)+'</span><span class="ds">'+dots+(n.files>6?'+':'')+'</span>'+(n.cut?'<span class="deep">\u22ee</span>':'')+'</div>';
     });
     var el=scEl('sheet cmap','<div class="roll"></div><div class="pg"><div class="mp" style="width:'+W+'px;height:'+H+'px"><svg class="tn" width="'+W+'" height="'+H+'">'+svg+'</svg>'+rooms+'</div></div><div class="roll"></div>',5200);
-    el.style.left=Math.max(4,Math.round((CW-W-16)/2))+'px';el.setAttribute('data-rooms',String(all.length));
+    el.style.left=Math.max(4,Math.round((CW-W-16)/2))+'px';el.setAttribute('data-rooms',String(all.length));scSnd('unroll');scSnd('map');
     return el;
   }
 
@@ -2638,7 +2724,7 @@
   /* a thing hops from one place to another (cp: out of the original; into a doorway) */
   function scHop(kind,a,b,end){
     var gh={e:{i:0,kind:kind},a:1,abs:[0,0]},z=scSize(kind);
-    scThen(function(){sc.ghosts.push(gh);});
+    scThen(function(){sc.ghosts.push(gh);scSnd('hop');});
     scAct(360,function(k){gh.abs=[a[0]+(b[0]-a[0])*k-z[0]/2,a[1]+(b[1]-a[1])*k-z[1]/2-Math.sin(k*Math.PI)*10];if(b[2])gh.a=1-k*k;});
     scThen(function(){var i=sc.ghosts.indexOf(gh);if(i>=0)sc.ghosts.splice(i,1);if(end)end();});
   }
@@ -2664,7 +2750,7 @@
       scName('light:pick');
       hits=scAll(r).filter(function(q){return (all||q.name.charAt(0)!=='.')&&matchGlob(q.name,glob);});
       if(!hits.length){scMeh();return;}
-      scThen(function(){hits.forEach(function(q){var b=scBox(q);sc.known.add(q.n);scMark(q,'hop',900);scBurst(b.cx,b.top+2,'#ffd86b',8,20);if(q.dir)q.glow=sc.t+1300;});scLabels();});
+      scThen(function(){scSnd('pop');hits.forEach(function(q){var b=scBox(q);sc.known.add(q.n);scMark(q,'hop',900);scBurst(b.cx,b.top+2,'#ffd86b',8,20);if(q.dir)q.glow=sc.t+1300;});scLabels();});
       scEmote('i_bang',800);return;
     }
     if(nd&&nd!==dir){
@@ -2675,20 +2761,20 @@
       scProp('lantern',1700);
       scThen(function(){
         var names=nd.t==='d'?keys(nd).filter(function(k){return all||k.charAt(0)!=='.';}).map(function(k){return k+(nd.ch[k].t==='d'?'/':'');}):[nd.name],b=scBox(e);
-        e.glow=sc.t+2000;sc.known.add(e.n);scLabels();
+        e.glow=sc.t+2000;sc.known.add(e.n);scLabels();scSnd('pop');
         scNote(b.cx,b.top+7,'','peek',2800,names.length?esc(names.slice(0,3).join('  '))+(names.length>3?' <b>+'+(names.length-3)+'</b>':''):'<i>empty</i>');
       });
       scAct(520);return;
     }
-    if(all&&!sc.hid.has(dir)){sc.hid.add(dir);r=sc.room=scBuild(dir);r.items.forEach(function(q){if(q.ghost){var p=scPos(q);scBurst(p[0],p[1],'#7fe3ff',12,22);}});}
-    if(!sc.lit.has(dir)){sc.lit.add(dir);sc.flare=sc.t;}
+    if(all&&!sc.hid.has(dir)){sc.hid.add(dir);r=sc.room=scBuild(dir);r.items.forEach(function(q){if(q.ghost){var p=scPos(q);scBurst(p[0],p[1],'#7fe3ff',12,22);}});scSnd('ghost');}
+    if(!sc.lit.has(dir)){sc.lit.add(dir);sc.flare=sc.t;scSnd('torch');}else scSnd('pop');
     scEmote('i_bang',800);
-    if(flag('l')){scName('light:long');scThen(function(){sc.room.items.forEach(function(q){scNote(scBox(q).cx,scTagY(q),String(q.len),'tag',2800);});});}
+    if(flag('l')){scName('light:long');scThen(function(){scSnd('stamp');sc.room.items.forEach(function(q){scNote(scBox(q).cx,scTagY(q),String(q.len),'tag',2800);});});}
   };
   /* pwd: a pin and a signpost - this is where you are */
-  SC_FX.sign=function(act,c){var p=abspath(c.r.dir)||'/';scThen(function(){scSign(p,2800,scImg('i_pin')+' '+esc(p));});scAct(240,function(k){sc.jy=-Math.round(Math.sin(k*Math.PI)*3);},function(){sc.jy=0;});};
+  SC_FX.sign=function(act,c){var p=abspath(c.r.dir)||'/';scThen(function(){scSnd('pop');scSign(p,2800,scImg('i_pin')+' '+esc(p));});scAct(240,function(k){sc.jy=-Math.round(Math.sin(k*Math.PI)*3);},function(){sc.jy=0;});};
   /* cd to where you already are */
-  SC_FX.here=function(act,c){scEmote('i_pin',1000);scAct(260,function(k){sc.jy=-Math.round(Math.sin(k*Math.PI)*3);},function(){sc.jy=0;});};
+  SC_FX.here=function(act,c){scThen(function(){scSnd('pop');});scEmote('i_pin',1000);scAct(260,function(k){sc.jy=-Math.round(Math.sin(k*Math.PI)*3);},function(){sc.jy=0;});};
   /* tree: Greppo unrolls the map of every tunnel from here down, and from now on knows the doorways by name */
   SC_FX.map=function(act,c){
     var ta=c.args.filter(function(x){return x.charAt(0)!=='-';})[0],root=ta?resolve(ta):c.r.dir;
@@ -2745,8 +2831,8 @@
       if(!M.has(e)){M.set(e,{e:e,n:0});list.push(M.get(e));}
       M.get(e).n+=n;
     });
-    function hit(m){var b=scBox(m.e);m.done=true;sc.known.add(m.e.n);scMark(m.e,'hop',700);if(m.e.dir)m.e.glow=sc.t+2000;scBurst(b.cx,b.top+2,'#ffd86b',8,20);scNote(b.cx,scTagY(m.e),'\u00d7'+m.n,'tag',2600);}
-    scName('scan');scStepY(0);
+    function hit(m){var b=scBox(m.e);scSnd('found');m.done=true;sc.known.add(m.e.n);scMark(m.e,'hop',700);if(m.e.dir)m.e.glow=sc.t+2000;scBurst(b.cx,b.top+2,'#ffd86b',8,20);scNote(b.cx,scTagY(m.e),'\u00d7'+m.n,'tag',2600);}
+    scName('scan');scStepY(0);scThen(function(){scSnd('lens');});
     scPlay(780,function(k){
       var x=4+(L.W*16-8)*k,z=scSize('magnifier');
       scSpr('magnifier',x-z[0]/2,L.lane*16+9-Math.round(Math.sin(k*10)*3));
@@ -2771,7 +2857,8 @@
       var b=scBox(e),to=[b.cx,e.dir?b.top+7:b.top+2],a=from,m=M.get(e);
       scPlay(e.dir?130:180,function(k){scOrb(a[0]+(to[0]-a[0])*k,a[1]+(to[1]-a[1])*k-Math.sin(k*Math.PI)*4);},function(){
         if(e.dir)e.glow=sc.t+(m?2600:420);
-        if(!m)return;
+        if(!m){scSnd('orb');return;}
+        scSnd('found');
         sc.known.add(e.n);scMark(e,'hop',700);scBurst(to[0],to[1],'#ffd86b',10,22);
         scNote(b.cx,scTagY(e),(m.own?'here!':m.path)+(m.n>1?' +'+(m.n-1):''),'tag',3000);scLabels();
       });
@@ -2789,7 +2876,7 @@
     scPose('happy',260);
     scThen(function(){
       var h=scHead();
-      scNote(h[0],h[1]-9,t,'talk',2400);sc.over=sc.t+2400;
+      scNote(h[0],h[1]-9,t,'talk',2400);sc.over=sc.t+2400;scSnd('say');
       if(sc.still)return;
       scRing(h[0],h[1]+4,'#ffffff',900,34);
       [-1,1].forEach(function(s,i){var el=scNote(h[0]+s*30,h[1]-12-i*5,t,'echo',1500);el.style.setProperty('--dx',(s*34)+'px');el.style.animationDelay=(240+i*260)+'ms';});
@@ -2802,14 +2889,14 @@
     if(!e){scName('magic');scEmote('i_magic',900);return;}
     if(e.n===c.node&&!c.far&&!(how==='copy'&&e.dir)){
       scName('poke');scGo(e);scPose('happy',240);
-      scThen(function(){var b=scBox(e);sc.known.add(e.n);scMark(e,e.locked?'shake':'hop',520);scBurst(b.cx,b.top+3,'#fff1b8',8,20);scLabels();});
+      scThen(function(){var b=scBox(e);scSnd(e.locked?'rattle':'pop');sc.known.add(e.n);scMark(e,e.locked?'shake':'hop',520);scBurst(b.cx,b.top+3,'#fff1b8',8,20);scLabels();});
       scAct(300);scHome();return;
     }
     scName('far');
     src=how==='copy'&&c.args[0]?scFind(c.r,resolve(c.args[0])):null;
     if(src&&!src.dir&&src!==e){scGo(src);scHop(src.kind,scMid(src),[scBox(e).cx,scBox(e).top+8,1]);}
     else{scGo(e);scPose(how==='dig'||how==='out'?'digup':'happy',how==='dig'||how==='out'?400:240);}
-    scThen(function(){var b=scBox(e);e.glow=sc.t+1600;sc.known.add(e.n);scBurst(b.cx,b.bot-4,how==='dig'||how==='out'?B.face:'#fff1b8',12,24);scLabels();});
+    scThen(function(){var b=scBox(e);scSnd(how==='dig'?'dig':how==='out'?'smash':'pop');e.glow=sc.t+1600;sc.known.add(e.n);scBurst(b.cx,b.bot-4,how==='dig'||how==='out'?B.face:'#fff1b8',12,24);scLabels();});
     scAct(260);scHome();
   };
   /* whoami: a name badge. date: a clock whose hands spin round to the time. which: a signpost to where the command lives.
@@ -2822,13 +2909,13 @@
     else h=ic+' '+esc(t);
     if(!t){scNope();return;}
     scAct(how==='me'?360:200,function(k){sc.pose='happy';sc.jy=-Math.round(Math.sin(k*Math.PI)*(how==='me'?4:2));},function(){sc.jy=0;sc.pose='';});
-    scThen(function(){scSign(t,3000,h);});
+    scThen(function(){scSnd(how==='keep'?'thunk':how==='time'?'clock':'pop');scSign(t,3000,h);});
   };
   /* id: an ID card with Greppo's picture on it */
   SC_FX.card=function(act,c){
     var rows=(c.lines[0]||'').split(/\s+/).filter(function(x){return x.length;}),sh;
     if(!rows.length){scNope();return;}
-    scPose('happy',300);
+    scPose('happy',300);scThen(function(){scSnd('page');});
     sh=scSheet('ID card',rows,{cls:'board idc',icon:act.prop,max:4,pad:3+Math.ceil(13*Math.max(2,Math.round(sc.L.S))/sc.cw)});
     scThen(function(){if(sh.el)sh.el.querySelector('.pg').insertAdjacentHTML('afterbegin','<span class="ph">'+scImg(scBase(),Math.max(2,Math.round(sc.L.S)))+'</span>');});
     shDone(sh,3400);
@@ -2837,6 +2924,7 @@
   SC_FX.calendar=function(act,c){
     var L=c.lines.slice(),t=(L.shift()||'').trim(),ringed=false,sh;
     if(!L.length){scNope();return;}
+    scThen(function(){scSnd('page');});
     sh=scSheet(t||'calendar',L.map(function(ln){var h=esc(ln);if(!ringed&&/(^|\s)1(\s|$)/.test(ln)){ringed=true;h=h.replace(/(^|\s)1(\s|$)/,'$1<b class="today">1</b>$2');}return {text:ln,html:h};}),{cls:'board cal',icon:act.prop,max:7});
     shDone(sh,3800);
   };
@@ -2844,6 +2932,7 @@
   SC_FX.gauge=function(act,c){
     var m=/(\S+)\s+(\d+)M\s+(\d+)M\s+(\d+)M/.exec(c.lines[1]||''),sh;
     if(!m){scNope();return;}
+    scThen(function(){scSnd('fill');});
     sh=scSheet(m[1],[{text:'tank',html:'<span class="tank"><i style="width:'+Math.max(4,Math.round(m[3]/m[2]*100))+'%"></i></span>'},m[3]+'M used of '+m[2]+'M',m[4]+'M free'],{cls:'board',icon:act.prop,max:3});
     shDone(sh,3400);
   };
@@ -2851,7 +2940,7 @@
   SC_FX.inspect=function(act,c){
     var e=c.hit,rows=c.lines.map(function(x){return x.trim();}).filter(function(x){return x.length;}),sh;
     if(rows.length<2){scNope();return;}
-    if(e){scGo(e);scProp(act.prop||'magnifier',1900,e);scThen(function(){sc.known.add(e.n);scLabels();});}
+    if(e){scGo(e);scProp(act.prop||'magnifier',1900,e);scThen(function(){scSnd('lens');sc.known.add(e.n);scLabels();});}
     sh=scSheet(c.node?c.node.name+(c.node.t==='d'?'/':''):'info',rows.slice(1),{cls:'board',max:4,x:e?scSpot(e).x:null});
     shDone(sh,3400);
     if(e)scHome();
@@ -2864,7 +2953,7 @@
     if(e.dir)scProp(nm,2200);
     scThen(function(){
       var b=scBox(e),z=scSize(nm);
-      sc.known.add(e.n);scMark(e,'hop',520);scLabels();
+      scSnd('scale');sc.known.add(e.n);scMark(e,'hop',520);scLabels();
       if(!e.dir)scFx(2600,function(){scSpr(nm,b.cx-Math.floor(z[0]/2),b.bot-1);},true);
       scNote(b.cx,scTagY(e)+(e.dir||scTagY(e)<b.top?0:3),'size '+m[1],'tag',2600);
     });
@@ -2874,13 +2963,13 @@
   function scCrew(list,busy){
     return list.map(function(p,i){return {text:p.pid+' '+p.name,html:'<span class="cr" style="animation-delay:-'+(i*170)+'ms;filter:hue-rotate('+(i*67)+'deg)">'+scImg('critter')+'</span><b class="lab">'+p.pid+'</b> '+esc(p.name)+(busy?'<i class="load" style="animation-duration:'+(700+i*230)+'ms"></i>':'')};});
   }
-  SC_FX.crew=function(act,c){var sh=scSheet(act.how==='busy'?'busy right now':'programs',scCrew(procs,act.how==='busy'),{cls:'board crew',max:6,pad:act.how==='busy'?9:3});shDone(sh,3800);};
+  SC_FX.crew=function(act,c){scThen(function(){scSnd('crew');});var sh=scSheet(act.how==='busy'?'busy right now':'programs',scCrew(procs,act.how==='busy'),{cls:'board crew',max:6,pad:act.how==='busy'?9:3});shDone(sh,3800);};
   /* kill: a bolt of lightning stops the one with that number */
   SC_FX.zap=function(act,c){
     var pid=parseInt(c.args[0],10),sh;
     if(!/Stopped/.test((c.st&&c.st.out)||'')){scNope();return;}
     sh=scSheet('programs',scCrew(procs.concat([{pid:pid,name:scPn[pid]||'program'}]).sort(function(a,b){return a.pid-b.pid;})),{cls:'board crew',max:6,pad:5});
-    scThen(function(){if(sh.el)sh.rows.forEach(function(r){if(r.text.indexOf(pid+' ')===0){r.el.classList.add('zap');r.el.insertAdjacentHTML('beforeend','<span class="bolt">'+scImg(act.prop||'bolt')+'</span>');}});});
+    scThen(function(){if(sh.el)sh.rows.forEach(function(r){if(r.text.indexOf(pid+' ')===0){scSnd('zap');r.el.classList.add('zap');r.el.insertAdjacentHTML('beforeend','<span class="bolt">'+scImg(act.prop||'bolt')+'</span>');}});});
     scAct(560);
     scThen(function(){shRows(sh,scCrew(procs),'squash');});
     scAct(300);shDone(sh,2600);
@@ -2889,6 +2978,7 @@
   SC_FX.shelf=function(act,c){
     var rows=c.lines.filter(function(l){return l.indexOf('=')>0;}).map(function(l){var p=l.indexOf('=');return {text:l,html:scImg(act.prop||'vbox')+' <b class="lab">'+esc(l.slice(0,p))+'</b> '+esc(l.slice(p+1))};}),sh;
     if(!rows.length){scNope();return;}
+    scThen(function(){scSnd('page');});
     sh=scSheet('settings',rows,{cls:'board',max:7,pad:3});shDone(sh,3800);
   };
   /* history: the footprints Greppo left, one for every command, and the last few by name */
@@ -2897,7 +2987,7 @@
     if(!n||/no history/.test(c.lines[0]||'')){scNope();return;}
     scStepY(0);scWalk(Math.min(L.W-2,Math.max(sc.px,1.4+n*0.56)));
     scThen(function(){
-      var x1=sc.hx*16+1,t0=sc.t;
+      var x1=sc.hx*16+1,t0=sc.t;scSnd('steps');
       scFx(3600,function(k){
         var g=sc.g,i,x,show=sc.still?n:Math.min(n,Math.floor((sc.t-t0)/70)+1);
         g.fillStyle='rgba(243,226,176,'+(k>0.85?((1-k)/0.15*0.75).toFixed(2):'0.75')+')';
@@ -2914,8 +3004,9 @@
     me=[sc.px*16+14,L.lane*16+8];
     scFar(ms.length*620+1900,st);scAct(160);
     ms.slice(0,3).forEach(function(t,i){
+      scThen(function(){scSnd('boing');});
       scFly(act.prop||'ball',me,far,230,7);
-      scFly(act.prop||'ball',far,me,230,7,function(){scNote(me[0]-6,L.lane*16-7,t,'tag',560);if(i===Math.min(3,ms.length)-1){st.on=true;scBurst(far[0],far[1],'#6ee787',10,22);scNote(far[0]-10,L.lane*16-7,'awake!','plus',1700);}});
+      scFly(act.prop||'ball',far,me,230,7,function(){scNote(me[0]-6,L.lane*16-7,t,'tag',560);if(i===Math.min(3,ms.length)-1){st.on=true;scSnd('awake');scBurst(far[0],far[1],'#6ee787',10,22);scNote(far[0]-10,L.lane*16-7,'awake!','plus',1700);}});
       scAct(110);
     });
   };
@@ -2925,7 +3016,7 @@
     if(!c.lines.length){scNope();return;}
     scStepY(0);scWalk(Math.max(1.4,L.W-5));
     me=[sc.px*16+14,L.lane*16+7];
-    scFar(1700,st);scAct(160);
+    scFar(1700,st);scAct(160);scThen(function(){scSnd('plane');});
     scFly(act.prop||'plane',me,far,300,9,function(){st.on=true;scBurst(far[0],far[1],'#7fe3ff',10,22);});
     scAct(140);
     scFly('paper',far,me,320,9);
@@ -2939,7 +3030,7 @@
     e=scFind(c.r,node);lines=scLines((node.content||'').replace(/\n$/,'')).filter(function(x){return x.trim().length;}).slice(0,30);
     if(e){scGo(e);scProp(act.prop||'gear',900,e,true);scThen(function(){sc.known.add(e.n);scMark(e,'shake',700);scLabels();});}
     sh=scSheet(node.name,lines,{x:e?scSpot(e).x:null,cls:'spell',wait:300});
-    lines.slice(0,sh.max).forEach(function(l,i){scThen(function(){if(sh.el&&sh.rows[i]){if(i)sh.rows[i-1].el.className='rw did';sh.rows[i].el.className='rw doing';}});scAct(170);});
+    lines.slice(0,sh.max).forEach(function(l,i){scThen(function(){if(sh.el&&sh.rows[i]){scSnd('spell');if(i)sh.rows[i-1].el.className='rw did';sh.rows[i].el.className='rw doing';}});scAct(170);});
     scThen(function(){if(sh.el)sh.rows.forEach(function(r){r.el.className='rw did';});});
     shDone(sh,520);scAct(560);
     if(e)scHome();
@@ -2949,7 +3040,7 @@
   SC_FX.loop=function(act,c){
     var n=Math.min(20,parseInt(c.args[0],10)||0);
     if(!n)return;
-    scThen(function(){var h=scHead();scNote(h[0],h[1]-10,'\u00d7'+n,'tag',1500);});
+    scThen(function(){var h=scHead();scSnd('loop');scNote(h[0],h[1]-10,'\u00d7'+n,'tag',1500);});
     scPlay(620,function(k){
       var h=scHead(),g=sc.g,i,a;
       for(i=0;i<8;i++){a=k*9.4+i*0.5;g.globalAlpha=0.2+i*0.11;g.fillStyle=i===7?'#ffffff':'#7fe3ff';g.fillRect(Math.round(h[0]-1+Math.cos(a)*11),Math.round(h[1]+7+Math.sin(a)*6),2,2);}
@@ -2958,16 +3049,16 @@
   };
   SC_FX.loop.first=true;
   /* man, help: Greppo opens the big book */
-  SC_FX.book=function(act,c){scProp(act.prop||'openbook',1700,null,true);scPose('happy',300);scThen(function(){var h=scHead();scBurst(h[0],h[1]-8,'#fff1b8',8,18);});};
+  SC_FX.book=function(act,c){scProp(act.prop||'openbook',1700,null,true);scPose('happy',300);scThen(function(){var h=scHead();scSnd('page');scBurst(h[0],h[1]-8,'#fff1b8',8,18);});};
   /* clear: a broom sweeps the floor from wall to wall */
   SC_FX.sweep=function(act,c){
     var L=sc.L,a=1,b=L.W-2,last=0;
     scStepY(0);scWalk(a);
-    scThen(function(){sc.hold=act.prop||'broom';});
+    scThen(function(){sc.hold=act.prop||'broom';scSnd('sweep');});
     scAct(760,function(k){sc.hx=a+(b-a)*k;sc.walk=true;sc.face=1;if(k-last>0.07){last=k;scBurst(sc.hx*16+2,(L.lane+1)*16-3,'#c9ced6',2,12);}},function(){sc.walk=false;sc.hx=b;sc.hold=null;scBurst(b*16+8,(L.lane+1)*16-3,'#fff1b8',10,22);});
     sc.px=b;
   };
-  /* the Sandbox toys */
+  /* the Sandbox toys (they have their own sounds already) */
   SC_FX.dance=function(act,c){
     var i;
     scThen(function(){var h=scHead();scFx(1500,function(k){var j;for(j=0;j<3;j++)scSpr(act.prop||'note',h[0]-14+j*11,h[1]-10-((k*30+j*9)%22),false,1-((k*30+j*9)%22)/22);});});
@@ -3014,6 +3105,125 @@
     return a&&typeof a==='object'&&typeof SC_FX[a.fx]==='function'?a:null;
   }
 
+  /* ---- the ghost of the goal. The step the player is on says what it wants
+     in its check (content). Where that is a state of the world - a folder or
+     a file that must be there, be gone, be locked, hold a word; a place to
+     stand in - the cave shows it as a ghost: a dotted doorway, a pale thing,
+     Greppo's shadow in the doorway to go through. Two rules keep it honest:
+     a check about what was typed or printed has no ghost (the cave shows WHAT
+     is wanted, never HOW), and a name or a word is shown only if the step's
+     own text spells it out (a riddle keeps its answer). It only reads;
+     whether the step is done is decided elsewhere. ---- */
+  function scWants(){
+    var r=sc.room,L=sc.L,out=[],k=null,txt='',used={d:{},f:{}},S0;
+    if(!r||!L||r.dir!==cwd||r.world!==W)return out;
+    try{k=goalCheck();}catch(e){k=null;}
+    if(!k)return out;
+    txt=k.text;k=k.k;
+    function said(x){                    /* does the step's own text spell it out? */
+      x=String(x==null?'':x);
+      return !!x&&new RegExp('(^|[^\\w.-])'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w-])','i').test(txt);
+    }
+    function open(path){var a=norm(path);return a===norm('~')||said(a.slice(a.lastIndexOf('/')+1));}      /* home is no secret */
+    S0={cmd:'',args:[],out:'',raw:'',cwdAbs:abspath(cwd),catAbs:null};
+    r.doors.forEach(function(e){used.d[e.i]=1;});r.items.forEach(function(e){used.f[e.i]=1;});
+    /* the place a newcomer would get (see scBuild); -1 if the room is full */
+    function free(dirs){
+      var cap=dirs?L.doors.length:L.items.length,u=dirs?used.d:used.f,n=Object.keys(u).length+(dirs?r.moreD:r.moreF),i;
+      if(n+1>cap)return -1;
+      for(i=0;i<cap;i++)if(!u[i]){u[i]=1;return i;}
+      return -1;
+    }
+    function via(node){                  /* it is somewhere else: the doorway that leads there, or the way out */
+      var e=scFind(r,node);
+      if(!(e&&e.dir))e=null;
+      if(!e&&!r.dir.parent)return;
+      if(!out.some(function(w){return w.t==='via'&&w.e===e;}))out.push({t:'via',e:e});
+    }
+    function need(path,isDir,text){      /* something that must exist: the first piece of its path that is not there yet */
+      var parts=norm(path).split('/').filter(function(x){return x.length;}),cur=root,i,nx,slot;
+      for(i=0;i<parts.length;i++){nx=cur.t==='d'?cur.ch[parts[i]]:null;if(!nx)break;cur=nx;}
+      if(i>=parts.length||cur.t!=='d')return;
+      if(cur!==r.dir){via(cur);return;}
+      if(i===parts.length-1&&!isDir){slot=free(false);if(slot>=0)out.push({t:'thing',i:slot,name:parts[i],kind:scKind({name:parts[i],content:text||''})});}
+      else{slot=free(true);if(slot>=0)out.push({t:'door',i:slot,name:parts[i]});}
+    }
+    function mark(node,t,text){
+      var e=scFind(r,node),w;
+      if(!(e&&e.n===node)){via(node);return;}
+      w=out.filter(function(q){return q.t===t&&q.e===e;})[0];
+      if(!w)out.push({t:t,e:e,text:text});
+      else if(text&&String(w.text).split(' \u00b7 ').indexOf(text)<0)w.text+=' \u00b7 '+text;      /* two wishes about one file share one tag */
+    }
+    function go(abs){
+      var n=fromAbs(abs),e;
+      if(!n){need(abs,true);return;}       /* the place is not built yet: the folder comes first */
+      if(n===r.dir||n.t!=='d')return;
+      e=scFind(r,n);
+      if(!(e&&e.dir))e=null;
+      if(e||r.dir.parent)out.push({t:'go',e:e});
+    }
+    function walk(c){
+      var n,i,m,slot,before;
+      if(!c||typeof c!=='object'||out.length>7)return;
+      if(c.and){c.and.forEach(walk);return;}
+      if(c.or){for(i=0;i<c.or.length;i++){before=out.length;walk(c.or[i]);if(out.length>before)return;}return;}
+      if('cd' in c){if(open(c.cd))go(norm(c.cd));return;}
+      if('cdHome' in c){go(norm('~'));return;}
+      if(!('isDir' in c||'isFile' in c||'exists' in c||'fileHas' in c||'lines' in c||'gone' in c||'locked' in c||'hasDirs' in c||'hasFiles' in c||'cwd' in c))return;      /* about what is typed or printed: nothing to show */
+      if(compileCheck(c)(S0))return;        /* this part is true already */
+      m=c.cwd||c.isDir||c.isFile||c.exists||c.gone||c.locked||(c.fileHas||c.lines||c.hasDirs||c.hasFiles||[])[0];
+      if(!open(m))return;                   /* the text does not name it: it stays the player's to find */
+      if('cwd' in c)go(norm(c.cwd));
+      else if('isDir' in c)need(c.isDir,true);
+      else if('isFile' in c)need(c.isFile,false);
+      else if('exists' in c)need(c.exists,!/\.[a-z0-9]+$/i.test(c.exists));
+      else if('fileHas' in c){n=fromAbs(norm(c.fileHas[0]));if(!n)need(c.fileHas[0],false,c.fileHas[1]);else if(n.t==='f')mark(n,'write',said(c.fileHas[1])?String(c.fileHas[1]):'?');}
+      else if('lines' in c){
+        n=fromAbs(norm(c.lines[0]));
+        if(!n)need(c.lines[0],false,'x');
+        else if(n.t==='f'){m=(n.content||'').replace(/\n$/,'');i=c.lines[1]-(m===''?0:m.split('\n').length);if(i>0)mark(n,'write','+'+i+(i===1?' line':' lines'));}      /* how many lines are still missing */
+      }
+      else if('gone' in c){n=fromAbs(norm(c.gone));if(n)mark(n,'gone');}
+      else if('locked' in c){n=fromAbs(norm(c.locked));if(!n)need(c.locked,false);else mark(n,'lock');}
+      else{
+        m=c.hasDirs||c.hasFiles;n=fromAbs(norm(m[0]));
+        if(!n)need(m[0],true);
+        else if(n.t==='d'){
+          i=m[1]-keys(n).filter(function(q){return (n.ch[q].t==='d')===!!c.hasDirs;}).length;
+          if(n!==r.dir){if(i>0)via(n);}
+          else for(i=Math.min(i,3);i>0;i--){slot=free(!!c.hasDirs);if(slot>=0)out.push(c.hasDirs?{t:'door',i:slot,name:'?'}:{t:'thing',i:slot,name:'?',kind:'paper'});}
+        }
+      }
+    }
+    try{walk(k);}catch(err){scOuch(err);out=[];}
+    return out;
+  }
+  /* the ghosts as one line of text: "door:den@5 | write:bowl.txt:food" (the cave redraws its tags when this changes; tests read it from #scene[data-goal]) */
+  function scGoalSig(ws){return ws.map(function(w){return w.t+':'+(w.name||(w.e?w.e.name:'..'))+(w.text?':'+w.text:'')+(w.i!=null?'@'+w.i:'');}).join(' | ');}
+  /* the ghosts are drawn over the dark, pulsing gently; they wait while an action is playing */
+  function scGoalDraw(){
+    var g=sc.g,L=sc.L,a=sc.still?0.55:0.42+0.2*Math.sin(sc.t/420),bob=sc.still?0:Math.round(Math.sin(sc.t/300)*1.5);
+    if(sc.q.length||!sc.wants.length)return;
+    function frame(x,y,w,h){var i;g.fillStyle='#ffd86b';for(i=0;i<w;i+=2){g.fillRect(x+i,y,1,1);}for(i=0;i<h;i+=2){g.fillRect(x,y+i,1,1);g.fillRect(x+w-1,y+i,1,1);}}
+    sc.wants.forEach(function(w){
+      var b,x,y,z,i,s,nm;
+      g.globalAlpha=a;
+      if(w.t==='door'){x=L.doors[w.i].x*16;y=L.doorRow*16;frame(x+2,y+2,12,14);g.globalAlpha=a*0.4;g.fillStyle='#0a0d12';g.fillRect(x+3,y+3,10,13);}
+      else if(w.t==='thing'){s=L.items[w.i];z=scSize(w.kind);g.globalAlpha=1;scSpr(w.kind,s.x*16+Math.floor((16-z[0])/2),s.y*16+15-z[1],false,a);}
+      else if(w.t==='via'){
+        g.globalAlpha=Math.min(1,a+0.35);
+        if(w.e){b=scBox(w.e);frame(b.cx-7,b.top-2,14,16);g.globalAlpha=1;scSpr('i_star',b.cx-Math.floor(scSize('i_star')[0]/2),b.top+3+bob);}
+        else{g.globalAlpha=1;scSpr('i_star',1,L.lane*16+5+bob);}
+      }
+      else if(w.t==='go'){nm=scBase();z=scSize(nm);g.globalAlpha=1;if(w.e){b=scBox(w.e);scSpr(nm,b.cx-Math.floor(z[0]/2),b.bot-z[1]+1,false,a*0.85);}else scSpr(nm,0,L.lane*16+16-z[1],true,a*0.85);}
+      else if(w.t==='gone'){b=scBox(w.e);y=Math.round((b.top+b.bot)/2);g.globalAlpha=Math.min(1,a+0.25);g.fillStyle='#e0564f';for(i=0;i<8;i++){g.fillRect(b.cx-4+i,y-4+i,2,1);g.fillRect(b.cx+3-i,y-4+i,2,1);}}
+      else if(w.t==='lock'){b=scBox(w.e);g.globalAlpha=1;scSpr('padlock',b.cx-4,b.top-11+bob,false,a);}
+      else if(w.t==='write'){b=scBox(w.e);g.globalAlpha=1;scSpr('quill',b.cx+2,b.top-7+bob,false,Math.min(1,a+0.25));}
+      g.globalAlpha=1;
+    });
+  }
+
   /* ---- after a command: show what changed ---- */
   function scName(n){sc.el.dataset.act=n;}          /* which action is playing (tests read it) */
   /* the picture is only a picture: if showing an action ever goes wrong, the game carries on without it */
@@ -3033,8 +3243,21 @@
     if(!scOn()||document.getElementById('win').hidden)return;
     if(!sc.L)scLayout();
     scFlush();scWipe();
-    var old=sc.room,dir=cwd,cmd=(s&&s.cmd)||'',args=(s&&s.args)||[],n=0,moved=!old||old.dir!==dir||old.world!==W,act=null,first=false;
-    anim=!!anim&&!!old&&old.world===W;
+    var old=sc.room;
+    scPace(false);
+    if(s){
+      sc.snds=[];sc.el.dataset.snd='';
+      /* keep the moment before the command, so that a tap on the cave can show it once more (scReplay) */
+      sc.again=old&&old.world===W?{s:s,old:old,hx:sc.hx,lit:sc.lit.has(old.dir),hid:sc.hid.has(old.dir),dir:cwd,world:W,sig:''}:null;
+    }
+    scShow(s,old,!!anim);
+    if(s&&sc.again)sc.again.sig=scSig(cwd);
+    scBusy();
+  }
+  /* play what a command did: from the room as it was (old) to the folder as it is now */
+  function scShow(s,old,anim){
+    var dir=cwd,cmd=(s&&s.cmd)||'',args=(s&&s.args)||[],n=0,moved=!old||old.dir!==dir||old.world!==W,act=null,first=false;
+    anim=anim&&!!old&&old.world===W;
     try{
       if(s&&old&&old.world===W){
         scName('');act=scActOf(cmd);
@@ -3048,8 +3271,33 @@
       if(!anim)scFlush();
       scLabels();
     }catch(err){scOuch(err);scFlush();scWipe();}
-    scBusy();
   }
+  /* Can the last command be shown again? Only while nothing has changed since: the same place, the same folder. */
+  function scCanReplay(){
+    var A=sc.again;
+    if(!A||!scOn()||!sc.L||A.world!==W||cwd!==A.dir||scSig(cwd)!==A.sig)return false;
+    if(A.old.dir!==A.dir&&(fromAbs(abspath(A.old.dir))!==A.old.dir||scSig(A.old.dir)!==A.old.sig))return false;
+    return true;
+  }
+  /* A tap on the cave: the last command once more, at half speed. The picture
+     is put back to the moment before the command and plays from there; the
+     files, the terminal and the task are not touched. */
+  function scReplay(){
+    var A=sc.again;
+    if(!scCanReplay())return false;
+    scFlush();scWipe();
+    scAll(A.old).forEach(function(e){e.hide=false;e.lockHide=false;e.grow=1;e.fx=null;e.glow=0;});
+    sc.room=A.old;sc.ghosts=[];sc.hx=sc.px=A.hx;sc.hy=sc.py=0;sc.face=1;
+    if(!A.lit)sc.lit.delete(A.old.dir);
+    if(!A.hid)sc.hid.delete(A.old.dir);
+    sc.snds=[];sc.el.dataset.snd='';
+    scPace(true);sc.el.dataset.replay=String((+sc.el.dataset.replay||0)+1);
+    scShow(A.s,A.old,true);
+    scBusy();
+    return true;
+  }
+  /* half speed while an action is shown once more (#scene[data-slow], so that tests can tell) */
+  function scPace(slow){sc.replay=!!slow;sc.slow=slow?0.5:1;if(slow)sc.el.dataset.slow='1';else if(sc.el.dataset.slow)delete sc.el.dataset.slow;}
   /* tests (and anything else outside) can tell when the picture has caught up */
   function scBusy(){var b=(sc.q.length||sc.cheer)?'1':'0';if(b!==sc.busy){sc.busy=b;sc.el.dataset.busy=b;}}
   /* another room: through a door (deeper), back out (to the parent), or a jump */
@@ -3062,13 +3310,13 @@
     if(rel==='in'){
       e=old.doors.filter(function(q){return q.n===dir;})[0]||null;
       if(e){sc.known.add(dir);scGo(e);scAct(230,function(k){sc.hy=-0.85*k;sc.walk=true;},function(){sc.walk=false;});}
-      scFade(1,170);scAct(0,null,function(){swap();sc.hx=0.1;sc.hy=0;sc.face=1;});sc.px=0.1;sc.py=0;scFade(0,210);scWalk(1.4);
+      scThen(function(){scSnd('door');});scFade(1,170);scAct(0,null,function(){swap();sc.hx=0.1;sc.hy=0;sc.face=1;});sc.px=0.1;sc.py=0;scFade(0,210);scWalk(1.4);
     }else if(rel==='out'){
-      scHome();scWalk(0.1);scFade(1,170);
+      scHome();scWalk(0.1);scThen(function(){scSnd('door');});scFade(1,170);
       scAct(0,null,function(){swap();sc.hx=x;sc.hy=e?-0.85:0;sc.face=1;});sc.px=x;scFade(0,210);
       if(e)scAct(230,function(k){sc.hy=-0.85*(1-k);sc.walk=true;},function(){sc.walk=false;sc.hy=0;});
     }else{
-      scAct(0,null,function(){scBurst(sc.hx*16+8,(L.lane+sc.hy)*16+8,'#7fe3ff',18,32);});scFade(1,190);
+      scAct(0,null,function(){scSnd('warp');scBurst(sc.hx*16+8,(L.lane+sc.hy)*16+8,'#7fe3ff',18,32);});scFade(1,190);
       scAct(0,null,function(){swap();sc.hx=x;sc.hy=0;});sc.px=x;sc.py=0;scFade(0,220);
       scAct(0,null,function(){scBurst(sc.hx*16+8,L.lane*16+8,'#7fe3ff',18,32);});
     }
@@ -3076,7 +3324,7 @@
   /* echo ... > file: the words fly from Greppo into the file */
   function scWrite(e,args){
     var more=args.indexOf('>>')>=0;
-    scGo(e);scProp('quill',900);
+    scGo(e);scProp('quill',900);scThen(function(){scSnd('write');});
     scPlay(430,function(k){
       var p=scMid(e),h=scHead(),i,t;
       for(i=0;i<6;i++){t=k*1.5-i*0.1;if(t<=0||t>=1)continue;sc.g.fillStyle=i%2?'#fff1b8':'#ffd86b';sc.g.fillRect(Math.round(h[0]+(p[0]-h[0])*t),Math.round(h[1]+3+(p[1]-h[1]-3)*t-Math.sin(t*Math.PI)*7),2,2);}
@@ -3085,8 +3333,8 @@
   /* chmod: a padlock drops onto the thing and snaps shut, or springs open and flies off */
   function scLock(e,on){
     var b=scBox(e);
-    if(on){e.lockHide=true;scPlay(280,function(k){scSpr('padlock',b.cx-4,b.top-30+28*k*k);},function(){e.lockHide=false;scMark(e,'shake',380);scBurst(b.cx,b.top+3,'#ffd86b',10,26);});}
-    else scPlay(400,function(k){scSpr('padlock',b.cx-4+13*k,b.top-4-26*k+22*k*k,false,1-k*k);},function(){scBurst(b.cx,b.top+2,'#ffd86b',8,22);});
+    if(on){e.lockHide=true;scPlay(280,function(k){scSpr('padlock',b.cx-4,b.top-30+28*k*k);},function(){e.lockHide=false;scSnd('lock');scMark(e,'shake',380);scBurst(b.cx,b.top+3,'#ffd86b',10,26);});}
+    else{scThen(function(){scSnd('unlock');});scPlay(400,function(k){scSpr('padlock',b.cx-4+13*k,b.top-4-26*k+22*k*k,false,1-k*k);},function(){scBurst(b.cx,b.top+2,'#ffd86b',8,22);});}
   }
   /* same room: what appeared, what vanished, what changed */
   function scDiff(old,next,cmd,args,anim){
@@ -3100,6 +3348,7 @@
     add.forEach(function(e){sc.known.add(e.n);});chg.forEach(function(c){sc.known.add(c[1].n);});
     sc.room=next;
     if(n)scName(cmd==='mkdir'?'dig':cmd==='touch'?'drop':cmd==='echo'?'write':cmd==='cp'?'copy':cmd==='rm'?'smash':cmd==='chmod'?'padlock':cmd==='mv'?(chg.length&&!gone.length&&!add.length?'rename':'carry'):'change');
+    if(n>4&&anim)scSnd(gone.length>add.length?'smash':'pop');       /* a heap of changes: shown at once, with one sound */
     if(!n||!anim||n>4)return n;
     if((cmd==='cp'||cmd==='mv')&&args[0]){        /* where a copied or moved thing comes from: the original, or the doorway of its folder */
       from=resolve(args[0]);
@@ -3111,15 +3360,16 @@
       if(cmd==='mv'&&to&&to!==next.dir){de=scFind(next,to);out=!de&&!!next.dir.parent;}
       sc.ghosts.push(gh);scGo(o);
       if(cmd==='mv'&&!o.dir&&(de||out)){          /* mv into a folder: pick it up, carry it to the doorway, throw it in */
-        scAct(150,function(k){gh.dy=-7*k;},function(){gh.carry=true;});
+        scThen(function(){scSnd('lift');});
+        scAct(150,function(k){gh.dy=-7*k;},function(){gh.carry=true;scSnd('throw');});
         scStepY(0);scWalk(de?scSpot(de).x:0.3);
         scAct(240,function(k){var z=scSize(o.kind),h=scHead();gh.carry=false;gh.abs=[h[0]-z[0]/2-(de?0:11)*k,h[1]-z[1]-1-(de?13:0)*k+(de?0:8*k)];gh.a=1-k*k;},function(){gh.a=0;if(de){de.glow=sc.t+1000;sc.known.add(de.n);scLabels();}});
       }else if(o.dir){                             /* a folder goes: the tunnel closes up */
         scPose('digup',cmd==='rm'?380:200);
-        scAct(260,function(k){o.grow=1-k;},function(){var p=scPos(o);gh.a=0;scBurst(p[0],p[1],B.face,18,36);if(de){de.glow=sc.t+1000;sc.known.add(de.n);scLabels();}});
+        scAct(260,function(k){o.grow=1-k;},function(){var p=scPos(o);gh.a=0;scSnd('crumble');scBurst(p[0],p[1],B.face,18,36);if(de){de.glow=sc.t+1000;sc.known.add(de.n);scLabels();}});
       }else if(cmd==='rm'){
         scPose('dig',380);
-        scAct(0,null,function(){var p=scPos(o);gh.a=0;scBurst(p[0],p[1],'#f3e2b0',18,36);});
+        scAct(0,null,function(){var p=scPos(o);gh.a=0;scSnd('smash');scBurst(p[0],p[1],'#f3e2b0',18,36);});
       }else scAct(280,function(k){gh.a=1-k;gh.dy=-7*k;});
       scAct(0,null,function(){var i=sc.ghosts.indexOf(gh);if(i>=0)sc.ghosts.splice(i,1);});
       scHome();
@@ -3127,12 +3377,12 @@
     add.forEach(function(e){
       var top,gh,src=from&&from!==e?from:null;
       e.hide=true;
-      function land(){e.hide=false;var p=scPos(e);scBurst(p[0],p[1],'#fff1b8',10,24);scLabels();}
+      function land(){e.hide=false;var p=scPos(e);scSnd('pop');scBurst(p[0],p[1],'#fff1b8',10,24);scLabels();}
       if(e.dir){                                   /* mkdir (or a folder that came from elsewhere): every swing of the pickaxe opens the doorway a bit more */
         scGo(e);
         scAct(0,null,function(){e.grow=0.12;e.hide=false;});
-        scPose('digup',780,function(){var p=scPos(e);e.grow=Math.min(0.9,(e.grow||0)+0.2);scBurst(p[0],p[1]+3,B.face,5,26);});
-        scAct(0,null,function(){var p=scPos(e);e.grow=1;scBurst(p[0],p[1],scShade(B.face,1.25),20,38);scLabels();});
+        scPose('digup',780,function(){var p=scPos(e);scSnd('dig');e.grow=Math.min(0.9,(e.grow||0)+0.2);scBurst(p[0],p[1]+3,B.face,5,26);});
+        scAct(0,null,function(){var p=scPos(e);e.grow=1;scSnd('open');scBurst(p[0],p[1],scShade(B.face,1.25),20,38);scLabels();});
       }else if(src){                               /* cp, mv: it hops out of the original, or out of the doorway it came through */
         scGo(src);
         scAct(0,null,function(){if(src.dir)src.glow=sc.t+700;});
@@ -3142,7 +3392,7 @@
         scGo(e);
         scAct(0,null,function(){sc.ghosts.push(gh);});
         scAct(460,function(k){gh.dy=-top*(1-k)*(1-k);gh.dx=Math.round(Math.sin(k*10)*4*(1-k));});
-        scAct(0,null,function(){var i=sc.ghosts.indexOf(gh);if(i>=0)sc.ghosts.splice(i,1);e.hide=false;var p=scPos(e);scBurst(p[0],p[1]+4,'#fff1b8',8,18);scLabels();});
+        scAct(0,null,function(){var i=sc.ghosts.indexOf(gh);if(i>=0)sc.ghosts.splice(i,1);e.hide=false;var p=scPos(e);scSnd('drop');scBurst(p[0],p[1]+4,'#fff1b8',8,18);scLabels();});
       }else if(cmd==='echo')scWrite(e,args);
       else{scGo(e);scAct(140);scAct(0,null,land);}
       scHome();
@@ -3152,7 +3402,7 @@
       if(o.locked!==e.locked){scGo(e);scLock(e,e.locked);}
       else if(o.name!==e.name){                    /* mv to a new name: the name tag is written again */
         scGo(e);scProp('quill',800);
-        scAct(260,null,function(){var b=scBox(e);scBurst(b.cx,b.top,'#fff1b8',10,24);scNote(b.cx,b.top+2,o.name+' \u2192 '+e.name,'plus',2400);});
+        scAct(260,null,function(){var b=scBox(e);scSnd('write');scBurst(b.cx,b.top,'#fff1b8',10,24);scNote(b.cx,b.top+2,o.name+' \u2192 '+e.name,'plus',2400);});
       }else if(cmd==='echo')scWrite(e,args);
       else if(src){scGo(src);scHop(e.kind,scMid(src),scMid(e),function(){var p=scPos(e);scBurst(p[0],p[1],'#fff1b8',10,24);});}     /* cp over a file that was there */
       else{scGo(e);scEmote('i_write',1100);scAct(260,null,function(){var p=scPos(e);scBurst(p[0],p[1],'#fff1b8',10,24);});}
@@ -3186,14 +3436,14 @@
       scName('bonk');scStepY(0);
       if(e&&!e.dir)scGo(e);
       else{scWalk(Math.max(2,Math.min(L.W-3,Math.round(sc.px)+(sc.px<L.W/2?2:-2))));scAct(130,function(k){sc.hy=-0.6*k;sc.walk=true;},function(){sc.walk=false;});}
-      scAct(0,null,function(){var h=scHead();scBurst(h[0],h[1],'#ffd86b',10,26);sc.emote={icon:'i_huh',until:sc.t+1200};});
+      scAct(0,null,function(){var h=scHead();scSnd('bonk');scBurst(h[0],h[1],'#ffd86b',10,26);sc.emote={icon:'i_huh',until:sc.t+1200};});
       scAct(220,function(k){sc.pose='huh';sc.jy=Math.round(Math.sin(k*Math.PI)*2);if(!e||e.dir)sc.hy=-0.6*(1-k);},function(){sc.jy=0;sc.pose='';if(!e||e.dir)sc.hy=0;});
       if(e&&!e.dir)scHome();
       return;
     }
     if(e&&!to&&e.locked&&/lock/i.test((c.st&&c.st.out)||'')){
       scName('locked-thing');scGo(e);
-      scAct(0,null,function(){scMark(e,'shake',520);sc.known.add(e.n);scLabels();});scEmote('i_lock',1200);scAct(360);scHome();return;
+      scAct(0,null,function(){scSnd('rattle');scMark(e,'shake',520);sc.known.add(e.n);scLabels();});scEmote('i_lock',1200);scAct(360);scHome();return;
     }
     scName('shrug');
     if(e&&!c.far){scGo(e);scAct(0,null,function(){sc.known.add(e.n);scLabels();});}
@@ -3338,6 +3588,7 @@
     scHero();
     sc.parts.forEach(function(p){g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s);});
     scDark(lit);
+    try{scGoalDraw();}catch(err){scOuch(err);sc.wants=[];}      /* the ghost of what the step wants */
     try{sc.fx.forEach(function(f){f.draw(sc.still?0.5:Math.min(1,(sc.t-f.t0)/f.d));});if(sc.pd)sc.pd(sc.pk);}catch(err){scOuch(err);}      /* what the action shows, over the room (with reduced motion: a still picture of it) */
     scBubble();
     if(sc.fade>0){g.fillStyle='rgba(5,8,12,'+Math.min(1,sc.fade).toFixed(2)+')';g.fillRect(0,0,L.W*16,L.H*16);}
@@ -3346,14 +3597,26 @@
   function scLoop(ts){
     requestAnimationFrame(scLoop);
     if(!scOn()||document.getElementById('win').hidden){sc.last=0;return;}
-    var dt=sc.last?Math.min(80,ts-sc.last):16,i;sc.last=ts;sc.t+=dt;
+    var dt=sc.last?Math.min(80,ts-sc.last):16,i;sc.last=ts;
+    if(sc.replay)dt*=sc.slow;          /* "once more, slowly" */
+    sc.t+=dt;
     if(!sc.L)scLayout();
     var stg=stageIndex();
     if(stg!==sc.stage){if(sc.stage>=0&&sc.room){scBurst(sc.hx*16+8,sc.L.lane*16+8,'#ffd86b',28,36);sc.cheer=true;}sc.stage=stg;sc.el.dataset.stage=String(stg);}
     /* self-healing: lessons, projects and buttons change the world without a command */
-    if(!sc.q.length&&sc.t-sc.healed>240){sc.healed=sc.t;if(!sc.room||sc.room.dir!==cwd||sc.room.world!==W||sc.room.sig!==scSig(cwd))scSync(null,false);}
+    if(!sc.q.length&&sc.t-sc.healed>240){
+      sc.healed=sc.t;
+      if(!sc.room||sc.room.dir!==cwd||sc.room.world!==W||sc.room.sig!==scSig(cwd))scSync(null,false);
+      else if(scGoalSig(scWants())!==sc.goal)scLabels();          /* the step changed without a command (a new lesson, a project, the next question) */
+      sc.el.classList.toggle('again',scCanReplay());
+    }
     if(sc.cheer&&!sc.q.length){sc.cheer=false;scCheer();}
     try{scStep(dt);}catch(err){scOuch(err);scFlush();}
+    scSndLate();
+    if(sc.replay){
+      if(sc.ov.getAnimations)sc.ov.getAnimations({subtree:true}).forEach(function(a){if(a.playbackRate!==sc.slow)a.playbackRate=sc.slow;});      /* the scroll's own moves slow down too */
+      if(!sc.q.length&&sc.t-sc.flare>600)scPace(false);      /* over when the last move is made (and the torches have caught) */
+    }
     scTidy();
     for(i=sc.parts.length-1;i>=0;i--){var p=sc.parts[i];p.life+=dt;if(p.life>p.max){sc.parts.splice(i,1);continue;}p.x+=p.vx*dt/1000;p.y+=p.vy*dt/1000;p.vy+=70*dt/1000;}
     if(!sc.still&&!sc.q.length&&sc.t>sc.nextBlink){sc.blink=sc.t+140;sc.nextBlink=sc.t+2400+Math.random()*3600;}

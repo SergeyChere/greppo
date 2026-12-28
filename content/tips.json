@@ -113,6 +113,10 @@
     {
       "say": "Go inside your new folder.",
       "try": "cd {dir}"
+    },
+    {
+      "say": "A folder is a room in the cave. Give it a bed!",
+      "try": "touch {dir}/bed.txt"
     }
   ],
   "touch": [
@@ -123,6 +127,14 @@
     {
       "say": "See your new file in the list.",
       "try": "ls"
+    },
+    {
+      "say": "The name decides the look: a file called lamp is a lamp in the cave.",
+      "try": "touch lamp.txt"
+    },
+    {
+      "say": "Furnish your rooms! See every name that has a look of its own.",
+      "try": "things"
     }
   ],
   "echo": [
@@ -141,6 +153,10 @@
     {
       "say": "echo only prints. Add the words to a file with >>.",
       "try": "echo hello >> notes.txt"
+    },
+    {
+      "say": "Some things change when you write into them. Switch a lamp on!",
+      "try": "echo on >> lamp.txt"
     }
   ],
   "cp": [
@@ -462,6 +478,10 @@
     {
       "say": "Stuck? Every command is explained here.",
       "try": "help"
+    },
+    {
+      "say": "Your world is a house you can furnish. See what has a look.",
+      "try": "things"
     }
   ]
 }

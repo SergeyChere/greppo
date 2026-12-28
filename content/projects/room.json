@@ -1,0 +1,83 @@
+{
+  "id": "room",
+  "title": "My room",
+  "icon": "🛋️",
+  "after": "make",
+  "order": 2,
+  "blurb": "A folder is a room, and the name of a file decides what it looks like. Furnish a room that is all yours.",
+  "vars": {
+    "room": {
+      "ask": "What will you call your room?",
+      "pick": ["myroom", "hideout", "cabin", "attic", "studio"],
+      "fresh": "~/{room}"
+    }
+  },
+  "steps": [
+    {
+      "id": "room.1",
+      "show": "Dig out the room: make a folder called {room}.",
+      "cmd": "mkdir {room}",
+      "check": { "isDir": "~/{room}" },
+      "in": "~"
+    },
+    {
+      "id": "room.2",
+      "show": "Go inside {room}.",
+      "cmd": "cd {room}",
+      "check": { "cwd": "~/{room}" },
+      "in": "~"
+    },
+    {
+      "id": "room.3",
+      "show": "The name of a file decides what it looks like in the cave. Put a bed in: make the empty file bed.txt",
+      "cmd": "touch bed.txt",
+      "check": { "isFile": "~/{room}/bed.txt" },
+      "in": "~/{room}"
+    },
+    {
+      "id": "room.4",
+      "ask": "Now a lamp: make the empty file lamp.txt",
+      "cmd": "touch lamp.txt",
+      "check": { "isFile": "~/{room}/lamp.txt" },
+      "in": "~/{room}"
+    },
+    {
+      "id": "room.5",
+      "show": "Some things change when you write into them. Switch the lamp on: write the word on into lamp.txt",
+      "cmd": "echo on > lamp.txt",
+      "check": { "fileHas": ["~/{room}/lamp.txt", "on"] },
+      "in": "~/{room}"
+    },
+    {
+      "id": "room.6",
+      "ask": "Bring a pet to live here: make cat.txt — or dog.txt, fish.txt or bird.txt, if you like that one better.",
+      "cmd": "touch cat.txt",
+      "check": { "or": [ { "isFile": "~/{room}/cat.txt" }, { "isFile": "~/{room}/dog.txt" }, { "isFile": "~/{room}/fish.txt" }, { "isFile": "~/{room}/bird.txt" } ] },
+      "open": true,
+      "in": "~/{room}"
+    },
+    {
+      "id": "room.7",
+      "ask": "Your pet is hungry. Make bowl.txt with the word food inside, in one go.",
+      "cmd": "echo food > bowl.txt",
+      "check": { "fileHas": ["~/{room}/bowl.txt", "food"] },
+      "in": "~/{room}"
+    },
+    {
+      "id": "room.8",
+      "ask": "Invent one more thing for {room} — a tv, a sofa, a rocket… Any name you like!",
+      "cmd": "touch tv.txt",
+      "check": { "hasFiles": ["~/{room}", 5] },
+      "open": true,
+      "in": "~/{room}"
+    },
+    {
+      "id": "room.9",
+      "ask": "Light the torches and look at your room.",
+      "cmd": "ls",
+      "check": { "ran": "ls" },
+      "in": "~/{room}"
+    }
+  ],
+  "finish": "Your {room} is furnished, and it is saved in your world. Type things to see every name that has a look — and add what you like!"
+}

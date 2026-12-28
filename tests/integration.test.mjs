@@ -90,7 +90,8 @@ async function hintCommand(page) {
    the light, the hero's stage and a busy flag as data-* attributes, and every
    name tag is a real element (class "off" while the room is still dark). */
 const cave = (page) => page.evaluate(() => {
-  const d = document.getElementById('scene').dataset, tags = [...document.querySelectorAll('#sclabs .sl')];
+  // the dotted tags of the goal's ghost (class "want") are not things: they are read by goal() below
+  const d = document.getElementById('scene').dataset, tags = [...document.querySelectorAll('#sclabs .sl:not(.want)')];
   const real = (e) => !!e.dataset.n && e.dataset.n !== '..';
   const on = (e) => !e.classList.contains('off');
   const names = (f) => tags.filter(f).map((e) => e.dataset.n).sort();
@@ -130,6 +131,37 @@ const overlayFits = (page) => page.evaluate(() => {
   return bad.join('; ');
 });
 const lines = (t) => t.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l.length);
+/* The ghost of what the step wants. #scene[data-goal] lists the ghosts ("door:den@5 | write:bowl.txt:food":
+   kind, name, the word to write, the place it stands in); the dotted tags are real elements (class "want"). */
+const goal = (page) => page.evaluate(() => (document.getElementById('scene').dataset.goal || '').split(' | ').filter(Boolean));
+const wantTags = (page) => page.evaluate(() => [...document.querySelectorAll('#sclabs .sl.want')].map((e) => ({ n: e.dataset.n, text: e.textContent.trim(), k: e.dataset.k || '', word: e.classList.contains('wr'), left: Math.round(parseFloat(e.style.left)) })));
+// does a text spell a name out (as a whole word, the way the cave decides it)?
+const spells = (text, x) => new RegExp('(^|[^\\w.-])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])', 'i').test(text);
+// A ghost may show only what the step's own text says: every name and every word in it must be spelled there.
+// Returns what is wrong ('' when the ghost is honest).
+const dishonest = (ghosts, text) => {
+  const bad = [];
+  ghosts.forEach((tok) => {
+    const m = tok.match(/^(door|thing|write|gone|lock|go|via):(.*?)(?::(.*?))?(?:@\d+)?$/);
+    if (!m) { bad.push('unreadable ' + tok); return; }
+    if (m[1] === 'go' || m[1] === 'via') return;                      // a doorway on the way: no name is shown
+    if (m[2] !== '?' && !spells(text, m[2])) bad.push(m[1] + ' names "' + m[2] + '"');
+    if (m[1] === 'write') (m[3] || '').split(' \u00b7 ').forEach((wd) => { if (wd && wd !== '?' && !/^\+\d+ lines?$/.test(wd) && !spells(text, wd)) bad.push('the word "' + wd + '"'); });
+  });
+  return bad.join(', ');
+};
+/* A pretend sound card: it plays nothing and writes down what it was asked to play (window.__au). */
+const fakeAudio = () => {
+  window.__au = { made: 0, tones: 0, hiss: 0, loud: [], at: [] };
+  class Prm { constructor() { this.value = 0; } setValueAtTime() {} exponentialRampToValueAtTime() {} linearRampToValueAtTime(v) { window.__au.loud.push(v); } }
+  class Nd { constructor() { this.frequency = new Prm(); this.gain = new Prm(); this.Q = new Prm(); this.type = 'sine'; } connect() {} start(t) { window.__au.at.push(t); } stop() {} }
+  window.AudioContext = window.webkitAudioContext = class {
+    constructor() { window.__au.made++; this.currentTime = 0; this.sampleRate = 44100; this.state = 'running'; this.destination = {}; }
+    createOscillator() { window.__au.tones++; return new Nd(); } createGain() { return new Nd(); } createBiquadFilter() { return new Nd(); }
+    createBuffer(c, n) { return { getChannelData() { return new Float32Array(n); } }; } createBufferSource() { window.__au.hiss++; return new Nd(); } resume() { return Promise.resolve(); }
+  };
+};
+const heard = (page) => page.evaluate(() => (document.getElementById('scene').dataset.snd || '').split(' ').filter(Boolean));
 // The rarely needed buttons live in the Menu: open it, then press the button.
 const menuClick = async (page, id) => { if (await page.evaluate(() => document.getElementById('menu').hidden)) await page.click('#bMenu'); await page.click('#' + id); await page.waitForTimeout(60); };
 // The task panel shows the step to do now ...
@@ -536,15 +568,16 @@ try {
     await ctx.close();
   }
   {
-    // two levels finished -> two projects open; build one by hand, with my own name, without hints
+    // two levels finished -> their projects open (the hunt; the secret base and the room); build one by hand, with my own name, without hints
     const { ctx, page } = await freshPage(browser, seed({ lvl: 2, found: doneFound(2), seenArt: { 'seek.find': 1 } }), { keep: true });
     const o = out(page);
     ok(/New: Sandbox projects/.test(await term(page)), 'a save that already unlocked projects is told about them once');
     ok(await page.evaluate(() => document.getElementById('bProj').classList.contains('fresh')), 'the Projects button is highlighted until it is opened');
     await page.click('#bProj'); await page.waitForTimeout(100);
     ok(!(await hidden(page, 'projov')), 'the Projects button opens the project list');
-    ok((await page.evaluate(() => document.querySelectorAll('#projgrid .pjbtn').length)) === 2, 'exactly the projects of finished levels can be built');
-    ok((await page.evaluate(() => document.querySelectorAll('#projgrid .rbadge.soon').length)) === 14, 'the other projects show which level unlocks them');
+    const pj = await page.evaluate(() => { const done = window.GREPPO.levels.slice(0, 2).map((l) => l.id), P = window.GREPPO.projects; return { open: P.filter((p) => done.includes(p.after)).map((p) => p.id), all: P.length }; });
+    ok(sameList(pj.open, ['hunt', 'base', 'room']) && (await page.evaluate(() => document.querySelectorAll('#projgrid .pjbtn').length)) === pj.open.length, 'exactly the projects of finished levels can be built (' + pj.open.join(', ') + ')');
+    ok((await page.evaluate(() => document.querySelectorAll('#projgrid .rbadge.soon').length)) === pj.all - pj.open.length, 'the other ' + (pj.all - pj.open.length) + ' projects show which level unlocks them');
     await page.evaluate(() => document.querySelectorAll('#projgrid .pjbtn')[1].click()); await page.waitForTimeout(150);   // Secret base
     ok(await page.evaluate(() => document.body.classList.contains('sb')), 'starting a project switches to the sandbox');
     ok(/secret base/i.test(await checkText(page)) && /What will you call/.test(await checkText(page)), 'the project first asks for a name');
@@ -589,12 +622,18 @@ try {
     await o('sandbox');
     const projects = await page.evaluate(() => window.GREPPO.projects.map((p) => ({ id: p.id, asks: Object.keys(p.vars || {}).filter((k) => !p.vars[k].auto).map((k) => p.vars[k].pick[0]) })));
     const step = async () => { const m = (await checkText(page)).match(/step (\d+) of (\d+)/); return m ? Number(m[1]) : 0; };
-    const stuck = [];
+    const stuck = [], gaveAway = [], ghostOf = {};
+    let steps = 0, withGhost = 0;
     for (const p of projects) {
       await o('build ' + p.id);
       for (const v of p.asks) await o(v);
       for (let guard = 0; guard < 30 && (await step()) > 0; guard++) {
         const before = await step(), cmd = await hintCommand(page);
+        // the cave's ghost of this step (see "the ghost of the goal"): it may show only what the step's own text spells out
+        const ghosts = await goal(page), told = dishonest(ghosts, await nowText(page));
+        steps++; if (ghosts.length) withGhost++;
+        ghostOf[p.id + '.' + before] = ghosts.map((x) => x.replace(/@\d+$/, '')).join(' | ');
+        if (told) gaveAway.push(p.id + ' step ' + before + ': ' + told);
         if (!cmd) { stuck.push(p.id + ' (no hint at step ' + before + ')'); break; }
         for (let rep = 0; rep < 6 && (await step()) === before; rep++) await o(cmd);   // open "add N lines" steps repeat the example
         if ((await step()) === before) { stuck.push(p.id + ' (step ' + before + ': ' + cmd + ')'); break; }
@@ -605,6 +644,11 @@ try {
     ok(stuck.length === 0, 'every project step is solvable with its own hint (' + stuck.join('; ') + ')');
     ok(projects.every((p) => done[p.id] === 1), 'all ' + projects.length + ' projects can be completed (hints used: no solo star)');
     ok(/MASTER BUILDER/.test(await term(page)), 'building them all is celebrated');
+    ok(withGhost >= 25 && gaveAway.length === 0 && (await caveErr(page)) === '', 'on the way the cave showed a ghost of the goal for ' + withGhost + ' of ' + steps + ' steps, and never a name or a word that the step itself does not say (' + gaveAway.join('; ') + ')');
+    ok(ghostOf['hunt.4'] === 'go:beach' && ghostOf['vault.2'] === 'lock:gold.txt' && ghostOf['vault.6'] === 'write:gold.txt:sparkly' && ghostOf['room.3'] === 'thing:bed.txt' && ghostOf['room.5'] === 'write:lamp.txt:on' && ghostOf['room.8'] === 'thing:?',
+      'the ghosts on the way were the right ones: the beach doorway, a padlock for gold.txt, the word sparkly, a bed, "on" for the lamp, a "?" for a thing of the child\'s own choice');
+    ok(ghostOf['party.5'] === 'write:guests.txt:+3 lines' && ghostOf['pizza.8'] === 'write:orders.txt:+1 line', 'where lines are still missing the tag counts them down ("+3 lines", "+1 line")');
+    ok(ghostOf['codes.4'] === '' && ghostOf['detective.7'] === 'thing:solved.txt' && ghostOf['pizza.6'] === 'thing:answer.txt' && ghostOf['cargo.6'] === 'thing:heaviest.txt', 'the riddles kept their answers: only the file that the step names was shown');
     await ctx.close();
   }
 
@@ -616,7 +660,7 @@ try {
     const o = out(page);
     await o('sandbox');                                                     // free-play action 1 (every 5th one is the quest reminder)
     await o('mkdir zoo');                                                   // 2
-    ok(/Try: (touch zoo\/note\.txt|mkdir zoo\/secret|cd zoo)$/.test(await sayText(page)), 'after mkdir the tip is about the folder the child just made');
+    ok(/Try: (touch zoo\/(note|bed)\.txt|mkdir zoo\/secret|cd zoo)$/.test(await sayText(page)), 'after mkdir the tip is about the folder the child just made');
     await o('pet=dragon');                                                  // 3
     ok(/Try: echo (I like )?\$pet$/.test(await sayText(page)), 'after name=value the tip uses the child\'s own variable');
     const before = await sayText(page);
@@ -1404,6 +1448,418 @@ try {
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
     c = await cave(page);
     ok(c.on && !c.pet && c.room === '~', 'and gets the cave as soon as the screen is tall enough');
+    await ctx.close();
+  }
+
+  // ---- the cave shows what the step wants: a ghost of the goal ----
+  section('the cave: the ghost of the goal');
+  {
+    // Level 2 opens with "Create a new folder called den." - a state of the world, so it has a ghost
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 1, found: doneFound(1) }));
+    const r = run(page), o = out(page);
+    const settle = async () => { await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330); };
+    await settle();
+    let g = await goal(page), w = await wantTags(page);
+    ok(/Create a new folder called den/.test(await nowText(page)) && g.length === 1 && /^door:den@\d+$/.test(g[0]), 'a folder the step wants is a ghost doorway (' + g.join(' | ') + ')');
+    ok(w.length === 1 && w[0].text === 'den/' && !w[0].word, 'with a dotted name tag, even before the room is lit');
+    let c = await cave(page);
+    ok(!c.lit && !c.shown.includes('den') && !c.dark.includes('den') && !/den/.test(await o('ls')), 'the ghost is not a thing: there is no folder den, and ls does not list it');
+    await settle();
+    ok((await saved(page)).task === 0 && sameList(await goal(page), g), 'looking around does not do the step, and the ghost stays');
+    const left = w[0].left;
+    await r('mkdir den'); await settle();
+    const real = await page.evaluate(() => { const e = document.querySelector('#sclabs .sl.d[data-n="den"]:not(.want)'); return e ? Math.round(parseFloat(e.style.left)) : -99; });
+    ok(Math.abs(real - left) <= 1, 'the real doorway is dug exactly where its ghost stood (' + left + ' and ' + real + ')');
+    g = await goal(page);
+    ok(/empty file den\/bowl\.txt/.test(await nowText(page)) && sameList(g, ['via:den']) && (await wantTags(page)).length === 0, 'what is wanted in another room: a star in the doorway that leads to it (' + g.join(' | ') + ')');
+    await r('cd den'); await settle();
+    g = await goal(page); w = await wantTags(page);
+    ok(g.length === 1 && /^thing:bowl\.txt@\d+$/.test(g[0]) && w.length === 1 && w[0].text === 'bowl.txt' && w[0].k === 'bowl', 'inside, the wanted file is a pale thing that already has its look - a bowl (' + g.join(' | ') + ')');
+    await r('touch bowl.txt'); await settle();
+    g = await goal(page);
+    ok(/folder called toys/.test(await nowText(page)) && sameList(g, ['via:..']), 'the next thing is wanted outside: the star marks the way out (' + g.join(' | ') + ')');
+    await r('cd'); await settle();
+    g = await goal(page);
+    ok(g.length === 1 && /^door:toys@\d+$/.test(g[0]) && sameList((await wantTags(page)).map((x) => x.text), ['toys/']), 'at home it is a ghost doorway again (' + g.join(' | ') + ')');
+    await r('mkdir toys'); await settle();
+    ok(/Write the word food into den\/bowl\.txt/.test(await nowText(page)) && sameList(await goal(page), ['via:den']), 'a word wanted in a file of another room: the star again');
+    await r('cd den'); await settle();
+    g = await goal(page); w = await wantTags(page);
+    ok(sameList(g, ['write:bowl.txt:food']) && w.length === 1 && w[0].word && w[0].text === 'food' && w[0].n === 'bowl.txt', 'a word that must be written into a file: a quill over the file and the word on a dotted tag');
+    ok((await cave(page)).kind['bowl.txt'] === 'bowl', 'the bowl is still empty');
+    await r('echo food > bowl.txt'); await settle();
+    ok((await cave(page)).kind['bowl.txt'] === 'bowl_full' && sameList(await goal(page), ['write:bowl.txt:yummy']), 'written: the bowl is full, and the ghost moves on to the next word (yummy)');
+    ok((await caveErr(page)) === '', 'the ghosts never trip the cave');
+    await ctx.close();
+  }
+  {
+    // WHAT, never HOW: a step about a command has no ghost; going somewhere is Greppo's shadow in the doorway
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 0 }));
+    const r = run(page);
+    const settle = async () => { await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330); };
+    await settle();
+    const first = await page.evaluate(() => window.GREPPO.levels[0].lessons[0].tasks[0].check);
+    ok(('ran' in first) && (await goal(page)).length === 0 && (await wantTags(page)).length === 0, 'a step that asks for a command (not for a change in the world) has no ghost');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 0, lesson: 1 }));     // nav.move: cd games, cd .., cd pictures, cd home
+    const r = run(page);
+    const settle = async () => { await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330); };
+    await settle();
+    ok(/Go into the folder games/.test(await nowText(page)) && sameList(await goal(page), ['go:games']), 'a place to go to: Greppo\'s shadow stands in that doorway');
+    // the step can change without a command (the lesson buttons): the ghost follows by itself
+    await page.click('#lprev'); await settle();
+    const back = await nowText(page);
+    ok(!/Go into the folder games/.test(back) && back.length > 0 && (await goal(page)).length === 0, 'back to the lesson before with a button: its first step is about a command, and the shadow is gone');
+    await page.click('#lnext'); await settle();
+    ok(/Go into the folder games/.test(await nowText(page)) && sameList(await goal(page), ['go:games']), 'forward again: the shadow is back in the doorway');
+    await r('cd games'); await settle();
+    ok(/Go up one folder/.test(await nowText(page)) && (await goal(page)).length === 0, 'a step that checks the typed command (cd ..) shows nothing');
+    await r('cd ..'); await settle();
+    const t = await nowText(page), m = t.match(/folder (\w+)/);
+    ok(!!m && sameList(await goal(page), ['go:' + m[1]]), 'the next place (' + (m && m[1]) + ') gets the shadow');
+    await r('cd ' + m[1]); await settle();
+    const home = await hintCommand(page);
+    ok(/^cd( ~)?$/.test(home || '') && sameList(await goal(page), ['go:..']), 'going home from a sub-folder: the shadow stands in the way out');
+    await ctx.close();
+  }
+  {
+    // things to delete and to lock; a rename is "this one goes, that one comes"
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 1, lesson: 4 }));     // make.check: test/, a.txt, ok, b.txt, c.txt, rm -r test
+    const r = run(page);
+    const settle = async () => { await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330); };
+    await settle();
+    const seen = [];
+    for (let i = 0; i < 8 && (await nowText(page)); i++) {
+      const cmd = await hintCommand(page), g = await goal(page);
+      seen.push(cmd + ' => ' + g.join(' | '));
+      if (/^mv /.test(cmd)) { await r('cd test'); await settle(); seen.push('(inside) => ' + (await goal(page)).join(' | ')); await r('cd'); await settle(); }
+      await r(cmd); await settle();
+    }
+    const has = (re) => seen.some((x) => re.test(x));
+    ok(has(/^mkdir test => door:test@\d+$/) && has(/^rm -r (~\/)?test => gone:test$/), 'a checkpoint played by its hints: the folder to make is a ghost doorway, the folder to delete gets a red cross (' + seen.join(' ; ') + ')');
+    ok(has(/^\(inside\) => (gone:b\.txt \| thing:c\.txt@\d+|thing:c\.txt@\d+ \| gone:b\.txt)$/), 'a rename: the old name is crossed out and the new one stands beside it as a ghost');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 10, lesson: 1, found: doneFound(10) }));     // guard.lock
+    const r = run(page);
+    const settle = async () => { await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330); };
+    await settle();
+    let g = await goal(page);
+    ok(g.length === 1 && /^thing:vault\.txt@\d+$/.test(g[0]), 'a file to make with a word inside: its ghost (' + g.join(' | ') + ')');
+    await r('echo gold > vault.txt'); await settle();
+    ok(sameList(await goal(page), ['lock:vault.txt']), 'a file to lock: a ghost padlock over it');
+    await r('chmod -w vault.txt'); await settle();
+    ok(!(await goal(page)).includes('lock:vault.txt'), 'locked: the ghost padlock is gone');
+    await ctx.close();
+  }
+  {
+    // A riddle keeps its answer: the ghost shows a name or a word only if the step's own text spells it out.
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true }), { keep: true });
+    const o = out(page);
+    const settle = async () => { await caveIdle(page); await page.waitForTimeout(330); };
+    await o('sandbox');
+    const thief = await page.evaluate(() => { const p = window.GREPPO.projects.find((x) => x.id === 'detective'); return Object.keys(p.vars).filter((k) => p.vars[k].auto).map((k) => p.vars[k].pick); });
+    await o('build detective'); await o('office');
+    for (let i = 0; i < 6; i++) { const cmd = await hintCommand(page); await o(cmd); }
+    await settle();
+    const text = await nowText(page), name = (await saved(page)).proj.cur.vals.thief;
+    ok(/Who did it\?/.test(text) && thief.length === 1 && thief[0].includes(name) && !spells(text, name), 'the detective\'s last step asks who the thief is - and does not say it');
+    let g = await goal(page);
+    ok(g.length === 1 && /^thing:solved\.txt@\d+$/.test(g[0]), 'the cave shows the file to make (the step names it) ...');
+    await o('touch solved.txt'); await settle();
+    g = await goal(page);
+    const shown = await page.evaluate(() => document.getElementById('sclabs').textContent + ' ' + (document.getElementById('scene').dataset.goal || ''));
+    ok(sameList(g, ['write:solved.txt:?']) && !shown.includes(name), '... and that something must be written into it - but not the name: the tag says "?" (' + g.join(' | ') + ')');
+    await o('stop');
+    await o('build codes'); await o('falcon');
+    for (let i = 0; i < 3; i++) { const cmd = await hintCommand(page); await o(cmd); }
+    await settle();
+    ok(/do what the message tells you/.test(await nowText(page)) && (await goal(page)).length === 0, 'a step that only says "do what the message tells you" has no ghost: the folder it wants stays a secret');
+    await ctx.close();
+  }
+  {
+    // a wanted file shows as it will look: an empty bed, a bowl that is full because it must hold the word food
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true }), { keep: true });
+    const o = out(page);
+    await o('sandbox'); await o('build room'); await o('myroom');
+    const looks = {};
+    for (let i = 0; i < 7; i++) {
+      const cmd = await hintCommand(page);
+      await caveIdle(page); await page.waitForTimeout(330);
+      (await wantTags(page)).forEach((w) => { if (!w.word) looks[w.text] = w.k; });
+      await o(cmd);
+    }
+    ok(looks['bed.txt'] === 'bed' && looks['lamp.txt'] === 'lamp' && looks['cat.txt'] === 'cat' && looks['bowl.txt'] === 'bowl_full', 'the ghost of a file has the look the real file will have: a bed, a lamp that is off, a cat, a bowl that is full (' + JSON.stringify(looks) + ')');
+    await ctx.close();
+  }
+  {
+    // the ghost waits while an action plays, stands still with "reduce motion", and is gone with the cave switched off
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 1, found: doneFound(1) }), { context: { reducedMotion: 'reduce' } });
+    await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330);
+    const g = await goal(page);
+    ok(g.length === 1 && /^door:den@/.test(g[0]) && (await caveErr(page)) === '', 'with "reduce motion" the ghost is there too');
+    await menuClick(page, 'bAnim'); await page.waitForTimeout(200);
+    await run(page)('mkdir den'); await page.waitForTimeout(150);
+    ok(!(await cave(page)).on && /empty file den\/bowl\.txt/.test(await nowText(page)), 'with the cave switched off the step is done just the same');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 1, found: doneFound(1) }));
+    const r = run(page);
+    await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330);
+    const op = () => page.evaluate(() => { const e = document.querySelector('#sclabs .sl.want'); return e ? Number(getComputedStyle(e).opacity) : -1; });
+    ok((await op()) === 1, 'the dotted tag is plain to see while nothing is playing');
+    await r('touch treasure2.txt'); await page.waitForTimeout(420);
+    const busy = await page.evaluate(() => document.getElementById('scene').dataset.busy), mid = await op();
+    ok(busy === '1' && mid < 0.2, 'while an action plays the ghost steps aside (' + mid + ')');
+    await caveIdle(page); await page.waitForTimeout(450);
+    ok((await op()) === 1, 'and comes back when it is over');
+    await ctx.close();
+  }
+
+  // ---- the Sandbox is a house: the name of a file decides its look ----
+  section('the cave: a room you furnish');
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }), { keep: true });
+    const r = run(page), o = out(page);
+    ok(/Sandbox toy/.test(await o('things')), 'things is a Sandbox command: in the quest it stays locked like the other toys');
+    await o('sandbox'); await r('mkdir myroom'); await r('cd myroom'); await caveIdle(page);
+    await r('touch lamp.txt'); await r('touch tv.txt'); await r('touch sofa.txt'); await r('touch lampoon.txt'); await caveIdle(page);
+    let k = (await cave(page)).kind;
+    ok(k['lamp.txt'] === 'lamp' && k['tv.txt'] === 'tv' && k['sofa.txt'] === 'sofa', 'a file called lamp, tv or sofa looks like one in the cave');
+    ok(k['lampoon.txt'] === 'paper', 'the name must be the whole word: lampoon.txt is a plain sheet of paper');
+    await r('echo on > lamp.txt'); await r('echo cartoons >> tv.txt'); await caveIdle(page);
+    k = (await cave(page)).kind;
+    ok(k['lamp.txt'] === 'lamp_on' && k['tv.txt'] === 'tv_on', 'some things change when something is written into them: the lamp and the tv are switched on');
+    ok(lines(await o('cat lamp.txt'))[0] === 'on', 'the look is only a picture of the file: the lamp holds the word that was written');
+    await r('touch my-plants.txt'); await r('touch red_car2.txt'); await r('touch Robot.txt'); await caveIdle(page);
+    k = (await cave(page)).kind;
+    ok(k['my-plants.txt'] === 'plant' && k['red_car2.txt'] === 'car' && k['Robot.txt'] === 'bot', 'the word may be one of several in the name, in the plural, or in capitals (' + [k['my-plants.txt'], k['red_car2.txt'], k['Robot.txt']].join(' ') + ')');
+    const list = await o('things');
+    const words = await page.evaluate(() => window.GREPPO.scene.things.map((t) => (t.word || t.has || [])[0]).filter(Boolean));
+    ok(words.length > 50 && words.every((x) => spells(list, x)) && /touch lamp\.txt/.test(list) && /echo on >> lamp\.txt/.test(list), 'things lists every name that has a look (' + words.length + ') and says how to switch a lamp on');
+    ok((await act(page)) === 'book', 'and Greppo holds up the book while it does');
+    ok(/things/.test(await o('games')), 'games tells that things is there');
+    ok((await caveErr(page)) === '', 'no trouble in the cave');
+    await ctx.close();
+  }
+  {
+    // every look that the list promises is really drawn: a file with that name gets a sprite of its own
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }), { keep: true });
+    const r = run(page), o = out(page);
+    await o('sandbox');
+    const words = await page.evaluate(() => window.GREPPO.scene.things.filter((t) => t.word).map((t) => ({ w: t.word[0], sprite: t.sprite, full: t.full || '' })));
+    const wrong = [];
+    for (let i = 0; i < words.length; i += 8) {
+      const part = words.slice(i, i + 8), dir = 'r' + i;
+      await r('mkdir ' + dir); await r('cd ' + dir);
+      for (const x of part) await r('touch ' + x.w + '.txt');
+      await caveIdle(page);
+      let k = (await cave(page)).kind;
+      part.forEach((x) => { if (k[x.w + '.txt'] !== x.sprite) wrong.push(x.w + ' is ' + k[x.w + '.txt']); });
+      for (const x of part) if (x.full) await r('echo x >> ' + x.w + '.txt');
+      await caveIdle(page);
+      k = (await cave(page)).kind;
+      part.forEach((x) => { if (x.full && k[x.w + '.txt'] !== x.full) wrong.push(x.w + ' (written) is ' + k[x.w + '.txt']); });
+      await r('cd ..');
+    }
+    ok(words.length >= 45 && wrong.length === 0, 'all ' + words.length + ' named things get their own picture, and the ones that can be switched on or filled change when written into (' + wrong.join(', ') + ')');
+    ok((await caveErr(page)) === '', 'drawing them all gives no trouble');
+    await ctx.close();
+  }
+
+  // ---- short sounds for what happens in the cave ----
+  section('the cave: sounds');
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15), muted: false }), { init: fakeAudio });
+    const r = run(page);
+    const au = () => page.evaluate(() => ({ made: window.__au.made, n: window.__au.tones + window.__au.hiss, hiss: window.__au.hiss, max: window.__au.loud.length ? Math.max(...window.__au.loud) : 0 }));
+    await caveIdle(page);
+    let a0 = await au();
+    await r('ls'); await caveIdle(page);
+    let a1 = await au();
+    ok(sameList(await heard(page), ['torch']) && a1.n - a0.n >= 2 && a1.hiss > a0.hiss, 'ls: the torches catch with a whoosh (a tone and a hiss)');
+    await r('ls'); await caveIdle(page);
+    ok(sameList(await heard(page), ['pop']), 'the room is lit already: the second ls only pops');
+    await r('mkdir den'); await caveIdle(page);
+    let h = await heard(page);
+    ok(h.length >= 3 && h[h.length - 1] === 'open' && h.slice(0, -1).every((x) => x === 'dig'), 'mkdir: a knock for every swing of the pickaxe, then the doorway opens (' + h.join(' ') + ')');
+    await r('cat welcome.txt'); await caveIdle(page);
+    ok(sameList(await heard(page), ['hop', 'unroll']), 'cat: Greppo hops over and the scroll unrolls - the sounds of the command before are forgotten');
+    await r('rm -r den'); await caveIdle(page);
+    ok(sameList(await heard(page), ['crumble']), 'rm -r: the tunnel crumbles');
+    await r('frobnicate'); await caveIdle(page);
+    ok(sameList(await heard(page), ['nope']), 'a word that is no command: a soft "uh-uh" with the shrug');
+    await r('touch a1.txt a2.txt a3.txt a4.txt a5.txt a6.txt'); await caveIdle(page);
+    ok(sameList(await heard(page), ['pop']), 'six things at once are shown at once, with one sound - never a pile');
+    await r('cat library/animals.txt | sort | uniq'); await page.waitForTimeout(350);
+    await r('pwd'); await caveIdle(page);
+    ok(sameList(await heard(page), ['pop']), 'a new command cuts the old action short: what was left of it stays silent');
+    a1 = await au();
+    ok(a1.made === 1 && a1.max > 0.01 && a1.max <= 0.75, 'everything goes through one sound card, and nothing is loud (' + a1.max.toFixed(3) + ' at most)');
+    const names = await page.evaluate(() => Object.keys(window.GREPPO.scene.sounds));
+    ok(names.length >= 40 && names.includes('torch') && names.includes('open'), 'the sounds are content: ' + names.length + ' recipes in scene.json');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }), { init: fakeAudio });      // sound off (as every other test here)
+    const r = run(page);
+    await caveIdle(page);
+    await r('ls'); await r('mkdir den'); await caveIdle(page); await r('cat welcome.txt'); await caveIdle(page);
+    const made = () => page.evaluate(() => window.__au.made + window.__au.tones + window.__au.hiss);
+    ok((await made()) === 0 && (await heard(page)).length === 0, 'with sound off the cave is silent: nothing is played and no sound card is even asked for');
+    await menuClick(page, 'bSound'); await page.waitForTimeout(100);
+    await r('cat welcome.txt'); await caveIdle(page);
+    ok((await page.textContent('#bSound')) === 'Sound: on' && sameList(await heard(page), ['hop', 'unroll']) && (await made()) > 0, 'the Sound switch in the Menu turns the cave\'s sounds on as well');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15), muted: false }), { context: { reducedMotion: 'reduce' }, init: fakeAudio });
+    const r = run(page);
+    await caveIdle(page);
+    await r('mkdir den'); await caveIdle(page); await page.waitForTimeout(80);
+    ok(sameList(await heard(page), ['open']), 'with "reduce motion" an action is one still picture and has one sound: its last');
+    await r('cat library/animals.txt | sort | uniq'); await caveIdle(page); await page.waitForTimeout(80);
+    ok((await heard(page)).length === 1, 'even a whole pipe');
+    await ctx.close();
+  }
+  {
+    // scene data without sounds: a silent cave, and nothing breaks
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3), muted: false }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v && v.scene) delete v.scene.sounds; g = v; } }); } });
+    const r = run(page);
+    await caveIdle(page);
+    await r('ls'); await r('mkdir den'); await caveIdle(page);
+    const c = await cave(page);
+    ok(!/Content check/.test(await term(page)) && c.on && c.shown.includes('den') && (await heard(page)).length === 0 && (await caveErr(page)) === '', 'without a sounds table the cave plays on in silence');
+    await ctx.close();
+  }
+
+  // ---- a tap on the cave: the last action once more, slowly ----
+  section('the cave: once more, slowly');
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }));
+    const r = run(page), o = out(page);
+    const st = () => page.evaluate(() => { const e = document.getElementById('scene'), d = e.dataset; return { again: e.classList.contains('again'), replay: Number(d.replay || 0), slow: d.slow || '', busy: d.busy, act: d.act || '', room: d.room, hint: getComputedStyle(document.getElementById('scagain')).display !== 'none' }; });
+    const settle = async () => { await caveIdle(page); await page.waitForTimeout(330); };
+    await settle();
+    let s = await st();
+    ok(!s.again && !s.hint, 'before the first command there is nothing to show again (no "again" mark in the corner)');
+    await page.click('#scene'); await page.waitForTimeout(120);
+    ok((await st()).replay === 0, 'and a click on the cave does nothing');
+    const t = lines(await o('cat welcome.txt')); await settle();
+    s = await st();
+    ok(s.again && s.hint && s.act === 'sheet:read', 'after a command the corner of the cave shows the "again" mark');
+    const before = { term: await term(page), ls: await o('ls'), save: JSON.stringify(await saved(page)) };
+    await settle();
+    await o('cat welcome.txt'); await settle();
+    const t0 = await term(page), save0 = JSON.stringify(await saved(page));
+    await page.click('#scene'); await page.waitForTimeout(200);
+    s = await st();
+    ok(s.replay === 1 && s.slow === '1' && s.busy === '1', 'a click on the cave plays the last action once more, at half speed');
+    ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'in'), 'the keyboard stays in the command line');
+    await settle();
+    const sh = await sheet(page);
+    s = await st();
+    ok(s.act === 'sheet:read' && sh && sameList(sh.rows, t) && s.busy === '0', 'it is the same action, with the same lines on the scroll');
+    await page.waitForTimeout(700);
+    ok((await st()).slow === '', 'afterwards the cave is back at its usual speed');
+    ok((await term(page)) === t0 && JSON.stringify(await saved(page)) === save0, 'showing it again types nothing, runs nothing and saves nothing');
+    // a command that changed the folder: the picture goes back to the moment before, the files do not
+    await r('mkdir den'); await settle();
+    const lsA = await o('ls'); await settle();
+    await r('mkdir attic'); await settle();
+    await page.click('#scene'); await page.waitForTimeout(150);
+    const mid = await page.evaluate(() => !!document.querySelector('#sclabs .sl.d[data-n="attic"]:not(.off)'));
+    await settle();
+    const c = await cave(page);
+    ok((await st()).replay === 2 && (await act(page)) === 'dig' && c.shown.includes('attic') && c.shown.includes('den'), 'mkdir once more: the doorway is dug again (' + (mid ? 'tag kept' : 'tag hidden') + ' while digging), and at the end the picture is the folder as it is');
+    const lsB = await o('ls');
+    ok((lsB.match(/attic\//g) || []).length === 1 && !/attic/.test(lsA) && !/\w/.test((await o('ls attic')).replace(/\(?empty\)?/i, '')), 'nothing was made twice: the folder is there once, and empty');
+    await settle();
+    // a walk: back to where the walk began, then through the door again
+    await r('cd den'); await settle();
+    await page.click('#scene'); await page.waitForTimeout(250);
+    const during = (await st()).room;
+    await settle();
+    s = await st();
+    ok(during === '~' && s.room === '~/den' && s.act === 'walk' && /~\/den\$/.test(await page.evaluate(() => document.getElementById('ps').textContent)), 'cd once more: Greppo starts at home again and walks through the doorway - the prompt never left den');
+    // the wrong command is shown again as well
+    await r('frobnicate'); await settle();
+    await page.click('#scene'); await settle();
+    ok((await st()).act === 'shrug' && (await caveErr(page)) === '', 'a shrug can be seen again too');
+    // something else changed the world: there is nothing honest to show again
+    await r('ls'); await settle();
+    ok((await st()).again, '(ls can be shown again ...)');
+    await page.click('#bMode'); await settle();      // the Sandbox button: another world, and no command was typed
+    s = await st();
+    const n = s.replay;
+    await page.click('#scene'); await page.waitForTimeout(150);
+    ok(await page.evaluate(() => document.body.classList.contains('sb')) && !s.again && (await st()).replay === n, '... but not after the Sandbox button: in another world the old action cannot be shown again');
+    await ctx.close();
+  }
+  {
+    // the same world, but the player was moved without a command (a lesson button puts him home): nothing to show again
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 0, lesson: 1 }));
+    const again = () => page.evaluate(() => ({ on: document.getElementById('scene').classList.contains('again'), n: Number(document.getElementById('scene').dataset.replay || 0), room: document.getElementById('scene').dataset.room }));
+    const settle = async () => { await caveIdle(page); await dismissArticle(page); await page.waitForTimeout(330); };
+    await settle();
+    await run(page)('cd games'); await settle();
+    const a1 = await again();
+    await page.click('#lprev'); await settle();
+    const a2 = await again();
+    await page.click('#scene'); await page.waitForTimeout(150);
+    ok(a1.on && a1.room === '~/games' && a2.room === '~' && !a2.on && (await again()).n === 0, 'after the walk into games it can be shown again; once a button has put the player home it cannot');
+    await ctx.close();
+  }
+  {
+    // the sounds come again with the action - but not the sounds of typing
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15), muted: false }), { init: fakeAudio });
+    const r = run(page);
+    await caveIdle(page);
+    await r('ls'); await caveIdle(page); await page.waitForTimeout(330);
+    const lit1 = await heard(page);
+    await page.click('#scene'); await page.waitForTimeout(700); await caveIdle(page);
+    ok(sameList(lit1, ['torch']) && sameList(await heard(page), ['torch']) && (await cave(page)).lit, 'ls once more: the room goes dark again and the torches catch a second time (not the "pop" of a room that is lit already)');
+    await r('mkdir den'); await caveIdle(page); await page.waitForTimeout(330);
+    const first = await heard(page);
+    await page.click('#scene'); await page.waitForTimeout(100);
+    await caveIdle(page); await page.waitForTimeout(100);
+    const again = await heard(page), kinds = (l) => [...new Set(l)].join(' ');
+    ok(first.length >= 3 && again.length >= 3 && kinds(again) === kinds(first) && again[again.length - 1] === 'open', 'once more, with its sounds: the knocks of the pickaxe, then the doorway opens (' + again.join(' ') + ')');
+    await ctx.close();
+  }
+  {
+    // on a phone: a tap, and no keyboard pops up
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { hasTouch: true, viewport: { width: 390, height: 844 } }, query: '?tap=1' });
+    const r = run(page);
+    await caveIdle(page);
+    await r('ls'); await caveIdle(page); await page.waitForTimeout(330);
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
+    await page.tap('#scene'); await page.waitForTimeout(150);
+    const d = await page.evaluate(() => ({ replay: document.getElementById('scene').dataset.replay || '', focus: document.activeElement ? document.activeElement.id : '' }));
+    ok(d.replay === '1' && d.focus !== 'in', 'phone: a tap on the cave shows the action again, and the keyboard stays away');
+    await caveIdle(page);
+    ok((await cave(page)).lit && (await caveErr(page)) === '', 'the room is lit again at the end');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { reducedMotion: 'reduce' } });
+    const r = run(page);
+    await caveIdle(page);
+    await r('mkdir den'); await caveIdle(page); await page.waitForTimeout(330);
+    await page.click('#scene'); await page.waitForTimeout(150); await caveIdle(page);
+    const c = await cave(page);
+    ok((await page.evaluate(() => document.getElementById('scene').dataset.replay)) === '1' && c.shown.includes('den') && (await caveErr(page)) === '', 'with "reduce motion" a click shows the still picture again, and nothing breaks');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }));
+    await menuClick(page, 'bHow'); await page.waitForTimeout(100);
+    const how = await page.evaluate(() => (document.getElementById('howov').hidden ? '' : document.getElementById('howov').innerText));
+    ok(/dotted outline is what the step wants/i.test(how) && /Tap the cave to see the last action again, slowly/i.test(how), '"How to play" explains the dotted ghost and the tap (the play screen itself gets no new words)');
     await ctx.close();
   }
 

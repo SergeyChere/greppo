@@ -45,13 +45,24 @@ play the hosted version via GitHub Pages.
   its own cave colours and Greppo gets new gear at every one of his 17 stages.
   **Animations** in the Menu brings the classic ASCII pet back, and "reduce
   motion" is respected.
+- **The goal is in the picture.** What the step wants stands in the cave as a
+  ghost: a dotted doorway for the folder to make, a pale bowl for `bowl.txt`,
+  a quill and the word that must be written, a red cross on what must go,
+  Greppo's shadow in the doorway to walk through. It shows *what*, never
+  *which command* — and only what the step's own text says, so riddles keep
+  their answers.
+- **Short sounds** for what happens (the torches, the pickaxe, the scroll…),
+  and **once more, slowly**: tap the cave to see the last action again.
 - A free-play **Sandbox**: the child's **own world, saved** between visits,
   that unlocks commands as they are earned. After each command Greppo suggests
   a next thing to try with the child's own files, using only commands already
   learned. Each finished level opens a **Project** there — a secret base, a
   detective case, a pizza shop, a robot — a guided build with the child's own
-  names. Plus easter-eggs (`meow`, `dance`, `rainbow`, `fortune`, …) and
-  mini-games: tic-tac-toe, battleship, sudoku.
+  names. **The Sandbox is a house to furnish**: the name of a file decides
+  its look (`touch lamp.txt`, `sofa.txt`, `rocket.txt`… — `things` lists
+  them all), and some things change when you write into them (`echo on >>
+  lamp.txt` switches the lamp on). Plus easter-eggs (`meow`, `dance`,
+  `rainbow`, `fortune`, …) and mini-games: tic-tac-toe, battleship, sudoku.
 - A **reward puzzle**: every finished level wins one piece of a big picture.
   All 16 pieces complete it and open a printable **certificate** with the
   child's name.

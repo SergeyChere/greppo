@@ -62,6 +62,22 @@ must recall *which* command does the job, not copy a ready line.
   and what it does, 2 — the full command. So `cmd` must be the exact line that
   satisfies `check`.
 
+### The text and the cave's ghost
+The cave shows a ghost of what the step wants — a dotted doorway for a folder
+to make, a pale bowl for `bowl.txt`, a quill and the word for a word to write
+(see "The ghost of the goal" in `architecture.md`). It is made from the
+step's `check`, and it shows a name or a word **only if the step's text spells
+it out**. So:
+
+- name the thing in the text (`Create a new folder called den.`) and the
+  ghost appears by itself — nothing to mark in the JSON;
+- a riddle stays a riddle: "Write the name of the thief into solved.txt"
+  shows the file but never the name, and "do what the message tells you"
+  shows nothing;
+- checks about the typed command (`ran`, `argHas`, `typed`, `out`, `cat`)
+  never have a ghost, so prefer a result check (`isDir`, `fileHas`, `gone`…)
+  wherever the step is about making or changing something.
+
 ## Random variants (keep replays fresh)
 Give a task an `alts` array of equivalent versions (same shape). Each play the
 engine shows the base task or a random variant:
@@ -282,14 +298,24 @@ matches wins; a file that matches none is a blank `paper` while it is empty
 and a written `scroll` once it has text:
 
 ```json
+{ "word": ["lamp", "light"], "sprite": "lamp", "full": "lamp_on" },
 { "has": ["pizza", "menu", "food"], "sprite": "pizza" },
 { "ext": [".sh"], "sprite": "bot" }
 ```
 
-`has` matches anywhere in the name, `ext` only at its end; both are written in
-lower case (names are compared in lower case). To give the files of a new
-lesson or project their own look, draw a sprite and add a rule — put specific
-rules above general ones.
+- `word` matches a **whole word** of the name (`lamp.txt`, `my-lamp2.txt`,
+  `lamps.txt` — but not `lampoon.txt`); use it for everyday things, so that a
+  child's own file names do not turn into furniture by accident. Words are
+  lower-case letters only, and each word belongs to one rule.
+- `has` matches anywhere in the name, `ext` only at its end; both are written
+  in lower case (names are compared in lower case).
+- `full` (optional) is the sprite of the same thing once something is written
+  into the file: the lamp switched on, the bowl full. Draw both sprites the
+  same size.
+
+To give the files of a new lesson or project their own look, draw a sprite and
+add a rule — put specific rules above general ones. The first word of every
+rule is what the Sandbox command `things` lists, so the list grows by itself.
 
 **`stages`** — the hero's look at each pet stage, in the order of `stageNames`
 in `meta.json` (one entry per stage, no more, no less):
@@ -366,6 +392,31 @@ A new command in `knowledge` must get an entry here (the validator insists):
 pick the action whose picture *means* what the command does. If none does,
 that is the one case where the engine needs a new action (`SC_FX.<name>` in
 `index.html`, then add the name to the list in `tests/validate-content.mjs`).
+
+**`sounds`** — the short sounds of the actions. A sound is a list of 1–8
+voices; a voice is
+
+```json
+"open": [["noise", 1200, 350, 0, 0.26, 0.042, 0.2], ["sine", 300, 640, 0.04, 0.2, 0.05, 0.3]]
+```
+
+`[wave, from Hz, to Hz, start s, length s, loudness, held part]`: the wave is
+`sine`, `triangle`, `square`, `sawtooth` or `noise` (hiss through a filter
+that slides between the two pitches); the pitch slides from the first number
+to the second; `start` delays the voice; `length` is 0.01–1 s; `loudness` is
+at most 0.25; the optional seventh number (0–0.9) is how much of the length
+is held at full loudness before it fades — leave it out for a knock, use
+0.3–0.5 for a whoosh. A whole sound lasts 1.2 s at most, and voices that
+sound together may add up to 0.4.
+
+The engine plays sounds by name (`scSnd('open')` in `index.html`). The
+validator insists that every name the engine plays has a recipe and every
+recipe is played, so a new sound is: a recipe here, and one `scSnd` call at
+the moment of the action. Keep a new sound as quiet as its neighbours:
+compare its loudness numbers with a recipe of the same kind (hiss needs
+about the same number as a tone — the engine makes up for the difference).
+Small phone speakers hardly play anything below 300 Hz, so give a low thud a
+`square` voice or a hiss beside it.
 
 A few sprites are used by the engine by name and must exist: `hero` and its
 four poses, `egg`, `egg_crack`, `egg_peek`, `pick1`, `pick2`, `paper`,
