@@ -92,6 +92,7 @@ try {
     await page.fill('#nameIn', 'Robert'); await page.click('#startBtn'); await page.waitForTimeout(250);
     const banner = await term(page);
     ok(!/Content check/.test(banner), 'no content-validation errors on load');
+    ok((await page.evaluate(() => document.compatMode)) === 'CSS1Compat' && (await page.evaluate(() => !!document.doctype && document.documentElement.lang === 'en' && !!document.querySelector('head > title') && !!document.querySelector('head > meta[name="claude:search"]'))), 'the page is a complete HTML document (doctype, head, lang) and renders in standards mode');
     await ctx.close();
   }
 
@@ -682,6 +683,15 @@ try {
     await ctx.close();
   }
   {
+    // inside another page's frame (an artifact) printing and downloads do nothing, so they are not offered
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { query: '?framed=1' });
+    await page.click('#bPuzzle'); await page.waitForTimeout(120);
+    await page.click('#pzCert'); await page.waitForTimeout(150);
+    ok(!(await hidden(page, 'certov')) && (await hidden(page, 'certPrint')) && (await hidden(page, 'certSave')) && !(await hidden(page, 'certClose')), 'in a frame the certificate shows without Print / Save buttons');
+    ok(/screenshot/.test(await page.evaluate(() => document.getElementById('certNote').textContent)), 'and says how to keep it (a screenshot)');
+    await ctx.close();
+  }
+  {
     // the "mission complete" story is the ending only — not the level 3 -> 4 transition
     const found = doneFound(2); found[2] = [0, 1, 2, 3];
     const { ctx, page } = await freshPage(browser, seed({ lvl: 2, lesson: 4, found }));
@@ -859,6 +869,9 @@ try {
     await page.evaluate(() => document.getElementById('bPuzzle').click()); await page.waitForTimeout(150);
     const box = await page.evaluate(() => { const r = document.querySelector('#pzBoard svg').getBoundingClientRect(); return { w: r.width, right: r.right, vw: innerWidth }; });
     ok(box.w > 250 && box.right <= box.vw, 'the puzzle board fits the phone screen');
+    await page.evaluate(() => document.getElementById('pzClose').click()); await page.waitForTimeout(80);
+    const fit = await page.evaluate(() => { const b = document.getElementById('bHint').getBoundingClientRect(), w = document.querySelector('.wrap').getBoundingClientRect(); return { top: w.top, bottom: b.bottom, vh: innerHeight, scroll: document.documentElement.scrollHeight }; });
+    ok(fit.top >= 0 && fit.bottom <= fit.vh && fit.scroll <= fit.vh, 'the phone layout fits the screen exactly: the bottom button row is not cut off (' + JSON.stringify(fit) + ')');
     await ctx.close();
   }
 

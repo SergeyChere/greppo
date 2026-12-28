@@ -1,5 +1,9 @@
-<title>Greppo</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<title>Greppo</title>
+<meta name="claude:search" content="Greppo is a browser game that teaches children the Linux terminal. The player types real commands such as ls, cd, cat and mkdir into a pretend terminal with a made-up file system, collects glowing letters to spell secret words and watches an ASCII pet evolve across 16 levels. It looks like a dark terminal window with a pet, a task list and a row of buttons, with a sandbox for building projects and a jigsaw puzzle reward. An educational coding game and command line tutorial for kids, in the spirit of Duolingo for the shell.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -10,11 +14,15 @@
     --blue:#8fd0ff; --pink:#ff9fb0; --lock:#9ad1ff;
     color-scheme: dark;
     --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    /* the page draws edge to edge (viewport-fit=cover): keep clear of a phone's notch and home bar */
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+    scroll-padding-top:env(safe-area-inset-top,0px);
+    min-height:100%;   /* the page is at least as tall as the window, so its backdrop never tiles */
   }
   *{box-sizing:border-box;}
   [hidden]{display:none!important;}
   body{
-    background:radial-gradient(1200px 600px at 50% -10%, #11202e 0%, var(--bg) 60%);
+    background:radial-gradient(1200px 600px at 50% -10%, #11202e 0%, var(--bg) 60%) no-repeat var(--bg);
     color:var(--fg); font-family:var(--mono); margin:0; min-height:100%;
     padding-block:24px;
     padding-left:max(16px, env(safe-area-inset-left,0px));
@@ -93,8 +101,8 @@
   .tapbar.shake{animation:tapshake .35s;}
   @keyframes tapshake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
   /* App-like full-height layout on phones (touch only) so tiles sit at the bottom */
-  body.tap{overflow:hidden;}
-  body.tap .wrap{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:none;width:100%;margin:0;}
+  body.tap{overflow:hidden;padding-block:0;}
+  body.tap .wrap{display:flex;flex-direction:column;height:100vh;height:100dvh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:none;width:100%;margin:0;}
   body.tap .title{flex:0 0 auto;padding:6px 14px 2px;margin:0;}
   body.tap .title h1{font-size:18px;}
   body.tap .title .sub{font-size:10.5px;}
@@ -187,13 +195,13 @@
   .pjt{color:var(--amber);font-weight:700;}
   .say .kw{color:var(--amber);font-weight:500;}
   .ovsum{font-size:12px;font-weight:400;color:#8fd6a6;margin-left:8px;}
-  #projov{position:fixed;border-radius:0;z-index:44;}
+  #projov{position:fixed;border-radius:0;z-index:44;background:rgba(4,8,6,.97);padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
   .region .pjact{margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .region .pjact .rbadge{margin-top:0;}
   .pjbtn{font-family:var(--mono);font-size:12px;font-weight:700;border:1px solid #2f7d4e;background:#123;color:#9df0b6;border-radius:8px;padding:5px 10px;cursor:pointer;}
   .pjbtn:hover{background:#1d4d30;}
   /* Reward puzzle + certificate */
-  .pzov{position:fixed;inset:0;background:rgba(4,8,6,.96);z-index:45;display:flex;flex-direction:column;align-items:center;padding:16px 14px;overflow:auto;}
+  .pzov{position:fixed;inset:0;background:rgba(4,8,6,.96);z-index:45;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;}
   .pzov h2{margin:0 0 4px;color:var(--amber);font-size:20px;text-align:center;}
   .pzov .pzsub{margin:0 0 10px;color:#8fd6a6;font-size:13px;line-height:1.5;text-align:center;}
   .pzov .pzsub b{color:var(--amber);}
@@ -237,6 +245,8 @@
   body.tap #bStory{order:6;}body.tap #bSound{order:7;}body.tap #bHome{order:8;}body.tap #bKeys{order:9;}body.tap #bReset{order:10;}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <div class="title"><h1>Greppo</h1><span class="sub" id="sub">learn the Linux terminal — 5 levels, more coming — one evolving pet</span></div>
@@ -1702,11 +1712,16 @@
     return s;
   }
   function certNote(t){var el=document.getElementById('certNote');if(el)el.textContent=t||'';}
+  /* Inside another page's frame (for example a claude.ai artifact) the browser ignores printing and
+     downloads, so those two buttons are not offered there: a screenshot keeps the certificate.
+     (?framed=1 forces this view for testing.) */
+  var FRAMED=/[?&]framed=1/.test(location.search||'')||(function(){try{return window.self!==window.top;}catch(e){return true;}})();
   function certShow(){
     if(!PZ||pzEarned()<pzTotal())return;
     pzSync();
     document.getElementById('certPaper').innerHTML=certSVG();
-    certNote('');
+    document.getElementById('certPrint').hidden=FRAMED;document.getElementById('certSave').hidden=FRAMED;
+    certNote(FRAMED?'To keep your certificate, take a screenshot of it!':'');
     document.getElementById('pzov').hidden=true;
     document.getElementById('certov').hidden=false;
   }
@@ -2133,3 +2148,5 @@
   setInterval(tick,120);
 })();
 </script>
+</body>
+</html>

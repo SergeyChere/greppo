@@ -145,6 +145,18 @@ Modules (functions/sections inside one file):
 The engine reads `GREPPO`, validates it, compiles checks, and runs. It does not
 contain course content.
 
+## Where the page runs
+`index.html` is one complete HTML document (doctype, `<head>`, `<body>`), so
+it renders in standards mode everywhere: opened from disk, on GitHub Pages,
+and inside a claude.ai artifact. Three things follow from the hosts:
+- it draws edge to edge (`viewport-fit=cover`), so `:root` and the full-screen
+  overlays add the `env(safe-area-inset-*)` paddings themselves;
+- inside another page's frame (an artifact) the browser ignores `window.print`
+  and downloads, so the certificate hides its Print / Save buttons there
+  (`FRAMED`, or `?framed=1` for testing) and suggests a screenshot;
+- the only outside request is the web font (linked at the end of `<body>` so
+  that an offline start is never held up); everything else is in the two files.
+
 ## Mobile (touch) mode
 On touch devices (`pointer: coarse`, or `?tap=1` for testing) the engine adds
 `body.tap`: a full-height app layout (task on top, terminal in the middle) and a
