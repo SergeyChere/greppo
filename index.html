@@ -229,6 +229,39 @@
   .mapov .mapclose{align-self:center;margin-top:16px;font-family:var(--mono);font-size:14px;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;border:none;background:#6ee787;color:#06240f;}
   .mapov .mapresume{align-self:center;margin:0 0 14px;font-family:var(--mono);font-size:14px;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;border:1px solid var(--amber);background:#2a1f08;color:var(--amber);}
   .mapov .mapresume:hover{background:#3a2b0c;}
+  /* The Map as a picture: a pixel-art map whose lands lie under fog until their level is reached (see "The world map" in the script) */
+  .mapbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-self:center;margin-top:14px;}
+  .mapbtns .mapclose,.mapbtns .mapresume{margin:0;}
+  #mapov.pic{align-items:center;background:#050908;}
+  #mapov.pic h2,#mapov.pic .maphint{text-align:center;}
+  #mapov.pic .maphint{max-width:720px;margin-bottom:10px;}
+  #mapov.pic .mapbtns{margin-top:2px;}
+  .mapbox{position:relative;flex:0 0 auto;line-height:0;margin:2px 0 12px;box-shadow:0 0 0 2px #1c1410,0 0 0 4px #6b4c2d,0 7px 0 rgba(0,0,0,.4);}
+  .mapbox.bleed{box-shadow:none;}
+  .mapbox canvas{display:block;image-rendering:crisp-edges;image-rendering:pixelated;}
+  #mappl{position:absolute;left:0;top:0;right:0;bottom:0;}
+  .mpl{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;margin:0;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .mpl[data-state="fog"]{cursor:help;}
+  .mpl:hover{box-shadow:0 0 0 2px rgba(255,216,107,.45) inset;}
+  .mpl.sel{box-shadow:0 0 0 2px var(--amber) inset;}
+  .mpl:focus-visible{outline:2px solid #fff;outline-offset:1px;}
+  .mapbox[data-anim] .mpl{pointer-events:none;box-shadow:none;}
+  .maptag{position:absolute;transform:translate(-50%,-100%);font:700 12px/16px var(--mono);padding:1px 7px;border-radius:5px;background:rgba(8,11,16,.9);color:var(--amber);white-space:nowrap;pointer-events:none;}
+  .maptag.fog{color:#9fb0c4;}
+  .mapinfo{align-self:center;box-sizing:border-box;width:100%;max-width:600px;min-height:92px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--panel2);font-size:13px;line-height:1.45;text-align:left;}
+  .mapinfo .mi-t{font-size:15px;color:var(--fg);margin-bottom:3px;}
+  .mapinfo .mi-t b{color:var(--amber);}
+  .mapinfo .mi-s{color:#a7d9b8;font-size:12px;}
+  .mapinfo .mi-wait{color:#5f8f73;}
+  .mapinfo .rbadge{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;vertical-align:1px;}
+  .mapinfo .rbadge.play{background:#1d4d30;color:#9df0b6;}
+  .mapinfo .rbadge.soon{background:#2a2033;color:#c8a6e0;}
+  .mapinfo .rbadge.done{background:var(--amber);color:#2a1a04;}
+  .mapinfo .word{margin-top:7px;font-family:var(--mono);font-size:14px;letter-spacing:2px;color:#6ee787;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .mapinfo .word .blank{color:#2f4a39;}
+  .mapinfo .word .pbtn{letter-spacing:0;font-family:var(--mono);font-size:12px;font-weight:700;border:1px solid #2f7d4e;background:#123;color:#9df0b6;border-radius:8px;padding:5px 10px;cursor:pointer;}
+  .mapinfo .word .pbtn:hover{background:#1d4d30;}
+  .mapinfo .word .here{letter-spacing:0;font-size:11px;color:var(--amber);}
   .rail{flex:1 1 280px;max-width:420px;}
   /* The cave: a pixel-art picture of the current folder, in place of the ASCII pet */
   .scwrap{display:flex;justify-content:center;}
@@ -379,13 +412,16 @@
   .pzov .pzsub b{color:var(--amber);}
   .pzboard{width:100%;max-width:min(520px,60vh);flex:0 0 auto;}
   .pzsvg{display:block;width:100%;height:auto;}
-  .pzmat{fill:#0b1119;stroke:#1e2a38;stroke-width:2;}
-  .pzslot{fill:#111a26;stroke:#2c3e53;stroke-width:2.5;stroke-dasharray:8 7;}
+  /* the board is 8-bit like its picture: a chunky frame, square knobs, lines without soft edges */
+  .pzsvg{shape-rendering:crispEdges;}
+  .pzmat{fill:#6b4c2d;}
+  .pzmat.in{fill:#0b1119;}
+  .pzslot{fill:#111a26;stroke:#2c3e53;stroke-width:3;stroke-dasharray:6.25 6.25;}
   .pznum{fill:#33465c;font-family:var(--mono);font-size:46px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
-  .pzline{fill:none;stroke:rgba(3,8,14,.6);stroke-width:2.5;}
+  .pzline{fill:none;stroke:#0b0d14;stroke-width:3;stroke-linejoin:miter;}
   .pzp{cursor:pointer;}
-  .pzp.new{animation:pzpop 1.2s cubic-bezier(.2,1.3,.4,1) both;transform-box:fill-box;transform-origin:50% 50%;}
-  .pzp.new .pzline{stroke:var(--amber);stroke-width:5;}
+  .pzp.new{animation:pzpop 1.1s steps(9,end) both;transform-box:fill-box;transform-origin:50% 50%;}
+  .pzp.new .pzline{stroke:var(--amber);stroke-width:6;}
   @keyframes pzpop{0%{transform:scale(2.4) rotate(-16deg);opacity:0;}55%{opacity:1;}100%{transform:scale(1) rotate(0deg);opacity:1;}}
   @media (prefers-reduced-motion:reduce){.pzp.new{animation:none;}}
   .pzov .pzinfo{margin:10px 0 0;min-height:20px;color:var(--fg);font-size:13px;line-height:1.5;text-align:center;max-width:560px;}
@@ -394,12 +430,14 @@
   .pzbtns button{font-family:var(--mono);font-size:14px;font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--amber);background:#2a1f08;color:var(--amber);}
   .pzbtns button.go{border:none;background:#6ee787;color:#06240f;}
   .pzbtns button:hover{filter:brightness(1.1);}
-  .certpaper{width:100%;max-width:min(560px,58vh);flex:0 0 auto;border-radius:8px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6);background:#fbf5e4;}
+  .certpaper{width:500px;max-width:100%;flex:0 0 auto;overflow:hidden;box-shadow:0 0 0 4px #0b0d14,0 14px 40px rgba(0,0,0,.6);background:#f7efd8;}      /* its width is set by certFit(): the whole certificate in view, a whole number of screen pixels for every dot */
   .certpaper svg{display:block;width:100%;height:auto;}
+  .certpaper.soft svg *{shape-rendering:auto;}      /* a small window and a coarse screen: less than two pixels a dot - smooth is kinder than ragged */
   .btns button.fresh{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 2px rgba(255,216,107,.25);}
   .btns button.fresh::after{content:" \2022";}
   @page{margin:10mm;}
   @media print{
+    html:has(body.printcert){background:#fff!important;}
     body.printcert{background:#fff!important;padding:0!important;overflow:visible!important;}
     body.printcert .wrap{display:block!important;height:auto!important;min-height:0!important;max-width:none!important;}
     body.printcert .wrap>*{display:none!important;}
@@ -495,11 +533,12 @@
   </div>
 
   <div class="mapov" id="mapov" hidden>
-    <h2>World Map</h2>
-    <p class="maphint">Every region teaches new commands and reuses the ones before. Green = you can play it now. Finished a region? Press <b>▶ Replay this level</b> to go back and play it again any time — your real progress is kept.</p>
-    <button class="mapresume" id="mapResume">▶ Back to my quest</button>
+    <h2 id="mapTitle">World Map</h2>
+    <p class="maphint" id="mapHint"></p>
+    <div class="mapbox" id="mapbox" hidden><canvas id="mapcv" role="img" aria-label="The map of Greppo's world"></canvas><div id="mappl"></div></div>
+    <div class="mapinfo" id="mapinfo" hidden aria-live="polite"></div>
     <div class="mapgrid" id="mapgrid"></div>
-    <button class="mapclose" id="mapClose">Close map</button>
+    <div class="mapbtns"><button class="mapresume" id="mapResume">▶ Back to my quest</button><button class="mapclose" id="mapClose">Close map</button></div>
   </div>
 
   <div class="mapov" id="projov" hidden>
@@ -550,7 +589,7 @@
         <li><b>Type a command</b> and press <b>Enter</b>. On a phone, tap the pieces in order and press <b>Check</b> &mdash; tap a piece again to take it back.</li>
         <li><b>Do the step</b> shown under the picture. Stuck? Press <b>Hint</b> &mdash; press it twice to see the whole command. You never type the ( ) brackets you see in lessons.</li>
         <li><b>The cave</b> is the folder you are in: doorways are folders, things on the floor are files. <b>ls</b> lights it up, <b>cd</b> walks through a doorway, <b>cat</b> unrolls a scroll &mdash; every command does something there. A dotted outline is what the step wants. Tap the cave to see the last action again, slowly.</li>
-        <li><b>Glowing letters:</b> every lesson gives you one. Spell the secret word and Greppo evolves. Each level you finish wins a piece of the <b>Puzzle</b> and opens a <b>Project</b> in your <b>Sandbox</b> &mdash; your own saved world.</li>
+        <li><b>Glowing letters:</b> every lesson gives you one. Spell the secret word and Greppo evolves. Each level you finish lifts the fog from a new land on the <b>Map</b>, wins a piece of the <b>Puzzle</b> and opens a <b>Project</b> in your <b>Sandbox</b> &mdash; your own saved world.</li>
         <li>Type <b>help</b> to see every command you know, or <b>man ls</b> to read about one again.</li>
       </ul>
       <p class="keystip">Safe practice terminal &mdash; nothing on a real computer can be changed.</p>
@@ -1159,6 +1198,20 @@
       (pj.steps||[]).forEach(function(s){if(ids[s.id])errs.push('dup step '+s.id);ids[s.id]=1;if(!s.check||!s.cmd)errs.push('step '+s.id+' needs cmd + check');});
     });
     if(G.puzzle&&G.puzzle.cells&&G.puzzle.cells.length!==G.levels.length)errs.push('puzzle needs exactly one piece per level');
+    if(G.map){          /* the world map: with broken data the Map button shows the list of regions instead */
+      var MP=G.map,mok=MP.palette&&MP.w>0&&MP.h>0&&MP.cell>0&&Array.isArray(MP.art)&&MP.art.length===MP.h&&Array.isArray(MP.lands)&&MP.lands.length===MP.h/MP.cell&&Array.isArray(MP.places)&&MP.sprites&&typeof MP.sprites==='object';
+      if(!mok)errs.push('map needs a palette, a size, art, lands, places and sprites');
+      else{
+        if(MP.places.length!==G.levels.length||MP.places.some(function(p,i){return !p||p.level!==G.levels[i].id;}))errs.push('map needs one place for every level, in the order of the levels');
+        MP.places.forEach(function(p){if(p&&!MP.sprites[p.sprite])errs.push('map place '+p.level+' points at a missing sprite '+p.sprite);});
+        ['flag','piece','pin','q','star'].forEach(function(n){if(!MP.sprites[n])errs.push('map sprite '+n+' is missing');});
+      }
+    }
+    if(G.font){         /* the pixel letters of the certificate: with a broken font it is set in an ordinary one */
+      var FT=G.font;
+      if(!(FT.w>0&&FT.h>0&&FT.glyphs&&typeof FT.glyphs==='object'&&FT.glyphs.A))errs.push('font needs w, h and its glyphs');
+      else Object.keys(FT.glyphs).some(function(ch){var r=FT.glyphs[ch];if(!Array.isArray(r)||r.length!==FT.h||r.some(function(x){return typeof x!=='string'||x.length!==FT.w;})){errs.push('font glyph '+ch+' must be '+FT.h+' rows of '+FT.w+' dots');return true;}return false;});
+    }
     if(G.tips)Object.keys(G.tips).forEach(function(k){var L=G.tips[k];if(!L||!L.length||!L.every(function(t){return t&&typeof t.say==='string'&&t.say;}))errs.push('tips for '+k+' need a list of {say}');});
     if(G.scene){
       var SC=G.scene,SP=SC.sprites||{};
@@ -1532,33 +1585,37 @@
       /* the last STORY page is the ending, so it is never used for a level in the middle */
       var story=(nl<STORY.length-1&&STORY[nl])||{t:'LEVEL '+(nl+1)+' \u2014 '+LEVELS[nl].title.toUpperCase(),l:['Greppo evolved into a '+STAGE_NAMES[Math.min(nl,STAGE_NAMES.length-1)]+'!','A new region of the system opens up.','Keep exploring, {name}!']};
       showMatrix(story,function(){
+        var pz0=P.pz||0;
         P.lvl=nl;P.lesson=0;P.lessonMax=0;grown=false;pzSync();
         document.getElementById('ps').textContent=prompt();
         storyActive=true;   /* the next lesson's article waits until the puzzle piece is collected */
         startLesson();
         pr('<span class="ok">\u2726 Greppo evolved into '+STAGE_NAMES[stageIndex()]+'! Level '+(P.lvl+1)+' begins.</span>');sparkleLine();
-        levelGifts(nl-1);save();
-        pzShow('award',function(){storyActive=false;focusInp();});
+        var won=(P.pz||0)>pz0,on=function(){storyActive=false;focusInp();};      /* a piece is won the first time a level is finished - not when the quest is played again */
+        levelGifts(nl-1,won);save();
+        mapShow('award',function(){if(won)pzShow('award',on);else on();},won);      /* the fog lifts from the new land, then the piece of the puzzle */
       });
     }else{
+      var pzL=P.pz||0;
       grown=true;P.grad=true;pzSync();
+      var wonL=(P.pz||0)>pzL;
       showMatrix(STORY[STORY.length-1],function(){
         showGraduated();renderStage();setLvl('Graduated! \u2b50');
         say('\u2691 You did it, '+esc(P.name||'')+'! Greppo reached its MEGA form!');
         pr('<span class="ok">\u2691 DIPLOMA: '+esc(P.name||'Explorer')+' \u2014 Terminal Explorer! \u2691</span>');sparkleLine();
-        levelGifts(LEVELS.length-1);
+        levelGifts(LEVELS.length-1,wonL);
         pr('<span class="hi">Type <b>play</b> to start a brand-new quest with new secret words and beat your time! Or type <b>sandbox</b> to free-play.</span>');
         save();
-        pzShow('award',function(){focusInp();});
+        mapShow('award',function(){pzShow('award',function(){focusInp();});},wonL);
       });
     }
     save();
   }
   /* what finishing level li (0-based) unlocks besides the next level */
-  function levelGifts(li){
+  function levelGifts(li,piece){
     var np=projAfterLevel(li);
     if(np.length)pr('<span class="hi">\ud83c\udf81 New Sandbox project unlocked:</span> <b>'+esc(projName(np[0]))+'</b> \u2014 press <b>Projects</b> to build it in your own world.');
-    if(PZ&&li<pzTotal())pr('<span class="hi">\ud83e\udde9 You won puzzle piece '+(li+1)+' of '+pzTotal()+'!</span> Press <b>Puzzle</b> any time to see the picture grow.');
+    if(PZ&&li<pzTotal()&&piece!==false)pr('<span class="hi">\ud83e\udde9 You won puzzle piece '+(li+1)+' of '+pzTotal()+'!</span> Press <b>Puzzle</b> any time to see the picture grow.');
   }
 
   function setMode(m,noResume){
@@ -1815,8 +1872,9 @@
   }
   /* ---- Reward puzzle ----------------------------------------------------
      Every finished level wins one jigsaw piece of a big picture
-     (GREPPO.puzzle: grid + piece order from content/puzzle.json, the art from
-     content/puzzle.svg). Pieces are counted in P.pz — the most levels ever
+     (GREPPO.puzzle: the grid, the order of the pieces and the picture - pixel
+     art, rows of palette letters - all from content/puzzle.json; the builder
+     turns the rows into the SVG the board shows). Pieces are counted in P.pz — the most levels ever
      finished — so a new quest (play) never takes the picture away. When all
      pieces are in, the picture becomes a printable certificate. */
   var PZ=(window.GREPPO&&window.GREPPO.puzzle)||null;
@@ -1837,17 +1895,18 @@
     if(n>(P.pz||0))P.pz=n;
     if(pzEarned()>=pzTotal()&&!P.pzDate)P.pzDate=pzToday();
   }
-  /* Jigsaw outlines for a cols x rows cut. Each inner edge gets one knob; the
-     two pieces that share an edge trace the same curve in opposite directions. */
+  /* Jigsaw outlines for a cols x rows cut, in the 8-bit way: every knob is made of right angles, on the grid of
+     the picture's pixels (a neck and a wider head, so the pieces still lock). Each inner edge gets one knob; the
+     two pieces that share an edge trace the same steps in opposite directions. */
   function pzGeom(){
     if(PZ._g)return PZ._g;
-    var C=PZ.cols,R=PZ.rows,cw=PZ.w/C,ch=PZ.h/R,out=[],T=0.1;
+    var C=PZ.cols,R=PZ.rows,cw=PZ.w/C,ch=PZ.h/R,out=[],U=1/32;      /* one step: a 32nd of an edge (one pixel of a 128-pixel picture cut 4 x 4) */
     function tabH(r,c){return ((r*3+c*5+r*c)%2)?1:-1;}       /* the edge under cell (r,c): +1 = knob points down */
     function tabV(r,c){return ((r*5+c*3+r+c*c+1)%2)?1:-1;}   /* the edge right of cell (r,c): +1 = knob points right */
     function E(ax,ay,bx,by,s){
       if(!s)return 'L'+bx.toFixed(1)+' '+by.toFixed(1);
-      function P(l,w){return (ax+(bx-ax)*l-(by-ay)*w*s).toFixed(1)+' '+(ay+(by-ay)*l+(bx-ax)*w*s).toFixed(1);}
-      return 'C'+P(0.2,0)+' '+P(0.5,-T)+' '+P(0.5-T,T)+'C'+P(0.5-2*T,3*T)+' '+P(0.5+2*T,3*T)+' '+P(0.5+T,T)+'C'+P(0.5,-T)+' '+P(0.8,0)+' '+P(1,0);
+      function P(l,w){return 'L'+(ax+(bx-ax)*l*U-(by-ay)*w*U*s).toFixed(1)+' '+(ay+(by-ay)*l*U+(bx-ax)*w*U*s).toFixed(1);}
+      return P(13,0)+P(13,2)+P(11,2)+P(11,7)+P(21,7)+P(21,2)+P(19,2)+P(19,0)+P(32,0);
     }
     for(var r=0;r<R;r++)for(var c=0;c<C;c++){
       var x0=c*cw,y0=r*ch,x1=x0+cw,y1=y0+ch;
@@ -1873,7 +1932,7 @@
       }else slots+='<g class="pzp off" data-li="'+li+'"><path class="pzslot" d="'+g[k]+'"/><text class="pznum" x="'+cx.toFixed(0)+'" y="'+cy.toFixed(0)+'">'+(li+1)+'</text></g>';
     }
     return '<svg class="pzsvg" viewBox="'+(-m)+' '+(-m)+' '+(W+2*m)+' '+(H+2*m)+'" role="img" aria-label="'+esc(PZ.title||'Puzzle')+': '+n+' of '+pzTotal()+' pieces"><defs>'+defs+'</defs>'
-      +'<rect class="pzmat" x="'+(-m)+'" y="'+(-m)+'" width="'+(W+2*m)+'" height="'+(H+2*m)+'" rx="16"/>'+slots+on+top+'</svg>';
+      +'<rect class="pzmat" x="'+(-m)+'" y="'+(-m)+'" width="'+(W+2*m)+'" height="'+(H+2*m)+'"/><rect class="pzmat in" x="-6" y="-6" width="'+(W+12)+'" height="'+(H+12)+'"/>'+slots+on+top+'</svg>';
   }
   /* what a level taught: its new commands, or (for levels about a new idea) its first lesson */
   function lvlSkills(li){
@@ -1914,47 +1973,137 @@
     document.getElementById('pzov').hidden=true;
     var f=pzAfter;pzAfter=null;if(f)f();else focusInp();
   }
-  /* ---- Certificate (one self-contained SVG: shown, printed and saved as-is) ---- */
+  /* ---- Certificate (one self-contained SVG: shown, printed and saved as-is) ----
+     8-bit from top to bottom: the words are set in the pixel letters of content/font.json, the frame, the stars
+     and the medal are made of squares, the picture is the pixel picture of the puzzle and Greppo stands on it in
+     his last form (the cave's own sprites). A name the pixel letters cannot spell (another script, an emoji) is
+     set in an ordinary font instead - nothing else changes. */
+  var FONT=(window.GREPPO&&window.GREPPO.font)||null;
+  if(FONT&&CONTENT_ERRORS.some(function(e){return /^font/.test(e);}))FONT=null;      /* broken letters: an ordinary font instead */
+  function pxGlyph(ch){
+    var g=FONT.glyphs;
+    return g[ch]||g[ch.toUpperCase()]||((ch==='\u2019'||ch==='\u2018'||ch==='`')?g["'"]:((ch==='\u2014'||ch==='\u2013')?g['-']:null))||null;
+  }
+  function pxCan(str){if(!FONT||!str)return false;for(var i=0;i<str.length;i++)if(!pxGlyph(str.charAt(i)))return false;return true;}
+  function pxWidth(str,k){return (str.length*(FONT.w+1)-1)*k;}
+  /* a line of pixel letters as one path: every run of dots is a stroke one dot thick */
+  function pxPath(str){
+    var d='',i,j,c,x0,row,g,w=FONT.w;
+    for(i=0;i<str.length;i++){
+      g=pxGlyph(str.charAt(i));
+      for(j=0;j<FONT.h;j++){row=g[j];for(c=0;c<w;c++){if(row.charAt(c)!=='#')continue;x0=c;while(c<w&&row.charAt(c)==='#')c++;d+='M'+(i*(w+1)+x0)+' '+j+'.5h'+(c-x0);}}
+    }
+    return d;
+  }
+  /* A line of text whose top-left (or middle, or right end: anchor 0, 0.5, 1) is at x,y; k = how big one dot is.
+     shadow: a second colour, one dot down and to the right. */
+  function pxText(str,x,y,k,fill,anchor,shadow){
+    str=String(str);
+    if(!pxCan(str)){
+      var fs=Math.round(k*8.2);
+      return '<text x="'+x+'" y="'+Math.round(y+k*6.1)+'" text-anchor="'+(anchor===1?'end':(anchor?'middle':'start'))+'" font-family="ui-monospace,Menlo,Consolas,\'DejaVu Sans Mono\',monospace" font-weight="700" font-size="'+fs+'" fill="'+fill+'">'+esc(str)+'</text>';
+    }
+    var d=pxPath(str),x0=x-pxWidth(str,k)*(anchor||0);
+    function one(dx,col,t){return '<path'+(t?' data-t="'+esc(str).replace(/"/g,'&quot;')+'"':'')+' transform="translate('+(x0+dx).toFixed(1)+' '+(y+dx)+') scale('+k+')" stroke="'+col+'" d="'+d+'"/>';}
+    return (shadow?one(k,shadow,false):'')+one(0,fill,true);
+  }
+  /* a sprite (rows of palette letters) as paths, one per colour */
+  function pxSprite(rows,pal,x,y,k){
+    var by={},out='',j,c,ch,x0;
+    for(j=0;j<rows.length;j++)for(c=0;c<rows[j].length;c++){
+      ch=rows[j].charAt(c);if(!pal[ch])continue;
+      x0=c;while(c+1<rows[j].length&&rows[j].charAt(c+1)===ch)c++;
+      (by[ch]=by[ch]||[]).push('M'+x0+' '+j+'.5h'+(c-x0+1));
+    }
+    for(ch in by)out+='<path stroke="'+pal[ch]+'" d="'+by[ch].join('')+'"/>';
+    return '<g transform="translate('+x+' '+y+') scale('+k+')">'+out+'</g>';
+  }
+  /* Greppo in his last form, from the cave's sprites (nothing, if the cave has no art) */
+  function certHero(x,y,k){
+    var S=SCN&&SCN.stages,stg=S&&S.length?S[S.length-1]:null,sp=SCN&&SCN.sprites,out='',base;
+    if(!stg||!sp)return '';
+    base=sp.hero_happy&&stg.base==='hero'?'hero_happy':stg.base;
+    if(!sp[base])return '';
+    (stg.gear||[]).forEach(function(q){if(sp[q[0]]&&q[3]==='back')out+=pxSprite(sp[q[0]],SCN.palette,x+q[1]*k,y+q[2]*k,k);});
+    out+=pxSprite(sp[base],SCN.palette,x,y,k);
+    (stg.gear||[]).forEach(function(q){if(sp[q[0]]&&q[3]!=='back')out+=pxSprite(sp[q[0]],SCN.palette,x+q[1]*k,y+q[2]*k,k);});
+    return out;
+  }
   function certDate(){
     var s=P.pzDate||pzToday(),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s),d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
     try{return d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}catch(e){return s;}
   }
   function certSVG(){
-    var W=1000,H=1414,nm=esc(P.name||'Explorer'),built=projCount(),allb=PROJECTS.length>0&&built>=PROJECTS.length;
-    var ncmd=Object.keys(CMD_LEVEL).length,SER='Georgia,\'Times New Roman\',serif',MON='ui-monospace,Menlo,Consolas,\'DejaVu Sans Mono\',monospace';
-    function star(x,y,r,fill){var k=r*0.24;return '<path d="M'+x+' '+(y-r)+'L'+(x+k)+' '+(y-k)+'L'+(x+r)+' '+y+'L'+(x+k)+' '+(y+k)+'L'+x+' '+(y+r)+'L'+(x-k)+' '+(y+k)+'L'+(x-r)+' '+y+'L'+(x-k)+' '+(y-k)+'Z" fill="'+fill+'"/>';}
-    var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'
-      +'<rect width="'+W+'" height="'+H+'" fill="#fbf5e4"/>'
-      +'<rect x="26" y="26" width="'+(W-52)+'" height="'+(H-52)+'" rx="20" fill="none" stroke="#c9a44a" stroke-width="7"/>'
-      +'<rect x="44" y="44" width="'+(W-88)+'" height="'+(H-88)+'" rx="12" fill="none" stroke="#c9a44a" stroke-width="2"/>'
-      +star(92,92,22,'#e0b84f')+star(W-92,92,22,'#e0b84f')+star(92,H-92,22,'#e0b84f')+star(W-92,H-92,22,'#e0b84f')
-      +'<text x="500" y="118" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="34" letter-spacing="12" fill="#1c8a52">GREPPO</text>'
-      +'<text x="500" y="206" text-anchor="middle" font-family="'+SER+'" font-weight="700" font-size="78" letter-spacing="6" fill="#1c2733">CERTIFICATE</text>'
-      +'<text x="500" y="254" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="34" fill="#5a6878">of a Terminal Explorer</text>'
-      +'<text x="500" y="318" text-anchor="middle" font-family="'+SER+'" font-size="28" fill="#1c2733">This certifies that</text>'
-      +'<text x="500" y="398" text-anchor="middle" font-family="'+SER+'" font-weight="700" font-style="italic" font-size="74" fill="#a8771f">'+nm+'</text>'
-      +'<path d="M270 420H730" stroke="#c9a44a" stroke-width="2.5"/>'
-      +'<text x="500" y="466" text-anchor="middle" font-family="'+SER+'" font-size="27" fill="#1c2733">explored all '+LEVELS.length+' levels of Greppo\u2019s world, learned '+ncmd+' Linux commands</text>'
-      +'<text x="500" y="502" text-anchor="middle" font-family="'+SER+'" font-size="27" fill="#1c2733">and put the whole picture together, piece by piece.</text>'
-      +'<rect x="184" y="534" width="632" height="632" rx="10" fill="#c9a44a"/>'
-      +'<svg x="190" y="540" width="620" height="620" viewBox="0 0 '+PZ.w+' '+PZ.h+'">'+PZ.art+'</svg>'
-      +'<text x="230" y="1238" text-anchor="middle" font-family="'+SER+'" font-size="26" fill="#1c2733">'+esc(certDate())+'</text>'
-      +'<path d="M110 1250H350" stroke="#1c2733" stroke-width="1.5"/><text x="230" y="1278" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="20" fill="#5a6878">date</text>'
-      +'<text x="770" y="1238" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="28" fill="#1c8a52">&gt;_ Greppo</text>'
-      +'<path d="M650 1250H890" stroke="#1c2733" stroke-width="1.5"/><text x="770" y="1278" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="20" fill="#5a6878">your pet, in its MEGA form</text>'
-      +'<circle cx="500" cy="1236" r="50" fill="#e0b84f" stroke="#a8771f" stroke-width="4"/><circle cx="500" cy="1236" r="40" fill="none" stroke="#fbf5e4" stroke-width="2"/>'
-      +'<text x="500" y="1232" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="21" fill="#5a3d0a">'+pzTotal()+'/'+pzTotal()+'</text>'
-      +'<text x="500" y="1256" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="12" letter-spacing="2" fill="#5a3d0a">PIECES</text>'
-      +'<text x="500" y="1326" text-anchor="middle" font-family="'+SER+'" font-size="24" fill="'+(allb?'#a8771f':'#1c2733')+'"'+(allb?' font-weight="700"':'')+'>'+(allb?'\u2605 MASTER BUILDER \u2605  all '+PROJECTS.length+' sandbox projects built':(PROJECTS.length?'Sandbox projects built: '+built+' of '+PROJECTS.length:''))+'</text>'
-      +'<text x="500" y="1362" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="17" fill="#7a8796">A just-for-fun award from the Greppo learning game \u2014 not an official qualification.</text>'
-      +'</svg>';
-    return s;
+    /* Everything sits on a grid of 4: one "dot" of the certificate is 4 units, and one pixel of the picture is one dot.
+       Shown 500 px wide (or printed) every dot is a whole number of screen pixels.
+       The words are written here as they are read (said[] becomes the label of the picture, for a screen reader);
+       the pixel letters set them in capitals. */
+    var W=1000,H=1416,nm=String(P.name||'Explorer').slice(0,32),built=projCount(),allb=PROJECTS.length>0&&built>=PROJECTS.length,ncmd=Object.keys(CMD_LEVEL).length;
+    var INK='#2a1d12',GOLD='#c9a44a',SUN='#e8c35a',PAPER='#f7efd8',GREEN='#1c8a52',SOFT='#7a6a52',RED='#c5503f',AMBER='#b9791a';
+    var said=[];
+    function T(str,x,y,k,fill,anchor,shadow){said.push(str);return pxText(str,x,y,k,fill,anchor,shadow);}
+    function box(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';}
+    function corner(x,y){return box(x,y,48,48,INK)+box(x+8,y+8,32,32,SUN)+box(x+16,y+16,16,16,RED);}
+    function dashes(x0,x1,y){return '<path d="M'+x0+' '+(y+2)+'H'+x1+'" stroke="'+INK+'" stroke-width="4" stroke-dasharray="12 8"/>';}
+    function star(x,y,k){return pxText('\u2605',x,y,k,SUN,0.5,GOLD);}
+    /* the name: as large as fits (12, 8 or 4 units a dot); in an ordinary font if the pixel letters cannot spell it */
+    var nk=12,body,i,out='',pic=512,px=(W-pic)/2,py=720;
+    if(pxCan(nm)){while(nk>4&&pxWidth(nm,nk)>840)nk-=4;}else nk=Math.max(4,Math.min(12,Math.floor(1300/(Math.max(1,nm.length)*5))));
+    body=['explored all '+LEVELS.length+' levels of Greppo\'s','world, learned '+ncmd+' Linux commands','and put the whole picture together,','piece by piece.'];
+    out='<g shape-rendering="crispEdges" stroke-width="1" fill="none">'
+      +box(0,0,W,H,PAPER)
+      +box(8,8,W-16,H-16,INK)+box(20,20,W-40,H-40,GOLD)+box(32,32,W-64,H-64,INK)+box(36,36,W-72,H-72,PAPER)
+      +'<rect x="50" y="50" width="'+(W-100)+'" height="'+(H-100)+'" stroke="'+GOLD+'" stroke-width="4" stroke-dasharray="8 8"/>'
+      +corner(0,0)+corner(W-48,0)+corner(0,H-48)+corner(W-48,H-48)
+      +star(140,80,8)+star(860,80,8)
+      +T('Greppo',500,76,8,GREEN,0.5)
+      +T('Certificate',500,152,12,INK,0.5,SUN)
+      +T('of a Terminal Explorer',500,256,4,SOFT,0.5)
+      +T('This certifies that',500,316,4,INK,0.5)
+      +T(nm,500,364+(12-nk)*3,nk,AMBER,0.5,pxCan(nm)?INK:null)
+      +dashes(180,820,464);
+    for(i=0;i<body.length;i++)out+=T(body[i],500,488+i*40,4,INK,0.5);
+    out+=T(certDate(),500,660,4,SOFT,0.5)
+      +box(px-24,py-24,pic+48,pic+48,INK)+box(px-16,py-16,pic+32,pic+32,SUN)+box(px-4,py-4,pic+8,pic+8,INK)
+      +'</g>'
+      +'<svg x="'+px+'" y="'+py+'" width="'+pic+'" height="'+pic+'" viewBox="0 0 '+PZ.w+' '+PZ.h+'">'+PZ.art+'</svg>'
+      +'<g shape-rendering="crispEdges" stroke-width="1" fill="none">'
+      /* left of the picture: the medal for the pieces */
+      +star(136,760,8)
+      +[[32,0,64],[16,8,96],[8,16,112],[0,32,128]].map(function(q){return box(72+q[0],872+q[1],q[2],120-2*q[1],INK);}).join('')
+      +[[32,0,56],[16,8,88],[8,16,104],[0,32,120]].map(function(q){return box(76+q[0],876+q[1],q[2],112-2*q[1],SUN);}).join('')
+      +box(84,964,104,4,GOLD)+box(96,972,80,4,GOLD)
+      +T(pzTotal()+'/'+pzTotal(),136,912,4,INK,0.5)
+      +T('pieces',136,1008,4,INK,0.5)
+      +star(136,1112,4)+star(96,1176,4)+star(176,1176,4)
+      /* right of the picture: Greppo himself */
+      +star(864,760,4)+star(824,824,4)+star(904,824,4)
+      +certHero(800,896,8)
+      +pxText('Greppo',864,1008,4,GREEN,0.5)
+      +star(864,1104,8)
+      +(PROJECTS.length?T(allb?'\u2605 Master builder: all '+PROJECTS.length+' projects \u2605':'Sandbox projects built: '+built+' of '+PROJECTS.length,500,1276,4,allb?AMBER:INK,0.5):'')
+      +T('Just for fun - not a qualification',500,1324,4,SOFT,0.5)
+      +'</g>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(said.join(' ').replace(/\u2605/g,'').replace(/\s+/g,' ')).replace(/"/g,'&quot;')+'">'+out+'</svg>';
   }
   function certNote(t){var el=document.getElementById('certNote');if(el)el.textContent=t||'';}
   /* Inside another page's frame (for example a claude.ai artifact) the browser ignores printing and
      downloads, so those two buttons are not offered there: a screenshot keeps the certificate.
      (?framed=1 forces this view for testing.) */
   var FRAMED=/[?&]framed=1/.test(location.search||'')||(function(){try{return window.self!==window.top;}catch(e){return true;}})();
+  /* How big the certificate is shown: the whole of it in view (no scrolling), and - whenever the screen gives at least
+     two of its pixels to a dot - a whole number of them, so the 8-bit edges stay crisp. (Print and "Save as picture"
+     do not depend on this: they use the drawing itself.) */
+  function certFit(){
+    var ov=document.getElementById('certov'),el=document.getElementById('certPaper');
+    if(!el||ov.hidden||document.body.classList.contains('printcert'))return;
+    var cs=window.getComputedStyle?getComputedStyle(ov):null,pad=function(k){return cs?(parseFloat(cs[k])||0):0;},dpr=window.devicePixelRatio||1,DOTS=250,RATIO=1416/1000;
+    var w=ov.clientWidth-pad('paddingLeft')-pad('paddingRight')-8,h=ov.clientHeight-pad('paddingTop')-pad('paddingBottom')-8,i,c,rest=0;
+    for(i=0;i<ov.children.length;i++){c=ov.children[i];if(c!==el)rest+=c.offsetHeight+(window.getComputedStyle?(parseFloat(getComputedStyle(c).marginTop)||0)+(parseFloat(getComputedStyle(c).marginBottom)||0):0);}
+    var fit=Math.max(160,Math.min(w,(h-rest)/RATIO,750)),per=fit*dpr/DOTS,whole=DOTS*Math.floor(per)/dpr;      /* per: screen pixels for one dot */
+    if(per>=2&&(whole>=fit*0.85||dpr<1.5)){el.style.width=whole+'px';el.classList.remove('soft');el.setAttribute('data-dot',String(Math.floor(per)));}      /* a whole number of pixels a dot */
+    else{el.style.width=Math.floor(fit)+'px';el.classList.toggle('soft',per<2.5);el.setAttribute('data-dot',per.toFixed(2));}      /* as large as fits: on a fine screen the dots may differ by one of its pixels, on a coarse one the edges are smoothed */
+  }
   function certShow(){
     if(!PZ||pzEarned()<pzTotal())return;
     pzSync();
@@ -1963,10 +2112,12 @@
     certNote(FRAMED?'To keep your certificate, take a screenshot of it!':'');
     document.getElementById('pzov').hidden=true;
     document.getElementById('certov').hidden=false;
+    certFit();
   }
   function certPrint(){
+    document.getElementById('certPaper').style.width='';
     document.body.classList.add('printcert');
-    var off=function(){document.body.classList.remove('printcert');window.removeEventListener('afterprint',off);};
+    var off=function(){document.body.classList.remove('printcert');window.removeEventListener('afterprint',off);certFit();};
     window.addEventListener('afterprint',off);
     try{window.print();}catch(e){off();certNote('Printing is not available here \u2014 try Save as picture.');}
     setTimeout(off,60000);
@@ -1977,7 +2128,7 @@
       var img=new Image();
       img.onload=function(){
         try{
-          var cv=document.createElement('canvas');cv.width=2000;cv.height=2828;
+          var cv=document.createElement('canvas');cv.width=2000;cv.height=2832;
           cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
           var go=function(url){var a=document.createElement('a');a.href=url;a.download='greppo-certificate.png';document.body.appendChild(a);a.click();a.remove();certNote('Saved as greppo-certificate.png \u2014 look in your downloads.');};
           if(cv.toBlob)cv.toBlob(function(b){if(!b){fail();return;}var u=URL.createObjectURL(b);go(u);setTimeout(function(){URL.revokeObjectURL(u);},5000);},'image/png');
@@ -3772,7 +3923,312 @@
     }
     return out;
   }
-  function renderMap(){
+  /* ---- The world map -----------------------------------------------------
+     The Map button shows the journey as a picture. Every level is a place on
+     a pixel-art map, and every place has its land. A land lies under fog
+     until its level is reached; finishing a level lifts the fog from the
+     next land (and wins a piece of the puzzle). The picture, the places, the
+     lands and the trail are content (content/map.json).
+     It is a VIEW of the progress: it reads P.found and P.lvl and never
+     changes them (a finished place only offers what the old list offered:
+     "Replay this level"). Without map data, or without a canvas, the list of
+     regions is shown instead (mapList). */
+  var MAPD=(window.GREPPO&&window.GREPPO.map)||null,mp=null;
+  if(MAPD&&CONTENT_ERRORS.some(function(e){return /^map/.test(e);}))MAPD=null;      /* broken map data: the list is shown instead */
+  function mapHex(h){var n=parseInt(String(h).slice(1),16)||0;return [(n>>16)&255,(n>>8)&255,n&255];}
+  /* a number between 0 and 1 for a point - always the same one (the grain of the fog, the order in which it lifts) */
+  function mapHash(x,y,s){var n=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,1442695041))|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))&0xffff)/65535;}
+  function mapInit(){
+    if(mp)return true;
+    if(!MAPD)return false;
+    var cv=document.getElementById('mapcv'),g=null,M=MAPD,W=M.w,H=M.h,C=M.cell,CW=W/C,CH=H/C,x,y,i,c,k,row,pal={};
+    try{g=cv.getContext('2d');}catch(e){}
+    if(!g||!g.getImageData||typeof Uint8Array!=='function'||!Math.imul)return false;
+    cv.width=W;cv.height=H;
+    for(k in M.palette)pal[k]=mapHex(M.palette[k]);
+    var base=document.createElement('canvas'),bg,img,d;base.width=W;base.height=H;bg=base.getContext('2d');
+    img=bg.createImageData(W,H);d=img.data;
+    for(y=0;y<H;y++){row=M.art[y];for(x=0;x<W;x++){c=pal[row.charAt(x)]||[0,0,0];i=(y*W+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255;}}
+    bg.putImageData(img,0,0);
+    /* the lands: which place lifts the fog from each cell (-1: never under fog - the frame) */
+    var land=new Int8Array(CW*CH),ABC='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for(y=0;y<CH;y++)for(x=0;x<CW;x++)land[y*CW+x]=ABC.indexOf(M.lands[y].charAt(x));
+    /* the grain of the fog: mostly its first colour, with lighter puffs and darker hollows */
+    var tex=new Uint8Array(W*H),n,s;
+    for(y=0;y<H;y++)for(x=0;x<W;x++){n=(mapHash(x>>3,y>>3,5)+mapHash((x+4)>>3,(y+4)>>3,6))/2;s=mapHash(x>>1,y>>1,9);tex[y*W+x]=(n>0.62&&s>0.3)?1:((n<0.3&&s>0.4)?2:0);}
+    var fog=(M.fog&&M.fog.length?M.fog:['#0e1219']).map(mapHex);while(fog.length<4)fog.push(fog[0]);
+    /* the frame of the picture (its outermost pixels) is never under fog */
+    var fr=new Uint8Array(W*H),F=M.frame>0?M.frame:0;
+    for(y=0;y<H;y++)for(x=0;x<W;x++)if(Math.min(x,y,W-1-x,H-1-y)<F)fr[y*W+x]=1;
+    mp={cv:cv,g:g,box:document.getElementById('mapbox'),pl:document.getElementById('mappl'),info:document.getElementById('mapinfo'),
+        base:base,land:land,CW:CW,CH:CH,tex:tex,fog:fog,fr:fr,mask:new Uint8Array(W*H),cells:new Uint8Array(CW*CH),spr:{},
+        sel:-1,mode:'view',pr:null,anim:null,raf:0,tick:0,bob:0,K:2,after:null,
+        still:!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)};
+    return true;
+  }
+  function mapSpr(name){
+    var c=mp.spr[name],rows,cg,i,j,col;
+    if(c===undefined){
+      rows=MAPD.sprites&&MAPD.sprites[name];c=null;
+      if(rows&&rows.length){
+        c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;cg=c.getContext('2d');
+        for(j=0;j<rows.length;j++)for(i=0;i<rows[j].length;i++){col=MAPD.palette[rows[j].charAt(i)];if(col){cg.fillStyle=col;cg.fillRect(i,j,1,1);}}
+      }
+      mp.spr[name]=c;
+    }
+    return c;
+  }
+  /* a sprite standing on the point (x,y): its foot in the middle of its last row */
+  function mapStand(name,x,y,alpha){
+    var c=mapSpr(name);if(!c)return;
+    if(alpha!=null){if(alpha<=0)return;mp.g.globalAlpha=Math.min(1,alpha);}
+    mp.g.drawImage(c,Math.round(x-Math.floor(c.width/2)),Math.round(y-c.height+1));
+    mp.g.globalAlpha=1;
+  }
+  /* Greppo on the map, in the gear of his stage (the cave's own sprites). Without the cave's art: a pin. */
+  function mapHero(x,y){
+    var g=mp.g,S=SCN&&SCN.stages,stg,c,ox,oy,gear;
+    if(sc&&S&&S.length){
+      stg=S[Math.min(Math.max(0,stageIndex()),S.length-1)]||{base:'hero'};
+      c=scCan(stg.base==='egg'?scBase():stg.base,false);
+      if(c){
+        ox=Math.round(x-c.width/2);oy=Math.round(y-c.height+1);gear=stg.gear||[];
+        g.fillStyle='rgba(0,0,0,.25)';g.fillRect(ox+2,oy+c.height-1,c.width-4,2);
+        gear.forEach(function(q){var z=scCan(q[0],false);if(z&&q[3]==='back')g.drawImage(z,ox+q[1],oy+q[2]);});
+        g.drawImage(c,ox,oy);
+        gear.forEach(function(q){var z=scCan(q[0],false);if(z&&q[3]!=='back')g.drawImage(z,ox+q[1],oy+q[2]);});
+        return;
+      }
+    }
+    mapStand('pin',x,y);
+  }
+  /* The journey so far, read from the save (while a finished level is replayed: from the real progress, as the list does).
+     A level is finished when its secret word has been typed - the same count that wins the pieces of the puzzle - and
+     not yet when its last letter is found: until the word is typed, that place is still the one in play. */
+  function mapProg(){
+    var PF=(practice&&practiceSnap?practiceSnap.found:P.found),cl=(practice&&practiceSnap?practiceSnap.lvl:P.lvl),nd=doneLevels(),o={li:[],done:[],cur:-1,n:0,PF:PF},i,li;
+    for(i=0;i<MAPD.places.length;i++){
+      li=lvlIdxById(MAPD.places[i].level);o.li[i]=li;
+      o.done[i]=li>=0&&li<nd;
+      if(o.done[i])o.n++;
+      if(li===cl)o.cur=i;
+    }
+    return o;
+  }
+  /* Is the land of place i out of the fog? Finished, or the one the player has reached. */
+  function mapSeen(pr,i){return i>=0&&(!!pr.done[i]||i<=pr.cur);}
+  function mapState(pr,i){return pr.done[i]?'done':(i===pr.cur?'cur':(mapSeen(pr,i)?'seen':'fog'));}
+  /* where Greppo stands beside a place */
+  function mapSpot(i){var p=MAPD.places[i];return [Math.max(10,Math.min(MAPD.w-10,p.x-12)),Math.min(MAPD.h-5,p.y+3)];}
+  /* The picture: the map, the places that are known, flags on the finished ones, the fog over the rest, Greppo. */
+  function mapDraw(now){
+    var g=mp.g,M=MAPD,W=M.w,H=M.h,C=M.cell,CW=mp.CW,CH=mp.CH,pr=mp.pr,A=mp.anim,m=mp.mask,fr=mp.fr,cs=mp.cells,h=C/2,i,p,x,y,cx,cy,ci,f,li,t,X,Y,k,c,q,img,d,rim;
+    now=A?now-A.t0:0;
+    g.globalAlpha=1;g.drawImage(mp.base,0,0);
+    for(i=0;i<M.places.length;i++){p=M.places[i];if(mapSeen(pr,i))mapStand(p.sprite,p.x,p.y);}
+    /* how much fog lies on every cell: 0 none, 1 thinning (every other pixel), 2 thick */
+    for(ci=0;ci<CW*CH;ci++){
+      li=mp.land[ci];f=0;
+      if(li>=0){
+        if(A&&li===A.to){t=now-A.at[ci];f=t>=A.thin?0:(t>=0?1:2);}
+        else f=mapSeen(pr,li)?0:2;
+      }
+      cs[ci]=f;
+    }
+    function open(x,y){return x>=0&&y>=0&&x<CW&&y<CH&&mp.land[y*CW+x]>=0&&cs[y*CW+x]<2;}      /* open land next door (a hole in the lands does not count: the fog lies flat against it) */
+    for(cy=0;cy<CH;cy++)for(cx=0;cx<CW;cx++){
+      f=cs[cy*CW+cx];
+      for(y=0;y<C;y++)for(x=0;x<C;x++){
+        X=cx*C+x;Y=cy*C+y;k=0;
+        if(f===2)k=(((X+Y)&1)===0&&((x>=h&&open(cx+1,cy))||(x<h&&open(cx-1,cy))||(y>=h&&open(cx,cy+1))||(y<h&&open(cx,cy-1))))?0:1;      /* a ragged edge where fog meets open land */
+        else if(f===1)k=(X+Y)&1;
+        m[Y*W+X]=fr[Y*W+X]?0:k;
+      }
+    }
+    img=g.getImageData(0,0,W,H);d=img.data;
+    for(Y=0;Y<H;Y++)for(X=0;X<W;X++){
+      i=Y*W+X;if(!m[i])continue;
+      rim=(X>0&&!m[i-1]&&!fr[i-1])||(X<W-1&&!m[i+1]&&!fr[i+1])||(Y>0&&!m[i-W]&&!fr[i-W])||(Y<H-1&&!m[i+W]&&!fr[i+W]);      /* a lighter rim where the fog ends (not along the frame) */
+      c=mp.fog[rim?3:mp.tex[i]];q=i*4;d[q]=c[0];d[q+1]=c[1];d[q+2]=c[2];
+    }
+    g.putImageData(img,0,0);
+    /* a flag on every finished place (over the fog: a flag is never cut by the land next door) */
+    for(i=0;i<M.places.length;i++){
+      p=M.places[i];
+      if(!pr.done[i])continue;
+      if(A&&A.from===i){if(now<A.flag)continue;mapStand('flag',p.x+8,p.y-9-Math.round(Math.max(0,1-(now-A.flag)/160)*3));}     /* the new flag pops up */
+      else mapStand('flag',p.x+8,p.y-9);
+    }
+    for(i=0;i<M.places.length;i++){p=M.places[i];if(!mapSeen(pr,i)||(A&&i===A.to&&now<A.at[mapCell(p.x,p.y-6)]))mapStand('q',p.x,p.y-5,A&&i===A.to?1:0.8);}       /* something is there... */
+    if(A){
+      p=M.places[A.from];
+      if(p&&A.piece&&now>=A.flag&&now<A.flag+A.rise){t=(now-A.flag)/A.rise;mapStand('piece',p.x,p.y-16-Math.round(t*12),t<0.7?1:(1-t)/0.3);}      /* the piece of the puzzle this level won */
+      q=mapWalk(A,now);mapHero(q[0],q[1]-(A.path.length>1&&now>A.walk0&&now<A.walk0+A.walkD?Math.round(Math.abs(Math.sin(now/90))*2):0));
+      if(A.to>=0&&now>A.end){p=M.places[A.to];mapStand('star',p.x+((Math.floor(now/140)%2)?7:-7),p.y-14-(Math.floor(now/140)%3));}
+      if(A.to<0&&p&&now>A.flag){mapStand('star',p.x-9+(Math.floor(now/160)%3)*9,p.y-17-(Math.floor(now/120)%2)*2);}                       /* the journey is over: stars over the last place */
+    }else if(pr.cur>=0){q=mapSpot(pr.cur);mapHero(q[0],q[1]-(mp.still||P.anim===false?0:mp.bob));}
+  }
+  function mapCell(x,y){var C=MAPD.cell;return Math.max(0,Math.min(mp.CH-1,Math.floor(y/C)))*mp.CW+Math.max(0,Math.min(mp.CW-1,Math.floor(x/C)));}
+  /* where Greppo is on his walk from the finished place to the new one */
+  function mapWalk(A,now){
+    var P2=A.path,u=Math.max(0,Math.min(1,(now-A.walk0)/A.walkD)),f=u*(P2.length-1),i=Math.min(P2.length-2,Math.floor(f)),k=f-i;
+    if(P2.length<2)return P2[0];
+    return [P2[i][0]+(P2[i+1][0]-P2[i][0])*k,P2[i][1]+(P2[i+1][1]-P2[i][1])*k];
+  }
+  /* A level was just finished: its flag goes up, a piece of the puzzle rises from it, the fog lifts from the next
+     land - cell by cell, starting where the trail comes in - and Greppo walks over. */
+  function mapAward(){
+    var M=MAPD,pr=mp.pr,CW=mp.CW,CH=mp.CH,n=M.places.length,all=pr.n>=n,to=all?-1:pr.cur,from=all?n-1:pr.cur-1;
+    var A={t0:0,from:from,to:to,flag:300,rise:1200,thin:220,at:new Float32Array(CW*CH),walk0:1100,walkD:1500,end:1500,path:[],rung:false},i,ci,best=-1,bd=1e9,p,d,qu,dist,x,y,nx,ny,k;
+    if(from<0&&to<0)return null;
+    if(to>=0){
+      /* the cell of the new land that is nearest to where Greppo comes from: the fog starts to lift there */
+      p=M.places[from>=0?from:to];
+      for(ci=0;ci<CW*CH;ci++)if(mp.land[ci]===to){x=(ci%CW+0.5)*M.cell-p.x;y=(Math.floor(ci/CW)+0.5)*M.cell-(p.y-6);d=x*x+y*y;if(d<bd){bd=d;best=ci;}}
+      dist=new Int16Array(CW*CH);for(i=0;i<dist.length;i++)dist[i]=-1;
+      if(best>=0){dist[best]=0;qu=[best];
+        for(i=0;i<qu.length;i++){ci=qu[i];x=ci%CW;y=Math.floor(ci/CW);
+          for(k=0;k<4;k++){nx=x+(k===0?1:k===1?-1:0);ny=y+(k===2?1:k===3?-1:0);if(nx<0||ny<0||nx>=CW||ny>=CH)continue;d=ny*CW+nx;if(mp.land[d]===to&&dist[d]<0){dist[d]=dist[ci]+1;qu.push(d);}}
+        }
+      }
+      A.end=0;
+      for(ci=0;ci<CW*CH;ci++)if(mp.land[ci]===to){A.at[ci]=650+Math.max(0,dist[ci])*78+mapHash(ci%CW,Math.floor(ci/CW),3)*150;if(A.at[ci]+A.thin>A.end)A.end=A.at[ci]+A.thin;}
+    }
+    /* the walk: from beside the old place, along the dashes of the trail, to beside the new one */
+    if(from>=0)A.path.push(mapSpot(from));
+    if(from>=0&&to>=0&&M.trail&&typeof M.trail[from]==='string')M.trail[from].split(' ').forEach(function(s){var v=s.split(',');if(v.length===2&&isFinite(+v[0])&&isFinite(+v[1]))A.path.push([+v[0],+v[1]]);});
+    if(to>=0)A.path.push(mapSpot(to));
+    if(!A.path.length)A.path.push(mapSpot(Math.max(0,from)));
+    A.walkD=Math.max(800,Math.min(2400,A.path.length*30));
+    A.total=Math.max(A.end,A.walk0+A.walkD,A.flag+A.rise)+900;
+    return A;
+  }
+  function mapFrame(ts){
+    var A=mp.anim;mp.raf=0;
+    if(!A||document.getElementById('mapov').hidden){mp.anim=null;return;}
+    if(!A.t0)A.t0=ts;
+    try{mapDraw(ts);}catch(e){mp.anim=null;mapDone();return;}
+    if(!A.rung&&ts-A.t0>(A.to>=0?A.end:A.flag)){A.rung=true;sfx('win');}
+    if(ts-A.t0>=A.total){mp.anim=null;mapDone();return;}
+    mp.raf=requestAnimationFrame(mapFrame);
+  }
+  /* the picture as it stays: everything that was moving has arrived */
+  function mapDone(){
+    mp.box.removeAttribute('data-anim');
+    try{mapDraw(0);}catch(e){}
+    mapPlaces();
+  }
+  /* How big the map is drawn: a whole number of screen pixels for every pixel of the map, so that it stays crisp
+     on any screen - as large as the window allows (on a phone: its full width). */
+  function mapFit(){
+    var ov=document.getElementById('mapov'),dpr=window.devicePixelRatio||1,W=MAPD.w,H=MAPD.h,phone=document.body.classList.contains('tap')||ov.clientWidth<520;
+    var availW=ov.clientWidth-(phone?0:36),availH=phone?Math.max(160,ov.clientHeight-130):ov.clientHeight-250;      /* a phone on its side: the whole map still fits the height */
+    var k=Math.floor(Math.min(availW*dpr/W,availH*dpr/H));
+    k=Math.max(Math.ceil(dpr),Math.min(k,Math.round(4*dpr)));
+    mp.K=k/dpr;
+    mp.cv.style.width=(W*mp.K)+'px';mp.cv.style.height=(H*mp.K)+'px';
+    mp.box.style.width=(W*mp.K)+'px';
+    mp.box.classList.toggle('bleed',phone);
+    /* on a narrow screen the map may be wider than the text column: let it reach into the overlay's padding */
+    var cs=window.getComputedStyle?getComputedStyle(ov):null,inner=cs?ov.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0):ov.clientWidth,over=Math.max(0,(W*mp.K-inner)/2);
+    mp.box.style.marginLeft=mp.box.style.marginRight=over?(-over)+'px':'';
+  }
+  /* Every place is a real button over the picture (keyboard, touch, screen readers), and the chosen one has a name tag. */
+  function mapPlaces(){
+    var M=MAPD,pr=mp.pr,K=mp.K,h='',i,p,st,li,name,lab;
+    for(i=0;i<M.places.length;i++){
+      p=M.places[i];st=mapState(pr,i);li=pr.li[i];name=li>=0&&LEVELS[li]?LEVELS[li].title:'';
+      lab='Level '+(li+1)+': '+(st==='fog'?'not discovered yet':name+(st==='done'?' \u2014 finished':(st==='cur'?' \u2014 you are here':'')));
+      h+='<button type="button" class="mpl'+(i===mp.sel?' sel':'')+'" data-idx="'+i+'" data-state="'+st+'" aria-label="'+esc(lab).replace(/"/g,'&quot;')+'" aria-pressed="'+(i===mp.sel?'true':'false')+'" style="left:'+(p.x*K).toFixed(1)+'px;top:'+((p.y+2)*K).toFixed(1)+'px;width:'+(20*K).toFixed(1)+'px;height:'+(20*K).toFixed(1)+'px"></button>';
+    }
+    if(mp.sel>=0&&!mp.anim){
+      p=M.places[mp.sel];st=mapState(pr,mp.sel);li=pr.li[mp.sel];
+      h+='<span class="maptag'+(st==='fog'?' fog':'')+'" style="left:'+(p.x*K).toFixed(1)+'px;top:'+((p.y-17)*K).toFixed(1)+'px">'+(st==='fog'?'???':esc(li>=0&&LEVELS[li]?LEVELS[li].title:''))+'</span>';
+    }
+    mp.pl.innerHTML=h;
+    /* the name tag stays inside the picture: pushed in from the sides, and put under the place when there is no room above it */
+    var tg=mp.pl.querySelector('.maptag');
+    if(tg&&tg.offsetWidth){
+      var half=tg.offsetWidth/2,th=tg.offsetHeight,tx=parseFloat(tg.style.left)||0,ty=parseFloat(tg.style.top)||0;
+      tg.style.left=Math.max(half+2,Math.min(M.w*K-half-2,tx)).toFixed(1)+'px';
+      if(ty-th<2)tg.style.top=((M.places[mp.sel].y+4)*K+th).toFixed(1)+'px';
+    }
+    var d=mp.box.dataset;d.open=String(M.places.filter(function(q,j){return mapSeen(pr,j);}).length);d.done=String(pr.n);d.cur=String(pr.cur);d.sel=String(mp.sel);
+    mp.cv.setAttribute('aria-label',(M.title||'The map')+': '+d.open+' of '+M.places.length+' lands discovered');
+    mapInfo();
+  }
+  /* what is known about the chosen place: its level, what the region teaches, the letters of its word, and "Replay" */
+  function mapInfo(){
+    var el=mp.info,pr=mp.pr,i=mp.sel,M=MAPD,h='',li,st,reg=null,road=(window.GREPPO&&window.GREPPO.roadmap)||[],r;
+    if(i<0||mp.anim){el.innerHTML=mp.anim?'<span class="mi-wait">\u2026</span>':'';return;}
+    li=pr.li[i];st=mapState(pr,i);
+    for(r=0;r<road.length;r++)if((road[r].levelIds||[]).indexOf(M.places[i].level)>=0)reg=road[r];
+    if(st==='fog'){
+      h='<div class="mi-t"><b>Level '+(li+1)+'</b> \u00b7 ??? <span class="rbadge soon">Under the fog</span></div>'
+       +'<div class="mi-s">Nobody knows what is there yet. The fog lifts from this land when Level '+li+' is finished.</div>';
+    }else{
+      h='<div class="mi-t"><b>Level '+(li+1)+'</b> \u00b7 '+esc(LEVELS[li]?LEVELS[li].title:'')+' '
+        +(st==='done'?'<span class="rbadge done">Completed \u2605</span>':(st==='cur'?'<span class="rbadge play">You are here</span>':''))+'</div>'
+       +(reg?'<div class="mi-s">'+(reg.title&&LEVELS[li]&&reg.title!==LEVELS[li].title?'Region '+reg.n+', '+esc(reg.title)+': ':'')+esc(reg.teach||'')+'</div>':'')
+       +'<div class="word">'+wordProgressHTML(li,pr.PF)
+        +(st==='done'&&mp.mode!=='award'?' <button class="pbtn" data-idx="'+li+'">\u25b6 Replay this level</button>':(st==='cur'?' <span class="here">\u25b6 you are here</span>':''))+'</div>';
+    }
+    el.innerHTML=h;
+  }
+  function mapSelect(i){
+    if(!mp||mp.anim)return;
+    var a=document.activeElement,had=!!(a&&a.classList&&a.classList.contains('mpl')),b;
+    mp.sel=i;mapPlaces();
+    if(had){b=mp.pl.querySelector('.mpl[data-idx="'+i+'"]');if(b&&b.focus)b.focus();}      /* the buttons were drawn anew: a keyboard keeps its place */
+  }
+  /* mode: 'view' (the Map button) or 'award' (a level was just finished: the new land appears, then `after` runs).
+     piece: the level also won a piece of the puzzle (not so when the quest is played a second time). */
+  function mapShow(mode,after,piece){
+    var ov=document.getElementById('mapov'),award=mode==='award',pic,pr,A=null,next;
+    if(!award&&mp&&mp.after&&!ov.hidden)return;        /* the new land is being shown: "Continue" is the way on */
+    pic=mapInit();
+    if(award&&!pic){if(after)after();return;}          /* no picture: nothing new to show here, go on */
+    document.getElementById('mapbox').hidden=!pic;document.getElementById('mapinfo').hidden=!pic;document.getElementById('mapgrid').hidden=pic;
+    document.getElementById('mapResume').hidden=award;
+    ov.classList.toggle('pic',pic);ov.classList.toggle('award',award);
+    if(!pic){
+      document.getElementById('mapTitle').textContent='World Map';
+      document.getElementById('mapHint').innerHTML='Every region teaches new commands and reuses the ones before. Green = you can play it now. Finished a region? Press <b>\u25b6 Replay this level</b> to go back and play it again any time \u2014 your real progress is kept.';
+      mapList();ov.hidden=false;return;
+    }
+    mp.mode=mode;mp.after=award?(after||null):null;mp.anim=null;
+    pr=mp.pr=mapProg();
+    mp.sel=pr.cur>=0?pr.cur:0;
+    if(award){
+      A=mapAward();next=A&&A.to>=0?LEVELS[pr.li[A.to]]:null;
+      if(A)A.piece=!!piece;
+      document.getElementById('mapTitle').textContent=next?'\ud83d\uddfa\ufe0f A new land!':'\ud83d\uddfa\ufe0f The whole map is yours!';
+      document.getElementById('mapHint').innerHTML=next?'The fog lifts: <b>'+esc(next.title)+'</b>.'+(piece?' And the land you finished gave you a piece of the puzzle.':''):'No fog is left anywhere. You have walked the whole trail, '+esc(P.name||'explorer')+'!';
+    }else{
+      document.getElementById('mapTitle').textContent=MAPD.title||'World Map';
+      document.getElementById('mapHint').innerHTML=esc(MAPD.caption||'');
+    }
+    document.getElementById('mapClose').textContent=award?'Continue \u25b6':'Close map';
+    var rb=document.getElementById('mapResume'),cl=curLevel();
+    rb.textContent=practice?'\u25b6 Leave practice \u2014 back to my quest':(grown?'\u25b6 Back to free play':('\u25b6 Back to my quest (Level '+(P.lvl+1)+': '+(cl?cl.title:'')+')'));
+    ov.hidden=false;
+    mapFit();
+    if(mp.raf){cancelAnimationFrame(mp.raf);mp.raf=0;}
+    if(A&&!mp.still&&P.anim!==false&&window.requestAnimationFrame){mp.anim=A;mp.box.setAttribute('data-anim','1');mapPlaces();try{mapDraw(0);}catch(e){}mp.raf=requestAnimationFrame(mapFrame);}
+    else{mapDone();if(A)sfx('win');}
+    if(!mp.tick&&!mp.still&&P.anim!==false)mp.tick=setInterval(function(){
+      if(document.getElementById('mapov').hidden){clearInterval(mp.tick);mp.tick=0;return;}
+      if(!mp.anim){mp.bob^=1;try{mapDraw(0);}catch(e){}}
+    },520);
+  }
+  function mapHide(){
+    var f=mp?mp.after:null;
+    document.getElementById('mapov').hidden=true;
+    if(mp){mp.after=null;mp.anim=null;if(mp.raf){cancelAnimationFrame(mp.raf);mp.raf=0;}mp.box.removeAttribute('data-anim');}
+    if(f)f();else focusInp();
+  }
+  /* the list of regions: what the Map showed before there was a picture, and still shows when there is none */
+  function mapList(){
     var G=window.GREPPO,road=(G&&G.roadmap)||[],grid=document.getElementById('mapgrid'),html='';
     /* While replaying, show REAL progress (the snapshot), not the practice copy,
        so finished regions stay stable and you can hop freely. */
@@ -3790,11 +4246,11 @@
           if(li===curLvl)anyCur=true;
           var lvlDone=lf>=ln;
           wstr+='<div class="word">'+esc(LEVELS[li].title)+': '+wordProgressHTML(li,PF)+
-            (lvlDone?' <button class="pbtn" data-idx="'+li+'">▶ Replay this level</button>'
-             :(li===curLvl?' <span class="here">▶ you are here</span>':' <span class="soonmini">locked</span>'))+'</div>';
+            (lvlDone?' <button class="pbtn" data-idx="'+li+'">\u25b6 Replay this level</button>'
+             :(li===curLvl?' <span class="here">\u25b6 you are here</span>':' <span class="soonmini">locked</span>'))+'</div>';
         }
         done=allDone;cur=anyCur&&!allDone;word=wstr;
-        if(done){cls+=' done';badge='<span class="rbadge done">Completed ★</span>';}
+        if(done){cls+=' done';badge='<span class="rbadge done">Completed \u2605</span>';}
         else{cls+=(cur?' cur':'');badge='<span class="rbadge play">Play now</span>';}
       } else {
         badge='<span class="rbadge soon">Coming soon</span>';
@@ -3809,14 +4265,18 @@
     }
     grid.innerHTML=html;
     var rb=document.getElementById('mapResume');
-    if(rb){var cl=curLevel();rb.textContent=practice?'▶ Leave practice — back to my quest':(grown?'▶ Back to free play':('▶ Back to my quest (Level '+(P.lvl+1)+': '+(cl?cl.title:'')+')'));}
-    document.getElementById('mapov').hidden=false;
+    if(rb){var cl=curLevel();rb.textContent=practice?'\u25b6 Leave practice \u2014 back to my quest':(grown?'\u25b6 Back to free play':('\u25b6 Back to my quest (Level '+(P.lvl+1)+': '+(cl?cl.title:'')+')'));}
   }
-  function resumeQuest(){if(practice){exitPractice(false);}document.getElementById('mapov').hidden=true;focusInp();}
-  document.getElementById('bMap').addEventListener('click',function(){renderMap();});
+  function resumeQuest(){if(practice){exitPractice(false);}mapHide();}
+  document.getElementById('bMap').addEventListener('click',function(){mapShow('view');});
   document.getElementById('mapResume').addEventListener('click',resumeQuest);
-  document.getElementById('mapClose').addEventListener('click',function(){document.getElementById('mapov').hidden=true;focusInp();});
-  document.getElementById('mapgrid').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pbtn');if(b){var idx=parseInt(b.getAttribute('data-idx'),10);enterPractice(idx);}});
+  document.getElementById('mapClose').addEventListener('click',mapHide);
+  function mapReplay(e){var b=e.target.closest&&e.target.closest('.pbtn');if(b&&!(mp&&mp.after)){var idx=parseInt(b.getAttribute('data-idx'),10);if(mp)mp.anim=null;enterPractice(idx);}}
+  document.getElementById('mapgrid').addEventListener('click',mapReplay);
+  document.getElementById('mapinfo').addEventListener('click',mapReplay);
+  document.getElementById('mappl').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mpl');if(b)mapSelect(parseInt(b.getAttribute('data-idx'),10));});
+  window.addEventListener('resize',function(){if(mp&&!document.getElementById('mapov').hidden&&!document.getElementById('mapbox').hidden){mapFit();mapPlaces();}});
+  window.addEventListener('resize',certFit);
 
   document.getElementById('bPuzzle').addEventListener('click',function(){pzSync();pzShow('view');});
   document.getElementById('pzClose').addEventListener('click',pzClose);

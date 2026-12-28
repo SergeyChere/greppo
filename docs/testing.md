@@ -34,6 +34,14 @@ Every change needs a test; integration tests are required (Definition of Done).
   off, never a pile, never loud.
 - "Once more, slowly" shows the same action again and changes nothing: no
   command runs, nothing is printed or saved.
+- The map is a view of the journey: the lands that were reached are open, all
+  the others are really under fog (in the pixels, not only in the data), a
+  place under fog gives nothing away, and looking at the map changes nothing.
+  Finishing a level opens exactly one land and always leads on to the puzzle
+  piece and the next lesson — also when "Continue" is pressed at once, with
+  reduced motion, and when the map cannot be drawn.
+- The certificate says what it should, in pixel letters that are — dot for dot
+  — the ones in `content/font.json`, for any name.
 - The play screen stays light: what is always visible, what waits in the Menu
   and in "How to play", and that the game fits the window at every size.
 
@@ -52,8 +60,15 @@ Two files under `tests/`, run together by `npm test`:
   `ask`/`show` + `cmd` + `check`, only commands taught by the unlocking level),
   every level command present in `knowledge`, free-play tips (known commands
   and placeholders, a tip for every taught command, nothing destructive), the
-  puzzle (grid = number of levels, every cell once, no scripts in the picture),
-  and the cave scene (palette colours, rectangular sprites that fit a tile and
+  puzzle (grid = number of levels, every cell once, and a picture that is
+  pixel art: a backdrop and rows of pixels, nothing with a soft edge),
+  the world map (a picture without holes, in palette letters; fog colours that
+  are not map colours; a place for every level, in the order of the levels,
+  with a landmark; lands that are in one piece, big enough to be seen, and
+  that hold their landmark whole — not even its edge may peek through the
+  ragged fog; a stretch of trail between each two places; the marks the
+  engine draws), the pixel letters (the right size, capitals only, and every
+  glyph the certificate needs), and the cave scene (palette colours, rectangular sprites that fit a tile and
   only use palette letters, the sprites the engine needs, name rules that point
   at real sprites, one look per pet stage, colours for every level and the
   Sandbox, and the table of actions: an action for every command of the game,
@@ -83,8 +98,51 @@ Two files under `tests/`, run together by `npm test`:
     wrong-folder tip, resume after a reload, the solo star, and a run that
     builds **all** projects by following their own hints;
   - **the reward puzzle** — pieces for already finished levels, the award after
-    a level-up, graduation, the certificate (shown, saved as PNG), and that
-    replaying the quest keeps the picture;
+    a level-up (the map first, then the piece), graduation, the certificate
+    (shown, saved as PNG), and that replaying the quest keeps the picture;
+  - **the world map** — with three levels finished: sixteen places, three
+    finished, one in play, twelve under fog; the pixels of the open lands show
+    their landmarks, a flag on each finished place and Greppo beside the place
+    in play, the pixels of every other land are fog and hide the landmark, and
+    the frame is never under fog; a finished place shows its word and offers
+    Replay, the place in play says "you are here", a place under fog shows
+    "???" and neither its name, nor its commands, nor its word; the places work
+    from the keyboard; closing the map leaves the save and the terminal byte
+    for byte the same; the very beginning (one land) and the end (no fog);
+    while a finished level is replayed the map shows the real journey;
+  - **a new land appears** — after the story the map opens with the next land
+    still under fog and nothing to choose while it moves; while the show is
+    still on, the fog is seen lifting and Greppo is seen arriving; then the fog
+    is gone from that land and only from it, the finished place has its flag;
+    Replay is not offered during the show and pressing Map does not swallow
+    it; "Continue" leads to the puzzle piece and the next lesson — also when
+    pressed at once; the level is saved before the show; with every letter
+    found but the word not yet typed the place is still the one in play; a
+    second quest promises no piece and hands none out; with reduced motion and
+    with "Animations: off" the land is simply there; after the last level the
+    map says the journey is done;
+  - **the map on phones and with broken data** — on two phones, a phone held
+    sideways and a desktop it fits without sideways scrolling, every map pixel
+    is a whole number of screen pixels, every place is big enough to hit, the
+    name tag of every place (long names, places at the edge) stays inside the
+    picture, a tap chooses and Replay starts; a smaller window refits it; without map data the old list of
+    regions is shown and Replay works there; broken map data is reported, the
+    list is shown and a level-up goes straight to the puzzle piece; without
+    the cave's art a pin stands for Greppo;
+  - **the pixel picture and the 8-bit certificate** — the picture is flat
+    squares (drawn at two screen pixels per pixel, every 2 × 2 block is one
+    colour); the pieces are cut at right angles and still fill the picture
+    exactly (the areas add up); the certificate is read out word for word
+    (`aria-label`), has no ordinary font anywhere, and — drawn the way it is
+    saved — every dot of every line is where `content/font.json` puts it; the
+    picture of the puzzle is on it pixel for pixel and Greppo beside it; a
+    Cyrillic name is pixels too, a long name is set smaller, a name the
+    letters cannot spell falls back to an ordinary font; the "Master builder"
+    line; on six screens (big desktop, a laptop at 125 %, a small laptop, two
+    phones, an artifact frame) the whole certificate is in view — crisp where
+    the screen allows, smoothed where it does not — and a smaller window refits
+    it; broken or missing letters are reported and the certificate is still
+    there;
   - **learning aids** — `man`, typo suggestions, "Almost!" feedback;
   - **clearer lessons** — reworded texts, real lock/unlock checks, new articles
     and that **every article example works when typed from home**;
@@ -202,6 +260,23 @@ ghost of the *next* step. `fakeAudio` (pass it as `init` to `freshPage`,
 together with `muted: false` in the seed) replaces the sound card with one
 that only writes down what it is asked to play (`window.__au`); `heard(page)`
 is the list of sounds the last command played in the cave (`data-snd`).
+
+The map is a canvas too, and it is read both ways. `mapOpen`, `mapPick(page,
+i)` and `mapReplay(page, i)` press what a child would press; `mapSpots(page)`
+is the state and the spoken name of every place, `mapData(page)` the numbers
+on `#mapbox`, `mapSays(page)` the heading, the tag and the panel. And
+`mapLook(page)` reads the **pixels**: for every place, how much of its land is
+the colour of fog, how much of its landmark and of a flag can be seen, and how
+many pixels beside it are neither map nor fog (Greppo). Use it whenever the
+claim is about what is *hidden* — the data saying "fog" proves nothing about
+the picture. When a level is finished the map moves for a few seconds:
+`mapSettled(page)` waits for the end, `mapGo(page)` presses "Continue". To
+read the first frame of the show, press `#mxGo` and read in the same
+`page.evaluate` (the tests pass `mapLookFn` into the page for that).
+`certRead(page)` draws the certificate the way "Save as picture" does and
+compares its dots with the font; `certView(page)` says how it sits on the
+screen (its width, whether all of it is in view, how many screen pixels a dot
+gets).
 
 Three helpers follow the tidy screen: `menuClick(page, id)` opens the Menu
 before pressing one of its buttons, `nowText(page)` reads the step to do now,

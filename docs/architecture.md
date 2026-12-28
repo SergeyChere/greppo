@@ -13,11 +13,14 @@ Authored content lives in:
 - `content/tips.json` — what Greppo suggests after a free-play command in the
   Sandbox, keyed by command
 - `content/projects/<id>.json` — one Sandbox project each (found automatically)
-- `content/puzzle.json` + `content/puzzle.svg` — the reward picture and how it
-  is cut into pieces
+- `content/puzzle.json` — the reward picture (pixel art: a palette and rows of
+  its letters) and how it is cut into pieces
 - `content/scene.json` — the cave: pixel sprites, what a file looks like, the
   hero's look at every pet stage, the cave colours of every level and which
   action each command plays
+- `content/map.json` — the world map: a pixel picture, a place for every level,
+  the land that each level lifts the fog from, the trail between the places
+- `content/font.json` — the pixel letters the certificate is set in
 
 `tools/build-content.mjs` (`npm run build`) assembles them into `content.js`.
 `content.js` is committed so the static site needs no build to serve, but it is
@@ -31,9 +34,10 @@ opened from disk, on GitHub Pages and inside the artifact:
   (egg + one stage per level + MEGA)
 - `wordPool` — 5-letter secret words; a random one is assigned per level per run
 - `knowledge` — `{cmd, sum}` list; the in-game `help` and Tab-completion read it
-- `roadmap` — the 12-region world map. Each region has `{n, title, teach,
+- `roadmap` — the 12 regions of the world. Each region has `{n, title, teach,
   status}`; a `ready` region also has `levelIds:[...]` pointing at the levels
-  that implement it. `soon` regions are shown under "coming soon".
+  that implement it. `soon` regions are shown under "coming soon". The map
+  tells what a region teaches when one of its places is chosen.
 - `review` — one canonical recall question per command (spaced repetition);
   checkpoints resurface a few of these for commands the player needed a hint on
 - `articles` — mini-articles by lesson id: `{title, intro, examples:[{cmd,
@@ -43,9 +47,15 @@ opened from disk, on GitHub Pages and inside the artifact:
 - `projects[]` — Sandbox projects, sorted by the level that unlocks them (see
   "Sandbox projects" below)
 - `puzzle` — `{title, caption, cols, rows, cells, w, h, art}`; `art` is the
-  inner SVG markup of the picture, `cells[i]` is the board cell won by level `i`
+  inner SVG markup of the picture (the builder makes it from the pixel rows:
+  every run of pixels is a stroke one pixel thick), `cells[i]` is the board
+  cell won by level `i`
 - `scene` — `{palette, sprites, acts, things, stages, biomes, sandbox}`, the
   data of the cave (see "The cave" below)
+- `map` — `{title, caption, w, h, cell, frame, fog, palette, places, trail,
+  sprites, lands, art}`, the picture behind the Map button (see "The world
+  map" below)
+- `font` — `{w, h, glyphs}`: capital letters, digits and signs, 5 × 7 dots each
 - `levels[]` → `lessons[]` → `tasks[]`, each with a stable `id`
 
 Task shapes:
@@ -137,10 +147,11 @@ Modules (functions/sections inside one file):
   below).
 - **reward puzzle + certificate** — one jigsaw piece per finished level (see
   below).
-- **world map / practice** — the Map overlay renders `roadmap`; completed levels
-  offer a Practice run (`enterPractice`/`exitPractice`) that leaves real
-  progress untouched (saving is suspended during practice), and a "Back to my
-  quest" button returns to the real current level.
+- **world map / practice** (`map*` functions) — the Map overlay shows the
+  journey as a pixel-art map under fog (see "The world map" below); completed
+  levels offer a Practice run (`enterPractice`/`exitPractice`) that leaves
+  real progress untouched (saving is suspended during practice), and a "Back
+  to my quest" button returns to the real current level.
 - **progress** — `localStorage` (`greppo_web_v4`), padded/migrated to the
   current number of levels on load (never silently reset). Newer optional
   fields get defaults on load, so older saves keep working: `proj` (`done` per
@@ -189,8 +200,8 @@ Everything that is needed only now and then is one click away instead:
   Sound, Animations, Back to start, Reset progress. It opens above its button
   and closes after a choice, on a click elsewhere and on Esc.
 - **How to play** (`#howov`) — the explanations that used to be printed on the
-  page: what the game is, how a step is done, what the cave shows, the letters
-  and the puzzle, `help` and `man`.
+  page: what the game is, how a step is done, what the cave shows, the
+  letters, the map and the puzzle, `help` and `man`.
 - the list of Sandbox games and toys — the `games` command.
 
 The title and the long explanation for grown-ups are shown on the start screen
@@ -478,19 +489,91 @@ build survives reloads (`P.proj.cur`); finishing without the Hint button wins a
 "solo star". Commands: `projects`, `build [n|id]`, `stop`, `newworld`. The
 Projects button opens the same list as an overlay.
 
+## The world map
+The Map button shows the journey as a picture: a pixel-art map with a
+**place** for every level — a house, a workshop, a bridge, a tower… — joined
+by a dotted trail. Each place has its **land**, and a land lies under **fog**
+until its level is reached. So at the start everything is closed except the
+valley where Greppo lives; finishing a level lifts the fog from the next land
+(and wins a piece of the puzzle).
+
+Everything on it is data (`content/map.json`); the engine only draws it:
+
+- the picture (`art`), the landmarks of the places that are known, the fog over
+  every land that is not (`lands` says which cells belong to which place), a
+  flag on every finished place, a "?" where something is still hidden, and
+  Greppo — the cave's own hero, in the gear of his stage — beside the place in
+  play (a pin if the cave has no art). The fog is drawn pixel by pixel: a
+  ragged, dotted edge where it meets open land, a lighter rim, a quiet grain;
+  the `frame` of the picture is never under fog.
+- **a level is finished** (`mapShow('award')`, called by `doLevelUp` after the
+  story): the flag goes up, a piece of the puzzle rises from the place, the
+  fog thins and lifts from the new land cell by cell — starting where the
+  trail comes in — and Greppo walks over along the trail. "Continue" goes on
+  to the puzzle piece and the next lesson (it may be pressed at once). The new
+  level is saved *before* the show. With reduced motion, or "Animations: off",
+  the new land is simply there. A second run of the quest shows the land again
+  but promises no piece and hands none out (the picture is complete already):
+  "Continue" then goes straight to the next lesson.
+- **finished** means: the secret word has been typed (`doneLevels()`, the
+  count that also wins the puzzle pieces). A level whose letters are all found
+  but whose word is not typed yet is still the place in play — no flag, no
+  Replay.
+- every place is a real `<button>` over the canvas (keyboard, touch, screen
+  readers). Choosing one fills the panel under the map (`mapInfo`): the level,
+  what its region teaches (`roadmap`), the letters of its word and — for a
+  finished one — "Replay this level". **A place under fog gives nothing away**:
+  no name, no commands, no word; only when its fog will lift.
+- the canvas has the size of the picture and is scaled by CSS to a whole
+  number of screen pixels per map pixel (`mapFit`), so it stays crisp at any
+  size and pixel density; on a phone it takes the width of the screen (held
+  sideways: as much as fits the height). The name tag of the chosen place is
+  kept inside the picture.
+
+Like the cave, the map is only a **view**: it reads the progress (`P.found`,
+`P.lvl`; the real ones while a finished level is being replayed) and never
+changes it. What it shows can be read without looking at pixels — the place
+buttons carry `data-state` (`done`, `cur`, `seen`, `fog`) and an
+`aria-label`, `#mapbox` carries `data-open`, `data-done`, `data-cur`,
+`data-sel` (and `data-anim` while a land is appearing) — which is how the
+tests read it; they also read the pixels themselves to make sure that the fog
+is really there.
+
+Without map data — or with data that `validateContent` rejects — the Map
+shows the list of the 12 regions it showed before there was a picture
+(`mapList`), and finishing a level goes straight to the puzzle piece.
+
 ## Reward puzzle and certificate
-`content/puzzle.svg` is one picture; `content/puzzle.json` cuts it into
+The picture of the puzzle is **pixel art**: `content/puzzle.json` holds it as a
+palette and rows of palette letters (128 × 128), and cuts it into
 `cols × rows` jigsaw pieces — exactly one per level. Finishing level `i` wins
-the piece for board cell `cells[i]`. The engine draws the pieces itself
-(`pzGeom` builds the jigsaw outlines; the board is the same SVG shown through
-one clip-path per piece), so replacing the picture needs no engine change.
-Pieces are counted from saved progress (`P.pz`), so a save made before the
-puzzle existed gets its pieces at once, and replaying the quest never takes
-pieces away.
+the piece for board cell `cells[i]`. The builder turns the rows into an SVG
+(every run of pixels of one colour is a stroke one pixel thick, one path per
+colour, crisp edges). The engine draws the pieces itself (`pzGeom` builds
+the outlines — square, 8-bit knobs cut along the pixels; the board is the
+same SVG shown through one clip-path per piece), so repainting the picture
+needs no engine change. Pieces are counted from saved progress (`P.pz`), so a
+save made before the puzzle existed gets its pieces at once, and replaying
+the quest never takes pieces away.
 
 When every piece is in place the picture is complete and a **certificate**
-opens (`certSVG`): one self-contained SVG with the child's name, the number
-of levels and commands learned, the finished picture and the date. It can be
-printed (`@media print`) or saved as a PNG. It is a keepsake built from saved
-progress, not an official qualification — the wording says so.
+opens (`certSVG`): one self-contained SVG in 8-bit style. It is laid out on a
+grid of 4 units — one "dot" — and everything on it is made of dots: the frame,
+the stars, the medal with the number of pieces, the finished picture (one dot
+per pixel), Greppo in his last form (the cave's sprites), and all the words,
+which are set in the pixel letters of `content/font.json` (`pxText`: every run
+of dots is a stroke). It carries the child's name, the number of levels and
+commands learned, the date and the number of Sandbox projects built. A name
+the pixel letters cannot spell (another script, an emoji) is set in an
+ordinary font instead — nothing else changes — and so is the whole
+certificate if the font data is missing or broken. The words are also there
+for a screen reader (`aria-label`; every pixel line keeps its text in
+`data-t`). On screen it is fitted to the window (`certFit`): the whole of it is
+always in view, with the Close button under it — a whole number of screen
+pixels for every dot when the screen gives a dot at least two (500 px wide on
+a big desktop screen), as large as fits on a phone, and with smoothed edges on
+a small, coarse screen where a dot gets fewer than two pixels. It can be
+printed (`@media print`) or saved as a PNG; both use the drawing itself, not
+the size on screen. It is a keepsake built from saved progress, not a
+qualification — the last line says so.
 

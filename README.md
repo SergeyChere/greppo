@@ -5,8 +5,9 @@ A safe, kid-friendly game for learning the **Linux terminal**, right in the brow
 Children explore a pretend file system with real commands, first learning each
 command and then recalling it from memory. Collect the hidden letters, spell the
 secret word, and watch your pet **Greppo** evolve from egg to MEGA across
-**16 levels** in a 12-region world map. Next to the terminal a pixel-art
-**cave** shows the folder you are in, and every command changes it.
+**16 levels** in a 12-region world — a map that lies under fog until you get
+there. Next to the terminal a pixel-art **cave** shows the folder you are in,
+and every command changes it.
 
 Nothing on a real computer is ever touched — the whole file system lives in
 memory. There is no real shell and no `eval`.
@@ -20,8 +21,13 @@ play the hosted version via GitHub Pages.
 
 - **16 levels across 12 regions**, from navigation and files up to pipes,
   variables, permissions, processes, networking and scripts — each kept
-  kid-friendly. A world **Map** shows progress; finished regions can be
-  replayed in a **Practice** run that never touches real progress.
+  kid-friendly. Finished levels can be replayed in a **Practice** run that
+  never touches real progress.
+- **A map to uncover.** The **Map** is a pixel-art adventure map: every level
+  is a place on it — a house, a workshop, a bridge, a tower — and every land
+  lies under fog until its level is reached. Finish a level and the fog lifts
+  from the next land, a flag goes up, and Greppo walks over along the trail.
+  A place under fog keeps its secret: no name, no commands, only "???".
 - Commands taught: `pwd ls cd cat tree mkdir touch echo cp mv rm find grep head
   tail wc sort uniq rev tr cut nl whoami date cal history chmod id du df stat ps
   kill top env which ping curl run repeat`, plus wildcards, pipes (`a | b | c`)
@@ -63,9 +69,10 @@ play the hosted version via GitHub Pages.
   them all), and some things change when you write into them (`echo on >>
   lamp.txt` switches the lamp on). Plus easter-eggs (`meow`, `dance`,
   `rainbow`, `fortune`, …) and mini-games: tic-tac-toe, battleship, sudoku.
-- A **reward puzzle**: every finished level wins one piece of a big picture.
-  All 16 pieces complete it and open a printable **certificate** with the
-  child's name.
+- A **reward puzzle**: every finished level wins one piece of a big pixel-art
+  picture. All 16 pieces complete it and open an **8-bit certificate** with
+  the child's name — set in pixel letters, with the finished picture, a medal
+  and Greppo himself — to print or save as a picture.
 - **A light screen**: the cave, Greppo's words, the step to do now and the
   terminal — the game fills the window and the cave is drawn as big as the
   screen allows. Level, lesson and stage sit in the window bar; the rest

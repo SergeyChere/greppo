@@ -288,7 +288,16 @@ if (G.puzzle) {
   const z = G.puzzle;
   if (!(Number.isInteger(z.cols) && z.cols > 0 && Number.isInteger(z.rows) && z.rows > 0)) fail('puzzle: cols and rows must be positive whole numbers');
   if (!(z.w > 0 && z.h > 0)) fail('puzzle: the picture needs a viewBox size');
-  if (typeof z.art !== 'string' || z.art.length < 50) fail('puzzle: the picture (content/puzzle.svg) is empty');
+  if (typeof z.art !== 'string' || z.art.length < 50) fail('puzzle: the picture is empty (content/puzzle.json needs "palette" and "pixels")');
+  else {
+    // the picture is pixel art: a backdrop and rows of square pixels, nothing with a soft edge
+    const odd = [...new Set((z.art.match(/<[a-zA-Z][\w:-]*/g) || []).map((t) => t.slice(1)))].filter((t) => !['g', 'rect', 'path'].includes(t));
+    if (odd.length) fail(`puzzle: the picture is pixel art - only <g>, <rect> and <path> belong in it (found <${odd.join('>, <')}>)`);
+    if (!/shape-rendering="crispEdges"/.test(z.art)) fail('puzzle: the picture must be drawn with shape-rendering="crispEdges" (square pixels, no soft edges)');
+    const bad = (z.art.match(/\sd="[^"]*"/g) || []).find((d) => !/^\sd="(?:[Mm]-?\d+(?:\.5)? -?\d+(?:\.5)?h\d+)+"$/.test(d));
+    if (bad) fail('puzzle: the picture is pixel art - a path holds rows of pixels only ("M x y h n"), found ' + bad.trim().slice(0, 50));
+    if ((z.art.match(/<path\b/g) || []).length < 8) fail('puzzle: the picture has fewer than 8 colours - is it really there?');
+  }
   if (/<script|javascript:|\son\w+\s*=/i.test(z.art || '')) fail('puzzle: the picture must not contain scripts');
   if (!Array.isArray(z.cells)) fail('puzzle: cells must be a list');
   else {
@@ -301,6 +310,132 @@ if (G.puzzle) {
       seen.add(c);
     });
   }
+}
+
+// --- the world map: a pixel picture, a place for every level, the lands under fog, the trail ---
+let placeCount = 0;
+if (!G.map) fail('map: content/map.json is missing from the build');
+else {
+  const M = G.map, HEX = /^#[0-9a-f]{6}$/i, ABC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const int = (v) => Number.isInteger(v);
+  if (typeof M.title !== 'string' || !M.title.trim()) fail('map: needs a title');
+  if (!(int(M.w) && int(M.h) && M.w >= 64 && M.h >= 64 && M.w <= 512 && M.h <= 512)) fail('map: w and h are whole numbers of pixels, 64 to 512');
+  if (!(int(M.cell) && M.cell >= 2 && M.w % M.cell === 0 && M.h % M.cell === 0)) fail('map: cell (the size of one piece of fog) must be a whole number, 2 or more, that divides w and h');
+  const pal = M.palette && typeof M.palette === 'object' ? M.palette : {};
+  if (!Object.keys(pal).length) fail('map: needs a palette');
+  Object.keys(pal).forEach((k) => { if (k.length !== 1 || k === '.' || k === ' ') fail(`map: palette key "${k}" must be one character (not a dot or a space)`); else if (!HEX.test(pal[k])) fail(`map: palette colour ${k} must look like #a1b2c3`); });
+  if (!(Array.isArray(M.fog) && M.fog.length === 4 && M.fog.every((c) => HEX.test(c)))) fail('map: fog must be four colours (the fog, its lighter puffs, its darker hollows, its rim)');
+  else M.fog.forEach((c) => { const k = Object.keys(pal).find((q) => String(pal[q]).toLowerCase() === c.toLowerCase()); if (k) fail(`map: the fog colour ${c} is also the palette colour "${k}" - fog must not look like a piece of the map`); });
+  if (M.frame !== undefined && !(int(M.frame) && M.frame >= 0 && M.frame <= 8)) fail('map: frame is how many of the outermost pixels are never under fog (a whole number, 0 to 8)');
+  const rows = (r, w, h) => Array.isArray(r) && r.length === h && r.every((x) => typeof x === 'string' && x.length === w);
+  const artOk = rows(M.art, M.w, M.h);
+  if (!artOk) fail(`map: art must be ${M.h} rows of ${M.w} letters`);
+  else M.art.forEach((r, y) => { for (const ch of r) if (!pal[ch]) { fail(`map: art row ${y} uses "${ch}", which is not in the palette (the map has no holes)`); break; } });
+  // sprites: the landmarks and the small marks
+  const SP = M.sprites && typeof M.sprites === 'object' ? M.sprites : {};
+  Object.keys(SP).forEach((name) => {
+    const r = SP[name];
+    if (!/^[a-z][a-z0-9_]*$/.test(name)) fail(`map: sprite name "${name}" must be lower-case`);
+    if (!Array.isArray(r) || !r.length || r.some((x) => typeof x !== 'string' || x.length !== r[0].length || !x.length)) { fail(`map: sprite ${name} must be rows of equal length`); return; }
+    if (r.length > 20 || r[0].length > 20) fail(`map: sprite ${name} is ${r[0].length}x${r.length} - a landmark is 20x20 at most`);
+    r.forEach((x) => { for (const ch of x) if (ch !== '.' && !pal[ch]) { fail(`map: sprite ${name} uses "${ch}", which is not in the palette`); break; } });
+    if (!r.some((x) => /[^.]/.test(x))) fail(`map: sprite ${name} is empty`);
+  });
+  ['flag', 'piece', 'pin', 'q', 'star'].forEach((n) => { if (!SP[n]) fail(`map: the mark "${n}" is missing from sprites (the engine draws it)`); });
+  // places: one for every level, in the order of the journey
+  const places = Array.isArray(M.places) ? M.places : [];
+  placeCount = places.length;
+  if (places.length !== G.levels.length) fail(`map: ${places.length} places but ${G.levels.length} levels - every level is a place on the map`);
+  if (places.length > ABC.length) fail('map: too many places for the lands grid');
+  places.forEach((p, i) => {
+    const where = `map: place ${i + 1}`;
+    if (!p || typeof p !== 'object') { fail(`${where} must be an object`); return; }
+    Object.keys(p).forEach((k) => { if (!['level', 'x', 'y', 'sprite'].includes(k)) fail(`${where}: unknown key "${k}"`); });
+    if (G.levels[i] && p.level !== G.levels[i].id) fail(`${where} is "${p.level}" but level ${i + 1} is "${G.levels[i].id}" - places follow the order of the levels`);
+    if (!(int(p.x) && int(p.y) && p.x >= 10 && p.x <= M.w - 10 && p.y >= 18 && p.y <= M.h - 4)) fail(`${where} (${p.level}): x, y must be whole pixels well inside the picture (it is where the landmark's foot stands)`);
+    if (!SP[p.sprite]) fail(`${where} (${p.level}): its landmark "${p.sprite}" is not in sprites`);
+    places.slice(0, i).forEach((q, j) => { if (q && Math.hypot(q.x - p.x, q.y - p.y) < 20) fail(`${where} (${p.level}) stands on top of place ${j + 1} (${q.level}) - keep them 20 pixels apart`); });
+  });
+  // lands: every cell of fog belongs to a place; a land is in one piece; a landmark stands wholly in its own land
+  const CW = M.w / M.cell, CH = M.h / M.cell;
+  if (!rows(M.lands, CW, CH)) fail(`map: lands must be ${CH} rows of ${CW} letters (one for every ${M.cell}x${M.cell} pixels)`);
+  else if (places.length && places.length <= ABC.length) {
+    const at = (cx, cy) => ABC.indexOf(M.lands[cy][cx]);
+    const size = places.map(() => 0);
+    let badLetter = '';
+    for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+      const ch = M.lands[cy][cx], li = ABC.indexOf(ch);
+      if (ch === '.') continue;
+      if (li < 0 || li >= places.length) badLetter = badLetter || ch; else size[li]++;
+    }
+    if (badLetter) fail(`map: lands uses "${badLetter}", which is no place (a is the first place, b the second...; a dot is never under fog)`);
+    places.forEach((p, i) => {
+      if (!p || !int(p.x) || !int(p.y)) return;
+      if (size[i] < 24) fail(`map: the land of place ${i + 1} (${p.level}) has only ${size[i]} cells - too small to be seen when its fog lifts`);
+      // one piece
+      let start = -1;
+      for (let k = 0; k < CW * CH && start < 0; k++) if (at(k % CW, Math.floor(k / CW)) === i) start = k;
+      if (start >= 0) {
+        const seen = new Set([start]), todo = [start];
+        while (todo.length) { const k = todo.pop(), x = k % CW, y = Math.floor(k / CW); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy, nk = ny * CW + nx; if (nx >= 0 && ny >= 0 && nx < CW && ny < CH && !seen.has(nk) && at(nx, ny) === i) { seen.add(nk); todo.push(nk); } }); }
+        if (seen.size !== size[i]) fail(`map: the land of place ${i + 1} (${p.level}) is in ${size[i] - seen.size > 0 ? 'more than one piece' : 'pieces'} - a land is one connected area`);
+      }
+      // the landmark (a box of up to 16x16 above the foot) lies in its own land: seen whole when reached, hidden whole before
+      const r = SP[p.sprite]; if (!r) return;
+      const w = r[0].length, h = r.length, x0 = p.x - Math.floor(w / 2), y0 = p.y - h + 1, wrong = new Set();
+      for (let y = y0; y <= p.y; y++) for (let x = x0; x < x0 + w; x++) {
+        if (r[y - y0][x - x0] === '.') continue;
+        const cx = Math.floor(x / M.cell), cy = Math.floor(y / M.cell);
+        if (cx < 0 || cy < 0 || cx >= CW || cy >= CH) { wrong.add('outside the picture'); continue; }
+        const li = at(cx, cy);
+        if (li !== i) wrong.add(li < 0 ? 'the frame (never under fog)' : `the land of place ${li + 1}`);
+      }
+      if (wrong.size) fail(`map: the landmark of place ${i + 1} (${p.level}) reaches into ${[...wrong].join(' and ')} - it must stand wholly in its own land, or the fog would cut it`);
+      // ...and not in the ragged edge of the fog: where an earlier land is already open, every other pixel of the
+      // half-cell beside it shows the map - a landmark there would peek out before its time
+      const peek = new Set(), half = M.cell / 2;
+      for (let y = y0; y <= p.y; y++) for (let x = x0; x < x0 + w; x++) {
+        if (r[y - y0][x - x0] === '.' || (x + y) % 2) continue;
+        const cx = Math.floor(x / M.cell), cy = Math.floor(y / M.cell), lx = x % M.cell, ly = y % M.cell;
+        if (cx < 0 || cy < 0 || cx >= CW || cy >= CH) continue;
+        [[1, 0, lx >= half], [-1, 0, lx < half], [0, 1, ly >= half], [0, -1, ly < half]].forEach(([dx, dy, near]) => {
+          const nx = cx + dx, ny = cy + dy; if (!near || nx < 0 || ny < 0 || nx >= CW || ny >= CH) return;
+          const n = at(nx, ny); if (n >= 0 && n < i) peek.add(n + 1);
+        });
+      }
+      if (peek.size) fail(`map: the landmark of place ${i + 1} (${p.level}) touches the edge of the land of place ${[...peek].join(', ')} - it would peek through the fog before its level is reached; move it a few pixels in`);
+    });
+  }
+  // the trail: one stretch between each two places, from the one to the other
+  if (!Array.isArray(M.trail) || M.trail.length !== Math.max(0, places.length - 1)) fail(`map: trail needs ${Math.max(0, places.length - 1)} stretches (one between each two places)`);
+  else M.trail.forEach((t, i) => {
+    const where = `map: trail ${i + 1} (${places[i] && places[i].level} to ${places[i + 1] && places[i + 1].level})`;
+    if (typeof t !== 'string' || !/^\d+,\d+( \d+,\d+)+$/.test(t)) { fail(`${where} must be steps written "x,y x,y ..."`); return; }
+    const pts = t.split(' ').map((q) => q.split(',').map(Number));
+    if (pts.some(([x, y]) => x >= M.w || y >= M.h)) fail(`${where} leaves the picture`);
+    const a = places[i], b = places[i + 1];
+    if (a && b && (Math.hypot(pts[0][0] - a.x, pts[0][1] - a.y) > 16 || Math.hypot(pts[pts.length - 1][0] - b.x, pts[pts.length - 1][1] - b.y) > 16)) fail(`${where} must start beside the first place and end beside the second`);
+    for (let k = 1; k < pts.length; k++) if (Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]) > 8) { fail(`${where} has a jump (two steps more than 8 pixels apart)`); break; }
+  });
+}
+
+// --- the pixel letters of the certificate ---
+let glyphCount = 0;
+if (!G.font) fail('font: content/font.json is missing from the build');
+else {
+  const F = G.font;
+  if (!(Number.isInteger(F.w) && Number.isInteger(F.h) && F.w >= 3 && F.h >= 5 && F.w <= 8 && F.h <= 10)) fail('font: w and h are the dots of a letter (3-8 wide, 5-10 high)');
+  const GL = F.glyphs && typeof F.glyphs === 'object' ? F.glyphs : {};
+  glyphCount = Object.keys(GL).length;
+  Object.keys(GL).forEach((ch) => {
+    const r = GL[ch];
+    if ([...ch].length !== 1) fail(`font: the glyph key ${JSON.stringify(ch)} must be one character`);
+    if (ch !== ch.toUpperCase()) fail(`font: ${JSON.stringify(ch)} is a small letter - the font has capitals only (small letters are set in capitals)`);
+    if (!Array.isArray(r) || r.length !== F.h || r.some((x) => typeof x !== 'string' || x.length !== F.w || /[^#.]/.test(x))) { fail(`font: the glyph ${JSON.stringify(ch)} must be ${F.h} rows of ${F.w} dots ("#" ink, "." paper)`); return; }
+    if (ch !== ' ' && !r.some((x) => x.includes('#'))) fail(`font: the glyph ${JSON.stringify(ch)} is empty`);
+  });
+  // what the certificate needs to say its own words
+  for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?-:\'/>\u2605') if (!GL[ch]) fail(`font: the glyph ${JSON.stringify(ch)} is missing (the certificate uses it)`);
 }
 
 // --- the cave scene: pixel sprites, what a file looks like, a look per stage, colours per level ---
@@ -451,4 +586,4 @@ if (errs.length) {
   errs.forEach((e) => console.error('   - ' + e));
   process.exit(1);
 }
-console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions, ${soundCount} sounds` : ''}`);
+console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions, ${soundCount} sounds, a map of ${placeCount} places, ${glyphCount} pixel letters` : ''}`);

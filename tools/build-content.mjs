@@ -10,10 +10,14 @@
  *                               in the Sandbox, keyed by command
  *   content/projects/<id>.json  one sandbox project each (every file in the
  *                               folder is picked up — no list to maintain)
- *   content/puzzle.json         the reward puzzle: title, grid, piece order
- *   content/puzzle.svg          the big picture the pieces are cut from
+ *   content/puzzle.json         the reward puzzle: title, grid, piece order, and the
+ *                               big picture the pieces are cut from (pixel art:
+ *                               a palette and rows of its letters)
  *   content/scene.json          the cave picture: pixel sprites, which sprite a
  *                               file gets, the pet's look per stage, cave colours
+ *   content/map.json            the world map: a pixel picture, a place for every
+ *                               level, and which level lifts the fog from where
+ *   content/font.json           the 8-bit letters of the certificate (5x7 dots each)
  *
  * Output is a plain `window.GREPPO = {...}` script so the game loads it with no
  * network — works opened from disk, on GitHub Pages and inside the artifact.
@@ -55,23 +59,38 @@ const projects = existsSync(projDir)
 const unlockAt = (pj) => (pj.after ? meta.levelOrder.indexOf(pj.after) : -1);
 projects.sort((a, b) => (unlockAt(a) - unlockAt(b)) || ((a.order || 0) - (b.order || 0)) || a.id.localeCompare(b.id));
 
-/* The reward puzzle: metadata + the picture (an SVG file, embedded as text). */
+/* The reward puzzle: its title, its grid, the order of the pieces - and the picture. The picture is pixel art,
+   written like every other picture here: rows of palette letters ("palette" + "pixels" in puzzle.json). It is
+   turned into an SVG at this point: every run of pixels of one colour becomes a stroke one pixel thick, one
+   path per colour, and the commonest colour is the backdrop. */
 let puzzle = null;
 if (existsSync(resolve(root, 'content/puzzle.json'))) {
   puzzle = readJSON('content/puzzle.json');
-  const svgPath = resolve(root, 'content/puzzle.svg');
-  if (!existsSync(svgPath)) die('content/puzzle.json needs content/puzzle.svg next to it');
-  const svg = readFileSync(svgPath, 'utf8');
-  const open = /<svg\b[^>]*>/i.exec(svg);
-  const close = svg.lastIndexOf('</svg>');
-  if (!open || close < 0) die('content/puzzle.svg is not an <svg> document');
-  const vb = /viewBox\s*=\s*["']\s*0[\s,]+0[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/i.exec(open[0]);
-  if (!vb) die('content/puzzle.svg needs viewBox="0 0 W H"');
-  const art = svg.slice(open.index + open[0].length, close).replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').trim();
-  if (/<script|\son\w+\s*=|javascript:|<foreignObject|href\s*=\s*["'](?!#)/i.test(art)) die('content/puzzle.svg may only hold plain drawing elements (no scripts, events, foreignObject or outside links)');
-  puzzle.w = Number(vb[1]);
-  puzzle.h = Number(vb[2]);
-  puzzle.art = art;
+  const rows = puzzle.pixels, pal = puzzle.palette;
+  if (!pal || typeof pal !== 'object' || Array.isArray(pal) || !Array.isArray(rows) || !rows.length || rows.some((r) => typeof r !== 'string' || !r.length || r.length !== rows[0].length)) die('content/puzzle.json: the picture needs a "palette" and "pixels" (rows of palette letters, all of one length)');
+  for (const [k, v] of Object.entries(pal)) if ([...k].length !== 1 || !/^#[0-9a-f]{6}$/i.test(v)) die(`content/puzzle.json: palette entry ${JSON.stringify(k)} must be one letter and a colour like #a1b2c3`);
+  rows.forEach((r, y) => { for (const ch of r) if (!pal[ch]) die(`content/puzzle.json: row ${y + 1} of pixels uses "${ch}", which is not in the palette`); });
+  const W = rows[0].length, H = rows.length, size = 800, count = {};
+  rows.forEach((r) => { for (const ch of r) count[ch] = (count[ch] || 0) + 1; });
+  const bg = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+  const paths = new Map();
+  rows.forEach((r, y) => {
+    const last = {};
+    for (let x = 0; x < W;) {
+      const c = r[x], x0 = x;
+      while (x < W && r[x] === c) x++;
+      if (c === bg) continue;
+      if (!paths.has(c)) paths.set(c, []);
+      paths.get(c).push(c in last ? `m${x0 - last[c]} 0h${x - x0}` : `M${x0} ${y}.5h${x - x0}`);
+      last[c] = x;
+    }
+  });
+  puzzle.w = size;
+  puzzle.h = Math.round(size * H / W);
+  puzzle.art = `<g transform="scale(${+(size / W).toFixed(4)})" shape-rendering="crispEdges" fill="none" stroke-width="1"><rect width="${W}" height="${H}" fill="${pal[bg]}"/>`
+    + [...paths.entries()].sort((a, b) => b[1].length - a[1].length).map(([c, d]) => `<path stroke="${pal[c]}" d="${d.join('')}"/>`).join('') + '</g>';
+  delete puzzle.pixels;
+  delete puzzle.palette;
 }
 
 /* The cave scene's art: sprites are rows of palette letters ("." = nothing). */
@@ -80,6 +99,30 @@ if (scene) {
   if (!scene.palette || !scene.sprites) die('content/scene.json needs a palette and sprites');
   for (const [name, rows] of Object.entries(scene.sprites)) {
     if (!Array.isArray(rows) || !rows.length || rows.some((r) => typeof r !== 'string' || r.length !== rows[0].length)) die(`content/scene.json: sprite "${name}" must be rows of equal length`);
+  }
+}
+
+/* The world map: a picture in rows of palette letters, a place for every level
+   and the lands that lie under fog until their level is reached. */
+const map = existsSync(resolve(root, 'content/map.json')) ? readJSON('content/map.json') : null;
+if (map) {
+  const rowsOk = (r, w, h) => Array.isArray(r) && r.length === h && r.every((x) => typeof x === 'string' && x.length === w);
+  if (!map.palette || !Number.isInteger(map.w) || !Number.isInteger(map.h) || !Number.isInteger(map.cell) || map.cell < 1) die('content/map.json needs a palette, a size (w, h) and the size of a fog cell');
+  if (!rowsOk(map.art, map.w, map.h)) die(`content/map.json: art must be ${map.h} rows of ${map.w} letters`);
+  if (map.w % map.cell || map.h % map.cell || !rowsOk(map.lands, map.w / map.cell, map.h / map.cell)) die(`content/map.json: lands must be ${map.h / map.cell} rows of ${map.w / map.cell} letters (one for every ${map.cell}x${map.cell} pixels)`);
+  if (!Array.isArray(map.places) || !map.places.length) die('content/map.json needs places');
+  for (const p of map.places) if (!meta.levelOrder.includes(p.level)) die(`content/map.json: a place names an unknown level "${p.level}"`);
+  for (const [name, rows] of Object.entries(map.sprites || {})) {
+    if (!Array.isArray(rows) || !rows.length || rows.some((r) => typeof r !== 'string' || r.length !== rows[0].length)) die(`content/map.json: sprite "${name}" must be rows of equal length`);
+  }
+}
+
+/* The 8-bit lettering: every glyph is rows of dots ("#" = ink). */
+const font = existsSync(resolve(root, 'content/font.json')) ? readJSON('content/font.json') : null;
+if (font) {
+  if (!Number.isInteger(font.w) || !Number.isInteger(font.h) || !font.glyphs || typeof font.glyphs !== 'object') die('content/font.json needs w, h and glyphs');
+  for (const [ch, rows] of Object.entries(font.glyphs)) {
+    if (!Array.isArray(rows) || rows.length !== font.h || rows.some((r) => typeof r !== 'string' || r.length !== font.w)) die(`content/font.json: the glyph ${JSON.stringify(ch)} must be ${font.h} rows of ${font.w} dots`);
   }
 }
 
@@ -96,6 +139,8 @@ const G = {
   projects,
   puzzle,
   scene,
+  map,
+  font,
   levels,
 };
 
@@ -105,4 +150,4 @@ const header =
   ' * `npm run build`. The game loads this as window.GREPPO with no network. */\n';
 
 writeFileSync(resolve(root, 'content.js'), header + 'window.GREPPO = ' + JSON.stringify(G, null, 2) + ';\n');
-console.log(`built content.js: ${levels.length} levels, ${projects.length} projects${tips ? ', tips' : ''}${puzzle ? ', puzzle' : ''}${scene ? ', scene' : ''} from content/`);
+console.log(`built content.js: ${levels.length} levels, ${projects.length} projects${tips ? ', tips' : ''}${puzzle ? ', puzzle' : ''}${scene ? ', scene' : ''}${map ? ', map' : ''}${font ? ', font' : ''} from content/`);

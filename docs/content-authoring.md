@@ -9,9 +9,12 @@ Content is authored as **JSON** under `content/`, never in the engine:
 - `content/articles.json` — the mini-articles, keyed by lesson id.
 - `content/tips.json` — Greppo's free-play tips for the Sandbox.
 - `content/projects/<id>.json` — one Sandbox project each.
-- `content/puzzle.json` + `content/puzzle.svg` — the reward picture.
+- `content/puzzle.json` — the reward picture (pixel art) and how it is cut.
 - `content/scene.json` — the cave: sprites, what files look like, the hero's
   look per stage, cave colours per level.
+- `content/map.json` — the world map: the picture, a place for every level,
+  the lands under fog, the trail.
+- `content/font.json` — the pixel letters of the certificate.
 
 `content.js` is **generated** from these by `npm run build`
 (`tools/build-content.mjs`) and is committed so the site needs no build to
@@ -103,7 +106,9 @@ Every command also needs an action in the cave: add it to `acts` in
 Create `content/levels/<id>.json`, add its `id` to `meta.json` `levelOrder` at
 the right position, and (if it's a new region) set that `roadmap` region to
 `"status":"ready"` with its `levelIds`. Keep `stageNames` at
-`levelOrder.length + 1`.
+`levelOrder.length + 1`. A level is also a **place on the map** (see "The
+world map" below) and a **piece of the puzzle** (see "The reward puzzle") —
+the validator fails until it has both.
 
 ## Checks
 Prefer checking the resulting world state (`cwd`, `isFile`, `isDir`, `fileHas`,
@@ -254,21 +259,81 @@ Every project must be solvable from start to end by following its own hints —
 the integration tests play all of them.
 
 ## The reward puzzle
-Each finished level wins one piece of a big picture.
+Each finished level wins one piece of a big picture. All of it is in
+`content/puzzle.json`:
 
-- `content/puzzle.svg` — the picture: a plain, self-contained SVG with a
-  `viewBox` (no scripts, no event handlers, no external links or images; give
-  ids a `pz-` prefix so they cannot clash with the page). To change the
-  picture, replace this file and rebuild — nothing else.
-- `content/puzzle.json` — `title`, `caption`, the grid (`cols`, `rows`) and
-  `cells`: the board cell (0 = top left, counted row by row) that each level
-  wins, in level order. `cols × rows` must equal the number of levels, and
-  every cell is used once. Order the cells so the picture stays a surprise
-  (corners first, the most interesting part last).
+- `title`, `caption`, the grid (`cols`, `rows`) and `cells`: the board cell
+  (0 = top left, counted row by row) that each level wins, in level order.
+  `cols × rows` must equal the number of levels, and every cell is used once.
+  Order the cells so the picture stays a surprise (corners first, the most
+  interesting part last).
+- the picture itself, as **pixel art**: `palette` (one letter or digit per
+  colour: `"a": "#121a45"`) and `pixels` — one text row per row of pixels, one
+  character per pixel, all rows of one length (128 × 128 now). To mend a pixel,
+  change its letter; to repaint, replace the rows. `npm run build` turns the
+  rows into the SVG the board shows and refuses a row of another length or a
+  letter that is not in the palette. Keep the picture square, and its size a
+  multiple of 32 × the grid (the knobs of the pieces are cut in steps of 1/32
+  of a piece — on a 128-pixel picture cut 4 × 4 that is exactly one pixel).
 
 Adding a level therefore also means changing the grid (for example 17 levels
 do not fit a rectangle — add levels in a number that does, or change the
 grid to one that fits).
+
+## The world map (`content/map.json`)
+The picture behind the Map button. Every level is a **place** on it, and every
+place has its **land**, which lies under fog until the level is reached.
+
+- `title`, `caption` — the heading and the line under it.
+- `w`, `h` — the size of the picture in pixels (192 × 160); `cell` — the size
+  of one piece of fog (4: the fog lifts in squares of 4 × 4 pixels; it must
+  divide `w` and `h`); `frame` — how many of the outermost pixels are the
+  frame of the picture, which is never under fog.
+- `palette` — one character per colour, as in the cave. `fog` — four colours:
+  the fog, its lighter puffs, its darker hollows and its rim. They must not be
+  palette colours (fog must not look like a piece of the map).
+- `art` — the picture: `h` rows of `w` palette letters (no holes).
+- `sprites` — the landmarks (up to 20 × 20, `.` = see-through) and the small
+  marks the engine draws: `flag` (on a finished place), `piece` (rises when a
+  level is finished), `pin` (Greppo, if the cave has no art), `q` (the "?" on
+  a hidden place), `star`.
+- `places` — one for every level, **in the order of the levels**:
+  `{"level": "<level id>", "x": 60, "y": 131, "sprite": "workshop"}`. `x`, `y`
+  is where the foot of the landmark stands. Keep places 20 pixels apart.
+- `lands` — `h / cell` rows of `w / cell` letters: `a` is the land of the
+  first place, `b` of the second… (a `.` is a cell that is never under fog).
+  A land is one connected area of at least 24 cells, and a landmark stands
+  wholly inside its own land — and not in the half-cell at its border with an
+  earlier land, or it would peek through the ragged edge of the fog before
+  its level is reached.
+- `trail` — one stretch between each two places, as steps `"x,y x,y …"` from
+  beside the one to beside the other, no more than 8 pixels apart. Greppo
+  walks along it when a level is finished. (The dashes of the trail that are
+  *seen* on the map are part of `art`.)
+
+**To add a level:** paint (or reuse) a landmark, add its place at the right
+position in `places`, give it a land by changing the letters of some cells in
+`lands` (the lands after it move one letter on), and add a stretch of trail
+to it. The validator names whatever is still missing.
+
+The map never shows what is under the fog: a hidden place has no name, no
+commands and no word — only "???" and when its fog will lift. Do not put
+names of later levels into `title` or `caption`.
+
+## The pixel letters (`content/font.json`)
+The certificate is set in them. `w`, `h` — the size of a letter in dots
+(5 × 7); `glyphs` — one entry per character: `h` rows of `w` characters, `#`
+is ink and `.` is paper:
+
+```json
+"A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"]
+```
+
+There are capitals only (a small letter is set as its capital), digits, a few
+signs, a star, a heart, and the Cyrillic alphabet. The certificate needs
+`A`–`Z`, `0`–`9`, the space and `. , ! ? - : ' / >` and `★`. A player's name
+with a character that has no glyph is set in an ordinary font — add the glyph
+here and it becomes pixels.
 
 ## The cave (`content/scene.json`)
 The pixel-art room next to the terminal is drawn from data. Nothing here needs
@@ -429,16 +494,22 @@ tools of the actions: `map`, `magnifier`, `scissors`, `lantern`, `quill`,
 ## Validation
 `npm run build` fails on malformed JSON, a missing `levelOrder` entry, a level
 or project file whose `id` doesn't match its filename, a project whose `after`
-is not a level, a puzzle picture that contains scripts or external links, or
-scene data without a palette or with a ragged sprite.
+is not a level, a puzzle picture with rows of different length or a letter
+that is not in its palette, scene or map data without a palette or with a
+ragged sprite, a map whose picture or lands have the wrong size, or a pixel
+letter of the wrong size.
 After building, the engine's `validateContent()` runs on load and reports (in
 the terminal): duplicate ids, non-5-letter words, missing tasks/checks, recall
 tasks (and variants) without a `cmd`, uncovered letter slots, `ready` regions
 pointing at unknown levels, broken projects, a puzzle whose piece count
-does not match the levels, and scene data that points at missing sprites,
+does not match the levels, scene data that points at missing sprites,
 lacks a look per stage / colours per level, or whose `acts` name an action or
-a sprite that does not exist (the game then keeps the ASCII pet).
+a sprite that does not exist (the game then keeps the ASCII pet), a map
+without a place for every level or with a missing sprite (the Map then shows
+the list of regions), and a pixel letter of the wrong size (the certificate
+is then set in an ordinary font).
 The same checks and many more (check shapes, give-away task texts, article
-examples, project placeholders and commands, the puzzle grid, every scene
-sprite, rule, stage look and colour, and an action for every command) run
-headless in `tests/validate-content.mjs` — see `testing.md`.
+examples, project placeholders and commands, the puzzle grid and its pixel
+picture, every scene sprite, rule, stage look and colour, an action for every
+command, every rule of the map above, and the glyphs the certificate needs)
+run headless in `tests/validate-content.mjs` — see `testing.md`.

@@ -73,6 +73,51 @@ const hidden = (page, id) => page.evaluate((x) => document.getElementById(x).hid
 const dismissArticle = async (page) => { try { if (!(await hidden(page, 'artov'))) { await page.click('#artGo'); await page.waitForTimeout(40); } } catch (e) {} };
 // n finished levels (all 5 letters found), the rest untouched
 const doneFound = (n) => { const f = []; for (let i = 0; i < 16; i++) f.push(i < n ? [0, 1, 2, 3, 4] : []); return f; };
+/* The world map is a picture, but what it shows is readable: every place is a real button (data-state: done,
+   cur, seen or fog; aria-label: what a screen reader hears), #mapbox carries how far the journey went (data-open,
+   data-done, data-cur, data-sel; data-anim while a new land is appearing) and #mapinfo tells about the chosen place. */
+const mapOpen = async (page) => { await page.evaluate(() => document.getElementById('bMap').click()); await page.waitForTimeout(80); };
+const mapPick = async (page, i) => { await page.evaluate((k) => { const b = document.querySelector('#mappl .mpl[data-idx="' + k + '"]'); if (b) b.click(); }, i); await page.waitForTimeout(40); };
+const mapReplay = async (page, i) => { await mapOpen(page); await mapPick(page, i); await page.evaluate(() => { const b = document.querySelector('#mapinfo .pbtn'); if (b) b.click(); }); await page.waitForTimeout(150); };
+const mapData = (page) => page.evaluate(() => Object.assign({}, document.getElementById('mapbox').dataset));
+const mapSpots = (page) => page.evaluate(() => [...document.querySelectorAll('#mappl .mpl')].map((b) => ({ state: b.dataset.state, label: b.getAttribute('aria-label') || '', pressed: b.getAttribute('aria-pressed') === 'true' })));
+const mapSays = (page) => page.evaluate(() => ({ title: document.getElementById('mapTitle').textContent, hint: document.getElementById('mapHint').innerText, tag: (document.querySelector('#mappl .maptag') || {}).textContent || '', info: document.getElementById('mapinfo').innerText, replay: !!document.querySelector('#mapinfo .pbtn'), close: document.getElementById('mapClose').textContent, resume: document.getElementById('mapResume').hidden ? '' : document.getElementById('mapResume').textContent }));
+/* What the picture itself shows, read from its pixels. For every place: how much of its land is the colour of fog
+   (`fog`, 0..1), how much of its landmark can be seen (`mark`), how much of a flag stands on it (`flag`), and how
+   many pixels beside it are neither the map, nor a landmark, nor a flag, nor fog - that is Greppo standing there
+   (`hero`). `frame`: how much of the frame of the picture is as it was painted (1 = no fog on it at all). */
+function mapLookFn() {
+  const M = window.GREPPO.map, d = document.getElementById('mapcv').getContext('2d').getImageData(0, 0, M.w, M.h).data;
+  const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const fog = M.fog.map(hex), pal = {}; Object.keys(M.palette).forEach((k) => { pal[k] = hex(M.palette[k]); });
+  const at = (x, y) => { const q = (y * M.w + x) * 4; return [d[q], d[q + 1], d[q + 2]]; };
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const isFog = (x, y) => { const c = at(x, y); return fog.some((q) => same(q, c)); };
+  const ABC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', F = M.frame || 0, C = M.cell;
+  const state = [...document.querySelectorAll('#mappl .mpl')].map((b) => b.dataset.state);
+  // the picture as it would be with nobody on it: the map, the landmarks of the known places, the flags of the finished ones
+  const want = M.art.map((r) => [...r].map((ch) => pal[ch]));
+  const stamp = (name, x, y) => { const r = M.sprites[name], w = r[0].length, h = r.length, x0 = x - Math.floor(w / 2), y0 = y - h + 1; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const ch = r[j].charAt(k); if (ch !== '.' && want[y0 + j] && want[y0 + j][x0 + k]) want[y0 + j][x0 + k] = pal[ch]; } };
+  const part = (name, x, y) => { const r = M.sprites[name], w = r[0].length, h = r.length, x0 = x - Math.floor(w / 2), y0 = y - h + 1; let n = 0, m = 0; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const ch = r[j].charAt(k); if (ch === '.') continue; n++; if (y0 + j >= 0 && y0 + j < M.h && x0 + k >= 0 && x0 + k < M.w && same(pal[ch], at(x0 + k, y0 + j))) m++; } return n ? m / n : 0; };
+  M.places.forEach((p, i) => { if (state[i] && state[i] !== 'fog') stamp(p.sprite, p.x, p.y); });
+  M.places.forEach((p, i) => { if (state[i] === 'done') stamp('flag', p.x + 8, p.y - 9); });
+  let fr = 0, frOk = 0;
+  for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (Math.min(x, y, M.w - 1 - x, M.h - 1 - y) < F) { fr++; if (same(pal[M.art[y].charAt(x)], at(x, y))) frOk++; }
+  const out = M.places.map((p, i) => {
+    let n = 0, f = 0, hero = 0;
+    for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
+      if (Math.min(x, y, M.w - 1 - x, M.h - 1 - y) < F || ABC.indexOf(M.lands[Math.floor(y / C)].charAt(Math.floor(x / C))) !== i) continue;
+      n++; if (isFog(x, y)) f++;
+    }
+    for (let y = Math.max(0, p.y - 16); y <= Math.min(M.h - 1, p.y + 5); y++) for (let x = Math.max(0, p.x - 22); x <= Math.min(M.w - 1, p.x - 3); x++) if (!isFog(x, y) && !same(want[y][x], at(x, y))) hero++;
+    return { fog: n ? f / n : 0, mark: part(p.sprite, p.x, p.y), flag: part('flag', p.x + 8, p.y - 9), hero, frame: fr ? frOk / fr : 1 };
+  });
+  return out;
+}
+const mapLook = (page) => page.evaluate(mapLookFn);
+// when a level is finished the map shows the new land first: wait until it has stopped moving / press "Continue"
+const mapSettled = (page) => page.waitForFunction(() => !document.getElementById('mapbox').hasAttribute('data-anim'), null, { timeout: 15000 }).then(() => true, () => false);
+const mapGo = async (page) => { if (!(await hidden(page, 'mapov'))) { await page.evaluate(() => document.getElementById('mapClose').click()); await page.waitForTimeout(150); } };
 // Read the command for the current task / project step from the Hint ladder
 // (deterministic even when tasks are random variants) and type it.
 async function hintCommand(page) {
@@ -316,23 +361,28 @@ try {
   {
     const found = []; for (let i = 0; i < 16; i++) found.push(i < 3 ? [0,1,2,3,4] : []);
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, lesson: 0, found }));
-    await page.evaluate(() => document.getElementById('bMap').click());
-    await page.waitForTimeout(80);
-    ok((await page.evaluate(() => document.querySelectorAll('#mapgrid .region').length)) === 12, 'map shows 12 regions');
-    ok((await page.evaluate(() => document.querySelectorAll('#mapgrid .pbtn').length)) >= 2, 'each finished level offers a Replay button');
+    await mapOpen(page);
+    ok((await mapSpots(page)).length === 16, 'the map shows a place for every level');
+    let offers = 0;
+    for (let i = 0; i < 4; i++) { await mapPick(page, i); if ((await mapSays(page)).replay) offers++; }
+    ok(offers === 3 && !(await mapSays(page)).replay, 'each finished level offers a Replay button (the one in play does not)');
     // jump to the FIRST finished level
-    await page.evaluate(() => document.querySelectorAll('#mapgrid .pbtn')[0].click());
+    await mapPick(page, 0);
+    await page.evaluate(() => document.querySelector('#mapinfo .pbtn').click());
     await page.waitForTimeout(150);
     ok(/Level 1 of 16/.test(await page.evaluate(() => document.getElementById('lvl').textContent)), 'replay enters the chosen (earlier) level');
+    ok(await hidden(page, 'mapov'), 'and the map gets out of the way');
+    // while replaying, the map still shows the REAL journey
+    await mapOpen(page);
+    const real = await mapData(page), there = await mapSpots(page);
+    ok(real.done === '3' && real.cur === '3' && real.open === '4' && there[3].state === 'cur' && /Leave practice/.test((await mapSays(page)).resume), 'while a finished level is replayed the map still shows the real journey');
     // hop straight to another finished level from the map (free movement)
-    await page.evaluate(() => document.getElementById('bMap').click());
-    await page.waitForTimeout(80);
-    await page.evaluate(() => document.querySelectorAll('#mapgrid .pbtn')[1].click());
+    await mapPick(page, 1);
+    await page.evaluate(() => document.querySelector('#mapinfo .pbtn').click());
     await page.waitForTimeout(150);
     ok(/Level 2 of 16/.test(await page.evaluate(() => document.getElementById('lvl').textContent)), 'can hop directly to another finished level');
     // and still return to the real current level
-    await page.evaluate(() => document.getElementById('bMap').click());
-    await page.waitForTimeout(80);
+    await mapOpen(page);
     await page.evaluate(() => document.getElementById('mapResume').click());
     await page.waitForTimeout(120);
     ok(/Level 4 of 16/.test(await page.evaluate(() => document.getElementById('lvl').textContent)), 'resume returns to the real current level');
@@ -343,10 +393,7 @@ try {
     // redoing a lesson does NOT re-trigger a level-up
     const found = []; for (let i = 0; i < 16; i++) found.push(i < 3 ? [0,1,2,3,4] : []);
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, lesson: 0, found }));
-    await page.evaluate(() => document.getElementById('bMap').click());
-    await page.waitForTimeout(80);
-    await page.evaluate(() => document.querySelectorAll('#mapgrid .pbtn')[0].click()); // revisit level 1 (nav)
-    await page.waitForTimeout(150);
+    await mapReplay(page, 0); // revisit level 1 (nav)
     ok((await page.evaluate(() => document.getElementById('lock').textContent)).replace(/\s/g, '') === 'ROBOT', 'revisited level shows its word already completed');
     ok(await page.evaluate(() => !document.getElementById('lnav').hidden), 'back/forward nav is available in a revisited level');
     const r = run(page);
@@ -543,9 +590,8 @@ try {
     // replaying a region from the sandbox returns to the QUEST (and its world)
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3), seenArt: { 'view.peek': 1 } }));
     await page.click('#bMode'); await page.waitForTimeout(80);
-    await page.evaluate(() => document.getElementById('bMap').click()); await page.waitForTimeout(80);
-    await page.evaluate(() => document.querySelectorAll('#mapgrid .pbtn')[0].click()); await page.waitForTimeout(150);
-    await page.evaluate(() => document.getElementById('bMap').click()); await page.waitForTimeout(80);
+    await mapReplay(page, 0);
+    await mapOpen(page);
     await page.evaluate(() => document.getElementById('mapResume').click()); await page.waitForTimeout(150);
     ok((await page.evaluate(() => document.getElementById('bMode').textContent)) === 'Sandbox' && !(await page.evaluate(() => document.body.classList.contains('sb'))), 'leaving practice lands in the quest, not half-way in the sandbox');
     await run(page)('head library/poem.txt'); await page.waitForTimeout(60);
@@ -746,7 +792,9 @@ try {
     for (let i = 0; i < 4; i++) { const c = await hintCommand(page); if (c) await r(c); }
     await r('LASER'); await page.waitForTimeout(250);
     await page.evaluate(() => document.getElementById('mxGo').click()); await page.waitForTimeout(200);
-    ok(!(await hidden(page, 'pzov')) && /New puzzle piece/.test(await page.evaluate(() => document.getElementById('pzTitle').textContent)), 'after the evolution story a new puzzle piece is awarded');
+    ok(!(await hidden(page, 'mapov')) && (await hidden(page, 'pzov')), 'after the evolution story the map shows the new land first (the piece waits behind it)');
+    await mapGo(page);
+    ok(!(await hidden(page, 'pzov')) && /New puzzle piece/.test(await page.evaluate(() => document.getElementById('pzTitle').textContent)), 'then a new puzzle piece is awarded');
     ok((await page.evaluate(() => document.querySelectorAll('#pzBoard .pzp.new').length)) === 1 && (await page.evaluate(() => document.querySelectorAll('#pzBoard .pzp.on').length)) === 7, 'the new piece is highlighted on the board');
     ok(/Monster cards/.test(await page.evaluate(() => document.getElementById('pzSub').innerText)), 'the award also announces the newly unlocked project');
     ok(await hidden(page, 'artov'), 'the next lesson\'s article waits behind the puzzle piece');
@@ -763,11 +811,17 @@ try {
     for (let i = 0; i < 12 && !/S P E L L/.test(await page.evaluate(() => document.getElementById('lock').textContent)); i++) { const c = await hintCommand(page); if (c) await r(c); }
     await r('SPELL'); await page.waitForTimeout(250);
     await page.evaluate(() => document.getElementById('mxGo').click()); await page.waitForTimeout(200);
+    const end = await mapSays(page);
+    ok(!(await hidden(page, 'mapov')) && /whole map is yours/.test(end.title) && /Robert/.test(end.hint) && /Continue/.test(end.close), 'after the last level the map says the whole journey is done (' + end.hint + ')');
+    await mapSettled(page);
+    const endLook = await mapLook(page), endData = await mapData(page);
+    ok(endData.open === '16' && endData.done === '16' && endLook.every((l) => l.fog < 0.01 && l.flag > 0.9), 'no fog is left, and the last flag is up');
+    await mapGo(page);
     ok(/picture is complete/.test(await page.evaluate(() => document.getElementById('pzTitle').textContent)), 'finishing the last level completes the picture');
     ok((await page.evaluate(() => document.querySelectorAll('#pzBoard .pzp.on').length)) === 16 && !(await hidden(page, 'pzCert')), 'all pieces are in and the certificate is offered');
     await page.click('#pzCert'); await page.waitForTimeout(150);
-    const cert = await page.evaluate(() => document.getElementById('certPaper').innerHTML);
-    ok(!(await hidden(page, 'certov')) && /CERTIFICATE/.test(cert) && />Robert</.test(cert) && /not an official qualification/.test(cert), 'the certificate carries the player\'s name and says it is a game award');
+    const cert = await page.evaluate(() => (document.querySelector('#certPaper svg') || document.createElement('i')).getAttribute('aria-label') || '');
+    ok(!(await hidden(page, 'certov')) && /Certificate/.test(cert) && /\bRobert\b/.test(cert) && /Just for fun - not a qualification/.test(cert), 'the certificate carries the player\'s name and says it is a game award (' + cert + ')');
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }).catch(() => null), page.click('#certSave')]);
     ok(!!dl && /greppo-certificate\.png/.test(dl.suggestedFilename()), 'the certificate can be saved as a picture');
     await page.click('#certClose'); await page.waitForTimeout(80);
@@ -1962,6 +2016,385 @@ try {
     const { ctx, page } = await freshPage(browser, seed(), { context: { hasTouch: true, viewport: { width: 390, height: 844 } }, query: '?tap=1' });
     await page.waitForTimeout(200);
     ok(/tap the right pieces/.test(await page.evaluate(() => (document.querySelector('#tapbar .taphint') || {}).textContent || '')), 'a beginner on a phone still gets the "tap the pieces" line (level 1)');
+    await ctx.close();
+  }
+
+  // ---- the world map: a picture of the journey, closed by fog until a level is reached ----
+  section('the world map: lands under fog');
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3), pz: 3, pzSeen: 3, seenArt: { 'view.peek': 1 } }), { keep: true });
+    const T = await page.evaluate(() => { const G = window.GREPPO; return { titles: G.levels.map((l) => l.title), teach: G.levels.map((l) => (G.roadmap.find((r) => (r.levelIds || []).includes(l.id)) || {}).teach || ''), mapTitle: G.map.title }; });
+    const before = JSON.stringify(await saved(page)), said = await term(page);
+    await mapOpen(page);
+    ok(!(await hidden(page, 'mapov')) && !(await hidden(page, 'mapbox')) && (await hidden(page, 'mapgrid')), 'the Map button opens a picture of the world (not the list of regions)');
+    const spots = await mapSpots(page), d = await mapData(page);
+    ok(spots.length === 16 && spots.slice(0, 3).every((p) => p.state === 'done') && spots[3].state === 'cur' && spots.slice(4).every((p) => p.state === 'fog'), 'every level is a place: three finished, the one in play, twelve under fog');
+    ok(d.open === '4' && d.done === '3' && d.cur === '3', 'the picture tells how far the journey went (' + JSON.stringify(d) + ')');
+    const look = await mapLook(page), show = (L) => L.map((l) => l.fog.toFixed(2) + '/' + l.mark.toFixed(2)).join(' ');
+    ok(look.slice(0, 4).every((l) => l.fog < 0.01 && l.mark > 0.6), 'the lands that were reached are out of the fog, each with its landmark (' + show(look.slice(0, 4)) + ')');
+    ok(look.slice(4).every((l) => l.fog > 0.8 && l.mark < 0.1), 'every other land lies under fog and nothing of its landmark shows (' + show(look.slice(4)) + ')');
+    ok(look.slice(0, 3).every((l) => l.flag > 0.9) && look.slice(3).every((l) => l.flag < 0.5), 'a flag stands on every finished place, and on no other (' + look.map((l) => l.flag.toFixed(1)).join(' ') + ')');
+    ok(look[3].hero > 40 && look.every((l, i) => i === 3 || l.hero === 0), 'Greppo stands beside the place in play, and nowhere else (' + look.map((l) => l.hero).join(' ') + ')');
+    ok(look[0].frame === 1, 'the frame of the map is never under fog');
+    ok(spots.slice(0, 4).every((p, i) => p.label.includes(T.titles[i])) && spots.slice(4).every((p, i) => /not discovered yet/.test(p.label) && !p.label.includes(T.titles[i + 4])), 'a discovered place is named; a place under fog keeps its name to itself');
+    ok((await page.evaluate(() => document.getElementById('mapcv').getAttribute('aria-label'))) === T.mapTitle + ': 4 of 16 lands discovered', 'the picture has words for a screen reader');
+    // the place in play is chosen to begin with
+    let m = await mapSays(page);
+    ok(m.title === T.mapTitle && d.sel === '3' && m.tag === T.titles[3] && m.info.includes(T.titles[3]) && /You are here/.test(m.info) && m.info.includes(T.teach[3]) && !m.replay, 'the place in play is chosen: its name, what its region teaches, "you are here"');
+    // a finished place
+    await mapPick(page, 1); m = await mapSays(page);
+    ok(m.tag === T.titles[1] && /Level 2/.test(m.info) && /Completed/.test(m.info) && m.info.includes(T.teach[1]) && m.info.replace(/\s/g, '').includes(WORDS[1]) && m.replay, 'a finished place shows its word and offers "Replay this level"');
+    // a place under fog
+    await mapPick(page, 9); m = await mapSays(page);
+    ok(m.tag === '???' && /Level 10/.test(m.info) && /Under the fog/.test(m.info) && /when Level 9 is finished/.test(m.info) && !m.replay, 'a place under fog only says when its fog will lift');
+    ok(!m.info.includes(T.titles[9]) && !m.info.includes(T.teach[9]) && !m.info.replace(/\s/g, '').includes(WORDS[9]), 'and gives away neither its name, nor what it teaches, nor its word');
+    // a keyboard can walk the places
+    await page.focus('#mappl .mpl[data-idx="2"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(60);
+    ok((await mapData(page)).sel === '2' && (await page.evaluate(() => { const a = document.activeElement; return !!a && a.classList.contains('mpl') && a.dataset.idx === '2' && a.getAttribute('aria-pressed') === 'true'; })), 'a place can be chosen from the keyboard, and the keyboard keeps its place');
+    // only a view
+    await page.evaluate(() => document.getElementById('mapClose').click()); await page.waitForTimeout(80);
+    ok((await hidden(page, 'mapov')) && (await page.evaluate(() => document.activeElement && document.activeElement.id)) === 'in', 'Close puts the map away and the typing line is ready again');
+    ok(JSON.stringify(await saved(page)) === before && (await term(page)) === said, 'looking at the map changes nothing: not the save, not the terminal');
+    // ...and nothing that the next save would write down
+    const key = (v) => JSON.stringify([v.lvl, v.lesson, v.task, v.found, v.pz, v.mode, v.grad]);
+    await run(page)('pwd');
+    ok(key(await saved(page)) === key(JSON.parse(before)) && /Level 4 of 16/.test(await page.evaluate(() => document.getElementById('lvl').textContent)), 'the journey is exactly where it was after the map has been looked at');
+    ok(/lifts the fog from a new land on the Map/.test(await page.evaluate(() => document.getElementById('howov').textContent)), '"How to play" tells what the Map is for');
+    await ctx.close();
+  }
+  {
+    // the very beginning: one land, everything else closed
+    const { ctx, page } = await freshPage(browser, seed());
+    await mapOpen(page);
+    const d = await mapData(page), look = await mapLook(page), spots = await mapSpots(page);
+    ok(d.open === '1' && d.done === '0' && d.cur === '0' && spots[0].state === 'cur' && spots.slice(1).every((p) => p.state === 'fog'), 'at the very beginning only the first land is known');
+    ok(look[0].fog < 0.01 && look[0].mark > 0.6 && look.slice(1).every((l) => l.fog > 0.8 && l.mark < 0.1), 'and the picture shows just that: one land, the rest is closed');
+    ok(look[0].frame === 1 && look[0].hero > 20 && look.every((l) => l.flag < 0.5), 'with its frame clear of fog, Greppo at home, and not a single flag yet');
+    await ctx.close();
+  }
+  {
+    // the end of the journey: no fog anywhere, and every place can be played again
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }));
+    await mapOpen(page);
+    const d = await mapData(page), look = await mapLook(page), spots = await mapSpots(page);
+    ok(d.open === '16' && d.done === '16' && spots.every((p) => p.state === 'done') && look.every((l) => l.fog < 0.01 && l.mark > 0.6 && l.flag > 0.9), 'when the quest is finished no fog is left anywhere, and a flag stands on every place');
+    await mapPick(page, 15);
+    ok((await mapSays(page)).replay, 'and the last place can be played again like any other');
+    await ctx.close();
+  }
+
+  section('the world map: a new land appears');
+  {
+    const found = doneFound(6); found[6] = [0, 1, 2, 3];
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 6, lesson: 4, found, pz: 6, pzSeen: 6 }), { keep: true });
+    const T = await page.evaluate(() => ({ titles: window.GREPPO.levels.map((l) => l.title), mapTitle: window.GREPPO.map.title }));
+    const r = run(page);
+    for (let i = 0; i < 4; i++) { const c = await hintCommand(page); if (c) await r(c); }
+    // every letter is found but the word is not typed yet: on the map this place is still the one in play
+    await mapOpen(page);
+    const pre = await mapData(page), preSpot = (await mapSpots(page))[6], preSays = await mapSays(page), preLook = await mapLook(page);
+    ok(pre.done === '6' && pre.cur === '6' && pre.open === '7' && preSpot.state === 'cur' && /You are here/.test(preSays.info) && !preSays.replay && preLook[6].flag < 0.5 && preSays.info.replace(/\s/g, '').includes('LASER'),
+      'with every letter found but the word not yet typed, the place is still the one in play: no flag, no Replay (' + JSON.stringify(pre) + ')');
+    await page.evaluate(() => document.getElementById('mapClose').click()); await page.waitForTimeout(60);
+    await r('LASER'); await page.waitForTimeout(250);
+    // the first picture of the show, read in the same breath as the press that starts it
+    const first = await page.evaluate((look) => {
+      document.getElementById('mxGo').click();
+      const o = { look: (new Function('return (' + look + ')()'))(), d: Object.assign({}, document.getElementById('mapbox').dataset), shown: !document.getElementById('mapov').hidden };
+      const spot = document.querySelector('#mappl .mpl[data-idx="0"]'); if (spot) spot.click();
+      o.selAfterPick = document.getElementById('mapbox').dataset.sel;
+      return o;
+    }, mapLookFn.toString());
+    ok(first.shown && first.d.anim === '1' && first.look[7].fog > 0.8 && first.look[7].mark < 0.1 && first.look[6].fog < 0.01, 'when a level is finished the map opens with the next land still under fog');
+    ok(first.selAfterPick === '7', 'while the land is appearing the places cannot be chosen');
+    let m = await mapSays(page);
+    ok(/A new land/.test(m.title) && m.hint.includes(T.titles[7]) && /piece of the puzzle/.test(m.hint) && /Continue/.test(m.close) && m.resume === '', 'it says which land is appearing, and that a piece of the puzzle was won (' + m.hint + ')');
+    ok((await hidden(page, 'pzov')) && (await hidden(page, 'artov')), 'the piece of the puzzle and the next lesson wait behind the map');
+    ok(/You won puzzle piece 7 of 16/.test(await term(page)), 'the terminal keeps a note of the piece that was won');
+    ok((await saved(page)).lvl === 7 && (await saved(page)).pz === 7, 'the new level is saved before the show (closing the page now loses nothing)');
+    // the show is a show: while it is still on, the fog has lifted and Greppo has walked over (not all at once at its end)
+    const mid = await page.waitForFunction((look) => {
+      if (!document.getElementById('mapbox').hasAttribute('data-anim')) return 'over';
+      const L = (new Function('return (' + look + ')()'))();
+      return L[7].fog < 0.01 && L[7].hero > 40 && L[6].hero === 0 ? 'during' : false;
+    }, mapLookFn.toString(), { timeout: 15000, polling: 100 }).catch(() => null);
+    ok(!!mid && (await mid.jsonValue()) === 'during', 'the fog is seen lifting and Greppo is seen arriving while the show is still on');
+    ok(await mapSettled(page), 'the show comes to an end by itself');
+    const d = await mapData(page), look = await mapLook(page); m = await mapSays(page);
+    ok(d.open === '8' && d.done === '7' && d.cur === '7' && look[7].fog < 0.01 && look[7].mark > 0.6 && look[8].fog > 0.8 && look[8].mark < 0.1, 'then the fog is gone from the new land - and only from it');
+    ok(m.tag === T.titles[7] && /Level 8/.test(m.info) && /You are here/.test(m.info) && look[7].hero > 40 && look[6].hero === 0, 'and Greppo has walked over: the new land is the place in play (' + look[6].hero + ' -> ' + look[7].hero + ')');
+    ok(look[6].flag > 0.9 && look[7].flag < 0.5 && first.look[6].flag < 0.5, 'the place that was finished has its flag now (it was not there when the show began)');
+    await mapPick(page, 0); m = await mapSays(page);
+    ok(/Completed/.test(m.info) && !m.replay, 'during the show a finished place can be looked at, but "Replay" is not offered (Continue is the way on)');
+    await mapOpen(page); m = await mapSays(page);
+    ok(/A new land/.test(m.title) && /Continue/.test(m.close) && !(await hidden(page, 'mapov')), 'pressing Map again does not swallow the show');
+    await mapGo(page);
+    ok((await hidden(page, 'mapov')) && !(await hidden(page, 'pzov')) && /New puzzle piece/.test(await page.evaluate(() => document.getElementById('pzTitle').textContent)), '"Continue" goes on to the new piece of the puzzle');
+    await page.click('#pzClose'); await page.waitForTimeout(700);
+    ok(!(await hidden(page, 'artov')), 'and then to the next lesson');
+    await dismissArticle(page);
+    await mapOpen(page); m = await mapSays(page);
+    await mapPick(page, 6);
+    ok(m.title === T.mapTitle && /Close map/.test(m.close) && /Back to my quest/.test(m.resume) && (await mapSays(page)).replay, 'afterwards the Map button shows the map as usual');
+    await ctx.close();
+  }
+  {
+    // "Continue" may be pressed at once: nothing is lost
+    const found = doneFound(6); found[6] = [0, 1, 2, 3];
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 6, lesson: 4, found, pz: 6, pzSeen: 6 }), { keep: true });
+    const r = run(page);
+    for (let i = 0; i < 4; i++) { const c = await hintCommand(page); if (c) await r(c); }
+    await r('LASER'); await page.waitForTimeout(250);
+    const st = await page.evaluate(() => {
+      document.getElementById('mxGo').click();
+      const box = document.getElementById('mapbox'), moving = box.hasAttribute('data-anim');
+      document.getElementById('mapClose').click();
+      return { moving, map: document.getElementById('mapov').hidden, pz: !document.getElementById('pzov').hidden, still: !box.hasAttribute('data-anim') };
+    });
+    ok(st.moving && st.map && st.pz && st.still, '"Continue" may be pressed while the land is still appearing: the piece of the puzzle comes at once');
+    await page.click('#pzClose'); await page.waitForTimeout(700);
+    ok(!(await hidden(page, 'artov')), 'and the next lesson follows as always');
+    await dismissArticle(page); await mapOpen(page);
+    const look = await mapLook(page);
+    ok((await mapData(page)).open === '8' && look[7].fog < 0.01 && look[7].mark > 0.6, 'the map has the new land all the same');
+    await ctx.close();
+  }
+  {
+    // a second quest: the picture of the puzzle is already complete, so no piece is promised
+    const found = doneFound(6); found[6] = [0, 1, 2, 3];
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 6, lesson: 4, found, pz: 16, pzSeen: 16, runs: 1 }), { keep: true });
+    const title = await page.evaluate(() => window.GREPPO.levels[7].title);
+    const r = run(page);
+    for (let i = 0; i < 4; i++) { const c = await hintCommand(page); if (c) await r(c); }
+    await r('LASER'); await page.waitForTimeout(250);
+    await page.evaluate(() => document.getElementById('mxGo').click()); await page.waitForTimeout(150);
+    const m = await mapSays(page);
+    ok(/A new land/.test(m.title) && m.hint.includes(title) && !/puzzle/i.test(m.hint), 'in a second quest the map shows the new land without promising a piece of the puzzle (' + m.hint + ')');
+    ok(!/You won puzzle piece/.test(await term(page)), 'and the terminal does not announce a piece either');
+    await mapGo(page); await page.waitForTimeout(700);
+    ok((await hidden(page, 'pzov')) && !(await hidden(page, 'artov')) && (await saved(page)).pz === 16, 'no piece is handed out a second time: "Continue" goes straight to the next lesson');
+    await ctx.close();
+  }
+  for (const [why, opts, extra] of [['reduced motion', { context: { reducedMotion: 'reduce' } }, {}], ['"Animations: off"', {}, { anim: false }]]) {
+    const found = doneFound(6); found[6] = [0, 1, 2, 3];
+    const { ctx, page } = await freshPage(browser, seed(Object.assign({ lvl: 6, lesson: 4, found, pz: 6, pzSeen: 6 }, extra)), Object.assign({ keep: true }, opts));
+    const r = run(page);
+    for (let i = 0; i < 4; i++) { const c = await hintCommand(page); if (c) await r(c); }
+    await r('LASER'); await page.waitForTimeout(250);
+    const st = await page.evaluate((look) => {
+      const go = document.getElementById('mxGo'); if (!document.getElementById('mx').hidden) go.click();
+      return { look: (new Function('return (' + look + ')()'))(), d: Object.assign({}, document.getElementById('mapbox').dataset), shown: !document.getElementById('mapov').hidden };
+    }, mapLookFn.toString());
+    ok(st.shown && st.d.anim === undefined && st.d.open === '8' && st.look[7].fog < 0.01 && st.look[7].mark > 0.6, 'with ' + why + ' the new land is simply there: nothing moves');
+    await mapGo(page);
+    ok(!(await hidden(page, 'pzov')), 'with ' + why + ' "Continue" still leads to the piece of the puzzle');
+    await ctx.close();
+  }
+
+  section('the world map: phones, big screens, broken data');
+  for (const [what, vp, dpr, q] of [['a phone', { width: 390, height: 780 }, 2, '?tap=1'], ['a small phone with a sharp screen', { width: 360, height: 740 }, 3, '?tap=1'], ['a phone held sideways', { width: 780, height: 390 }, 2, '?tap=1'], ['a desktop', { width: 1280, height: 800 }, 1, '']]) {
+    const phone = !!q, sideways = vp.width > vp.height && phone;
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { context: Object.assign({ viewport: vp, deviceScaleFactor: dpr }, phone ? { hasTouch: true, isMobile: true } : {}), query: q });
+    await mapOpen(page);
+    const g = await page.evaluate(() => {
+      const ov = document.getElementById('mapov'), c = document.getElementById('mapcv').getBoundingClientRect(), M = window.GREPPO.map, b = [...document.querySelectorAll('#mappl .mpl')].map((e) => e.getBoundingClientRect()), cl = document.getElementById('mapClose').getBoundingClientRect(), o = ov.getBoundingClientRect();
+      return { vw: innerWidth, vh: innerHeight, sw: ov.scrollWidth, cw: ov.clientWidth, docW: document.documentElement.scrollWidth, left: c.left, right: c.right, w: c.width, k: c.width * devicePixelRatio / M.w, kh: c.height * devicePixelRatio / M.h, mapIn: c.top >= 0 && c.bottom <= innerHeight + 0.5,
+        small: Math.min(...b.map((r) => Math.min(r.width, r.height))), inside: b.every((r) => r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= c.bottom + 1), closeIn: cl.bottom <= Math.min(innerHeight, o.bottom) + 1 && cl.top >= 0 };
+    });
+    ok(g.sw <= g.cw + 1 && g.left >= -0.5 && g.right <= g.vw + 0.5 && g.docW <= g.vw, 'on ' + what + ' the map fits across the screen: no sideways scrolling (' + JSON.stringify(g) + ')');
+    ok(Math.abs(g.k - Math.round(g.k)) < 0.01 && Math.abs(g.k - g.kh) < 0.01 && g.k >= dpr, 'on ' + what + ' every pixel of the map is a whole number of screen pixels: it stays crisp (' + g.k + ')');
+    ok(g.inside && g.small >= (phone ? 30 : 36), 'on ' + what + ' every place is inside the picture and big enough to hit (' + g.small + ' px)');
+    if (sideways) ok(g.mapIn, 'on ' + what + ' the whole map still fits the height of the screen (' + Math.round(g.w) + ' px wide)');
+    else ok(g.closeIn && g.mapIn, 'on ' + what + ' the map and the buttons under it are in view without scrolling');
+    // every place in turn: its name tag (some names are long, some places stand at the edge) stays inside the picture
+    const tagsOut = [];
+    for (let i = 0; i < 16; i++) {
+      await mapPick(page, i);
+      const t = await page.evaluate(() => { const ov = document.getElementById('mapov'), c = document.getElementById('mapcv').getBoundingClientRect(), e = document.querySelector('#mappl .maptag'), r = e ? e.getBoundingClientRect() : null; return { wide: ov.scrollWidth > ov.clientWidth + 1, out: !r || r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.top < c.top - 0.5 || r.bottom > c.bottom + 0.5, name: e ? e.textContent : '(no tag)' }; });
+      if (t.wide || t.out) tagsOut.push((i + 1) + ' ' + t.name + (t.wide ? ' (the screen scrolls sideways)' : ''));
+    }
+    ok(tagsOut.length === 0, 'on ' + what + ' the name tag of every place stays inside the picture (' + tagsOut.join(', ') + ')');
+    if (phone) {
+      if (!sideways) ok(g.w >= g.vw * 0.85, 'on ' + what + ' the map takes the width of the screen (' + g.w + ' of ' + g.vw + ')');
+      await page.tap('#mappl .mpl[data-idx="2"]'); await page.waitForTimeout(80);
+      ok((await mapData(page)).sel === '2' && (await mapSays(page)).replay, 'on ' + what + ' a tap chooses a place');
+      await page.tap('#mapinfo .pbtn'); await page.waitForTimeout(200);
+      ok(/Level 3/.test(await page.evaluate(() => document.getElementById('barLvl').textContent + ' ' + document.getElementById('lvl').textContent)) && (await hidden(page, 'mapov')), 'and "Replay this level" starts it');
+    }
+    await ctx.close();
+  }
+  {
+    // the window changes its size: the map is fitted again
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 9, found: doneFound(9) }), { context: { viewport: { width: 1280, height: 1000 } } });
+    await mapOpen(page);
+    const w0 = await page.evaluate(() => document.getElementById('mapcv').getBoundingClientRect().width);
+    await page.setViewportSize({ width: 700, height: 1000 }); await page.waitForTimeout(200);
+    const g = await page.evaluate(() => { const ov = document.getElementById('mapov'), c = document.getElementById('mapcv').getBoundingClientRect(), b = document.querySelector('#mappl .mpl[data-idx="8"]').getBoundingClientRect(), M = window.GREPPO.map, p = M.places[8]; return { w: c.width, fits: ov.scrollWidth <= ov.clientWidth + 1 && c.right <= innerWidth + 0.5, on: Math.abs((b.left + b.width / 2) - (c.left + p.x * c.width / M.w)) < 1.5 }; });
+    ok(g.w < w0 && g.fits && g.on, 'when the window gets smaller the map is fitted again, and the places stay on their landmarks (' + w0 + ' -> ' + g.w + ')');
+    await ctx.close();
+  }
+  {
+    // no map data at all: the list of regions, as before there was a picture
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v) delete v.map; g = v; } }); } });
+    const banner = await term(page);
+    await mapOpen(page);
+    ok(!/Content check/.test(banner) && (await hidden(page, 'mapbox')) && !(await hidden(page, 'mapgrid')) && (await page.evaluate(() => document.querySelectorAll('#mapgrid .region').length)) === 12, 'without map data the Map shows the list of the 12 regions');
+    ok((await page.evaluate(() => document.querySelectorAll('#mapgrid .pbtn').length)) === 3, 'each finished level offers a Replay button there');
+    await page.evaluate(() => document.querySelectorAll('#mapgrid .pbtn')[0].click()); await page.waitForTimeout(150);
+    ok(/Level 1 of 16/.test(await page.evaluate(() => document.getElementById('lvl').textContent)), 'and Replay works from the list');
+    await ctx.close();
+  }
+  {
+    // broken map data is reported; the list is shown; finishing a level goes straight to the piece of the puzzle
+    const found = doneFound(6); found[6] = [0, 1, 2, 3];
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 6, lesson: 4, found, pz: 6, pzSeen: 6 }), { keep: true, init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v && v.map) v.map.places.pop(); g = v; } }); } });
+    const banner = await term(page);
+    ok(/Content check/.test(banner) && /map needs one place for every level/.test(banner), 'broken map data is reported in the terminal');
+    await mapOpen(page);
+    ok((await hidden(page, 'mapbox')) && (await page.evaluate(() => document.querySelectorAll('#mapgrid .region').length)) === 12, 'and the Map shows the list of regions instead of a broken picture');
+    await page.evaluate(() => document.getElementById('mapClose').click()); await page.waitForTimeout(60);
+    const r = run(page);
+    for (let i = 0; i < 4; i++) { const c = await hintCommand(page); if (c) await r(c); }
+    await r('LASER'); await page.waitForTimeout(250);
+    await page.evaluate(() => document.getElementById('mxGo').click()); await page.waitForTimeout(200);
+    ok((await hidden(page, 'mapov')) && !(await hidden(page, 'pzov')), 'without a picture, finishing a level goes straight to the piece of the puzzle');
+    await ctx.close();
+  }
+  {
+    // the cave's art is missing: the map does not need it (a pin stands for Greppo)
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v) delete v.scene; g = v; } }); } });
+    await mapOpen(page);
+    const look = await mapLook(page);
+    ok(!(await hidden(page, 'mapbox')) && (await mapData(page)).open === '4' && look[3].fog < 0.01 && look[4].fog > 0.8, 'the map does not need the cave: it is drawn all the same');
+    ok(look[3].hero >= 10 && look[3].hero < 40 && look.every((l, i) => i === 3 || l.hero === 0), 'a pin stands for Greppo then (' + look[3].hero + ' pixels)');
+    await ctx.close();
+  }
+
+  section('the reward: a pixel picture and an 8-bit certificate');
+  // what the certificate says and how it is drawn (the page draws it as it would save it, and the dots are compared with the font)
+  const certRead = (page) => page.evaluate(async () => {
+    const svg = document.querySelector('#certPaper svg'), F = window.GREPPO.font, G = (F && F.glyphs) || {};
+    if (!svg || document.getElementById('certov').hidden) return { label: '', role: '', texts: [], said: [], dots: 0, wrong: -1, left: -1, right: 1e9, W: 0, H: 0, shown: 0, picWrong: -1, picDot: 0, hero: 0 };
+    const glyph = (ch) => G[ch] || G[ch.toUpperCase()] || ((ch === '\u2019' || ch === '\u2018' || ch === '`') ? G["'"] : ((ch === '\u2014' || ch === '\u2013') ? G['-'] : null));
+    const W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
+    const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('the certificate cannot be drawn as a picture')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data;
+    const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    let dots = 0, wrong = 0, left = 1e9, right = -1e9; const said = [];
+    svg.querySelectorAll('path[data-t]').forEach((p) => {
+      const t = p.getAttribute('data-t'), m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(p.getAttribute('transform')), x0 = +m[1], y0 = +m[2], k = +m[3], ink = hex(p.getAttribute('stroke'));
+      said.push(t); left = Math.min(left, x0); right = Math.max(right, x0 + (t.length * (F.w + 1) - 1) * k);
+      [...t].forEach((ch, i) => { const gl = glyph(ch); for (let j = 0; j < F.h; j++) for (let c = 0; c < F.w; c++) { const q = (Math.floor(y0 + (j + 0.5) * k) * W + Math.floor(x0 + (i * (F.w + 1) + c + 0.5) * k)) * 4; dots++; if ((d[q] === ink[0] && d[q + 1] === ink[1] && d[q + 2] === ink[2]) !== (gl[j].charAt(c) === '#')) wrong++; } });
+    });
+    // the picture of the puzzle in the middle: one dot of the certificate (4 units) for every pixel of the picture
+    const Z = window.GREPPO.puzzle, n = Math.round(Z.w / parseFloat((/scale\(([\d.]+)\)/.exec(Z.art) || [])[1])), inner = svg.querySelector('svg'), px = inner ? +inner.getAttribute('x') : 0, py = inner ? +inner.getAttribute('y') : 0, pw = inner ? +inner.getAttribute('width') : 0;
+    const im2 = new Image(); await new Promise((res, rej) => { im2.onload = res; im2.onerror = rej; im2.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + n + '" height="' + n + '" viewBox="0 0 ' + Z.w + ' ' + Z.h + '">' + Z.art + '</svg>'); });
+    const c2 = document.createElement('canvas'); c2.width = c2.height = n; const g2 = c2.getContext('2d'); g2.drawImage(im2, 0, 0, n, n); const e = g2.getImageData(0, 0, n, n).data;
+    let picWrong = inner ? 0 : n * n; const u = pw / n;
+    if (inner) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const q = (Math.floor(py + (y + 0.5) * u) * W + Math.floor(px + (x + 0.5) * u)) * 4, r = (y * n + x) * 4; if (d[q] !== e[r] || d[q + 1] !== e[r + 1] || d[q + 2] !== e[r + 2]) picWrong++; }
+    // Greppo to the right of the picture: how many dots there are not paper
+    const paper = [d[(60 * W + 60) * 4], d[(60 * W + 60) * 4 + 1], d[(60 * W + 60) * 4 + 2]]; let hero = 0;
+    for (let y = 896; y < 1000; y += 4) for (let x = px + pw + 40; x < W - 60; x += 4) { const q = (y * W + x) * 4; if (d[q] !== paper[0] || d[q + 1] !== paper[1] || d[q + 2] !== paper[2]) hero++; }
+    return { label: svg.getAttribute('aria-label') || '', role: svg.getAttribute('role'), texts: [...svg.querySelectorAll('text')].map((t) => t.textContent), said, dots, wrong, left, right, W, H, shown: document.querySelector('#certPaper').getBoundingClientRect().width, picWrong, picDot: u, hero };
+  });
+  // how the certificate sits on the screen: its width, whether all of it (and the Close button) is in view, how many screen pixels a dot gets
+  const certView = (page) => page.evaluate(() => { const ov = document.getElementById('certov'), el = document.getElementById('certPaper'), r = el.getBoundingClientRect(), cl = document.getElementById('certClose').getBoundingClientRect();
+    return { w: +r.width.toFixed(1), whole: r.top >= 0 && r.left >= 0 && r.right <= innerWidth + 0.5 && cl.bottom <= innerHeight + 0.5 && ov.scrollHeight <= ov.clientHeight + 1 && ov.scrollWidth <= ov.clientWidth + 1, soft: el.classList.contains('soft'), dot: r.width * devicePixelRatio / 250, ratio: r.width / r.height }; });
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }));
+    await page.click('#bPuzzle'); await page.waitForTimeout(150);
+    const pz = await page.evaluate(async () => {
+      const Z = window.GREPPO.puzzle, ds = [...document.querySelectorAll('#pzBoard .pzp path.pzline')].map((p) => p.getAttribute('d'));
+      let area = 0, square = true, corners = 0;
+      const cw = Z.w / Z.cols, ch = Z.h / Z.rows; let knobs = true;
+      ds.forEach((d) => {
+        const pts = d.replace(/Z$/, '').split(/[ML]/).filter(Boolean).map((q) => q.trim().split(' ').map(Number)); let a = 0;
+        pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; if (p[0] !== q[0] && p[1] !== q[1]) square = false; });
+        area += Math.abs(a) / 2; corners += pts.length;
+        // a knob (or the hole for one) on every side that has a neighbour: eight more corners for each
+        const c = Math.round(pts[0][0] / cw), r = Math.round(pts[0][1] / ch), sides = (r > 0) + (r < Z.rows - 1) + (c > 0) + (c < Z.cols - 1);
+        if (pts.length !== 5 + 8 * sides) knobs = false;
+      });
+      // the picture itself: drawn at two screen pixels for each of its own, every 2x2 block must be one flat colour
+      const n = Math.round(Z.w / parseFloat((/scale\(([\d.]+)\)/.exec(Z.art) || [])[1])), S = n * 2;
+      const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '" viewBox="0 0 ' + Z.w + ' ' + Z.h + '">' + Z.art + '</svg>'); });
+      const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); g.drawImage(img, 0, 0, S, S); const d = g.getImageData(0, 0, S, S).data;
+      let mixed = 0; const cols = new Set();
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const q = (y * 2 * S + x * 2) * 4, v = d[q] << 16 | d[q + 1] << 8 | d[q + 2]; cols.add(v); for (const o of [4, S * 4, S * 4 + 4]) if ((d[q + o] << 16 | d[q + o + 1] << 8 | d[q + o + 2]) !== v) { mixed++; break; } }
+      return { n: ds.length, area, want: Z.w * Z.h, square, corners, knobs, px: n, mixed, colours: cols.size, crisp: getComputedStyle(document.querySelector('#pzBoard svg')).shapeRendering.toLowerCase() };
+    });
+    ok(pz.px >= 64 && pz.px <= 256 && pz.mixed === 0 && pz.colours >= 16 && pz.colours <= 64, 'the reward picture is pixel art: ' + pz.px + ' x ' + pz.px + ' flat squares in ' + pz.colours + ' colours (' + pz.mixed + ' squares are not flat)');
+    ok(pz.n === 16 && pz.square && pz.knobs && pz.crisp === 'crispedges', 'the pieces of the puzzle are cut at right angles, with a square 8-bit knob on every side that has a neighbour (' + pz.corners + ' corners)');
+    ok(Math.abs(pz.area - pz.want) < 1, 'and they still fit together exactly: no gap, no overlap (' + pz.area + ' of ' + pz.want + ')');
+    await page.click('#pzCert'); await page.waitForTimeout(200);
+    const c = await certRead(page);
+    ok(c.role === 'img' && /^Greppo Certificate of a Terminal Explorer This certifies that Robert explored all 16 levels of Greppo's world, learned \d+ Linux commands and put the whole picture together, piece by piece\. \S.*\d{4}.* 16\/16 pieces Sandbox projects built: 0 of \d+ Just for fun - not a qualification$/.test(c.label), 'the certificate can be read out, word for word (' + c.label + ')');
+    ok(c.texts.length === 0 && c.said.length >= 13 && c.said.includes('Robert') && c.said.includes('Certificate'), 'every line of the certificate is set in pixel letters (no ordinary font anywhere)');
+    ok(c.dots > 5000 && c.wrong === 0, 'and the letters are those of content/font.json, dot for dot (' + c.wrong + ' of ' + c.dots + ' dots differ)');
+    ok(c.left >= 56 && c.right <= c.W - 56, 'no line reaches the frame (' + c.left + ' .. ' + c.right + ' of ' + c.W + ')');
+    const view = await certView(page);
+    ok(view.whole && view.w > 300 && view.w < 500 && view.soft, 'in a window of ordinary size the whole certificate is in view, with nothing to scroll (' + JSON.stringify(view) + ')');
+    // the window changes its size: fitted again
+    await page.setViewportSize({ width: 1280, height: 480 }); await page.waitForTimeout(200);
+    const small = await certView(page);
+    ok(small.whole && small.w < view.w, 'a smaller window gets a smaller certificate (' + view.w + ' -> ' + small.w + ')');
+    ok(c.picWrong === 0 && c.picDot === 4, 'the finished picture of the puzzle is on it, one dot for every pixel (' + c.picWrong + ' pixels differ)');
+    ok(c.hero > 100, 'and Greppo stands beside it (' + c.hero + ' dots)');
+    await ctx.close();
+  }
+  for (const [name, pixel, why] of [['Роберт', true, 'a Cyrillic name is set in pixel letters too'], ['WWWWWWWWWWWW', true, 'the longest name the game lets you type fits'], ['Maximilian Robert', true, 'a longer name (from an edited save) is set smaller and stays inside the frame'], ['小明', false, 'a name the pixel letters cannot spell is set in an ordinary font - the rest stays 8-bit']]) {
+    const { ctx, page } = await freshPage(browser, seed({ name, lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }));
+    await page.click('#bPuzzle'); await page.waitForTimeout(150);
+    await page.click('#pzCert'); await page.waitForTimeout(200);
+    const c = await certRead(page);
+    ok(c.label.includes('This certifies that ' + name + ' explored') && (pixel ? c.texts.length === 0 && c.said.includes(name) : c.texts.length === 1 && c.texts[0] === name && !c.said.includes(name) && c.said.length >= 12) && c.wrong === 0 && c.left >= 56 && c.right <= c.W - 56, why + ' (' + name + ')');
+    await ctx.close();
+  }
+  {
+    // every project built: the certificate says so
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { keep: true });
+    const n = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('greppo_web_v4')), ids = window.GREPPO.projects.map((p) => p.id); s.proj = { done: Object.fromEntries(ids.map((id) => [id, 2])), seen: 99 }; localStorage.setItem('greppo_web_v4', JSON.stringify(s)); return ids.length; });
+    await page.reload(); await page.waitForTimeout(400);
+    await page.click('#bPuzzle'); await page.waitForTimeout(150);
+    await page.click('#pzCert'); await page.waitForTimeout(200);
+    const c = await certRead(page);
+    ok(new RegExp('Master builder: all ' + n + ' projects').test(c.label) && c.texts.length === 0 && c.wrong === 0 && c.left >= 56 && c.right <= c.W - 56, 'a builder of every project gets the "Master builder" line (' + n + ' projects)');
+    await ctx.close();
+  }
+  // the certificate on other screens: always whole in view; crisp (a whole number of pixels a dot) where the screen allows, smooth where it does not
+  for (const [what, vp, dpr, q, want] of [
+    ['a big desktop screen', { width: 1920, height: 1080 }, 1, '', (v) => v.w === 500 && !v.soft && v.dot === 2],
+    ['a laptop set to 125 %', { width: 1536, height: 750 }, 1.25, '', (v) => !v.soft && Math.abs(v.dot - 2) < 0.01],
+    ['a small laptop', { width: 1366, height: 650 }, 1, '', (v) => v.soft && v.w > 330 && v.w < 500],
+    ['a phone', { width: 390, height: 780 }, 2, '?tap=1', (v) => !v.soft && v.w >= 390 * 0.85],
+    ['a small phone with a sharp screen', { width: 360, height: 740 }, 3, '?tap=1', (v) => !v.soft && v.w >= 360 * 0.85],
+    ['an artifact frame', { width: 1200, height: 657 }, 1, '?framed=1', (v) => v.w > 330],
+  ]) {
+    const phone = /tap/.test(q);
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { context: Object.assign({ viewport: vp, deviceScaleFactor: dpr }, phone ? { hasTouch: true, isMobile: true } : {}), query: q });
+    await page.evaluate(() => document.getElementById('bPuzzle').click()); await page.waitForTimeout(150);
+    await page.evaluate(() => document.getElementById('pzCert').click()); await page.waitForTimeout(250);
+    const v = await certView(page);
+    ok(v.whole && Math.abs(v.ratio - 1000 / 1416) < 0.01 && want(v), 'on ' + what + ' the whole certificate is in view, as crisp as the screen allows (' + JSON.stringify(v) + ')');
+    await ctx.close();
+  }
+  {
+    // broken letters are reported, and the certificate is set in an ordinary font instead
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v && v.font) v.font.glyphs.E = ['#####', '#....']; g = v; } }); } });
+    ok(/Content check/.test(await term(page)) && /font glyph E must be 7 rows of 5 dots/.test(await term(page)), 'a broken pixel letter is reported in the terminal');
+    await page.click('#bPuzzle'); await page.waitForTimeout(150);
+    await page.click('#pzCert'); await page.waitForTimeout(200);
+    const c = await certRead(page);
+    ok(!(await hidden(page, 'certov')) && c.said.length === 0 && c.texts.length >= 13 && c.texts.includes('Robert') && /Just for fun - not a qualification$/.test(c.label), 'and the certificate is still there, in an ordinary font');
+    await ctx.close();
+  }
+  {
+    // no letters at all (an older content.js): the same
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v) delete v.font; g = v; } }); } });
+    await page.click('#bPuzzle'); await page.waitForTimeout(150);
+    await page.click('#pzCert'); await page.waitForTimeout(200);
+    const lab = await page.evaluate(() => { const s = document.querySelector('#certPaper svg'); return { label: s.getAttribute('aria-label'), texts: s.querySelectorAll('text').length }; });
+    ok(!/Content check/.test(await term(page)) && lab.texts >= 13 && /Certificate/.test(lab.label), 'without the pixel letters the certificate is set in an ordinary font');
     await ctx.close();
   }
 
