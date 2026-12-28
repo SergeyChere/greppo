@@ -1016,6 +1016,16 @@ try {
     await ctx.close();
   }
 
+  {
+    // a small laptop screen: the cave makes the side rail the taller column, and the terminal grows to match it
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: 1366, height: 650 } } });
+    await caveIdle(page);
+    const m = await page.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); return { gap: q('#win').bottom - q('.hintbar').bottom, term: q('#term').height, rail: q('.rail').height, btns: q('#btns').bottom, vh: innerHeight, cave: q('#scene').height }; });
+    ok(m.cave > 200 && m.gap >= 0 && m.gap <= 2 && m.term >= m.vh * 0.5, 'on a small laptop screen the terminal fills its column next to the cave (no empty strip under it: ' + Math.round(m.gap) + 'px)');
+    ok(m.btns <= m.vh, 'and the row of buttons is still on screen without scrolling');
+    await ctx.close();
+  }
+
   section('the cave: animations off, reduced motion, broken data');
   {
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { keep: true });

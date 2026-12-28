@@ -76,7 +76,8 @@ Two files under `tests/`, run together by `npm test`:
     follows the pet stage through a level-up; quest and Sandbox each have their
     own cave; "Animations: off" is saved and brings the ASCII pet back; reduced
     motion still follows every command; broken or missing scene data is
-    reported and the game carries on;
+    reported and the game carries on; on a small laptop screen the terminal
+    grows to fill its column next to the cave;
   - **phones** — the cave fits the width, the layout still fits the screen, a
     short screen never cuts off the Check button and keeps the cave and the
     current task in view, and a very short one keeps the ASCII pet;
