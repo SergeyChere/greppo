@@ -21,6 +21,9 @@ Every change needs a test; integration tests are required (Definition of Done).
 - The cave shows what the file system holds — no more, no less — after every
   command, in both worlds, with animations off, with reduced motion and on a
   phone; and the game plays the same when the cave cannot run.
+- Every command has its own action in the cave, and what an action shows is
+  what the terminal printed (the scroll ends on the same lines, the tag carries
+  the same number). A fault inside the cave never stops the game.
 - The play screen stays light: what is always visible, what waits in the Menu
   and in "How to play", and that the game fits the window at every size.
 
@@ -43,7 +46,10 @@ Two files under `tests/`, run together by `npm test`:
   and the cave scene (palette colours, rectangular sprites that fit a tile and
   only use palette letters, the sprites the engine needs, name rules that point
   at real sprites, one look per pet stage, colours for every level and the
-  Sandbox). Fast; the first gate in CI.
+  Sandbox, and the table of actions: an action for every command of the game,
+  only actions the engine has — the list is compared with `index.html` — with
+  the right variant, real sprites and no unknown keys). Fast; the first gate
+  in CI.
 - **`tests/integration.test.mjs`** — headless Chromium via Playwright. Loads
   `index.html`, seeds `localStorage` for determinism, and drives the page like a
   child would. It covers: clean boot (no content errors), the region commands
@@ -80,6 +86,25 @@ Two files under `tests/`, run together by `npm test`:
     motion still follows every command; broken or missing scene data is
     reported and the game carries on; on a small laptop screen the terminal
     grows to fill its column next to the cave;
+  - **every command has its own action** — `cat` unrolls the file as a scroll
+    with the lines the terminal printed; `head`, `tail`, `sort`, `uniq`, `rev`,
+    `tr`, `cut`, `nl`, `wc` and `grep` each leave the scroll showing exactly
+    their output; a pipe shows one chip per step and ends on the pipe's
+    output; `tree` unrolls a map with a chamber for every folder, a dot for
+    every file and Greppo on the room he is in; `find` and `grep word` tag the
+    right doorways and things; every change (`mkdir`, `touch`, `echo >`, `cp`,
+    `mv`, `chmod`, `rm`, a change behind a doorway) and every other command
+    (`pwd`, `whoami`, `id`, `date`, `cal`, `history`, `du`, `df`, `stat`,
+    `ps`, `top`, `kill`, `env`, `name=value`, `which`, `ping`, `curl`, `run`,
+    `repeat`, `man`, `help`, `clear`, the Sandbox toys) plays the action that
+    belongs to it and shows the right words or numbers; mistakes, locked
+    commands and toys outside the Sandbox get their own reactions; the next
+    command sweeps the last action away; everything stays inside the picture,
+    also in the two phone sizes; the whole catalogue also runs with reduced
+    motion; a table of actions that is missing or names something unknown is
+    reported; a story of 24 commands prints the same and leaves the same
+    folders with the cave on and off; and when something inside the cave is
+    broken on purpose, the terminal still answers;
   - **cave sizes** — 3× on a small laptop, 4× on a big screen, 2× in a short
     or narrow window, always with a terminal of a decent width beside it and
     nothing to scroll; name tags grow with the picture;
@@ -102,6 +127,19 @@ The cave is a canvas, so the tests read its state instead of its pixels:
 every name tag is a real element (`data-n`, `data-k`, class `off` while the
 room is dark). Wait for `data-busy="0"` (the `caveIdle` helper) before
 asserting on what a command changed.
+
+What an action shows is readable too. `act(page)` is the name of the action
+the last command played (`#scene[data-act]`: `sheet:sort`, `map`, `dig`,
+`carry`, `shrug`…); `sheet(page)` returns the scroll or board — its title, the
+rows in the order they are shown, the marked words, the pipe's chips, the
+totals; `tags(page)` the texts of the small tags and signs; `caveMap(page)`
+the chambers of the map; `overlayFits(page)` says what sticks out of the
+picture (nothing should); `caveErr(page)` must stay empty. Compare the rows
+with what the terminal printed (`lines(await out(page)(cmd))`) rather than
+with text typed into the test, so the test keeps proving that the cave and the
+terminal agree. An action lasts a few seconds: assert right after `caveIdle`.
+For a long list of commands open the page with `reducedMotion: 'reduce'` —
+every action then shows its result at once.
 
 Three helpers follow the tidy screen: `menuClick(page, id)` opens the Menu
 before pressing one of its buttons, `nowText(page)` reads the step to do now,

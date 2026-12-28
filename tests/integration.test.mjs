@@ -108,6 +108,28 @@ const cave = (page) => page.evaluate(() => {
 // wait until the cave has finished playing what the last command changed
 const caveIdle = async (page) => { await page.waitForFunction(() => document.getElementById('scene').dataset.busy === '0', null, { timeout: 8000 }); await page.waitForTimeout(50); };
 const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* What a command made the cave do. #scene[data-act] names the action that was
+   played, and what it puts over the picture is real text: a scroll ("sheet")
+   with one row per line, small tags, the map of the tunnels. data-err would
+   count mistakes inside the cave's own code - it must never appear. */
+const act = (page) => page.evaluate(() => document.getElementById('scene').dataset.act || '');
+const caveErr = (page) => page.evaluate(() => document.getElementById('scene').dataset.err || '');
+const sheet = (page) => page.evaluate(() => {
+  const el = document.querySelector('#scov .sheet:not(.cmap)');
+  if (!el) return null;
+  const rows = [...el.querySelectorAll('.rw:not(.gone)')].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+  return { title: el.dataset.title, cls: el.className, rows: rows.map((r) => r.querySelector('.tx').textContent.trim()), marks: [...el.querySelectorAll('.rw:not(.gone) mark')].map((m) => m.textContent),
+    nums: rows.map((r) => { const n = r.querySelector('.num'); return n ? n.textContent : ''; }).join(''), chips: [...el.querySelectorAll('.chip')].map((c) => c.textContent), foot: el.querySelector('.ft').textContent, total: el.dataset.total || '' };
+});
+const tags = (page) => page.evaluate(() => [...document.querySelectorAll('#scov .note:not(.echo)')].map((e) => e.textContent.trim()));
+const caveMap = (page) => page.evaluate(() => { const el = document.querySelector('#scov .cmap'); return el ? [...el.querySelectorAll('.rm')].map((r) => ({ name: r.querySelector('.nm').textContent, files: Number(r.dataset.f), at: r.classList.contains('at') })) : null; });
+// is everything an action put over the cave inside the picture?
+const overlayFits = (page) => page.evaluate(() => {
+  const box = document.getElementById('scene').getBoundingClientRect(), bad = [];
+  [...document.querySelectorAll('#scov > *, #scov .rm')].forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)) bad.push((e.className || e.tagName) + ' ' + Math.round(r.left - box.left) + ',' + Math.round(r.top - box.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
+  return bad.join('; ');
+});
+const lines = (t) => t.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l.length);
 // The rarely needed buttons live in the Menu: open it, then press the button.
 const menuClick = async (page, id) => { if (await page.evaluate(() => document.getElementById('menu').hidden)) await page.click('#bMenu'); await page.click('#' + id); await page.waitForTimeout(60); };
 // The task panel shows the step to do now ...
@@ -868,6 +890,7 @@ try {
     ok(/no manual page/.test(await o('man __proto__')) && /no manual page/.test(await o('man constructor')), 'man answers for any word');
     ok(/could not reach/.test(await o('curl constructor')) && /No such project/.test(await o('build toString')), 'curl and build answer for any word');
     ok(/no such file/.test(await o('run')), 'run without a file name explains itself');
+    ok(/no such folder/.test(await o('ls constructor/toString/*')) && /hi/.test(await o('cat constructor/toString')), 'ls with a pattern "inside" a file says there is no such folder (and the terminal carries on)');
     // . .. and ~ are folders that already exist — never names for something new
     const listing = async () => (await o('ls -a')).trim();
     const before = await listing();
@@ -1102,6 +1125,208 @@ try {
     await ctx.close();
   }
 
+  {
+    // the table of actions names one the cave does not have: say so, keep the ASCII pet, keep playing
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v && v.scene) { v.scene.acts.cat = { fx: 'somersault' }; v.scene.acts.tree = { fx: 'map', prop: 'no_such_sprite' }; } g = v; } }); } });
+    const banner = await term(page), c = await cave(page);
+    ok(/Content check/.test(banner) && /scene acts ask for something the cave does not have: .*cat/.test(banner) && /tree \(no sprite no_such_sprite\)/.test(banner), 'an action or a sprite that does not exist in the table of actions is reported in the terminal');
+    ok(!c.on && c.pet && /Hi!/.test(await out(page)('cat welcome.txt')), 'and the game plays on with the ASCII pet');
+    await ctx.close();
+  }
+  {
+    // no table of actions at all: that is broken scene data too
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v && v.scene) delete v.scene.acts; g = v; } }); } });
+    const banner = await term(page), c = await cave(page);
+    ok(/Content check/.test(banner) && /scene needs its table of actions/.test(banner) && !c.on && c.pet && /welcome\.txt/.test(await out(page)('ls')), 'scene data without the table of actions is reported, and the game plays on with the ASCII pet');
+    await ctx.close();
+  }
+
+  // ---- what Greppo does for each command ----
+  section('the cave: every command has its own action');
+  {
+    // the ones you watch: reading, sorting, a pipe, the map
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }));
+    const r = run(page), o = out(page);
+    await caveIdle(page);
+    const known = await page.evaluate(() => { const A = window.GREPPO.scene.acts; return window.GREPPO.knowledge.map((k) => k.cmd).concat(['pipe', 'set']).filter((c) => !A[c]); });
+    ok(known.length === 0, 'every command of the game has an action in the cave (' + known.join(' ') + ')');
+    await r('ls'); await caveIdle(page);
+    let t = lines(await o('cat welcome.txt'));
+    ok(await page.evaluate(() => document.getElementById('scene').dataset.busy === '1'), 'cat starts something in the cave ...');
+    await caveIdle(page);
+    let s = await sheet(page);
+    ok((await act(page)) === 'sheet:read' && s && s.title === 'welcome.txt' && t.length === 2 && sameList(s.rows, t), '... the file unrolls as a scroll with the very lines the terminal printed');
+    ok((await overlayFits(page)) === '', 'the scroll stays inside the picture');
+    await r('pwd'); await caveIdle(page);
+    ok((await sheet(page)) === null && (await act(page)) === 'sign' && sameList(await tags(page), ['/home/robert']), 'the next command sweeps the scroll away; pwd plants a signpost with the path');
+    t = lines(await o('sort library/animals.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:sort' && sameList(s.rows, t) && sameList(s.rows, ['bird', 'cat', 'cat', 'cat', 'dog', 'dog']), 'sort: the lines of the scroll walk into A-Z order');
+    t = lines(await o('cat library/animals.txt | sort | uniq')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'pipe' && sameList(s.chips, ['cat', 'sort', 'uniq']) && s.title === 'animals.txt' && sameList(s.rows, t) && sameList(s.rows, ['bird', 'cat', 'dog']), 'a pipe: the page goes through every step, and what is left is what the terminal printed');
+    t = (await o('cat library/animals.txt | sort | uniq | wc')).trim(); await caveIdle(page); s = await sheet(page);
+    ok(s.total === t && /3 lines/.test(s.foot), 'wc at the end of a pipe counts what came down it (' + s.total + ')');
+    const tr = lines(await o('tree')); await caveIdle(page);
+    const m = await caveMap(page), folders = tr.filter((l) => /\/$/.test(l)).map((l) => l.replace(/^[|` -]+/, '').replace(/\/$/, '')).sort();
+    ok((await act(page)) === 'map' && m && folders.length === 7 && sameList(m.filter((x) => !x.at).map((x) => x.name).sort(), folders), 'tree unrolls a map with a chamber for every folder below (' + folders.join(' ') + ')');
+    ok(m.filter((x) => x.at).length === 1 && m.find((x) => x.at).name === '~' && m.find((x) => x.name === 'library').files === 5 && m.find((x) => x.name === 'toys').files === 2, 'Greppo stands on the room you are in, and every chamber has a dot for each file in it');
+    ok((await overlayFits(page)) === '', 'the map stays inside the picture');
+    ok(await page.evaluate(() => [...document.querySelectorAll('#scov .cmap .tn path')].length === 7), 'a tunnel joins every folder to the one it is in');
+    await r('cd library'); await caveIdle(page); await r('tree'); await caveIdle(page);
+    ok(sameList(await caveMap(page), [{ name: '~/library', files: 5, at: true }]), 'tree in a folder without sub-folders: a map of one chamber');
+    await r('cd'); await caveIdle(page);
+    await r('mkdir den'); 
+    ok(await page.evaluate(() => document.getElementById('scene').dataset.busy === '1') && (await act(page)) === 'dig', 'mkdir: Greppo digs');
+    await caveIdle(page);
+    ok((await cave(page)).doors.includes('den') && (await caveErr(page)) === '', 'and the new doorway is there when he has finished');
+    await ctx.close();
+  }
+  {
+    // the whole catalogue. With "reduce motion" every action shows its result at once, so this also proves that nothing depends on the animation
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }), { context: { reducedMotion: 'reduce' } });
+    const r = run(page), o = out(page);
+    await caveIdle(page); await r('ls'); await caveIdle(page);
+    const does = async (cmd, name) => { await r(cmd); await caveIdle(page); await dismissArticle(page); const a = await act(page); return a === name ? '' : cmd + ' -> ' + (a || 'nothing') + ' (not ' + name + ')'; };
+    const all = async (list) => { const bad = []; for (const [cmd, name] of list) { const x = await does(cmd, name); if (x) bad.push(x); } return bad.join('; '); };
+    let t, s, bad;
+    // a file is read
+    t = lines(await o('head library/poem.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:top' && s.rows.length === 5 && sameList(s.rows, t), 'head: the page is torn and the first five lines stay');
+    t = lines(await o('tail library/poem.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:bottom' && s.rows.length === 5 && sameList(s.rows, t) && /^Folders/.test(s.rows[0]), 'tail: the last five lines stay');
+    t = lines(await o('uniq library/animals.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:uniq' && s.rows.length === 6 && sameList(s.rows, t), 'uniq only squeezes out a line that repeats its neighbour (here: none)');
+    t = lines(await o('uniq library/numbers.txt')); await caveIdle(page);
+    ok(sameList((await sheet(page)).rows, t) && sameList(t, ['3', '1', '2', '5']), 'uniq: the second of two equal neighbours is squeezed out (3 1 2 2 5 becomes 3 1 2 5)');
+    t = lines(await o('rev library/colors.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:mirror' && sameList(s.rows, t) && s.rows[0] === 'der', 'rev: every line is turned over');
+    t = lines(await o('tr a-z A-Z library/colors.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:swap' && sameList(s.rows, t) && s.rows[0] === 'RED', 'tr: the letters are swapped');
+    t = lines(await o('cut -c1-3 library/colors.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:cut' && sameList(s.rows, t) && s.rows[1] === 'ora', 'cut: only the piece of each line stays');
+    t = lines(await o('nl library/colors.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:number' && s.nums === '123456' && sameList(s.rows.map((x) => x.replace(/\s+/g, ' ')), t.map((x) => x.trim().replace(/\s+/g, ' '))), 'nl: a number is stamped on every line');
+    t = (await o('wc library/poem.txt')).trim(); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:count' && s.total.length > 4 && t.indexOf(s.total) === 0 && /6 lines/.test(s.foot) && /words/.test(s.foot) && /letters/.test(s.foot), 'wc: the lines are counted off and the totals are the terminal\'s (' + s.total + ')');
+    t = lines(await o('grep letters library/poem.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'sheet:search' && s.rows.length === 1 && t.length === 1 && t[0].endsWith(s.rows[0]) && sameList(s.marks, ['Letters', 'letters']), 'grep word file: only the lines with the word stay, and the word is marked');
+    // searching the cave
+    await r('grep cat'); await caveIdle(page);
+    ok((await act(page)) === 'scan' && sameList((await tags(page)).sort(), ['\u00d71', '\u00d73']), 'grep word: the things and tunnels with the word in them are tagged with how often');
+    await r('find ball.txt'); await caveIdle(page);
+    ok((await act(page)) === 'search' && sameList(await tags(page), ['box/toys/ball.txt']), 'find: the doorway that leads to the file is tagged with the way to it');
+    await r('find welcome.txt'); await caveIdle(page);
+    ok(sameList(await tags(page), ['here!']), 'find: a file in this very room is simply pointed out');
+    bad = await all([['find nothing.txt', 'search'], ['grep zzzz', 'scan'], ['ls -l', 'light:long'], ['ls box', 'light:peek'], ['ls *.txt', 'light:pick'], ['cd .', 'here'], ['cd nowhere', 'bonk'], ['cd welcome.txt', 'bonk'], ['cat nothing.txt', 'shrug'], ['cat box', 'shrug'], ['frobnicate', 'shrug']]);
+    ok(bad === '', 'looking, and getting it wrong, each have their own action (' + bad + ')');
+    await r('ls box'); await caveIdle(page);
+    ok(/clue\.txt\s+mystery\.txt\s+toys\//.test((await tags(page)).join('|')), 'ls folder: Greppo holds a lantern into the tunnel and reads off what is in there');
+    const sizes = lines(await o('ls -l')).filter((l) => /^-/.test(l)).map((l) => l.trim().split(/\s+/)[1]).sort(); await caveIdle(page);
+    ok(sizes.length >= 2 && sameList((await tags(page)).sort(), sizes), 'ls -l: every thing gets a tag with its size (' + sizes.join(' ') + ')');
+    // changes
+    bad = await all([['mkdir den', 'dig'], ['touch bowl.txt', 'drop'], ['touch bowl.txt', 'poke'], ['echo food > bowl.txt', 'write'], ['echo more >> bowl.txt', 'write'], ['cp bowl.txt copy.txt', 'copy'], ['cp bowl.txt den', 'far'], ['mv copy.txt den', 'carry'],
+      ['mv bowl.txt dish.txt', 'rename'], ['chmod -w dish.txt', 'padlock'], ['chmod -w dish.txt', 'poke'], ['echo x > dish.txt', 'locked-thing'], ['rm dish.txt', 'locked-thing'], ['chmod +w dish.txt', 'padlock'], ['touch den/bed.txt', 'far'], ['mkdir den/attic', 'far'], ['rm den/bed.txt', 'far'], ['rm dish.txt', 'smash'], ['rm -r den', 'smash']]);
+    ok(bad === '', 'making, writing, copying, moving, locking and removing each have their own action (' + bad + ')');
+    await r('touch a.txt'); await r('mv a.txt b.txt'); await caveIdle(page);
+    ok(sameList(await tags(page), ['a.txt \u2192 b.txt']), 'mv to a new name: the name tag is written again');
+    await r('echo one > b.txt'); await r('echo two >> b.txt'); await caveIdle(page);
+    ok(sameList(await tags(page), ['+1 line']), 'echo >> adds a line');
+    await r('rm b.txt'); await caveIdle(page);
+    await r('echo <b>bold</b> & co > odd.txt'); t = lines(await o('cat odd.txt')); await caveIdle(page); s = await sheet(page);
+    ok(sameList(s.rows, ['<b>bold</b> & co']) && sameList(s.rows, t) && (await page.evaluate(() => !document.querySelector('#scov .sheet b'))), 'text that looks like markup is just text on the scroll');
+    await r('rm odd.txt'); await caveIdle(page);
+    // the computer says something about itself
+    await r('whoami'); await caveIdle(page);
+    ok((await act(page)) === 'tell:me' && sameList(await tags(page), ['robert']), 'whoami: a name badge');
+    t = lines(await o('id')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'card' && s.title === 'ID card' && s.rows.join(' ') === t[0] && (await page.evaluate(() => !!document.querySelector('#scov .idc .ph img'))), 'id: an ID card with Greppo\'s picture and what id printed');
+    t = lines(await o('date')); await caveIdle(page);
+    ok((await act(page)) === 'tell:time' && sameList(await tags(page), [t[0].replace(/\s+/g, ' ')]) && (await page.evaluate(() => document.querySelectorAll('#scov .clk i').length === 2)), 'date: a clock with two hands and the date');
+    t = lines(await o('cal')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'calendar' && s.title === t[0].trim() && sameList(s.rows, t.slice(1).map((x) => x.trim())) && (await page.evaluate(() => { const d = document.querySelectorAll('#scov .today'); return d.length === 1 && d[0].textContent === '1'; })), 'cal: a wall calendar with today ringed');
+    await r('history'); await caveIdle(page);
+    ok((await act(page)) === 'trail' && /cal \u2192 history$/.test((await tags(page))[0] || ''), 'history: the trail of the last commands');
+    t = lines(await o('du welcome.txt')); await caveIdle(page);
+    ok((await act(page)) === 'weigh' && sameList(await tags(page), ['size ' + t[0].trim().split(/\s+/)[0]]), 'du: the thing goes on the scales and gets its size');
+    await r('df'); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'gauge' && s.title === 'greppo-disk' && /12M used of 100M/.test(s.rows.join('|')) && (await page.evaluate(() => document.querySelector('#scov .tank i').style.width === '12%')), 'df: the disk is a tank, filled as far as it is used');
+    t = lines(await o('stat treasure.txt')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'inspect' && s.title === 'treasure.txt' && sameList(s.rows, t.slice(1).map((x) => x.trim())), 'stat: the label of the thing, read through a magnifier');
+    await r('ps'); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'crew:list' && sameList(s.rows, ['1 system', '42 greppo-pet', '77 music-box', '88 games']) && (await page.evaluate(() => document.querySelectorAll('#scov .cr img').length === 4)), 'ps: every running program is a little creature with its number');
+    await r('top'); await caveIdle(page);
+    ok((await act(page)) === 'crew:busy' && (await page.evaluate(() => document.querySelectorAll('#scov .load').length === 4)), 'top: the same creatures, with a bar for how busy each is');
+    await r('kill 77'); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'zap' && sameList(s.rows, ['1 system', '42 greppo-pet', '88 games']), 'kill: the one with that number is struck out of the list');
+    bad = await all([['kill 1', 'shrug'], ['kill 77', 'shrug'], ['which nothing', 'shrug']]);
+    ok(bad === '', 'a kill or a which that finds nothing is a shrug (' + bad + ')');
+    await r('hero=robert'); await caveIdle(page);
+    ok((await act(page)) === 'tell:keep' && sameList(await tags(page), ['hero = robert']), 'name=value: the word drops into a labelled box');
+    await r('env'); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'shelf' && s.rows.includes('USER robert') && s.rows.includes('hero robert'), 'env: a shelf of labelled boxes, your own among them');
+    await r('which ls'); await caveIdle(page);
+    ok((await act(page)) === 'tell:where' && sameList(await tags(page), ['/bin/ls']), 'which: a signpost to where the command lives');
+    // other computers, scripts, loops
+    await r('ping greppo.world'); await caveIdle(page);
+    ok((await act(page)) === 'bounce' && (await tags(page)).includes('awake!'), 'ping: the ball comes back and the other computer is awake');
+    t = lines(await o('curl greppo.world')); await caveIdle(page); s = await sheet(page);
+    ok((await act(page)) === 'fetch' && s.title === 'greppo.world' && sameList(s.rows, t), 'curl: the page that was fetched unrolls');
+    await r('echo mkdir lab > spell.sh'); await r('echo touch lab/flask.txt >> spell.sh'); await r('run spell.sh'); await caveIdle(page);
+    ok((await act(page)) === 'wake' && (await cave(page)).doors.includes('lab'), 'run: the script is read out line by line, then the cave shows what it did');
+    await r('repeat 3 echo hi'); await caveIdle(page);
+    ok((await act(page)) === 'loop' && sameList((await tags(page)).sort(), ['hi', '\u00d73']), 'repeat: so many times round, then what the command inside does');
+    await r('echo hello cave'); await caveIdle(page);
+    ok((await act(page)) === 'say' && sameList(await tags(page), ['hello cave']), 'echo: Greppo says it');
+    bad = await all([['man ls', 'book'], ['help', 'book'], ['clear', 'sweep'], ['dance', 'locked'], ['meow', 'locked']]);
+    ok(bad === '', 'the manual, the broom, and toys that belong to the Sandbox (' + bad + ')');
+    ok((await caveErr(page)) === '' && (await overlayFits(page)) === '', 'none of it trips the cave up');
+    // the Sandbox toys
+    await page.click('#bMode'); await page.waitForTimeout(250); await caveIdle(page);
+    bad = await all([['dance', 'dance'], ['meow', 'visitor'], ['woof', 'visitor'], ['rainbow', 'rainbow'], ['magic', 'sparkle'], ['hello', 'wave'], ['fortune', 'crystal']]);
+    t = lines(await out(page)('fortune')); await caveIdle(page);
+    ok(bad === '' && t[0].indexOf((await tags(page))[0]) > 0, 'in the Sandbox the toys play: a dance, a visitor, a rainbow, sparkles, a wave, and a crystal ball that says the fortune (' + bad + ')');
+    ok((await caveErr(page)) === '', 'and the cave is still fine');
+    await ctx.close();
+  }
+  {
+    // a command that is still locked, and the same story twice: with the cave and without
+    const { ctx, page } = await freshPage(browser, seed());
+    const r = run(page);
+    await caveIdle(page);
+    await r('whoami'); await caveIdle(page);
+    ok((await act(page)) === 'locked' && (await tags(page)).length === 0, 'a command that is not earned yet shows its lock and nothing else');
+    await r('cat welcome.txt | rev'); await caveIdle(page);
+    await ctx.close();
+    const story = ['ls', 'cat welcome.txt', 'mkdir den', 'touch den/bowl.txt', 'echo food > den/bowl.txt', 'cp den/bowl.txt .', 'mv bowl.txt dish.txt', 'sort library/animals.txt | uniq', 'chmod -w dish.txt', 'rm dish.txt', 'echo mkdir lab > spell.sh', 'run spell.sh', 'repeat 2 touch again.txt',
+      'find dish.txt', 'grep cat', 'tree', 'hero=robert', 'echo $hero', 'kill 42', 'ps', 'cd den', 'cd ..', 'ls -la', 'tree'];
+    const told = async (anim) => {
+      const p2 = await freshPage(browser, seed({ lvl: 15, found: doneFound(15), anim }));
+      const rr = run(p2.page); let text = '';
+      for (const c of story) text = await rr(c);
+      if (anim) await caveIdle(p2.page);
+      const e = anim ? await caveErr(p2.page) : '';
+      await p2.ctx.close(); return { text, e };
+    };
+    const withCave = await told(true), without = await told(false);
+    {
+      // a mistake inside the cave's own code must never stop the game: break something the wc action needs, on purpose
+      const p3 = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }));
+      const o3 = out(p3.page), before = pageErrors.length;
+      await caveIdle(p3.page);
+      await p3.page.evaluate(() => { Element.prototype.insertAdjacentHTML = function () { throw new Error('broken on purpose'); }; });
+      const printed = (await o3('wc welcome.txt')).trim();
+      await p3.page.waitForFunction(() => document.getElementById('scene').dataset.busy === '0', null, { timeout: 8000 }).catch(() => {});
+      const st = await p3.page.evaluate(() => ({ err: document.getElementById('scene').dataset.err || '', input: document.getElementById('in').value, sheets: document.querySelectorAll('#scov .sheet').length }));
+      const mine = pageErrors.slice(before), onlyTheCave = mine.length > 0 && mine.every((e) => /^CONSOLE cave:/.test(e));
+      pageErrors.length = before;   // that one error was the point of this test: it is checked right here, not at the end
+      ok(/^2 \d+ \d+\s+welcome\.txt$/.test(printed) && st.err === '1' && st.input === '' && onlyTheCave, 'if showing an action goes wrong, the terminal has still answered, the mistake is noted (data-err) and logged, and nothing else breaks (' + mine.join(' | ').slice(0, 80) + ')');
+      await run(p3.page)('ls'); await caveIdle(p3.page);
+      const c3 = await cave(p3.page);
+      ok(c3.on && c3.lit && c3.shown.includes('welcome.txt') && /welcome\.txt/.test(await term(p3.page)), 'and the cave carries on with the next command');
+      await p3.ctx.close();
+    }
+    ok(withCave.text.length > 1500 && withCave.text === without.text && withCave.e === '', 'the cave is only a view: ' + story.length + ' commands print exactly the same and leave the same folders with the cave switched on or off');
+  }
+
   section('the cave on a phone');
   {
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { hasTouch: true, viewport: { width: 390, height: 844 } }, query: '?tap=1' });
@@ -1141,6 +1366,34 @@ try {
     });
     ok(z.over && z.scrolled > 10 && z.nowIn, which + 'when the rail is squeezed it scrolls to keep the current step in view');
     if (anim) ok(z.cavePinned, which + 'and the cave stays pinned above it');
+    await ctx.close();
+  }
+  for (const vh of [844, 700]) {
+    // what an action puts over the picture must fit the phone's small cave: the 7-row one and the 5-row one
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(15) }), { context: { hasTouch: true, viewport: { width: 390, height: vh } }, query: '?tap=1' });
+    const r = run(page), bad = [];
+    await caveIdle(page);
+    for (const c of ['ls', 'cat welcome.txt', 'cat library/poem.txt | sort | head | nl', 'tree', 'cal', 'ps', 'id', 'env', 'date', 'find ball.txt', 'ping greppo.world', 'curl greppo.world', 'history']) {
+      await r(c); await caveIdle(page);
+      const f = await overlayFits(page); if (f) bad.push(c + ': ' + f);
+    }
+    const m = await caveMap(page), rows = await page.evaluate(() => document.getElementById('scene').getBoundingClientRect().height);
+    await r('tree'); await caveIdle(page);
+    ok(bad.length === 0 && (await caveErr(page)) === '', 'phone, ' + Math.round(rows) + ' px cave: scrolls, boards and tags all stay inside the picture (' + bad.join(' | ') + ')');
+    ok((await caveMap(page)).length >= 6 && (await overlayFits(page)) === '', 'phone, ' + Math.round(rows) + ' px cave: the map of the tunnels fits too (' + (await caveMap(page)).length + ' chambers)');
+    // a tree too wide and too deep for a small cave is folded, never squeezed
+    const folded = () => page.evaluate(() => {
+      const rooms = [...document.querySelectorAll('#scov .cmap .rm')], row = {};
+      rooms.forEach((e) => { const t = Math.round(e.getBoundingClientRect().top); row[t] = (row[t] || 0) + 1; });
+      return { n: rooms.length, side: Math.max(...Object.values(row)), plus: [...document.querySelectorAll('#scov .cmap .rm.plus')].map((e) => e.textContent).join(), cut: document.querySelectorAll('#scov .cmap .deep').length };
+    });
+    await r('mkdir -p deep/deeper/deepest/bottom'); await r('mkdir w1 w2 w3 w4 w5'); await caveIdle(page);
+    await r('tree'); await caveIdle(page);
+    const wide = await folded();
+    ok(wide.side <= 6 && /^\+\d+$/.test(wide.plus) && wide.cut >= 1 && (await overlayFits(page)) === '', 'phone, ' + Math.round(rows) + ' px cave: of eleven folders the map shows as many as fit side by side and "' + wide.plus + '" for the rest (' + wide.side + ' in a row)');
+    await r('cd deep'); await caveIdle(page); await r('tree'); await caveIdle(page);
+    const deep = await folded();
+    ok((vh === 700 ? deep.n === 3 && deep.cut === 1 : deep.n === 4 && deep.cut === 0) && (await overlayFits(page)) === '', 'phone, ' + Math.round(rows) + ' px cave: four folders one inside the other — the ' + (vh === 700 ? 'short cave shows three and dots for "more below"' : 'tall cave shows all four') + ' (' + deep.n + ' chambers)');
     await ctx.close();
   }
   {

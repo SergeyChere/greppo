@@ -34,8 +34,14 @@ play the hosted version via GitHub Pages.
   gets "did you mean…?", and a near miss gets "Almost!" instead of silence.
 - **The cave** — the terminal as a little cartoon. The folder you are in is a
   room, sub-folders are doorways, files are things on the floor and Greppo is
-  the hero: `ls` lights the torches, `cd` walks through a doorway, `mkdir`
-  digs a new one, `touch` drops a new thing, `rm` smashes it. Each level has
+  the hero, and **every command has its own action that shows what it means**:
+  `ls` lights the torches, `cd` walks through a doorway, `mkdir` digs a new
+  one, `cat` unrolls the file as a scroll, `sort` makes its lines walk into
+  order, `grep` runs a magnifier over them, a pipe sends the scroll through
+  one command after another, `tree` unrolls a map of the tunnels, `find`
+  sends a light into every one of them, `mv` carries a thing to a doorway,
+  `chmod` snaps a padlock shut, `ps` shows the programs as little creatures,
+  `ping` throws a ball to another computer… Each level has
   its own cave colours and Greppo gets new gear at every one of his 17 stages.
   **Animations** in the Menu brings the classic ASCII pet back, and "reduce
   motion" is respected.

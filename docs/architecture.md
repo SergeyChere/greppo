@@ -16,7 +16,8 @@ Authored content lives in:
 - `content/puzzle.json` + `content/puzzle.svg` — the reward picture and how it
   is cut into pieces
 - `content/scene.json` — the cave: pixel sprites, what a file looks like, the
-  hero's look at every pet stage and the cave colours of every level
+  hero's look at every pet stage, the cave colours of every level and which
+  action each command plays
 
 `tools/build-content.mjs` (`npm run build`) assembles them into `content.js`.
 `content.js` is committed so the static site needs no build to serve, but it is
@@ -43,8 +44,8 @@ opened from disk, on GitHub Pages and inside the artifact:
   "Sandbox projects" below)
 - `puzzle` — `{title, caption, cols, rows, cells, w, h, art}`; `art` is the
   inner SVG markup of the picture, `cells[i]` is the board cell won by level `i`
-- `scene` — `{palette, sprites, things, stages, biomes, sandbox}`, the data of
-  the cave (see "The cave" below)
+- `scene` — `{palette, sprites, acts, things, stages, biomes, sandbox}`, the
+  data of the cave (see "The cave" below)
 - `levels[]` → `lessons[]` → `tasks[]`, each with a stable `id`
 
 Task shapes:
@@ -228,29 +229,73 @@ The cave turns the terminal into a small cartoon: the folder the player is in
 is a **room**, its sub-folders are **doorways** in the back wall, its files are
 **things** on the floor, the parent folder is the exit on the left, and Greppo
 is the **hero** who acts out every command. It replaces the ASCII pet in the
-side rail (`#scwrap` → `#scene` → a canvas plus `#sclabs`) and is the biggest
-thing on the screen.
+side rail (`#scwrap` → `#scene` → a canvas, the name tags `#sclabs` and the
+layer for what an action shows, `#scov`) and is the biggest thing on the
+screen.
 
 It is a view and nothing more. After every command `runCommand` calls
 `scSync`, which compares what the picture shows with what the file system now
 holds and plays the difference. The scene never changes a file, never decides
 whether a task is done, and the game plays exactly the same without it.
 
+### What every command looks like
+The rule for an action: it must be the picture of what the command *means*, so
+that a child who has seen it once knows what the command is for.
+
+A command that changes the folder is shown by the change itself:
+
+| The player types | The cave shows |
+| --- | --- |
+| `cd folder` / `cd ..` / a jump | Greppo walks through the doorway / out of the exit / teleports with sparkles |
+| `mkdir` | he digs: every swing of the pickaxe opens the doorway a little more |
+| `touch` | an empty sheet floats down from above |
+| `echo text > file` | a quill, and the words fly from Greppo into the file (`>>` adds a "+1 line" tag) |
+| `cp` | a copy hops out of the original (into a doorway, if it is copied into a folder) |
+| `mv file folder` | he picks the thing up, carries it to the doorway and throws it in |
+| `mv old new` | the name tag is written again: "old → new" |
+| `rm` | the thing is smashed; a folder's tunnel closes up |
+| `chmod -w` / `+w` | a padlock drops onto the thing and snaps shut / springs open and flies off |
+| a change behind a doorway (`touch den/bowl.txt`) | he goes to that doorway and it lights up |
+
+A command that changes nothing in the room still does something you can see
+(these are the actions of `scene.json` → `acts`):
+
 | The player types | The cave shows |
 | --- | --- |
 | `ls` | the torches flare up: the room is lit and every name appears (a room stays lit for the session) |
-| `ls -a` | hidden files appear as ghosts |
-| `ls folder`, `cat file`, … | the hero walks to that doorway or thing; a reading or magic bubble |
-| `pwd` | a signpost with the full path |
-| `cd folder` / `cd ..` / a jump | walks through the doorway / out of the exit / teleports with sparkles |
-| `mkdir` | the hero digs a new doorway with a pickaxe |
-| `touch`, `echo >`, `cp` | a new thing pops up (`cp` hops over from the original) |
-| `rm`, `mv` away | the thing is smashed or fades; a folder's doorway crumbles |
-| `echo >>`, `chmod` | a writing bubble; a padlock appears or goes |
+| `ls -a` / `ls -l` / `ls *.txt` / `ls folder` | hidden files appear as ghosts / every thing gets a size tag / the ones that fit the pattern jump / a lantern is held into that tunnel and a tag reads off what is inside |
+| `pwd` | a signpost with a pin and the full path |
+| `tree` | a parchment map unrolls: a chamber for every folder, tunnels between them, a dot for every file, Greppo on the room he is in |
+| `cat` | the file flies up and unrolls as a scroll with its lines |
+| `head` / `tail` | the scroll is torn: the first / last five lines stay, the rest falls away |
+| `sort` | the lines walk to their new places |
+| `uniq` | each line is held against the one above it; a repeat turns red and is squeezed out |
+| `rev` | every line turns over like a page |
+| `tr` | the letters that are swapped light up |
+| `cut` | scissors: the piece of each line that stays is marked, the rest is cut off |
+| `nl` | a number is stamped on every line |
+| `wc` | the lines are counted off one by one, then the totals: lines, words, letters |
+| `grep word file` | a magnifier runs down the scroll; the word is marked and the other lines fade away |
+| `grep word` | the magnifier runs across the room; things and tunnels with the word in them are tagged "×3" |
+| `find` | a little light flies into every tunnel and comes back; where the file is gets a tag with the way to it |
+| `a \| b \| c` | the scroll goes down the pipe: one chip per command lights up as that command does its work on the lines |
+| `echo text` | Greppo says it, and the cave echoes it back |
+| `whoami` / `id` | a name badge / an ID card with Greppo's picture |
+| `date` / `cal` | a clock whose hands spin to the time / a wall calendar with today ringed |
+| `history` | the footprints Greppo left, and the last commands by name |
+| `du` / `df` / `stat` | the thing goes on the scales / the disk is a tank, filled as far as it is used / a magnifier and the thing's label |
+| `ps` / `top` / `kill` | every program is a little creature with its number / with a bar for how busy it is / a bolt strikes one off the list |
+| `name=value` / `env` | the word drops into a labelled box / a shelf of all the boxes |
+| `which` | a signpost to where the command lives |
+| `ping` / `curl` | a window opens onto another computer: a ball comes back three times and it wakes up / a paper plane brings back the page |
+| `run` / `repeat` | the script is a spell book whose lines light up one by one, then the cave shows what they did / a loop spins "×3", then the command inside is shown |
+| `man`, `help` / `clear` | Greppo opens the big book / sweeps the floor with a broom |
+| `dance`, `meow`, `rainbow`… (Sandbox toys) | a dance with notes, a cat or dog visiting, a rainbow, sparkles, a crystal ball… |
+| a command that fails | `cd` into nothing is a bump against the wall; writing to a locked file rattles its padlock; anything else is a shrug (beside the thing that was meant) |
 | a locked or unknown command | a padlock or "?" bubble and a shrug |
 | a finished task, a new stage | a jump with a star; a burst of sparks and new gear |
 
-How it is built:
+### How it is built
 - **model** — `scBuild(dir)` reads one folder into `{doors, items, moreD,
   moreF}`. Every node keeps the slot it first stood in (`WeakMap`), so things
   do not jump around; what does not fit becomes a "+N" doorway or crate.
@@ -259,9 +304,37 @@ How it is built:
   known at once (`known`) — all `WeakSet`s keyed by file-system nodes, so
   nothing is saved and nothing leaks.
 - **animation** — a queue of small timed steps (`scAct`: walk, dig, fade,
-  burst…). A new command first finishes whatever is still playing (`scFlush`),
-  so the picture can never fall behind fast typing. More than four changes at
-  once are shown without animation.
+  burst…). A new command first finishes whatever is still playing (`scFlush`)
+  and sweeps away what the last action left on show (`scWipe`), so the picture
+  can never fall behind fast typing. More than four changes at once are shown
+  without animation.
+- **what `scSync` does, in order** — (1) an action marked `first` (`run`,
+  `repeat`) is queued, because it comes before its own results; (2) another
+  room: `scEnter`; the same room: `scDiff` queues what appeared, vanished or
+  changed; (3) if nothing changed, `scReact` plays the command's action — or
+  `scOops` when the command failed.
+- **actions** — `scene.json` → `acts` names an action for each command:
+  `{"fx": …, "how": …, "prop": …}` or the name of another command that does the
+  same. The actions themselves are engine code (`SC_FX.light`, `.sheet`,
+  `.map`, `.search`…): each takes the table entry and a small description of
+  the command (`scCtx`: the file or folder it named, the lines it printed) and
+  queues steps. Changes to the folder are *not* in the table — what changed is
+  what `scDiff` shows.
+- **show-pieces** — the things an action can put into the picture for a
+  moment. On the canvas: a sprite held up (`scProp`), something flying
+  (`scFly`, `scHop`), drawing tied to one queue step (`scPlay`) or to a
+  stretch of time (`scFx`), a thing that shakes or hops (`scMark`). As text
+  over the canvas, in `#scov`: a tag or sign (`scNote`, `scSign`), the scroll
+  (`scSheet`) and the map (`scMap`). Text pieces live on the cave's own clock
+  (`scTidy` removes them), not on timers.
+- **the scroll** — one row per line. `shRows` moves the scroll from one list
+  of lines to the next: a row that still means the same line keeps its
+  element, so a line can be seen to walk (sort), fall (head) or be squeezed
+  out (uniq). `shStep` is one command's work on the scroll; a pipe is simply
+  several steps in a row. The lines come from the engine's own `pipeFilter`,
+  so the scroll always ends on exactly what the terminal printed. A slate
+  "board" is the same scroll, used for what the computer says about itself
+  (`ps`, `env`, `id`, `cal`…).
 - **self-healing** — lessons, projects, the Sandbox switch and scripts change
   the world without `runCommand`; every 240 ms the loop compares a cheap
   signature of the folder with the picture and redraws if they differ.
@@ -270,20 +343,33 @@ How it is built:
   the window room for the text under the cave and a terminal of a decent
   width — and the side rail is made to fit (so a small laptop gets 576×336
   and a big screen 768×448). A phone stretches 8–12 columns over its full
-  width. Name tags grow with the picture (11, 13 or 15 px).
+  width. Name tags grow with the picture (11, 13 or 15 px). The scroll is as
+  wide as its longest line needs but stays off Greppo; the map folds away
+  what a small cave cannot show ("+3", dots under a chamber).
 - **drawing** — tiles of 16 logical pixels on a small canvas that CSS scales
-  up. Sprites are text grids from `scene.json`, cached as small canvases. Name
-  tags are real DOM text over the canvas: `scFit` gives each row of tags two
-  lines and tries two arrangements, keeping the one that shortens names least.
+  up. Sprites are text grids from `scene.json`, cached as small canvases (and
+  handed to text pieces as images, `scImg`). Name tags are real DOM text over
+  the canvas: `scFit` gives each row of tags two lines and tries two
+  arrangements, keeping the one that shortens names least.
+- **faults** — the cave is only a picture, so a mistake in it must never stop
+  the game: `scSync`, the queue and the drawing of show-pieces catch their own
+  errors (`scOuch`), drop what was playing and carry on.
 - **for tests and tools** — `#scene` carries `data-room`, `data-lit`,
-  `data-stage` and `data-busy`; every tag has `data-n` (full name) and
-  `data-k` (its sprite), with class `off` while the room is dark.
+  `data-stage`, `data-busy`, `data-act` (the action the last command played:
+  `sheet:sort`, `map`, `dig`, `carry`, `shrug`…) and, only if something went
+  wrong inside the cave, `data-err`. Every name tag has `data-n` (full name)
+  and `data-k` (its sprite), with class `off` while the room is dark. A scroll
+  is `.sheet` with `data-title`, `data-rows` and rows `.rw` (class `gone` once
+  a row has left); the map is `.cmap` with a `.rm[data-n][data-f]` per chamber;
+  tags are `.note`.
 
 **Animations** in the Menu switches the cave off (`P.anim = false`) and the
 ASCII pet returns. With the system setting "reduce motion" the cave is still
-drawn and still follows every command, but nothing walks, bobs or bursts. If
-the scene data is missing or broken (`validateContent`), or the browser has no
-canvas, the engine quietly keeps the ASCII pet.
+drawn and still follows every command, but nothing walks, bobs or bursts: an
+action shows its result at once (the scroll already sorted, the map already
+drawn). If the scene data is missing or broken (`validateContent`, plus the
+check that every action in `acts` exists), or the browser has no canvas, the
+engine quietly keeps the ASCII pet.
 
 ## Sandbox projects
 A project is a guided build in the player's **own** world: "Secret base",

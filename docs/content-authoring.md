@@ -80,6 +80,8 @@ Keep every variant solvable from the files seeded in `index.html` (`seed`).
 Add `{"cmd": ..., "sum": ...}` to `knowledge` in `meta.json`. `help` and
 Tab-completion read from it. A command's first appearance across the levels (in
 `levelOrder`) also decides when it unlocks in sandbox (earlier level = sooner).
+Every command also needs an action in the cave: add it to `acts` in
+`content/scene.json` (see "The cave" below) — the validator fails without it.
 
 ## Add a level / region
 Create `content/levels/<id>.json`, add its `id` to `meta.json` `levelOrder` at
@@ -254,7 +256,7 @@ grid to one that fits).
 
 ## The cave (`content/scene.json`)
 The pixel-art room next to the terminal is drawn from data. Nothing here needs
-an engine change.
+an engine change — except a brand-new *kind* of action (see `acts` below).
 
 **`palette`** — one letter per colour: `"g": "#6ee787"`. A dot (`.`) always
 means "see-through" and cannot be a colour.
@@ -306,10 +308,72 @@ and **`sandbox`** for the child's own world: `floor`, `rock` (the walls),
 `face` (the lit edge of the wall and the door frames) and `ore` (the sparkles).
 Adding a level means adding a biome.
 
+**`acts`** — what Greppo does for a command that changes nothing in the room
+(a command that *does* change the folder needs no entry: the change itself is
+shown — a new doorway is dug, a removed thing is smashed, and so on). One entry
+per command:
+
+```json
+"sort":  {"fx": "sheet", "how": "sort"},
+"tr":    {"fx": "sheet", "how": "swap", "file": 2},
+"kill":  {"fx": "zap", "prop": "bolt"},
+"dance": {"fx": "dance", "prop": "note", "toy": true},
+"help":  "man"
+```
+
+- `fx` — the action, one of the list below.
+- `how` — the variant, for the four actions that have several.
+- `prop` — the sprite the action holds up or uses as its icon. Draw a new
+  sprite and name it here to change the look.
+- `file` — for `sheet` only: which word after the command is the file
+  (`0` the first — the default, `2` the third, `-1` the last).
+- `toy` — `true` for a Sandbox toy: in the quest it only shows a padlock.
+- a plain name (`"help": "man"`) means "the same as that command".
+
+Two entries are not commands: `pipe` (a line with `|`) and `set`
+(`name=value`).
+
+| `fx` | what it shows | `how` |
+| --- | --- | --- |
+| `light` | the torches flare up and the room is lit (`ls`, with its `-a`, `-l`, pattern and folder forms) | |
+| `sign` | a signpost with the path over Greppo's head | |
+| `here` | a pin: you are already here | |
+| `map` | the map of the tunnels below a folder | |
+| `sheet` | the file unrolls as a scroll, and its lines do what the command does | `read` as it is · `top` / `bottom` tear, keep five lines · `sort` lines walk into order · `uniq` repeats are squeezed out · `mirror` lines turn over · `swap` letters change · `cut` a piece of each line stays · `number` lines get numbers · `count` lines are counted, then totals · `search` only lines with the word stay (with no file named: a magnifier runs across the room) |
+| `pipe` | the scroll goes through every command of the pipe in turn | |
+| `search` | a light looks into every tunnel; where the file is gets a tag | |
+| `say` | a speech bubble and its echo (with `>`: the words fly into the file) | |
+| `change` | for a command that changes files, when the change cannot be seen from here: Greppo goes to the doorway it happened behind (or pokes the thing, if there was nothing to change) | `in` something went in · `out` something was taken out · `dig` a folder was made · `copy` a copy went in |
+| `tell` | one line on a sign over Greppo's head, with `prop` as its icon | `me` with a happy jump · `time` the icon is a clock, the hands spin · `where` a path (a shrug if "not found") · `keep` "name = value", the value drops in |
+| `card` | an ID card with Greppo's picture and the words that were printed | |
+| `calendar` | the printed calendar on a board, the 1st ringed | |
+| `gauge` | a tank filled as far as the disk is used | |
+| `inspect` | a magnifier over the thing, and its details on a board | |
+| `weigh` | the thing on the scales, with its size | |
+| `crew` | the running programs as little creatures | `list` · `busy` with a bar each |
+| `zap` | the program with that number is struck off the list | |
+| `shelf` | every `NAME=value` line as a labelled box | |
+| `trail` | footprints, and the last commands by name | |
+| `bounce` | a ball to another computer and back, then it is awake | |
+| `fetch` | a paper plane fetches a page, which unrolls | |
+| `wake` | a script is read out line by line (then the cave shows what it did) | |
+| `loop` | round and round "×N" (then what the repeated command does) | |
+| `book` | Greppo holds up the open book | |
+| `sweep` | a broom from wall to wall | |
+| `dance`, `visitor`, `rainbow`, `sparkle`, `crystal`, `wave` | the Sandbox toys | |
+
+A new command in `knowledge` must get an entry here (the validator insists):
+pick the action whose picture *means* what the command does. If none does,
+that is the one case where the engine needs a new action (`SC_FX.<name>` in
+`index.html`, then add the name to the list in `tests/validate-content.mjs`).
+
 A few sprites are used by the engine by name and must exist: `hero` and its
 four poses, `egg`, `egg_crack`, `egg_peek`, `pick1`, `pick2`, `paper`,
-`scroll`, `crate`, `lock`, and the bubble icons `i_huh`, `i_bang`, `i_star`,
-`i_read`, `i_write`, `i_pin`, `i_map`, `i_lock`, `i_magic`.
+`scroll`, `crate`, `lock`, the bubble icons `i_huh`, `i_bang`, `i_star`,
+`i_read`, `i_write`, `i_pin`, `i_map`, `i_lock`, `i_magic`, `i_dots`, and the
+tools of the actions: `map`, `magnifier`, `scissors`, `lantern`, `quill`,
+`padlock`, `critter`, `pc`, `pc_on`. A sprite named `<prop>2` (`gear2`,
+`openbook2`) is the second frame of a prop that turns or flips.
 
 ## Validation
 `npm run build` fails on malformed JSON, a missing `levelOrder` entry, a level
@@ -320,9 +384,10 @@ After building, the engine's `validateContent()` runs on load and reports (in
 the terminal): duplicate ids, non-5-letter words, missing tasks/checks, recall
 tasks (and variants) without a `cmd`, uncovered letter slots, `ready` regions
 pointing at unknown levels, broken projects, a puzzle whose piece count
-does not match the levels, and scene data that points at missing sprites or
-lacks a look per stage / colours per level (the game then keeps the ASCII pet).
+does not match the levels, and scene data that points at missing sprites,
+lacks a look per stage / colours per level, or whose `acts` name an action or
+a sprite that does not exist (the game then keeps the ASCII pet).
 The same checks and many more (check shapes, give-away task texts, article
 examples, project placeholders and commands, the puzzle grid, every scene
-sprite, rule, stage look and colour) run headless in
-`tests/validate-content.mjs` — see `testing.md`.
+sprite, rule, stage look and colour, and an action for every command) run
+headless in `tests/validate-content.mjs` — see `testing.md`.

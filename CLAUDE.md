@@ -27,6 +27,11 @@ The whole file system is simulated in memory — no real shell, no real files.
 - The cave (the pixel-art scene) is only a VIEW of the virtual file system: it
   must never change a file or decide a task, and the game must play the same
   with it switched off.
+- Every command has its own action in the cave, and the action must be the
+  picture of what the command MEANS (`ls` lights the room, `cat` unrolls the
+  scroll, `sort` makes the lines change places). A new command needs an entry
+  in `scene.json` `acts`; what an action shows must agree with what the
+  terminal printed.
 - Keep the play screen light: the cave, Greppo's words, the step to do now, the
   terminal and six buttons. Explanations and rarely used controls go behind
   the Menu / "How to play" (see "The screen" in `docs/architecture.md`), not
@@ -46,8 +51,8 @@ The whole file system is simulated in memory — no real shell, no real files.
   each), `articles.json` (mini-articles / man pages), `tips.json` (free-play
   tips for the Sandbox), `projects/<id>.json` (one Sandbox project each),
   `puzzle.json` + `puzzle.svg` (the reward picture), `scene.json` (the cave:
-  sprites, file looks, hero gear per stage, colours per level). Declarative
-  `check` objects. Edit these.
+  sprites, file looks, hero gear per stage, colours per level, and `acts` —
+  which action each command plays). Declarative `check` objects. Edit these.
 - `content.js` — GENERATED from `content/` by `tools/build-content.mjs`
   (`window.GREPPO`). Committed so the site stays zero-build to serve, but never
   hand-edited.

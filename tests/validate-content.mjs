@@ -7,8 +7,8 @@
  * roadmap whose "ready" regions point at real levels, a review question per
  * shape, sandbox projects that only use commands taught by the time they
  * unlock, a reward puzzle with exactly one piece per level, and a cave scene
- * whose sprites are well-formed pixel grids with a look for every pet stage
- * and colours for every level.
+ * whose sprites are well-formed pixel grids with a look for every pet stage,
+ * colours for every level and an action for every command of the game.
  * Exits non-zero on any problem.
  */
 import { readFileSync } from 'node:fs';
@@ -298,7 +298,7 @@ if (G.puzzle) {
 }
 
 // --- the cave scene: pixel sprites, what a file looks like, a look per stage, colours per level ---
-let spriteCount = 0;
+let spriteCount = 0, actCount = 0;
 if (!G.scene) fail('scene: content/scene.json is missing from the build');
 else {
   const S = G.scene;
@@ -327,7 +327,8 @@ else {
     });
     // sprites the engine draws by name
     ['hero', 'hero_walk', 'hero_blink', 'hero_happy', 'hero_huh', 'egg', 'egg_crack', 'egg_peek', 'pick1', 'pick2', 'paper', 'scroll', 'crate', 'lock',
-      'i_huh', 'i_bang', 'i_star', 'i_read', 'i_write', 'i_pin', 'i_map', 'i_lock', 'i_magic'].forEach((n) => { if (!size(n)) fail(`scene: the engine needs a sprite called "${n}"`); });
+      'i_huh', 'i_bang', 'i_star', 'i_read', 'i_write', 'i_pin', 'i_map', 'i_lock', 'i_magic', 'i_dots',
+      'map', 'magnifier', 'scissors', 'lantern', 'quill', 'padlock', 'critter', 'pc', 'pc_on'].forEach((n) => { if (!size(n)) fail(`scene: the engine needs a sprite called "${n}"`); });
     // every pose must be the size of its base, or the gear would slip
     [['hero', ['hero_walk', 'hero_blink', 'hero_happy', 'hero_huh']], ['egg', ['egg_crack', 'egg_peek']]].forEach(([base, poses]) => {
       const b = size(base);
@@ -365,6 +366,34 @@ else {
       S.biomes.forEach((b, i) => biome(b, `scene: biomes[${i}]`));
     }
     biome(S.sandbox, 'scene: sandbox');
+    // --- acts: what the cave shows for a command. The names on the right are the actions the engine has
+    //     (SC_FX in index.html); "how" picks a variant of an action where it has several. ---
+    const FX = { light: null, sign: null, here: null, map: null, pipe: null, search: null, scan: null, say: null, card: null, calendar: null, gauge: null, inspect: null, weigh: null, zap: null, shelf: null,
+      trail: null, bounce: null, fetch: null, wake: null, loop: null, book: null, sweep: null, dance: null, visitor: null, rainbow: null, sparkle: null, crystal: null, wave: null,
+      sheet: ['read', 'top', 'bottom', 'number', 'count', 'sort', 'uniq', 'mirror', 'swap', 'cut', 'search'], change: ['in', 'out', 'dig', 'copy'], tell: ['me', 'time', 'where', 'keep'], crew: ['list', 'busy'] };
+    // the list above must be the engine's own: read the names out of index.html and compare
+    const engineFx = [...new Set((readFileSync(resolve(root, 'index.html'), 'utf8').match(/\bSC_FX\.([a-z]+)=function/g) || []).map((m) => m.slice(6, -9)))].sort();
+    if (engineFx.join(' ') !== Object.keys(FX).sort().join(' ')) fail(`scene: the validator's list of cave actions is out of step with index.html (engine: ${engineFx.join(' ')})`);
+    const A = S.acts;
+    if (!A || typeof A !== 'object' || Array.isArray(A)) fail('scene: acts must be a table of command -> action');
+    else {
+      Object.keys(A).forEach((cmd) => {
+        actCount++;
+        const where = `scene: acts.${cmd}`, a = A[cmd];
+        if (typeof a === 'string') { if (!A[a] || typeof A[a] !== 'object') fail(`${where} says "same as ${a}", but ${a} has no action of its own`); return; }
+        if (!a || typeof a !== 'object' || Array.isArray(a)) { fail(`${where} must be an action {"fx": ...} or the name of another command`); return; }
+        Object.keys(a).forEach((k) => { if (!['fx', 'how', 'prop', 'file', 'toy'].includes(k)) fail(`${where}: unknown key "${k}" (known: fx, how, prop, file, toy)`); });
+        if (!Object.prototype.hasOwnProperty.call(FX, a.fx)) { fail(`${where}: "${a.fx}" is not an action the cave has (${Object.keys(FX).join(', ')})`); return; }
+        const hows = FX[a.fx];
+        if (hows && !hows.includes(a.how)) fail(`${where}: the ${a.fx} action needs "how" to be one of ${hows.join(', ')} (got "${a.how}")`);
+        if (!hows && a.how !== undefined) fail(`${where}: the ${a.fx} action has no variants, so "how" means nothing here`);
+        if (a.prop !== undefined && !size(a.prop)) fail(`${where}: prop "${a.prop}" is not a sprite`);
+        if (a.file !== undefined && (!Number.isInteger(a.file) || a.fx !== 'sheet')) fail(`${where}: "file" (which word of the command is the file) is a whole number and only for the sheet action`);
+        if (a.toy !== undefined && a.toy !== true) fail(`${where}: "toy" can only be true (a Sandbox toy)`);
+      });
+      // every command the game teaches must do something in the cave; so must a pipe and name=value
+      G.knowledge.map((k) => k.cmd).concat(['pipe', 'set']).forEach((cmd) => { if (!Object.prototype.hasOwnProperty.call(A, cmd)) fail(`scene: acts has nothing for "${cmd}" — every command needs an action in the cave`); });
+    }
   }
 }
 
@@ -377,4 +406,4 @@ if (errs.length) {
   errs.forEach((e) => console.error('   - ' + e));
   process.exit(1);
 }
-console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites` : ''}`);
+console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions` : ''}`);
