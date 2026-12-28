@@ -169,7 +169,7 @@
         },
         {
           "id": "nav.map.2",
-          "ask": "From your home folder, go into box and then toys in one step: cd box/toys",
+          "ask": "From your home folder, go straight into box/toys in one step.",
           "cmd": "cd box/toys",
           "check": {
             "cd": "~/box/toys"

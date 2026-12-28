@@ -1,0 +1,68 @@
+{
+  "id": "story",
+  "title": "Write a story",
+  "icon": "📖",
+  "after": "view",
+  "blurb": "Become an author: write your own story line by line, then peek at its start and its end.",
+  "vars": {
+    "book": {
+      "ask": "What is your story about? (one word)",
+      "pick": ["dragon", "robots", "pirates", "aliens"],
+      "fresh": "~/{book}.txt"
+    }
+  },
+  "steps": [
+    {
+      "id": "story.1",
+      "show": "Start your story: write the words Once upon a time into the file {book}.txt",
+      "cmd": "echo Once upon a time > {book}.txt",
+      "check": { "fileHas": ["~/{book}.txt", "Once upon a time"] },
+      "in": "~"
+    },
+    {
+      "id": "story.2",
+      "show": "Add the next line of YOUR story with >> and write anything you like!",
+      "cmd": "echo there lived a brave explorer >> {book}.txt",
+      "check": { "lines": ["~/{book}.txt", 2] },
+      "open": true,
+      "in": "~"
+    },
+    {
+      "id": "story.3",
+      "ask": "How many lines does your story have now? Count them.",
+      "cmd": "wc {book}.txt",
+      "check": { "argHas": ["wc", "{book}.txt"] },
+      "in": "~"
+    },
+    {
+      "id": "story.4",
+      "ask": "A good story needs at least 6 lines. Keep adding lines with >> until it does.",
+      "cmd": "echo Then something amazing happened >> {book}.txt",
+      "check": { "lines": ["~/{book}.txt", 6] },
+      "open": true,
+      "in": "~"
+    },
+    {
+      "id": "story.5",
+      "ask": "Peek at just the beginning of your story.",
+      "cmd": "head {book}.txt",
+      "check": { "argHas": ["head", "{book}.txt"] },
+      "in": "~"
+    },
+    {
+      "id": "story.6",
+      "ask": "Now peek at just the ending.",
+      "cmd": "tail {book}.txt",
+      "check": { "argHas": ["tail", "{book}.txt"] },
+      "in": "~"
+    },
+    {
+      "id": "story.7",
+      "ask": "Read the whole story!",
+      "cmd": "cat {book}.txt",
+      "check": { "cat": "~/{book}.txt" },
+      "in": "~"
+    }
+  ],
+  "finish": "You are an author! {book}.txt is saved in your world. Keep writing it any time with >>."
+}

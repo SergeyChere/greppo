@@ -23,15 +23,25 @@ play the hosted version via GitHub Pages.
   replayed in a **Practice** run that never touches real progress.
 - Commands taught: `pwd ls cd cat tree mkdir touch echo cp mv rm find grep head
   tail wc sort uniq rev tr cut nl whoami date cal history chmod id du df stat ps
-  kill env which ping curl run repeat`, plus wildcards, pipes (`a | b | c`) and
-  variables (`name=value`, `$name`).
-- **Learn → recall** lessons with checkpoints and spaced review. Task text shows
-  *what* to do but hides *which* command, so children recall it; a **3-level
-  Hint** reveals it gently. **Random variants** keep replays fresh.
+  kill top env which ping curl run repeat`, plus wildcards, pipes (`a | b | c`)
+  and variables (`name=value`, `$name`).
+- **Learn → recall** lessons with checkpoints and spaced review. A short
+  **mini-article** with examples opens every lesson that brings something new.
+  Task text says *what* to do but not *which* command, so children recall it; a
+  **two-step Hint** reveals it gently. **Random variants** keep replays fresh.
+- Help that teaches: `man ls` re-opens the lesson's page, a mistyped command
+  gets "did you mean…?", and a near miss gets "Almost!" instead of silence.
 - An evolving, animated ASCII pet (17 stages) that motivates finishing.
-- A free-play **Sandbox** that unlocks commands as you earn them, with
-  easter-eggs (`meow`, `dance`, `rainbow`, `fortune`, …) and mini-games:
-  tic-tac-toe, battleship, sudoku.
+- A free-play **Sandbox**: the child's **own world, saved** between visits,
+  that unlocks commands as they are earned. After each command Greppo suggests
+  a next thing to try with the child's own files, using only commands already
+  learned. Each finished level opens a **Project** there — a secret base, a
+  detective case, a pizza shop, a robot — a guided build with the child's own
+  names. Plus easter-eggs (`meow`, `dance`, `rainbow`, `fortune`, …) and
+  mini-games: tic-tac-toe, battleship, sudoku.
+- A **reward puzzle**: every finished level wins one piece of a big picture.
+  All 16 pieces complete it and open a printable **certificate** with the
+  child's name.
 - Keyboard shortcuts behind a **Hot keys** panel: `Enter`, `↑/↓` history, `Tab`
   completion, `Home/End`, `Ctrl+L` clear, `Ctrl+U`/`Esc` erase line.
 - Original 8-bit intro story + chiptune. Progress saved locally in the browser.

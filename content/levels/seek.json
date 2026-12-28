@@ -66,7 +66,7 @@
         },
         {
           "id": "seek.find.3",
-          "ask": "Which command finds a file by its name? Use it to find beach.txt",
+          "ask": "Which command searches for a file by its name? Use it to look for beach.txt",
           "cmd": "find beach.txt",
           "check": {
             "out": [
@@ -76,7 +76,7 @@
           },
           "alts": [
             {
-              "ask": "Which command finds a file by its name? Use it to find robot-toy.txt",
+              "ask": "Which command searches for a file by its name? Use it to look for robot-toy.txt",
               "cmd": "find robot-toy.txt",
               "check": {
                 "out": [
@@ -86,7 +86,7 @@
               }
             },
             {
-              "ask": "Which command finds a file by its name? Use it to find diary.txt",
+              "ask": "Which command searches for a file by its name? Use it to look for diary.txt",
               "cmd": "find diary.txt",
               "check": {
                 "out": [
@@ -96,7 +96,7 @@
               }
             },
             {
-              "ask": "Which command finds a file by its name? Use it to find ball.txt",
+              "ask": "Which command searches for a file by its name? Use it to look for ball.txt",
               "cmd": "find ball.txt",
               "check": {
                 "out": [
@@ -256,7 +256,7 @@
         },
         {
           "id": "seek.star.3",
-          "ask": "From home, go into box then toys (an old skill!): cd box/toys",
+          "ask": "An old skill: from home, go straight into box/toys in one step.",
           "cmd": "cd box/toys",
           "check": {
             "cd": "~/box/toys"
@@ -281,7 +281,7 @@
         },
         {
           "id": "seek.mix.2",
-          "ask": "In your home folder, make a new folder called logs: mkdir logs",
+          "ask": "In your home folder, make a new folder called logs.",
           "cmd": "mkdir logs",
           "check": {
             "isDir": "~/logs"
@@ -351,7 +351,7 @@
         },
         {
           "id": "seek.check.3",
-          "ask": "From home, go into box then toys: cd box/toys",
+          "ask": "From home, go straight into box/toys in one step.",
           "cmd": "cd box/toys",
           "check": {
             "cd": "~/box/toys"

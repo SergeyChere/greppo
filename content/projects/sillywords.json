@@ -1,0 +1,56 @@
+{
+  "id": "sillywords",
+  "title": "Silly sentence machine",
+  "icon": "🎩",
+  "after": "vars",
+  "blurb": "Save a hero, a food and a place in variables, then let the terminal build silly sentences from them.",
+  "steps": [
+    {
+      "id": "sillywords.1",
+      "show": "Save a hero in a variable: type hero= and then any name you like (no spaces).",
+      "cmd": "hero=greppo",
+      "check": { "typed": ["hero="] },
+      "open": true
+    },
+    {
+      "id": "sillywords.2",
+      "show": "Save a food: make a variable called food, with something yummy.",
+      "cmd": "food=pizza",
+      "check": { "typed": ["food="] },
+      "open": true
+    },
+    {
+      "id": "sillywords.3",
+      "ask": "And a place: make a variable called place, with somewhere cool.",
+      "cmd": "place=moon",
+      "check": { "typed": ["place="] },
+      "open": true
+    },
+    {
+      "id": "sillywords.4",
+      "show": "Now build a silly sentence from your three variables. Say: $hero eats $food on the $place",
+      "cmd": "echo $hero eats $food on the $place",
+      "check": { "typed": ["echo", "$hero", "$food", "$place"] }
+    },
+    {
+      "id": "sillywords.5",
+      "ask": "Change the food to something different.",
+      "cmd": "food=broccoli",
+      "check": { "typed": ["food="] },
+      "open": true
+    },
+    {
+      "id": "sillywords.6",
+      "ask": "Say the silly sentence again. (Tip: the arrow-up key brings back old commands!)",
+      "cmd": "echo $hero eats $food on the $place",
+      "check": { "typed": ["echo", "$hero", "$food", "$place"] }
+    },
+    {
+      "id": "sillywords.7",
+      "ask": "Sign your work. Say: made by $USER",
+      "cmd": "echo made by $USER",
+      "check": { "typed": ["echo", "$USER"] }
+    }
+  ],
+  "finish": "One sentence, many stories: change a variable and the whole sentence changes with it."
+}

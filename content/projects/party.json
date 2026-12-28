@@ -1,0 +1,69 @@
+{
+  "id": "party",
+  "title": "Plan a party",
+  "icon": "🎉",
+  "after": "order",
+  "blurb": "The guest list is a mess! Put it in order, spot the repeats and invite your own friends.",
+  "vars": {
+    "party": {
+      "ask": "What kind of party are you planning? Give it a name.",
+      "pick": ["birthday", "discoparty", "sleepover", "picnic"],
+      "fresh": "~/{party}"
+    }
+  },
+  "setup": [
+    { "file": "~/{party}/guests.txt", "text": "max\nmax\nzoe\nadam\nlily\nlily\nadam" }
+  ],
+  "steps": [
+    {
+      "id": "party.1",
+      "show": "Your party plans are in the folder {party}. Go in.",
+      "cmd": "cd {party}",
+      "check": { "cwd": "~/{party}" }
+    },
+    {
+      "id": "party.2",
+      "show": "Read the guest list guests.txt. What a mess!",
+      "cmd": "cat guests.txt",
+      "check": { "cat": "~/{party}/guests.txt" },
+      "in": "~/{party}"
+    },
+    {
+      "id": "party.3",
+      "ask": "Put the guests in A to Z order.",
+      "cmd": "sort guests.txt",
+      "check": { "argHas": ["sort", "guests.txt"] },
+      "in": "~/{party}"
+    },
+    {
+      "id": "party.4",
+      "ask": "Some names are written twice in a row. Show the list without those repeats.",
+      "cmd": "uniq guests.txt",
+      "check": { "argHas": ["uniq", "guests.txt"] },
+      "in": "~/{party}"
+    },
+    {
+      "id": "party.5",
+      "ask": "Invite 3 friends of your own: add their names to guests.txt with >>, one name at a time.",
+      "cmd": "echo robert >> guests.txt",
+      "check": { "lines": ["~/{party}/guests.txt", 10] },
+      "open": true,
+      "in": "~/{party}"
+    },
+    {
+      "id": "party.6",
+      "ask": "Sort the list again and find your friends in it.",
+      "cmd": "sort guests.txt",
+      "check": { "argHas": ["sort", "guests.txt"] },
+      "in": "~/{party}"
+    },
+    {
+      "id": "party.7",
+      "ask": "How many invitations is that? Count the lines.",
+      "cmd": "wc guests.txt",
+      "check": { "argHas": ["wc", "guests.txt"] },
+      "in": "~/{party}"
+    }
+  ],
+  "finish": "Party time! Did you see that adam was still there twice? uniq only removes repeats that stand next to each other. Soon you will learn pipes, and then sort and uniq work as a team."
+}

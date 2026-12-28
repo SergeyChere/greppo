@@ -1,0 +1,59 @@
+{
+  "id": "spaceradio",
+  "title": "Space radio",
+  "icon": "📡",
+  "after": "radio",
+  "blurb": "Call a far-away space base, read its message and bring back the secret launch code.",
+  "vars": {
+    "base": {
+      "ask": "Which space base do you want to call?",
+      "pick": ["moon", "mars", "saturn", "pluto"]
+    },
+    "code": { "auto": true, "pick": ["4821", "7350", "1964", "3058"] }
+  },
+  "setup": [
+    { "page": ["{base}.greppo.world", "Hello from {base} base!\nThe launch code is {code}.\nSay hi to Greppo for us."] }
+  ],
+  "steps": [
+    {
+      "id": "spaceradio.1",
+      "show": "First check that our own station is awake. Its address is greppo.world",
+      "cmd": "ping greppo.world",
+      "check": { "argHas": ["ping", "greppo.world"] }
+    },
+    {
+      "id": "spaceradio.2",
+      "ask": "Now check if the {base} base is awake. Its address is {base}.greppo.world",
+      "cmd": "ping {base}.greppo.world",
+      "check": { "argHas": ["ping", "{base}.greppo.world"] }
+    },
+    {
+      "id": "spaceradio.3",
+      "ask": "It answered! Fetch the page from {base}.greppo.world to read the message.",
+      "cmd": "curl {base}.greppo.world",
+      "check": { "out": ["curl", "launch code"] }
+    },
+    {
+      "id": "spaceradio.4",
+      "ask": "Save the launch code: write the number into the file {base}-code.txt",
+      "cmd": "echo {code} > {base}-code.txt",
+      "check": { "fileHas": ["~/{base}-code.txt", "{code}"] },
+      "decoys": ["4821", "7350", "1964", "3058"],
+      "in": "~"
+    },
+    {
+      "id": "spaceradio.5",
+      "ask": "Read the code back from your file, to be sure.",
+      "cmd": "cat {base}-code.txt",
+      "check": { "cat": "~/{base}-code.txt" },
+      "in": "~"
+    },
+    {
+      "id": "spaceradio.6",
+      "ask": "One more call: fetch the help page of our own network. Its address is help.greppo.world",
+      "cmd": "curl help.greppo.world",
+      "check": { "out": ["curl", "Tip"] }
+    }
+  ],
+  "finish": "Message received from {base}! ping asks if a computer is awake, curl brings back what it has to say."
+}

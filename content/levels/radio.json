@@ -23,7 +23,7 @@
         },
         {
           "id": "radio.ping.2",
-          "ask": "Ping pet.greppo.world.",
+          "ask": "Check if pet.greppo.world is awake.",
           "cmd": "ping pet.greppo.world",
           "check": {
             "argHas": [
@@ -33,7 +33,7 @@
           },
           "alts": [
             {
-              "ask": "Ping help.greppo.world.",
+              "ask": "Check if help.greppo.world is awake.",
               "cmd": "ping help.greppo.world",
               "check": {
                 "argHas": [
@@ -98,7 +98,7 @@
       "tasks": [
         {
           "id": "radio.both.1",
-          "ask": "Ping help.greppo.world first.",
+          "ask": "First check if help.greppo.world is awake.",
           "cmd": "ping help.greppo.world",
           "check": {
             "argHas": [
@@ -129,7 +129,7 @@
       "tasks": [
         {
           "id": "radio.mix.1",
-          "ask": "Ping greppo.world.",
+          "ask": "Check if greppo.world is awake.",
           "cmd": "ping greppo.world",
           "check": {
             "argHas": [
@@ -151,7 +151,7 @@
         },
         {
           "id": "radio.mix.3",
-          "ask": "Print your name (whoami).",
+          "ask": "An old skill: print your user name.",
           "cmd": "whoami",
           "check": {
             "ran": "whoami"
@@ -213,7 +213,7 @@
           },
           "alts": [
             {
-              "ask": "Ping pet.greppo.world.",
+              "ask": "Check if pet.greppo.world is awake.",
               "cmd": "ping pet.greppo.world",
               "check": {
                 "argHas": [
@@ -223,7 +223,7 @@
               }
             },
             {
-              "ask": "Ping greppo.world.",
+              "ask": "Check if greppo.world is awake.",
               "cmd": "ping greppo.world",
               "check": {
                 "argHas": [

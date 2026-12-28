@@ -182,12 +182,59 @@
   .mapov .mapresume{align-self:center;margin:0 0 14px;font-family:var(--mono);font-size:14px;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;border:1px solid var(--amber);background:#2a1f08;color:var(--amber);}
   .mapov .mapresume:hover{background:#3a2b0c;}
   .rail{flex:1 1 280px;max-width:420px;}
+  /* Sandbox: the quest's lesson nav and secret word step aside; projects take the panel */
+  body.sb #lnav,body.sb #lock{display:none;}
+  .pjt{color:var(--amber);font-weight:700;}
+  .say .kw{color:var(--amber);font-weight:500;}
+  .ovsum{font-size:12px;font-weight:400;color:#8fd6a6;margin-left:8px;}
+  #projov{position:fixed;border-radius:0;z-index:44;}
+  .region .pjact{margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .region .pjact .rbadge{margin-top:0;}
+  .pjbtn{font-family:var(--mono);font-size:12px;font-weight:700;border:1px solid #2f7d4e;background:#123;color:#9df0b6;border-radius:8px;padding:5px 10px;cursor:pointer;}
+  .pjbtn:hover{background:#1d4d30;}
+  /* Reward puzzle + certificate */
+  .pzov{position:fixed;inset:0;background:rgba(4,8,6,.96);z-index:45;display:flex;flex-direction:column;align-items:center;padding:16px 14px;overflow:auto;}
+  .pzov h2{margin:0 0 4px;color:var(--amber);font-size:20px;text-align:center;}
+  .pzov .pzsub{margin:0 0 10px;color:#8fd6a6;font-size:13px;line-height:1.5;text-align:center;}
+  .pzov .pzsub b{color:var(--amber);}
+  .pzboard{width:100%;max-width:min(520px,60vh);flex:0 0 auto;}
+  .pzsvg{display:block;width:100%;height:auto;}
+  .pzmat{fill:#0b1119;stroke:#1e2a38;stroke-width:2;}
+  .pzslot{fill:#111a26;stroke:#2c3e53;stroke-width:2.5;stroke-dasharray:8 7;}
+  .pznum{fill:#33465c;font-family:var(--mono);font-size:46px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
+  .pzline{fill:none;stroke:rgba(3,8,14,.6);stroke-width:2.5;}
+  .pzp{cursor:pointer;}
+  .pzp.new{animation:pzpop 1.2s cubic-bezier(.2,1.3,.4,1) both;transform-box:fill-box;transform-origin:50% 50%;}
+  .pzp.new .pzline{stroke:var(--amber);stroke-width:5;}
+  @keyframes pzpop{0%{transform:scale(2.4) rotate(-16deg);opacity:0;}55%{opacity:1;}100%{transform:scale(1) rotate(0deg);opacity:1;}}
+  @media (prefers-reduced-motion:reduce){.pzp.new{animation:none;}}
+  .pzov .pzinfo{margin:10px 0 0;min-height:20px;color:var(--fg);font-size:13px;line-height:1.5;text-align:center;max-width:560px;}
+  .pzov .pzinfo b{color:var(--amber);}
+  .pzbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+  .pzbtns button{font-family:var(--mono);font-size:14px;font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--amber);background:#2a1f08;color:var(--amber);}
+  .pzbtns button.go{border:none;background:#6ee787;color:#06240f;}
+  .pzbtns button:hover{filter:brightness(1.1);}
+  .certpaper{width:100%;max-width:min(560px,58vh);flex:0 0 auto;border-radius:8px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6);background:#fbf5e4;}
+  .certpaper svg{display:block;width:100%;height:auto;}
+  .btns button.fresh{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 2px rgba(255,216,107,.25);}
+  .btns button.fresh::after{content:" \2022";}
+  @page{margin:10mm;}
+  @media print{
+    body.printcert{background:#fff!important;padding:0!important;overflow:visible!important;}
+    body.printcert .wrap{display:block!important;height:auto!important;max-width:none!important;}
+    body.printcert .wrap>*{display:none!important;}
+    body.printcert #certov{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important;border-radius:0!important;}
+    body.printcert #certov .pzbtns,body.printcert #certov .pzinfo{display:none!important;}
+    body.printcert #certPaper{max-width:none!important;width:100%!important;box-shadow:none!important;border-radius:0!important;}
+  }
   @media (max-width:620px){.rail{border-right:none;border-bottom:1px solid var(--edge);max-width:none;}.term{height:clamp(200px,32vh,320px);}}
   body.tap .pet{font-size:12px;min-height:0;flex:0 0 auto;margin-top:0;}
   body.tap .rail>*{flex:0 0 auto;}
   body.tap .btns{flex-wrap:nowrap;overflow-x:auto;}
   body.tap .btns button{flex:0 0 auto;}
   body.tap .wrap{padding-block:10px;}
+  body.tap #bHint{order:1;}body.tap #bPuzzle{order:2;}body.tap #bMode{order:3;}body.tap #bProj{order:4;}body.tap #bMap{order:5;}
+  body.tap #bStory{order:6;}body.tap #bSound{order:7;}body.tap #bHome{order:8;}body.tap #bKeys{order:9;}body.tap #bReset{order:10;}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
 
@@ -234,12 +281,14 @@
     <button id="bHint">Hint</button>
     <button id="bKeys">Hot keys</button>
     <button id="bMap">Map</button>
+    <button id="bPuzzle">Puzzle</button>
     <button id="bMode">Sandbox</button>
+    <button id="bProj">Projects</button>
     <button id="bStory">Story</button>
     <button id="bHome">Back to start</button>
     <button id="bReset">Reset progress</button>
   </div>
-  <p class="foot">Safe practice terminal — nothing on a real computer can be changed. First you learn a command, then Greppo asks you to type it from memory. Collect the glowing letters and spell the secret word to make your pet evolve.</p>
+  <p class="foot">Safe practice terminal — nothing on a real computer can be changed. First you learn a command, then Greppo asks you to type it from memory. Collect the glowing letters and spell the secret word to make your pet evolve. Every level you finish wins a piece of the big <b>Puzzle</b> and opens a new <b>Project</b> in your own Sandbox world.</p>
 
   <div class="matrix" id="mx" hidden>
     <canvas id="mxc"></canvas>
@@ -265,6 +314,27 @@
     <button class="mapresume" id="mapResume">▶ Back to my quest</button>
     <div class="mapgrid" id="mapgrid"></div>
     <button class="mapclose" id="mapClose">Close map</button>
+  </div>
+
+  <div class="mapov" id="projov" hidden>
+    <h2>&#128296; Sandbox projects <span class="ovsum" id="projsum"></span></h2>
+    <p class="maphint">Build things in <b>your own world</b> — it is saved, so what you make stays there. Every level you finish in the quest unlocks a new project. Finish one without pressing <b>Hint</b> to win the solo star ★★.</p>
+    <div class="mapgrid" id="projgrid"></div>
+    <button class="mapclose" id="projClose">Close</button>
+  </div>
+
+  <div class="pzov" id="pzov" hidden>
+    <h2 id="pzTitle"></h2>
+    <p class="pzsub" id="pzSub"></p>
+    <div class="pzboard" id="pzBoard"></div>
+    <p class="pzinfo" id="pzInfo"></p>
+    <div class="pzbtns"><button id="pzCert" hidden>&#127942; My certificate</button><button class="go" id="pzClose">Close</button></div>
+  </div>
+
+  <div class="pzov" id="certov" hidden>
+    <div class="certpaper" id="certPaper"></div>
+    <p class="pzinfo" id="certNote"></p>
+    <div class="pzbtns"><button id="certPrint">&#128424; Print</button><button id="certSave">&#128190; Save as picture</button><button class="go" id="certClose">Close</button></div>
   </div>
 
   <div class="confirm" id="artov" hidden></div>
@@ -303,7 +373,11 @@
   var USER='player';
   function sani(s){s=(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');return s.slice(0,12)||'player';}
 
-  function D(n,c){return{t:'d',name:n,ch:c||{},parent:null};}
+  /* NP: a plain table without a prototype. Tables that are looked up by a word the
+     child typed (folder contents, commands, variables) use it, so that names like
+     constructor, toString or __proto__ are ordinary names and never match by accident. */
+  function NP(o){var r=Object.create(null),k;if(o)for(k in o)if(Object.prototype.hasOwnProperty.call(o,k))r[k]=o[k];return r;}
+  function D(n,c){return{t:'d',name:n,ch:NP(c),parent:null};}
   function F(n,c){return{t:'f',name:n,content:c||'',parent:null};}
   function link(d){for(var k in d.ch){d.ch[k].parent=d;if(d.ch[k].t==='d')link(d.ch[k]);}return d;}
   function seed(){
@@ -318,19 +392,66 @@
       '.secret':F('.secret','You found a hidden file! Names that start with a dot are hidden.\nType meow to hear something!'),
       'treasure.txt':F('treasure.txt','TREASURE FOUND! You are a real terminal explorer!')
     });
-    root.ch={'home':D('home',{})};
+    root.ch=NP({'home':D('home',{})});
     root.ch.home.ch[USER]=home;
     link(root);
     return {root:root,home:home};
   }
-  var W,root,home,cwd;
-  function newWorld(){W=seed();root=W.root;home=W.home;cwd=home;}
+  /* Two worlds. QW is the quest's world: re-seeded every session so lessons
+     always start from known files. SW is the player's own Sandbox world: it is
+     saved (apart from progress) so creations are still there next time, and
+     nothing done in the sandbox can break a quest task. */
+  var W,root,home,cwd,QW=null,SW=null,SB_KEY='greppo_sandbox_v1',SB_MAX=250000,sbTooBig=false;
+  function mkWorld(s){return {root:s.root,home:s.home,vars:NP()};}
+  function useWorld(w){W=w;root=w.root;home=w.home;cwd=w.home;vars=w.vars;}
+  function newWorld(){QW=mkWorld(seed());useWorld(QW);}
+  function serNode(n){var o;if(n.t==='f')o={f:n.content};else{o={d:{}};Object.keys(n.ch).forEach(function(k){o.d[k]=serNode(n.ch[k]);});}if(n.locked)o.l=1;return o;}
+  function deNode(name,o){var n;if(o&&typeof o.f==='string')n=F(name,o.f);else{n=D(name,{});var d=(o&&o.d&&typeof o.d==='object')?o.d:{};Object.keys(d).forEach(function(k){if(k&&k!=='__proto__'&&k.indexOf('/')<0)n.ch[k]=deNode(k,d[k]);});}if(o&&o.l)n.locked=true;return n;}
+  function loadSandbox(){
+    try{
+      var sv=JSON.parse(localStorage.getItem(SB_KEY));
+      if(sv&&sv.v===1&&sv.root){
+        var r=deNode('',sv.root),hd=r.ch.home,h=(hd&&hd.t==='d')?(hd.ch[USER]||hd.ch[sv.user]):null;
+        if(h&&h.t==='d'){
+          if(h.name!==USER){delete hd.ch[h.name];h.name=USER;hd.ch[USER]=h;}
+          link(r);
+          var vs=NP();if(sv.vars&&typeof sv.vars==='object')Object.keys(sv.vars).forEach(function(k){if(/^[A-Za-z_]\w*$/.test(k)&&typeof sv.vars[k]==='string')vs[k]=sv.vars[k];});
+          return {root:r,home:h,vars:vs};
+        }
+      }
+    }catch(e){}
+    return mkWorld(seed());
+  }
+  function saveSandbox(){
+    if(!SW)return;
+    try{
+      var s=JSON.stringify({v:1,user:USER,root:serNode(SW.root),vars:SW.vars});
+      if(s.length>SB_MAX){if(!sbTooBig){sbTooBig=true;pr('<span class="er">Your world got too big to save! Remove some files (rm) and it will save again.</span>');}return;}
+      sbTooBig=false;localStorage.setItem(SB_KEY,s);
+    }catch(e){}
+  }
+  /* true when node n is x itself or one of the folders above x */
+  function holds(n,x){for(var c=x;c;c=c.parent)if(c===n)return true;return false;}
+  /* like resolve(), but makes the missing folders on the way (mkdir -p, project setup) */
+  function mkdirp(path){
+    var cur,p=path;
+    if(p[0]==='~'){cur=home;p=p.slice(1);}else if(p[0]==='/')cur=root;else cur=cwd;
+    var ps=p.split('/').filter(function(x){return x.length;});
+    for(var i=0;i<ps.length;i++){
+      if(ps[i]==='.')continue;
+      if(ps[i]==='..'){if(cur.parent)cur=cur.parent;continue;}
+      if(cur.t!=='d')return null;
+      if(!cur.ch[ps[i]]){cur.ch[ps[i]]=D(ps[i],{});cur.ch[ps[i]].parent=cur;}
+      cur=cur.ch[ps[i]];
+    }
+    return cur.t==='d'?cur:null;
+  }
 
   function abspath(n){var p=[];for(var c=n;c&&c.parent;c=c.parent)p.unshift(c.name);return '/'+p.join('/');}
   function HOME(){return '/home/'+USER;}
   function norm(p){if(p[0]==='~')p=HOME()+p.slice(1);var parts=p.split('/').filter(function(x){return x.length;});return '/'+parts.join('/');}
   function fromAbs(p){p=norm(p);if(p==='/')return root;var cur=root,ps=p.split('/').filter(function(x){return x.length;});for(var i=0;i<ps.length;i++){if(cur.t!=='d'||!cur.ch[ps[i]])return null;cur=cur.ch[ps[i]];}return cur;}
-  function resolve(path){var cur,p=path;if(p[0]==='~'){cur=home;p=p.slice(1);if(p[0]==='/')p=p.slice(1);}else if(p[0]==='/'){cur=root;p=p.slice(1);}else cur=cwd;var ps=p.split('/').filter(function(x){return x.length;});for(var i=0;i<ps.length;i++){if(ps[i]==='.')continue;if(ps[i]==='..'){if(cur.parent)cur=cur.parent;continue;}if(cur.t!=='d'||!cur.ch[ps[i]])return null;cur=cur.ch[ps[i]];}return cur;}
+  function resolve(path){if(typeof path!=='string')return null;var cur,p=path;if(p[0]==='~'){cur=home;p=p.slice(1);if(p[0]==='/')p=p.slice(1);}else if(p[0]==='/'){cur=root;p=p.slice(1);}else cur=cwd;var ps=p.split('/').filter(function(x){return x.length;});for(var i=0;i<ps.length;i++){if(ps[i]==='.')continue;if(ps[i]==='..'){if(cur.parent)cur=cur.parent;continue;}if(cur.t!=='d'||!cur.ch[ps[i]])return null;cur=cur.ch[ps[i]];}return cur;}
   function keys(d){return Object.keys(d.ch).sort();}
   function parentOf(path,nameBox){var p=path.replace(/\/+$/,'');var i=p.lastIndexOf('/');if(i<0){nameBox.n=p;return cwd;}nameBox.n=p.slice(i+1);var dp=p.slice(0,i);return resolve(dp.length?dp:'/');}
 
@@ -350,15 +471,17 @@
       'Pipes: cmd | cmd sends one command INTO another, e.g. cat library/animals.txt | sort | uniq\n'+
       'Variables: pet=dragon saves a word; show it with echo $pet. Your name is in $USER.\n'+
       'Keys: Enter runs a command. Up arrow shows your last command. Tab finishes a name.\n'+
-      'Type symbols to learn > >> ~ .. . *   \u00b7   type games to play a mini-game.</span>';
+      'Type symbols to learn > >> ~ .. . *   \u00b7   type games to play a mini-game.\n'+
+      'Forgot how a command works? Open its manual page: man cp\n'+
+      'Sandbox: your own saved world. Type projects there to see things you can build.</span>';
     return lines;
   }
   var HELP=buildHelp();
 
-  var vars={};
+  var vars=NP();
   var procs=[{pid:1,name:'system'},{pid:42,name:'greppo-pet'},{pid:77,name:'music-box'},{pid:88,name:'games'}];
-  var PAGES_WEB={'greppo.world':'Welcome to Greppo World!\nYou reached a page across the network.\nEvery website is really just a file on another computer.','pet.greppo.world':'Pet status: happy and hungry for letters!','help.greppo.world':'Tip: cat reads files, ls lists them, cd moves you around.'};
-  function expandVars(s){return s.replace(/\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)/g,function(m,a,b){var k=a||b;if(k==='USER')return USER;return (k in vars)?vars[k]:'';});}
+  var PAGES_WEB=NP({'greppo.world':'Welcome to Greppo World!\nYou reached a page across the network.\nEvery website is really just a file on another computer.','pet.greppo.world':'Pet status: happy and hungry for letters!','help.greppo.world':'Tip: cat reads files, ls lists them, cd moves you around.'});
+  function expandVars(s){return s.replace(/\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)/g,function(m,a,b){var k=a||b;if(k==='USER')return USER;if(k in vars)return vars[k];if(k==='HOME')return HOME();if(k==='PATH')return '/bin:/games:'+HOME();return '';});}
   var CAL=['    GREPPO 2099','Su Mo Tu We Th Fr Sa','          1  2  3  4',' 5  6  7  8  9 10 11','12 13 14 15 16 17 18','19 20 21 22 23 24 25','26 27 28 29 30 31'].join('\n');
   function trApply(input,args){
     function expand(set){var o='';set=set||'';for(var i=0;i<set.length;i++){if(set[i+1]==='-'&&set[i+2]){for(var c=set.charCodeAt(i),b=set.charCodeAt(i+2);c<=b;c++)o+=String.fromCharCode(c);i+=2;}else o+=set[i];}return o;}
@@ -394,7 +517,7 @@
   function pipeSource(cmd,args){
     if(cmd==='cat'){if(!args[0])return '';var t=nodeTextByPath(args[0]);return t==null?'':t;}
     if(cmd==='echo'){return args.join(' ');}
-    if(cmd==='ls'){var d=args[0]?resolve(args[0]):cwd;if(!d)return '';if(d.t==='f')return d.name;return keys(d).join('\n');}
+    if(cmd==='ls'){var all=false,tg=null;args.forEach(function(x){if(x[0]==='-'){if(x.indexOf('a')>=0)all=true;}else if(tg===null)tg=x;});var d=tg?resolve(tg):cwd;if(!d)return '';if(d.t==='f')return d.name;return keys(d).filter(function(k){return all||k[0]!=='.';}).join('\n');}  /* same rules as plain ls: hidden names only with -a */
     if(/^(grep|sort|uniq|head|tail|rev|nl|cut|tr|wc)$/.test(cmd)){var fa=args[args.length-1],t=fa?nodeTextByPath(fa):null;return t==null?'':pipeFilter(cmd,args.slice(0,-1),t);}
     return '';
   }
@@ -413,11 +536,13 @@
     if(ttt){if(/^(stop|quit|exit)$/i.test(tl)){ttt=null;pr('Game over. Back to the terminal!');return;}if(/^[a-cA-C][1-3]$/.test(tl)){tttMove(tl);return;}}
     if(bs){if(/^(stop|quit|exit)$/i.test(tl)){bs=null;pr('Game over. Back to the terminal!');return;}var bfm=/^flag\s+([a-eA-E][1-5])$/.exec(tl);if(bfm){bsFlag(bfm[1]);return;}if(/^[a-eA-E][1-5]$/.test(tl)){bsFire(tl);return;}}
     if(sud){if(/^(stop|quit|exit)$/i.test(tl)){sud=null;pr('Game over. Back to the terminal!');return;}var cl=('abcdef').slice(0,sud.N),smm=new RegExp('^(['+cl+cl.toUpperCase()+'])([1-'+sud.N+'])\\s+([1-'+sud.N+'])$').exec(tl);if(smm){sudPlace(smm[1],smm[2],smm[3]);return;}}
+    if(P.mode==='sandbox'&&proj&&proj.ask.length&&!inScript){projInput(tl);return;}
     /* Once every letter for this level is collected, the secret word advances
        the level. Accept it even if the word prompt (pendingWord) was cleared by
        wandering through lessons or the map. */
-    if(!pendingWord&&!practice&&P.mode==='quest'&&curLevel()&&P.found[P.lvl]&&P.found[P.lvl].length>=wordFor(P.lvl).length&&tl&&tl.toUpperCase()===wordFor(P.lvl)){doLevelUp();return;}
-    if(!pendingWord){
+    if(!pendingWord&&!practice&&!graduated()&&P.mode==='quest'&&curLevel()&&P.found[P.lvl]&&P.found[P.lvl].length>=wordFor(P.lvl).length&&tl&&tl.toUpperCase()===wordFor(P.lvl)){doLevelUp();return;}
+    var wordMode=!!pendingWord&&P.mode==='quest';
+    if(!wordMode){
       var asn=/^([A-Za-z_]\w*)=(\S*)$/.exec(tl);
       if(asn){vars[asn[1]]=expandVars(asn[2]);st={cmd:'set',args:[asn[1],vars[asn[1]]],cwdAbs:abspath(cwd),catAbs:null,out:'',raw:rawLine};petMood('think',12);pr('<span class="hi">Saved:</span> '+esc(asn[1])+' = '+esc(vars[asn[1]])+'  <span class="dim">(see it with echo $'+esc(asn[1])+')</span>');return done();}
       tl=expandVars(tl);
@@ -428,15 +553,13 @@
     var cmd=parts[0],a=parts.slice(1);
     st={cmd:cmd,args:a,cwdAbs:abspath(cwd),catAbs:null,out:'',raw:rawLine};
     petMood('think',12);
-    if(pendingWord){
+    if(wordMode){
       if(line.trim().toUpperCase()===pendingWord){doLevelUp();return;}
       pr('<span class="er">Not quite! Read the glowing letters on the left and type that word.</span>');sfx('error');return;
     }
     function O(h){st.out+=(h+'\n');pr(h);}
-    if((cmd in CMD_LEVEL)&&!cmdLearned(cmd)){
-      O('<span class="hi">🔒 You haven\'t earned <b>'+esc(cmd)+'</b> yet!</span> It unlocks when you reach <b>Level '+(CMD_LEVEL[cmd]+1)+' — '+esc(LEVELS[CMD_LEVEL[cmd]].title)+'</b>. Keep going and it\'s yours!'+(P.mode==='sandbox'?' <span class="dim">(type quest to continue the story)</span>':''));
-      sfx('error');return done();
-    }
+    if((cmd in CMD_LEVEL)&&!cmdLearned(cmd)){O(lockMsg(cmd));sfx('error');return done();}
+    if(cmd==='man'){manCmd(a,O);return done();}
     if(cmd==='help'){O(buildHelp());return done();}
     if(cmd==='clear'){clearTerm();return done();}
     if(cmd==='pwd'){O(abspath(cwd));return done();}
@@ -452,13 +575,33 @@
     }
     if(cmd==='cd'){var t=a[0]||'~',d=resolve(t);if(!d){O('<span class="er">cd: '+esc(t)+': no such folder</span>');return done();}if(d.t!=='d'){O('<span class="er">cd: '+esc(t)+' is a file</span>');return done();}cwd=d;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();return done();}
     if(cmd==='cat'){if(!a.length){O('cat: which file? e.g. cat welcome.txt');return done();}var f=resolve(a[0]);if(!f){O('<span class="er">cat: '+esc(a[0])+': no such file</span>');return done();}if(f.t!=='f'){O('<span class="er">cat: '+esc(a[0])+' is a folder</span>');return done();}st.catAbs=abspath(f);O(esc(f.content));if(f.name==='mystery.txt'||f.name==='.secret')sfx('meow');return done();}
-    if(cmd==='tree'){var o=['.'];(function rec(d,pre){var ks=keys(d);ks.forEach(function(k,i){var last=i+1===ks.length;o.push(pre+(last?'`-- ':'|-- ')+k+(d.ch[k].t==='d'?'/':''));if(d.ch[k].t==='d')rec(d.ch[k],pre+(last?'    ':'|   '));});})(cwd,'');O(esc(o.join('\n')));return done();}
-    if(cmd==='mkdir'){if(!a.length){O('mkdir: name? e.g. mkdir den');return done();}var nb={},par=parentOf(a[0],nb);if(!par||par.t!=='d'){O('<span class="er">mkdir: bad path (that folder does not exist)</span>');return done();}if(par.ch[nb.n]){O('<span class="er">mkdir: '+esc(nb.n)+' already exists</span>');return done();}par.ch[nb.n]=D(nb.n,{});par.ch[nb.n].parent=par;return done();}
-    if(cmd==='touch'){if(!a.length){O('touch: name? e.g. touch bowl.txt');return done();}var nb={},par=parentOf(a[0],nb);if(!par||par.t!=='d'){O('<span class="er">touch: bad path (that folder does not exist)</span>');return done();}if(par.ch[nb.n]){if(par.ch[nb.n].t==='d')O('<span class="er">touch: '+esc(nb.n)+' is already a folder. Remove it first with rm -r '+esc(a[0])+'</span>');return done();}par.ch[nb.n]=F(nb.n,'');par.ch[nb.n].parent=par;return done();}
-    if(cmd==='echo'){var gt=a.indexOf('>'),ap=a.indexOf('>>');var r=gt<0?ap:gt,append=gt<0&&ap>=0;if(r<0){O(a.join(' '));return done();}var txt=a.slice(0,r).join(' '),fn=a[r+1];if(!fn){O('echo: file after >?');return done();}var nb={},par=parentOf(fn,nb);if(!par||par.t!=='d'){O('<span class="er">echo: bad path (that folder does not exist)</span>');return done();}if(par.ch[nb.n]&&par.ch[nb.n].locked){O('<span class="er">echo: '+esc(nb.n)+' is locked 🔒. Unlock it first with chmod +w '+esc(fn)+'</span>');return done();}if(!par.ch[nb.n]){par.ch[nb.n]=F(nb.n,'');par.ch[nb.n].parent=par;}var f=par.ch[nb.n];f.content=append?(f.content+txt+'\n'):(txt+'\n');return done();}
+    if(cmd==='tree'){var ta=a.filter(function(x){return x[0]!=='-';})[0],td=ta?resolve(ta):cwd;if(!td||td.t!=='d'){O('<span class="er">tree: '+esc(ta)+': no such folder</span>');return done();}var o=[ta?(ta.replace(/\/+$/,'')||'/'):'.'];(function rec(d,pre){var ks=keys(d);ks.forEach(function(k,i){var last=i+1===ks.length;o.push(pre+(last?'`-- ':'|-- ')+k+(d.ch[k].t==='d'?'/':''));if(d.ch[k].t==='d')rec(d.ch[k],pre+(last?'    ':'|   '));});})(td,'');O(esc(o.join('\n')));return done();}
+    if(cmd==='mkdir'){
+      var mkp=false,mkt=[];a.forEach(function(x){if(x[0]==='-'){if(x.indexOf('p')>=0)mkp=true;}else mkt.push(x);});
+      if(!mkt.length){O('mkdir: name? e.g. mkdir den');return done();}
+      mkt.forEach(function(pth){
+        if(mkp){if(!mkdirp(pth))O('<span class="er">mkdir: bad path (a file is in the way)</span>');return;}
+        var nb={},par=parentOf(pth,nb);
+        if(!par||par.t!=='d'||!nb.n||nb.n==='.'||nb.n==='..'){O('<span class="er">mkdir: bad path (that folder does not exist)</span>');return;}
+        if(par.ch[nb.n]){O('<span class="er">mkdir: '+esc(nb.n)+' already exists</span>');return;}
+        par.ch[nb.n]=D(nb.n,{});par.ch[nb.n].parent=par;
+      });
+      return done();
+    }
+    if(cmd==='touch'){
+      if(!a.length){O('touch: name? e.g. touch bowl.txt');return done();}
+      a.forEach(function(pth){
+        var nb={},par=parentOf(pth,nb);
+        if(!par||par.t!=='d'||!nb.n||nb.n==='.'||nb.n==='..'){O('<span class="er">touch: bad path (that folder does not exist)</span>');return;}
+        if(par.ch[nb.n]){if(par.ch[nb.n].t==='d')O('<span class="er">touch: '+esc(nb.n)+' is already a folder. Remove it first with rm -r '+esc(pth)+'</span>');return;}
+        par.ch[nb.n]=F(nb.n,'');par.ch[nb.n].parent=par;
+      });
+      return done();
+    }
+    if(cmd==='echo'){var gt=a.indexOf('>'),ap=a.indexOf('>>');var r=gt<0?ap:gt,append=gt<0&&ap>=0;if(r<0){O(a.join(' '));return done();}var txt=a.slice(0,r).join(' '),fn=a[r+1];if(!fn){O('echo: file after >?');return done();}var nb={},par=parentOf(fn,nb);if(!par||par.t!=='d'){O('<span class="er">echo: bad path (that folder does not exist)</span>');return done();}if(par.ch[nb.n]&&par.ch[nb.n].locked){O('<span class="er">echo: '+esc(nb.n)+' is locked 🔒. Unlock it first with chmod +w '+esc(fn)+'</span>');return done();}if(!par.ch[nb.n]){par.ch[nb.n]=F(nb.n,'');par.ch[nb.n].parent=par;}var f=par.ch[nb.n];if(f.t!=='f'){O('<span class="er">echo: '+esc(nb.n)+' is a folder, not a file</span>');return done();}f.content=append?(f.content+((f.content&&f.content.slice(-1)!=='\n')?'\n':'')+txt+'\n'):(txt+'\n');return done();}
     if(cmd==='cp'){if(a.length<2){O('cp: cp <from> <to>');return done();}var s=resolve(a[0]);if(!s||s.t!=='f'){O('<span class="er">cp: can only copy a file</span>');return done();}var dd=resolve(a[1]),nm;if(dd&&dd.t==='d'){nm=s.name;}else{var nb={};dd=parentOf(a[1],nb);nm=nb.n;}if(!dd||dd.t!=='d'){O('<span class="er">cp: bad path</span>');return done();}dd.ch[nm]=F(nm,s.content);dd.ch[nm].parent=dd;return done();}
-    if(cmd==='mv'){if(a.length<2){O('mv: mv <from> <to>');return done();}var s=resolve(a[0]);if(!s||!s.parent){O('<span class="er">mv: '+esc(a[0])+': not found</span>');return done();}var dd=resolve(a[1]),nm;if(dd&&dd.t==='d'){nm=s.name;}else{var nb={};dd=parentOf(a[1],nb);nm=nb.n;}if(!dd||dd.t!=='d'){O('<span class="er">mv: bad path</span>');return done();}if(dd.ch[nm]){O('<span class="er">mv: '+esc(nm)+' already exists</span>');return done();}delete s.parent.ch[s.name];s.name=nm;s.parent=dd;dd.ch[nm]=s;return done();}
-    if(cmd==='rm'){var rec=false,ts=[];for(var i=0;i<a.length;i++){if(a[i][0]==='-'){if(a[i].indexOf('r')>=0)rec=true;}else ts.push(a[i]);}if(!ts.length){O('rm: what to remove?');return done();}for(var j=0;j<ts.length;j++){var n=resolve(ts[j]);if(!n){O('<span class="er">rm: '+esc(ts[j])+': not found</span>');continue;}if(n===cwd||!n.parent){O('<span class="er">rm: step out first</span>');continue;}if(n.locked){O('<span class="er">rm: '+esc(n.name)+' is locked 🔒. Unlock it first with chmod +w '+esc(ts[j])+'</span>');continue;}if(n.t==='d'&&keys(n).length&&!rec){O('<span class="er">rm: '+esc(n.name)+' is a full folder. Use rm -r '+esc(ts[j])+'</span>');continue;}delete n.parent.ch[n.name];}return done();}
+    if(cmd==='mv'){if(a.length<2){O('mv: mv <from> <to>');return done();}var s=resolve(a[0]);if(!s||!s.parent){O('<span class="er">mv: '+esc(a[0])+': not found</span>');return done();}var dd=resolve(a[1]),nm;if(dd&&dd.t==='d'){nm=s.name;}else{var nb={};dd=parentOf(a[1],nb);nm=nb.n;}if(!dd||dd.t!=='d'){O('<span class="er">mv: bad path</span>');return done();}if(dd.ch[nm]){O('<span class="er">mv: '+esc(nm)+' already exists</span>');return done();}if(holds(s,home)){O('<span class="er">mv: that would move your home folder \u2014 it has to stay where it is</span>');return done();}if(holds(s,dd)){O('<span class="er">mv: a folder cannot move inside itself</span>');return done();}delete s.parent.ch[s.name];s.name=nm;s.parent=dd;dd.ch[nm]=s;return done();}
+    if(cmd==='rm'){var rec=false,ts=[];for(var i=0;i<a.length;i++){if(a[i][0]==='-'){if(a[i].indexOf('r')>=0)rec=true;}else ts.push(a[i]);}if(!ts.length){O('rm: what to remove?');return done();}for(var j=0;j<ts.length;j++){var n=resolve(ts[j]);if(!n){O('<span class="er">rm: '+esc(ts[j])+': not found</span>');continue;}if(holds(n,home)){O('<span class="er">rm: that would delete your home folder \u2014 I will not do that!</span>');continue;}if(holds(n,cwd)||!n.parent){O('<span class="er">rm: step out first</span>');continue;}if(n.locked){O('<span class="er">rm: '+esc(n.name)+' is locked 🔒. Unlock it first with chmod +w '+esc(ts[j])+'</span>');continue;}if(n.t==='d'&&keys(n).length&&!rec){O('<span class="er">rm: '+esc(n.name)+' is a full folder. Use rm -r '+esc(ts[j])+'</span>');continue;}delete n.parent.ch[n.name];}return done();}
     if(cmd==='find'){if(!a.length){O('find: find <name>');return done();}var all=listAll(cwd,abspath(cwd),[]),hits=all.filter(function(e){return a[0].indexOf('*')>=0?matchGlob(e.node.name,a[0]):e.node.name===a[0];});if(!hits.length){O('(not found)');}else hits.forEach(function(e){O(e.path);});return done();}
     if(cmd==='grep'){if(a.length<1){O('grep: grep <word> [file]');return done();}var word=a[0];var files=[];if(a[1]){var f=resolve(a[1]);if(f&&f.t==='f')files.push({node:f,path:abspath(f)});}else{files=listAll(cwd,abspath(cwd),[]).filter(function(e){return e.node.t==='f';});}var any=false;files.forEach(function(e){e.node.content.split('\n').forEach(function(ln){if(ln.toLowerCase().indexOf(word.toLowerCase())>=0){any=true;O('<span class="hi">'+esc(e.path)+'</span>: '+esc(ln));}});});if(!any)O('(no matches)');return done();}
     if(cmd==='head'||cmd==='tail'){
@@ -511,12 +654,70 @@
     }
     if(cmd==='repeat'){var rn=parseInt(a[0],10),rest=a.slice(1).join(' ');if(!rn||!rest){O('repeat: do something many times: repeat 3 echo hi');return done();}inScript=true;for(var ri=0;ri<Math.min(rn,20);ri++)exec(rest);inScript=false;st={cmd:'repeat',args:a,cwdAbs:abspath(cwd),catAbs:null,out:'',raw:rawLine};return done();}
     if(funCmd(cmd,a,O))return done();
-    O('<span class="er">'+esc(cmd)+': command not found \u2014 type help. Tip: try meow, dance, fortune or rainbow!</span>');sfx('error');
+    var sug=suggest(cmd,a);
+    O(sug?('<span class="er">'+esc(cmd)+': command not found</span> \u2014 '+sug):('<span class="er">'+esc(cmd)+': command not found \u2014 type help. Tip: try meow, dance, fortune or rainbow!</span>'));sfx('error');
+  }
+  function lockMsg(cmd){return '<span class="hi">🔒 You haven\'t earned <b>'+esc(cmd)+'</b> yet!</span> It unlocks when you reach <b>Level '+(CMD_LEVEL[cmd]+1)+' — '+esc(LEVELS[CMD_LEVEL[cmd]].title)+'</b>. Keep going and it\'s yours!'+(P.mode==='sandbox'?' <span class="dim">(type quest to continue the story)</span>':'');}
+  /* ---- "command not found" helpers: a typo, CAPITALS, a missing space, or a
+     file name typed as if it were a command. Only ever suggests commands the
+     player has already earned. ---- */
+  function editDist(a,b){
+    var m=a.length,n=b.length,d=[],i,j;
+    for(i=0;i<=m;i++)d[i]=[i];
+    for(j=0;j<=n;j++)d[0][j]=j;
+    for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+      var c=a.charAt(i-1)===b.charAt(j-1)?0:1;
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+      if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+    }
+    return d[m][n];
+  }
+  function suggest(cmd,a){
+    var pool=CMDS.concat(['sandbox','quest']).concat(P.mode==='sandbox'?['projects','build']:[]).filter(function(c,i,arr){return arr.indexOf(c)===i&&cmdLearned(c);});
+    var lc=cmd.toLowerCase(),rest=a.length?' '+esc(a.join(' ')):'',i;
+    if(lc!==cmd&&pool.indexOf(lc)>=0)return 'commands are written in small letters. Try <b>'+esc(lc)+rest+'</b>';
+    var node=resolve(cmd);
+    if(node&&node!==cwd)return node.t==='f'?('<b>'+esc(cmd)+'</b> is a file, not a command. To read it, type <b>cat '+esc(cmd)+'</b>'):('<b>'+esc(cmd)+'</b> is a folder, not a command. To go into it, type <b>cd '+esc(cmd)+'</b>');
+    var byLen=pool.slice().sort(function(x,y){return y.length-x.length;});
+    for(i=0;i<byLen.length;i++){
+      var c=byLen[i];
+      if(cmd.length>c.length&&cmd.indexOf(c)===0){var r=cmd.slice(c.length);if(r.charAt(0)==='-'||r==='..'||r==='~'||resolve(r))return 'put a space after the command: <b>'+esc(c+' '+r)+rest+'</b>';}
+    }
+    var bd=99,best=[];
+    pool.forEach(function(c2){var d=editDist(lc,c2);if(d<bd){bd=d;best=[c2];}else if(d===bd)best.push(c2);});
+    if(bd>0&&bd<=(lc.length>=5?2:1)&&best.length<=3)return 'did you mean '+best.map(function(x){return '<b>'+esc(x)+'</b>';}).join(' or ')+'?';
+    return '';
+  }
+  /* ---- man <command>: the manual page is the mini-article of the lesson that
+     taught the command, so lessons, help and man all read one knowledge base. ---- */
+  var MAN=null;
+  function manIndex(){
+    if(MAN)return MAN;MAN=NP();
+    var arts=(window.GREPPO&&window.GREPPO.articles)||{};
+    LEVELS.forEach(function(lv,li){lv.lessons.forEach(function(ls){
+      var art=arts[ls.id];if(!art)return;
+      (art.topics||[]).forEach(function(t){t=String(t).toLowerCase();if(!(t in MAN))MAN[t]={art:art,lvl:li};});
+      ls.tasks.forEach(function(t){[t].concat(t.alts||[]).forEach(function(v){var c=(v.cmd||'').trim().split(/\s+/)[0];if(c&&c.indexOf('=')<0&&!(c in MAN))MAN[c]={art:art,lvl:li};});});
+    });});
+    return MAN;
+  }
+  function manCmd(a,O){
+    var q=(a[0]||'').toLowerCase();
+    if(!q){O('man: which command? For example: <b>man ls</b>  <span class="dim">(man is short for manual)</span>');return;}
+    if(q==='man'){O('<span class="hi">man</span> \u2014 opens the manual page of a command you have learned. Try: <b>man ls</b>');return;}
+    if((q in CMD_LEVEL)&&!cmdLearned(q)){O(lockMsg(q));return;}
+    var e=manIndex()[q],reach=grown?LEVELS.length-1:P.lvl;
+    if(e&&e.lvl>reach){O('<span class="hi">\ud83d\udd12 That manual page opens in Level '+(e.lvl+1)+' \u2014 '+esc(LEVELS[e.lvl].title)+'.</span> Keep going!');return;}
+    if(e){O('<span class="hi">\ud83d\udcd6 man '+esc(q)+'</span> \u2014 '+esc(e.art.title));renderArticle(e.art,'Manual page \u00b7 man '+q,'Close');return;}
+    if(KSUM[q]){O('<span class="hi">'+esc(q)+'</span> \u2014 '+esc(KSUM[q]));return;}
+    O('<span class="er">man: there is no manual page for '+esc(q)+'.</span> Type <b>help</b> to see every command.');
   }
 
   var FORTUNES=['A great adventure is near!','You will find a hidden treasure.','Press on, explorer!','Robots make good friends.','Curiosity makes you strong.','Today is a great day to learn.'];
-  var SANDBOX_CMDS={meow:1,woof:1,dance:1,hello:1,hi:1,hey:1,greppo:1,pet:1,fortune:1,rainbow:1,sudo:1,magic:1,xyzzy:1,abracadabra:1,secret:1,eggs:1,ttt:1,tictactoe:1,battleship:1,bs:1,sudoku:1,games:1};
+  var SANDBOX_CMDS=NP({meow:1,woof:1,dance:1,hello:1,hi:1,hey:1,greppo:1,pet:1,fortune:1,rainbow:1,sudo:1,magic:1,xyzzy:1,abracadabra:1,secret:1,eggs:1,ttt:1,tictactoe:1,battleship:1,bs:1,sudoku:1,games:1});
+  var PROJ_CMDS=NP({projects:1,builds:1,build:1,project:1});
   function funCmd(cmd,a,O){
+    if(PROJ_CMDS[cmd]&&P.mode!=='sandbox'){O('<span class="hi">\ud83d\udd28 Projects are built in the Sandbox.</span> Press the <b>Projects</b> button (or type <b>sandbox</b>) \u2014 your quest is safe and waits for you.');return true;}
     if(SANDBOX_CMDS[cmd]&&P.mode!=='sandbox'){O('<span class="hi">That\'s a Sandbox toy!</span> Finish your quest task first, or press the <b>Sandbox</b> button (or type sandbox) to play and explore.');return true;}
     switch(cmd){
       case 'meow': sfx('meow');flashPet('happy',40);O('<span class="hi"> /\\_/\\\n( o.o )\n  > ^ <   Meow!</span>');return true;
@@ -531,7 +732,18 @@
       case 'secret': case 'eggs': O('<span class="dim">Hidden files start with a dot. Try: ls -a</span>');return true;
       case 'sandbox': setMode('sandbox');return true;
       case 'quest': case 'story': setMode('quest');return true;
-      case 'play': case 'again': replay();return true;
+      case 'play': case 'again':
+        /* a brand-new quest is the prize for finishing one \u2014 never wipe a quest in progress by accident */
+        if(!grown){O('<span class="hi">You are in the middle of your quest!</span> Finish it first \u2014 then <b>play</b> starts a brand-new one with new secret words. <span class="dim">(To start over right now, use the Reset progress button.)</span>');return true;}
+        replay();return true;
+      case 'projects': case 'builds': projList(O);return true;
+      case 'build': case 'project': projCmd(a);return true;
+      case 'stop': case 'quit': case 'exit': if(P.mode==='sandbox'&&proj){projStop();return true;}return false;
+      case 'newworld':
+        if(P.mode!=='sandbox'){O('<span class="hi">newworld</span> only works in the Sandbox (it gives you a fresh sandbox world).');return true;}
+        if(a[0]!=='yes'){O('<span class="hi">newworld</span> wipes YOUR whole sandbox world and gives you a fresh one. Everything you built would be gone! If you are really sure, type: <b>newworld yes</b>');return true;}
+        proj=null;P.proj.cur=null;SW=mkWorld(seed());useWorld(SW);st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();saveSandbox();
+        O('<span class="ok">A brand-new world!</span> You are home (~).');renderSandboxRail();return true;
       case 'ttt': case 'tictactoe': tttStart(O);return true;
       case 'battleship': case 'bs': bsStart(O);return true;
       case 'sudoku': sudStart(O,a[0]&&/easy/i.test(a[0]));return true;
@@ -551,18 +763,42 @@
     '  *    means "anything"   ( ls *.txt = all text files )\n'+
     '  -    starts a flag, an extra option   ( rm -r folder )';
 
-  var STIPS={
-    mkdir:['Nice folder! Put a file inside it with touch.','Try a folder inside a folder: mkdir city, then mkdir city/park.'],
-    touch:['A new file! Write something in it: echo hello > yourfile.txt.','Read a file back with cat.'],
-    echo:['You wrote to a file! Read it with cat.','Add another line with >> instead of >.'],
-    cd:['Type pwd to see where you are. cd ~ takes you home.','Go up a folder with cd ..'],
-    cat:['Psst: find hidden files with ls -a, then cat .secret.'],
-    rm:['Careful with rm! On a real computer it is forever. Here it is safe.'],
-    ls:['See hidden files with ls -a.'],
-    tree:['tree shows the whole map at once.'],
-    _:['Try something weird and see what happens!','Fun to try: meow, dance, rainbow, fortune, ttt.','Make a silly folder: mkdir dinosaurs.','Type symbols to learn > >> ~ .. . *']
-  };
-  function sandboxTip(cmd){if(P.mode!=='sandbox')return;var arr=STIPS[cmd]||STIPS._;say('<b>Greppo:</b> '+arr[Math.floor(Math.random()*arr.length)]);}
+  /* Free-play tips. After a Sandbox command Greppo suggests one next thing to
+     try. The tips are content (content/tips.json): {say, try?, from?}, keyed by
+     command ("pipe" and "set" for pipes and name=value, "_" as the fallback).
+     A tip is offered only when every command it suggests is already earned,
+     and "try" is filled with the child's OWN file / folder / variable from the
+     command they just typed - so the next idea is about what they made. */
+  var TIPS=NP((window.GREPPO&&window.GREPPO.tips)||{_:[{say:'This is your own world. Try something new and see what happens!'}]});
+  function tipReady(t,have){
+    var c=t['try']||'',mx=grown?LEVELS.length-1:P.lvl,k,fi;
+    if(t.from){fi=-1;LEVELS.forEach(function(lv,li){if(lv.id===t.from)fi=li;});if(fi<0||fi>mx)return false;}
+    if(!c)return true;
+    for(k in have)if(c.indexOf('{'+k+'}')>=0&&!have[k])return false;
+    for(k in SYM_LEVEL)if(c.indexOf(k)>=0&&SYM_LEVEL[k]>mx)return false;
+    return c.split('|').every(function(sg){var w=sg.trim().split(/\s+/)[0];return !w||w.indexOf('=')>0||cmdLearned(w);});
+  }
+  var lastTip='',tipTry='';
+  function sandboxTip(cmd,args){
+    if(P.mode!=='sandbox'||cmd==='sandbox'||cmd==='quest')return;   /* arriving has its own welcome */
+    if(/class="er"/.test((st&&st.out)||''))return;   /* it failed: the command's own message is the feedback */
+    if((cmd in CMD_LEVEL)&&!cmdLearned(cmd))return;  /* still locked: the lock message says what to do */
+    var have={file:'',dir:'','var':''};
+    if(cmd==='set'){if(args&&args[0])have['var']='$'+args[0];}
+    else (args||[]).forEach(function(a){
+      if(!a||a.charAt(0)==='-'||a==='>'||a==='>>')return;
+      var n=resolve(a),nm=a.replace(/\/+$/,'')||a;if(!n)return;
+      if(n.t==='f'){if(!have.file)have.file=nm;}else if(!have.dir)have.dir=nm;
+    });
+    function pool(key){return (TIPS[key]||[]).filter(function(t){return t&&t.say&&tipReady(t,have);});}
+    var L=pool(cmd);if(!L.length)L=pool('_');if(!L.length)return;
+    var fresh=L.filter(function(t){return t.say!==lastTip;});if(fresh.length)L=fresh;
+    var t=L[Math.floor(Math.random()*L.length)],c=t['try']||'';lastTip=t.say;
+    Object.keys(have).forEach(function(k){c=c.split('{'+k+'}').join(have[k]);});
+    tipTry=c;
+    say('<b>Greppo:</b> '+esc(t.say)+(c?' Try: <b>'+esc(c)+'</b>':''));
+    updateTap();   /* phones: offer the suggested command as tiles */
+  }
 
   var ttt=null;
   function tttCellChar(c){return c===' '?'.':c;}
@@ -587,7 +823,12 @@
     if(grown)return '<span class="ok">⭐ Quest complete! Free play as much as you like.</span>';
     return '<span class="q">▶ Quest waiting</span>: Level '+(P.lvl+1)+', lesson '+(P.lesson+1)+'. I am a <b>'+STAGE_NAMES[stageIndex()]+'</b> — type <b>quest</b> to help me grow!';
   }
-  function nudgeQuest(){if(grown)return;flashPet('think',24);pr('<span class="hi">Greppo:</span> I miss our quest! Type <b>quest</b> to keep growing me.');say('<b>Greppo:</b> our quest is waiting! Type <b>quest</b> to come back and help me evolve.');}
+  function nudgeQuest(){
+    if(grown)return;flashPet('think',24);
+    var lk=projAfterLevel(P.lvl)[0],more=lk?(' Finish Level '+(P.lvl+1)+' and a new project opens here: <b>'+esc(lk.title)+'</b>!'):'';
+    pr('<span class="hi">Greppo:</span> I miss our quest! Type <b>quest</b> to keep growing me.'+more);
+    say('<b>Greppo:</b> our quest is waiting! Type <b>quest</b> to come back and help me evolve.'+more);
+  }
 
   var bs=null;
   function bsBoard(){
@@ -677,9 +918,15 @@
     if('typed' in c)return function(s){var r=s.raw||'';return c.typed.every(function(sub){return r.indexOf(sub)>=0;});};
     if('varHas' in c)return function(s){return (c.varHas[0] in vars)&&String(vars[c.varHas[0]]).indexOf(c.varHas[1])>=0;};
     if('setVar' in c)return function(s){return (c.setVar in vars);};
+    /* open-ended world checks: "at least N things", "at least N lines", locked, stopped */
+    if('hasDirs' in c)return function(s){var n=fromAbs(norm(c.hasDirs[0]));return !!n&&n.t==='d'&&keys(n).filter(function(k){return n.ch[k].t==='d';}).length>=c.hasDirs[1];};
+    if('hasFiles' in c)return function(s){var n=fromAbs(norm(c.hasFiles[0]));return !!n&&n.t==='d'&&keys(n).filter(function(k){return n.ch[k].t==='f';}).length>=c.hasFiles[1];};
+    if('lines' in c)return function(s){var n=fromAbs(norm(c.lines[0]));if(!n||n.t!=='f')return false;var t=(n.content||'').replace(/\n$/,'');return (t===''?0:t.split('\n').length)>=c.lines[1];};
+    if('locked' in c)return function(s){var n=fromAbs(norm(c.locked));return !!n&&!!n.locked;};
+    if('procGone' in c)return function(s){return !procs.some(function(q){return q.pid===c.procGone;});};
     return function(){return false;};
   }
-  function buildOne(id,v){var o={id:id,cmd:v.cmd,c:compileCheck(v.check)};if(v.ask)o.q=v.ask;else o.d=v.show;return o;}
+  function buildOne(id,v){var o={id:id,cmd:v.cmd,c:compileCheck(v.check)};if(v.ask)o.q=v.ask;else o.d=v.show;if(v.decoys)o.decoys=v.decoys;return o;}
   function buildTask(t){var o=buildOne(t.id,t);if(t.alts&&t.alts.length)o.alts=t.alts.map(function(v){return buildOne(t.id,v);});return o;}
   function buildLevels(){var G=window.GREPPO;if(!G||!G.levels)return [];return G.levels.map(function(lv){return {id:lv.id,word:lv.word,title:lv.title,lessons:lv.lessons.map(function(ls){return {id:ls.id,teach:ls.title,checkpoint:!!ls.checkpoint,slots:ls.letters||[0],tasks:ls.tasks.map(buildTask)};})};});}
   function validateContent(){
@@ -697,14 +944,24 @@
       });
       for(var i=0;i<lv.word.length;i++)if(!slots[i])errs.push('level '+lv.id+' no lesson gives letter '+i);
     });
+    (G.projects||[]).forEach(function(pj){
+      if(ids[pj.id])errs.push('dup project '+pj.id);ids[pj.id]=1;
+      if(!pj.steps||!pj.steps.length)errs.push('project '+pj.id+' has no steps');
+      (pj.steps||[]).forEach(function(s){if(ids[s.id])errs.push('dup step '+s.id);ids[s.id]=1;if(!s.check||!s.cmd)errs.push('step '+s.id+' needs cmd + check');});
+    });
+    if(G.puzzle&&G.puzzle.cells&&G.puzzle.cells.length!==G.levels.length)errs.push('puzzle needs exactly one piece per level');
+    if(G.tips)Object.keys(G.tips).forEach(function(k){var L=G.tips[k];if(!L||!L.length||!L.every(function(t){return t&&typeof t.say==='string'&&t.say;}))errs.push('tips for '+k+' need a list of {say}');});
     return errs;
   }
   var CONTENT_ERRORS=validateContent();
   var LEVELS=buildLevels();
   /* Which level first teaches each command — used to gate sandbox so kids can
      only use commands they have reached ("earn" them in the quest). */
-  var CMD_LEVEL={};
+  var CMD_LEVEL=NP();
   (function(){for(var li=0;li<LEVELS.length;li++){LEVELS[li].lessons.forEach(function(ls){ls.tasks.forEach(function(t){function add(c){var base=(c||'').trim().split(/\s+/)[0];if(base&&base.indexOf('=')<0&&!(base in CMD_LEVEL))CMD_LEVEL[base]=li;}add(t.cmd);if(t.alts)t.alts.forEach(function(v){add(v.cmd);});});});}})();
+  /* the level that first uses a pipe, a star, a $variable (free-play tips wait for it) */
+  var SYM_LEVEL={};
+  (function(){['|','*','$'].forEach(function(ch){LEVELS.forEach(function(lv,li){lv.lessons.forEach(function(ls){ls.tasks.forEach(function(t){[t].concat(t.alts||[]).forEach(function(v){if(!(ch in SYM_LEVEL)&&(v.cmd||'').indexOf(ch)>=0)SYM_LEVEL[ch]=li;});});});});});})();
   function cmdLearned(cmd){if(typeof CMD_LEVEL==='undefined'||!CMD_LEVEL||!(cmd in CMD_LEVEL))return true;var mx=grown?LEVELS.length-1:P.lvl;return CMD_LEVEL[cmd]<=mx;}
 
   function buildReview(){var G=window.GREPPO,R={};if(G&&G.review){for(var k in G.review){var r=G.review[k];R[k]={q:r.ask,cmd:r.cmd,c:compileCheck(r.check)};}}return R;}
@@ -788,6 +1045,8 @@
   if(!P.review)P.review={};
   if(!P.mode)P.mode='quest';
   if(!P.seenArt)P.seenArt={};
+  if(!P.proj||typeof P.proj!=='object')P.proj={};
+  if(!P.proj.done||typeof P.proj.done!=='object')P.proj.done={};
   if(typeof P.lessonMax!=='number'||P.lessonMax<P.lesson)P.lessonMax=P.lesson;
   while(P.found.length<LEVELS.length)P.found.push([]);
   if(P.words){while(P.words.length<LEVELS.length)P.words.push(WORDPOOL[Math.floor(Math.random()*WORDPOOL.length)]);}
@@ -812,7 +1071,7 @@
   }
 
   function renderLock(){var lv=curLevel();if(!lv){document.getElementById('lock').textContent='';return;}var w=wordFor(P.lvl),fnd=P.found[P.lvl]||[];var s=[];for(var i=0;i<w.length;i++)s.push(fnd.indexOf(i)>=0?w[i]:'_');document.getElementById('lock').textContent=s.join(' ');}
-  var KSUM={};(function(){var G=window.GREPPO;if(G&&G.knowledge)G.knowledge.forEach(function(k){KSUM[k.cmd]=k.sum;});})();
+  var KSUM=NP();(function(){var G=window.GREPPO;if(G&&G.knowledge)G.knowledge.forEach(function(k){KSUM[k.cmd]=k.sum;});})();
   /* Hide the ready-made command from a task's text so kids build it themselves;
      the exact command is given step by step through the Hint button. */
   function maskText(text,cmd){
@@ -827,7 +1086,7 @@
     out=out.split(cmd).join(repl);
     return out;
   }
-  var CMDSET={};(function(){CMDS.forEach(function(c){CMDSET[c]=1;});})();
+  var CMDSET=NP();(function(){CMDS.forEach(function(c){CMDSET[c]=1;});})();
   /* Highlight the "variables" of a task — the file names, folder names and words
      the child must actually type (the command's arguments) — like the kw words. */
   function hiData(text,cmd){
@@ -860,22 +1119,48 @@
     el.innerHTML=h;
     updateTap();
   }
-  /* Two-level hint: 1 = remind which command (+ what it does), 2 = the full command. */
-  function showHint(){
-    if(pendingWord){say('<b>Hint:</b> read the glowing letters on the left and type that word.');return;}
-    var t=curTasks[P.task];if(!t||!t.cmd){say('<b>Hint:</b> follow the step on the left.');return;}
-    hintUsed=true;hintLevel=Math.min((hintLevel||0)+1,2);
-    var toks=t.cmd.trim().split(/\s+/),first=toks[0],desc=KSUM[first]?(' — '+KSUM[first]):'';
+  /* Two-level hint: 1 = remind which command (+ what it does), 2 = the full command.
+     Shared by quest tasks and sandbox project steps (open = any answer of that
+     shape is fine, so level 2 is only an example; pre = an extra first tip). */
+  function hintSay(t,open,pre){
+    hintUsed=true;hintLevel=Math.min((hintLevel||0)+1,2);pre=pre||'';
+    var toks=t.cmd.trim().split(/\s+/),first=toks[0],desc=KSUM[first]?(' \u2014 '+KSUM[first]):'';
+    var more='<span class="mask">Press Hint again for '+(open?'an example':'the full command')+'.</span>';
+    var full='<b>Hint 2 of 2:</b> '+pre+(open?'for example, type <b>':'type <b>')+esc(t.cmd)+'</b>';
     if(first.indexOf('=')>0){ /* a variable, e.g. pet=dragon */
-      if(hintLevel===1){say('<b>Hint 1 of 2:</b> make a variable — write <b>name=value</b> with no spaces. <span class="mask">Press Hint again for the full answer.</span>');}
-      else{say('<b>Hint 2 of 2:</b> type <b>'+esc(t.cmd)+'</b>');}
+      if(hintLevel===1){say('<b>Hint 1 of 2:</b> '+pre+'make a variable \u2014 write <b>name=value</b> with no spaces. <span class="mask">Press Hint again for '+(open?'an example':'the full answer')+'.</span>');}
+      else say(full);
       return;
     }
     if(toks.length<2){ /* one-word command: one hint is the whole answer */
-      say('<b>Hint:</b> use the <b>'+esc(first)+'</b> command'+desc+'.');return;
+      say('<b>Hint:</b> '+pre+'use the <b>'+esc(first)+'</b> command'+desc+'.');return;
     }
-    if(hintLevel===1){say('<b>Hint 1 of 2:</b> use the <b>'+esc(first)+'</b> command'+desc+'. <span class="mask">Press Hint again for the full command.</span>');}
-    else{say('<b>Hint 2 of 2:</b> type <b>'+esc(t.cmd)+'</b>');}
+    if(hintLevel===1){
+      var np=t.cmd.split('|').length;
+      say('<b>Hint 1 of 2:</b> '+pre+(np>1?('join '+np+' commands with the pipe <b>|</b> \u2014 start with <b>'+esc(first)+'</b>'):('use the <b>'+esc(first)+'</b> command'+desc))+'. '+more);
+    }
+    else say(full);
+  }
+  function showHint(){
+    if(P.mode==='sandbox'){projHint();return;}
+    if(pendingWord){say('<b>Hint:</b> read the glowing letters on the left and type that word.');return;}
+    var t=curTasks[P.task];if(!t||!t.cmd){say('<b>Hint:</b> follow the step on the left.');return;}
+    hintSay(t,false,'');
+  }
+  /* Gentle feedback when a try does not finish the step: say when the command
+     itself was right (so only what follows needs fixing) and point at the Hint
+     button after a few tries. Never gives the answer away. */
+  var missN=0,missTold=false;
+  function taskMiss(t,open,inDir){
+    if(!t||!t.cmd)return;
+    missN++;
+    var want=t.cmd.trim().split(/\s+/),w0=want[0],pipe=t.cmd.indexOf('|')>=0;
+    var same=pipe?(st.cmd==='pipe'):(w0.indexOf('=')>0?st.cmd==='set':st.cmd===w0);
+    if(same&&inDir&&w0!=='cd'&&abspath(cwd)!==norm(inDir)){say('\ud83d\udccd Right idea \u2014 but this step works from the folder <b>'+esc(inDir)+'</b>. Go there first: <b>cd '+esc(inDir)+'</b>');return;}
+    if(same&&open){say('Good \u2014 keep going until this step is done.');return;}
+    if(same&&pipe){say('<b>Almost!</b> A pipe is the right idea \u2014 now check each part of it, letter by letter.');return;}
+    if(same&&want.length>1){say('<b>Almost!</b> <b>'+esc(w0)+'</b> is the right command \u2014 now check what comes after it, letter by letter.');return;}
+    if(missN>=3&&!missTold&&!hintLevel){missTold=true;say('Not sure what to type? Press the <b>Hint</b> button \u2014 that is what it is for!');}
   }
   function renderHead(){
     var lv=curLevel();
@@ -901,7 +1186,8 @@
   function say(t){var el=document.getElementById('say');el.style.opacity='0';clearTimeout(sayTO);sayTO=setTimeout(function(){el.innerHTML=t;el.style.opacity='1';},120);}
 
   function startLesson(){
-    P.task=0;hintUsed=false;hintLevel=0;curTasks=buildTasks(curLesson());
+    P.task=0;hintUsed=false;hintLevel=0;missN=0;missTold=false;curTasks=buildTasks(curLesson());
+    if(graduated()&&!practice){showGraduated();return;}
     /* If every letter for this level is already collected (e.g. the player
        finished the level, then wandered through lessons or the map), re-enter
        the "type the secret word" state instead of showing a normal lesson. */
@@ -927,12 +1213,22 @@
       maybeArticle(ls.id);
     }
   }
-  function renderArticle(a){
-    var h='<div class="card artcard"><span class="artbadge">New lesson \u00b7 read me first</span><h3>'+esc(a.title)+'</h3>';
+  /* The whole quest is finished (the last secret word was typed). P.grad is
+     saved, so coming back later does not ask for that word again. */
+  function graduated(){return !!(grown&&P.grad);}
+  function showGraduated(){
+    curTasks=[];pendingWord=null;renderHead();renderLock();renderMastery();renderStage();
+    cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
+    document.getElementById('check').innerHTML='<span class="ok">\u2b50 Quest complete!</span> You are a Terminal Explorer.<br>Press <b>Puzzle</b> for your picture and certificate, or <b>Projects</b> to build in your own world.<br><span class="mask">Type play for a brand-new quest with new secret words.</span>';
+    say('\u2691 You finished the whole quest, '+esc(P.name||'explorer')+'! Greppo is in its MEGA form.');
+    updateTap();
+  }
+  function renderArticle(a,badge,btn){
+    var h='<div class="card artcard"><span class="artbadge">'+esc(badge||'New lesson \u00b7 read me first')+'</span><h3>'+esc(a.title)+'</h3>';
     if(a.intro)h+='<p class="artintro">'+esc(a.intro)+'</p>';
     if(a.examples&&a.examples.length){h+='<div class="artex">';a.examples.forEach(function(e){h+='<div class="exrow"><code>'+esc(e.cmd)+'</code>'+(e.out?'<code class="exout"> \u2192 '+esc(e.out)+'</code>':'')+'<span class="exdesc">'+esc(e.desc||'')+'</span></div>';});h+='</div>';}
     if(a.tip)h+='<p class="arttip">\ud83d\udca1 '+esc(a.tip)+'</p>';
-    h+='<div class="row"><button id="artGo">Start the lesson \u25b6</button></div></div>';
+    h+='<div class="row"><button id="artGo">'+esc(btn||'Start the lesson \u25b6')+'</button></div></div>';
     var ov=document.getElementById('artov');ov.innerHTML=h;ov.hidden=false;
     document.getElementById('artGo').addEventListener('click',function(){ov.hidden=true;try{focusInp();}catch(e){}});
   }
@@ -951,16 +1247,15 @@
   function sparkleLine(){pr('<span class="spk">   \u2728  \u00b7  \u2b50  \u00b7  \u2728  \u00b7  \u2b50  \u00b7  \u2728</span>');}
   function checkTask(){
     if(inScript)return;
-    if(P.mode==='sandbox')return;
-    if(P.task>=curTasks.length)return;
+    if(P.mode==='sandbox'){projCheck();return;}
+    if(pendingWord||P.task>=curTasks.length)return;
     var t=curTasks[P.task];
-    if(t.c(st)){
-      var b=baseOf(t),lvl=t.q?2:1;
-      if(b){if(!(b in P.mastery)||P.mastery[b]<lvl)P.mastery[b]=lvl;if(t.q){if(hintUsed)P.review[b]=1;else delete P.review[b];}}
-      renderMastery();
-      P.task++;hintUsed=false;hintLevel=0;sfx('ding');flashPet('happy');renderChecklist();
-      if(P.task>=curTasks.length)awardLetters();else say(t.q?'Correct! Next question \u2192':'Nice! Next step \u2192');
-    }
+    if(!t.c(st)){taskMiss(t,false,null);return;}
+    var b=baseOf(t),lvl=t.q?2:1;
+    if(b){if(!(b in P.mastery)||P.mastery[b]<lvl)P.mastery[b]=lvl;if(t.q){if(hintUsed)P.review[b]=1;else delete P.review[b];}}
+    renderMastery();
+    P.task++;hintUsed=false;hintLevel=0;missN=0;missTold=false;sfx('ding');flashPet('happy');renderChecklist();
+    if(P.task>=curTasks.length)awardLetters();else say(t.q?'Correct! Next question \u2192':'Nice! Next step \u2192');
   }
   function awardLetters(){
     var lv=curLevel(),ls=curLesson();
@@ -981,39 +1276,470 @@
     if(practice){exitPractice(true);return;}
     if(P.lvl<LEVELS.length-1){
       var nl=P.lvl+1;
-      var story=STORY[nl]||{t:'REGION '+(nl+1),l:['Greppo grows stronger!','A new region of the system opens up.','Keep exploring, {name}!']};
-      showMatrix(story,function(){P.lvl=nl;P.lesson=0;P.lessonMax=0;grown=false;document.getElementById('ps').textContent=prompt();startLesson();pr('<span class="ok">\u2726 Greppo evolved into '+STAGE_NAMES[stageIndex()]+'! Level '+(P.lvl+1)+' begins.</span>');sparkleLine();focusInp();});
+      /* the last STORY page is the ending, so it is never used for a level in the middle */
+      var story=(nl<STORY.length-1&&STORY[nl])||{t:'LEVEL '+(nl+1)+' \u2014 '+LEVELS[nl].title.toUpperCase(),l:['Greppo evolved into a '+STAGE_NAMES[Math.min(nl,STAGE_NAMES.length-1)]+'!','A new region of the system opens up.','Keep exploring, {name}!']};
+      showMatrix(story,function(){
+        P.lvl=nl;P.lesson=0;P.lessonMax=0;grown=false;pzSync();
+        document.getElementById('ps').textContent=prompt();
+        storyActive=true;   /* the next lesson's article waits until the puzzle piece is collected */
+        startLesson();
+        pr('<span class="ok">\u2726 Greppo evolved into '+STAGE_NAMES[stageIndex()]+'! Level '+(P.lvl+1)+' begins.</span>');sparkleLine();
+        levelGifts(nl-1);save();
+        pzShow('award',function(){storyActive=false;focusInp();});
+      });
     }else{
-      grown=true;
-      showMatrix(STORY[3],function(){renderStage();document.getElementById('lvl').textContent='Graduated! \u2b50';say('\u2691 You did it, '+esc(P.name||'')+'! Greppo reached its MEGA form!');pr('<span class="ok">\u2691 DIPLOMA: '+esc(P.name||'Explorer')+' \u2014 Terminal Explorer! \u2691</span>');sparkleLine();pr('<span class="hi">Type <b>play</b> to start a brand-new quest with new secret words and beat your time! Or type <b>sandbox</b> to free-play.</span>');focusInp();});
+      grown=true;P.grad=true;pzSync();
+      showMatrix(STORY[STORY.length-1],function(){
+        showGraduated();renderStage();document.getElementById('lvl').textContent='Graduated! \u2b50';
+        say('\u2691 You did it, '+esc(P.name||'')+'! Greppo reached its MEGA form!');
+        pr('<span class="ok">\u2691 DIPLOMA: '+esc(P.name||'Explorer')+' \u2014 Terminal Explorer! \u2691</span>');sparkleLine();
+        levelGifts(LEVELS.length-1);
+        pr('<span class="hi">Type <b>play</b> to start a brand-new quest with new secret words and beat your time! Or type <b>sandbox</b> to free-play.</span>');
+        save();
+        pzShow('award',function(){focusInp();});
+      });
     }
     save();
   }
+  /* what finishing level li (0-based) unlocks besides the next level */
+  function levelGifts(li){
+    var np=projAfterLevel(li);
+    if(np.length)pr('<span class="hi">\ud83c\udf81 New Sandbox project unlocked:</span> <b>'+esc(projName(np[0]))+'</b> \u2014 press <b>Projects</b> to build it in your own world.');
+    if(PZ&&li<pzTotal())pr('<span class="hi">\ud83e\udde9 You won puzzle piece '+(li+1)+' of '+pzTotal()+'!</span> Press <b>Puzzle</b> any time to see the picture grow.');
+  }
 
-  function setMode(m){
-    P.mode=m;save();
+  function setMode(m,noResume){
+    if(m==='sandbox'&&practice)exitPractice(false);
+    P.mode=m;save();hintLevel=0;missN=0;missTold=false;tipTry='';
     var b=document.getElementById('bMode');
+    document.body.classList.toggle('sb',m==='sandbox');
     if(m==='sandbox'){
-      document.getElementById('check').innerHTML=sandboxBanner();
+      if(!SW)SW=loadSandbox();
+      useWorld(SW);st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
       if(b)b.textContent='Back to quest';
       sbActions=0;
-      pr('<span class="ok">Sandbox mode!</span> Free play — try ANY command and see what happens. Make folders, break things, hunt for secrets.');
+      pr('<span class="ok">Sandbox mode!</span> Free play in YOUR own world \u2014 try ANY command and see what happens. Make folders, break things, hunt for secrets. What you build here is <b>saved</b>, even for tomorrow.');
+      if(PROJECTS.length)pr('<span class="hi">\ud83d\udd28 Projects:</span> type <b>projects</b> to see things you can build here \u2014 every level you finish in the quest unlocks a new one.');
       pr('<span class="hi">Games:</span>  ttt (tic-tac-toe)   ·   bs (battleship vs Greppo, use flag b3)   ·   sudoku (or sudoku easy)\n<span class="hi">Fun:</span>    meow  woof  dance  rainbow  fortune  magic   ·   ls -a finds hidden files   ·   symbols explains > >> ~ .. . *');
       pr('Type <span class="hi">quest</span> (or press the button) to go back to the story.');
-      say('<b>Sandbox:</b> explore freely! Nothing can go wrong. Type quest when you want to grow me more.');
+      say('<b>Sandbox:</b> this world is yours \u2014 nothing can go wrong. Type <b>projects</b> for things to build, or <b>quest</b> when you want to grow me more.');
+      if(!noResume)projResume();
+      renderSandboxRail();
     }else{
+      saveSandbox();proj=null;   /* P.proj.cur is kept, so an unfinished project resumes next time */
+      useWorld(QW);
       if(b)b.textContent='Sandbox';
-      cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
+      st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
       renderChecklist();
       pr('<span class="ok">Back to the quest!</span> You are home (~). Your progress is safe.');
-      var t=curTasks[P.task];say(t?('Next → '+taskLabel(t)):'Keep going!');
+      var t=curTasks[P.task];say(pendingWord?'\u2728 Read the glowing word on the left and type it in!':(t?('Next → '+taskLabel(t)):'Keep going!'));
     }
     updateTap();
     if(!TOUCH)document.getElementById('in').focus();
   }
+
+  /* ---- Sandbox projects ------------------------------------------------
+     Guided builds in the player's own world. Pure data (GREPPO.projects, from
+     content/projects/*.json): steps shaped like quest tasks, optional vars
+     (names the child picks) and optional setup (things the engine places
+     first). A project opens once its "after" level is finished, so the sandbox
+     keeps reusing what the quest has just taught. */
+  var PROJECTS=(window.GREPPO&&window.GREPPO.projects)||[];
+  var proj=null;
+  function projById(id){for(var i=0;i<PROJECTS.length;i++)if(PROJECTS[i].id===id)return PROJECTS[i];return null;}
+  /* how many levels the player has really finished (the snapshot while replaying a region) */
+  function doneLevels(){
+    if(practice&&practiceSnap){var Q=practiceSnap,last=LEVELS.length-1,w=(Q.words&&Q.words[last])||LEVELS[last].word;return (Q.grad&&(Q.found[last]||[]).length>=w.length)?LEVELS.length:Q.lvl;}
+    return graduated()?LEVELS.length:P.lvl;
+  }
+  function projAfterIdx(p){return p.after?lvlIdxById(p.after):-1;}
+  function projOpen(p){return doneLevels()>projAfterIdx(p);}
+  function projSorted(){return PROJECTS.map(function(p,i){return {p:p,i:i,u:projAfterIdx(p)};}).sort(function(a,b){return (a.u-b.u)||(a.i-b.i);}).map(function(x){return x.p;});}
+  function projAfterLevel(li){return PROJECTS.filter(function(p){return projAfterIdx(p)===li;});}
+  function projDone(p){return (P.proj&&P.proj.done&&P.proj.done[p.id])||0;}
+  function projNext(){var L=projSorted();for(var i=0;i<L.length;i++)if(projOpen(L[i])&&!projDone(L[i]))return L[i];return null;}
+  function projCount(){return PROJECTS.filter(function(p){return projDone(p)>0;}).length;}
+  function projName(p){return (p.icon?p.icon+' ':'')+p.title;}
+  /* {name} in project text becomes the value the child picked (but ${name} stays a shell variable) */
+  function projFill(s,vals){return String(s).replace(/\{(\w+)\}/g,function(m,k,off,str){if(off>0&&str.charAt(off-1)==='$')return m;return (k in vals)?vals[k]:m;});}
+  function projDeep(o,vals){
+    if(typeof o==='string')return projFill(o,vals);
+    if(Array.isArray(o))return o.map(function(x){return projDeep(x,vals);});
+    if(o&&typeof o==='object'){var r={};Object.keys(o).forEach(function(k){r[k]=projDeep(o[k],vals);});return r;}
+    return o;
+  }
+  function projSteps(p,vals){return p.steps.map(function(s){var v=projDeep(s,vals),o=buildOne(v.id,v);o.open=!!v.open;o.inDir=v['in']||null;return o;});}
+  /* Place what a project needs before its first step. Files and folders go
+     into the world (and so are saved with it); programs and web pages only
+     live for this visit, so they are placed again when a project resumes. */
+  function projSetup(p,vals,liveOnly){
+    (p.setup||[]).forEach(function(raw){
+      var s=projDeep(raw,vals);
+      if(s.proc){var pid=parseInt(s.proc[0],10);if(pid>1&&!procs.some(function(q){return q.pid===pid;}))procs.push({pid:pid,name:String(s.proc[1])});return;}
+      if(s.page){PAGES_WEB[String(s.page[0])]=String(s.page[1]);return;}
+      if(liveOnly)return;
+      if(s.dir){mkdirp(s.dir);return;}
+      if(s.file){
+        var i=s.file.lastIndexOf('/'),par=mkdirp(s.file.slice(0,i)||'/'),nm=s.file.slice(i+1);
+        if(!par||!nm||(par.ch[nm]&&par.ch[nm].t==='d'))return;
+        var txt=String(s.text||'');
+        if(s.swap)txt=trApply(txt,[String(s.swap[0]),String(s.swap[1])]);
+        if(s.rev)txt=txt.split('\n').map(function(x){return x.split('').reverse().join('');}).join('\n');
+        var f=F(nm,txt);f.parent=par;par.ch[nm]=f;
+      }
+    });
+  }
+  function projFreshOk(def,k,v,vals){
+    if(!def.fresh)return true;
+    var tv={};Object.keys(vals).forEach(function(x){tv[x]=vals[x];});tv[k]=v;
+    return !resolve(projFill(def.fresh,tv));
+  }
+  function projPick(p,k,vals){
+    var def=p.vars[k],pool=(def.pick||[]).filter(function(v){return projFreshOk(def,k,v,vals);});
+    if(pool.length)return pool[Math.floor(Math.random()*pool.length)];
+    var base=(def.pick&&def.pick[0])||'thing';
+    for(var n=2;n<200;n++)if(projFreshOk(def,k,base+n,vals))return base+n;
+    return base+'x';
+  }
+  function projIdeas(k){var def=proj.p.vars[k],a=(def.pick||[]).filter(function(v){return projFreshOk(def,k,v,proj.vals);});if(!a.length)a=[projPick(proj.p,k,proj.vals)];return a.slice(0,4);}
+  function projNameErr(def,k,v){
+    if(!/^[A-Za-z][A-Za-z0-9_-]{1,13}$/.test(v))return 'Use ONE word: 2 to 14 letters or numbers, no spaces. For example: '+esc(projIdeas(k)[0]);
+    var lc=v.toLowerCase();
+    if(CMDSET[lc]||SANDBOX_CMDS[lc]||PROJ_CMDS[lc]||lc==='quest'||lc==='sandbox'||lc==='man')return '\u201c'+esc(v)+'\u201d is a command \u2014 pick a different name.';
+    if(!projFreshOk(def,k,v,proj.vals))return 'You already have something called '+esc(v)+' \u2014 pick a new name.';
+    return '';
+  }
+  function projList(O){
+    projSeen();
+    var L=projSorted(),o=['<span class="hi">\ud83d\udd28 Projects</span> \u2014 things to build in YOUR world ('+projCount()+' of '+L.length+' built):'];
+    L.forEach(function(p,i){
+      var n=(i+1)+'. ',d=projDone(p),nm=esc(projName(p));
+      if(proj&&proj.p===p)o.push('  '+n+'<span class="ok">\u25b6 '+nm+'</span>  <span class="dim">building now</span>');
+      else if(d)o.push('  '+n+'<span class="ok">'+(d>1?'\u2605\u2605':'\u2605')+' '+nm+'</span>  <span class="dim">built'+(d>1?' solo':'')+' \u2014 type build '+(i+1)+' to make another</span>');
+      else if(projOpen(p))o.push('  '+n+'<b>'+nm+'</b>  <span class="dim">\u2014 type</span> build '+(i+1));
+      else{var u=projAfterIdx(p);o.push('  <span class="mask">'+n+'\ud83d\udd12 '+nm+'  (finish Level '+(u+1)+' \u2014 '+esc(LEVELS[u].title)+')</span>');}
+    });
+    o.push('<span class="dim">Type <b>build</b> and a number to start one. What you build stays in your world.</span>');
+    (O||pr)(o.join('\n'));
+  }
+  function projCmd(a){
+    var L=projSorted(),p=null,arg=(a[0]||'').toLowerCase();
+    if(!arg){
+      if(proj){pr('<span class="hi">You are building:</span> '+esc(projName(proj.p))+'. <span class="dim">(type stop to leave it)</span>');if(proj.steps)projSay();return;}
+      p=projNext();
+      if(!p){pr(PROJECTS.length&&projCount()>=PROJECTS.length?'<span class="ok">You built every project! \u2605</span> Type <b>projects</b> and build any of them again with new names.':'<span class="hi">No new project is open yet.</span> Finish the next level in the quest to unlock one (type <b>quest</b>).');return;}
+    }
+    else if(/^\d+$/.test(arg))p=L[parseInt(arg,10)-1]||null;
+    else p=projById(arg)||L.filter(function(x){return x.title.toLowerCase().indexOf(arg)>=0;})[0]||null;
+    if(!p){pr('<span class="er">No such project.</span> Type <b>projects</b> to see the list.');return;}
+    projStart(p);
+  }
+  function projStart(p){
+    if(!projOpen(p)){var u=projAfterIdx(p);pr('<span class="hi">\ud83d\udd12 '+esc(projName(p))+'</span> opens when you finish <b>Level '+(u+1)+' \u2014 '+esc(LEVELS[u].title)+'</b>. Type <b>quest</b> to keep going!');sfx('error');return;}
+    var vals={},ask=[];
+    Object.keys(p.vars||{}).forEach(function(k){if(p.vars[k].auto)vals[k]=projPick(p,k,vals);else ask.push(k);});
+    P.proj.cur=null;
+    proj={p:p,vals:vals,ask:ask,steps:null,idx:0,hint:false};
+    sfx('letter');
+    pr('<span class="ok">\ud83d\udd28 Project: '+esc(projName(p))+'</span>'+(p.blurb?'\n'+esc(p.blurb):''));
+    if(ask.length)projAsk();else projBegin();
+  }
+  function projAsk(){
+    var k=proj.ask[0],def=proj.p.vars[k],ideas=projIdeas(k),q=esc(def.ask||'Pick a name!');
+    pr('<span class="hi">Greppo:</span> '+q+' <span class="dim">Type ONE word and press Enter. Ideas: '+esc(ideas.join(', '))+' \u2014 or just press Enter and I will pick.</span>');
+    say('<b>'+q+'</b> Type one word, then Enter. Ideas: '+ideas.map(function(v){return '<span class="kw">'+esc(v)+'</span>';}).join(', '));
+    renderSandboxRail();
+  }
+  function projInput(v){
+    var k=proj.ask[0],def=proj.p.vars[k];
+    if(/^(stop|quit|exit)$/i.test(v)){projStop();return;}
+    if(/^(quest|story)$/i.test(v)){proj=null;setMode('quest');return;}   /* changed their mind: back to the quest */
+    if(!v)v=projPick(proj.p,k,proj.vals);
+    var err=projNameErr(def,k,v);
+    if(err){pr('<span class="er">'+err+'</span>');sfx('error');return;}
+    proj.vals[k]=v;proj.ask.shift();sfx('ding');
+    pr('<span class="ok">\u2714 '+esc(v)+'</span> \u2014 great choice!');
+    if(proj.ask.length)projAsk();else projBegin();
+  }
+  function projSay(){var t=proj&&proj.steps&&proj.steps[proj.idx];if(t)say('Next \u2192 '+taskLabel(t));}
+  function projSave(){P.proj.cur=(proj&&proj.steps)?{id:proj.p.id,vals:proj.vals,idx:proj.idx,hint:proj.hint}:null;save();}
+  function projNeutral(){return {cmd:'',args:[],cwdAbs:abspath(cwd),catAbs:null,out:'',raw:''};}
+  function projBegin(){
+    projSetup(proj.p,proj.vals,false);
+    proj.steps=projSteps(proj.p,proj.vals);proj.idx=0;hintLevel=0;missN=0;missTold=false;
+    cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
+    pr('<span class="dim">Do the steps on the left, one at a time. Stuck? Press Hint. Type stop to leave the project.</span>');
+    projSave();renderSandboxRail();projSay();
+  }
+  function projCheck(){
+    if(!proj||!proj.steps)return;
+    var t=proj.steps[proj.idx];if(!t)return;
+    if(t.c(st))projAdvance();else taskMiss(t,t.open,t.inDir);
+  }
+  function projAdvance(){
+    proj.idx++;hintLevel=0;missN=0;missTold=false;
+    /* a step that is already true (the thing is there, you are already in the folder) counts as done */
+    var n=projNeutral();while(proj.idx<proj.steps.length&&proj.steps[proj.idx].c(n))proj.idx++;
+    if(proj.idx>=proj.steps.length){projFinish();return;}
+    sfx('ding');flashPet('happy');projSave();renderSandboxRail();
+    say('Nice! Next step \u2192 '+taskLabel(proj.steps[proj.idx]));
+  }
+  function projFinish(){
+    var p=proj.p,solo=!proj.hint,vals=proj.vals;
+    P.proj.done[p.id]=Math.max(projDone(p),solo?2:1);P.proj.cur=null;proj=null;sbActions=0;save();
+    sfx('fanfare');flashPet('happy',120);act='dance';actTick=0;actUntil=frame+24;sparkleLine();
+    pr('<span class="ok">\ud83c\udfc6 Project built: '+esc(projName(p))+'!</span> '+(solo?'<span class="spk">\u2605\u2605 Solo star \u2014 you did it without a single hint!</span>':'<span class="dim">(Build it again without pressing Hint to win the solo star \u2605\u2605)</span>'));
+    if(p.finish)pr('<span class="hi">Greppo:</span> '+esc(projFill(p.finish,vals)));
+    var nx=projNext(),all=projCount()>=PROJECTS.length;
+    if(all)pr('<span class="spk">\u2605 MASTER BUILDER \u2605 You have built every project!</span>');
+    else if(nx)pr('<span class="dim">Next idea: '+esc(projName(nx))+' \u2014 type <b>build</b>. Or keep playing with what you made!</span>');
+    else pr('<span class="dim">More projects open as you finish levels in the quest \u2014 type <b>quest</b>.</span>');
+    say('\ud83c\udfc6 <b>Built: '+esc(p.title)+'!</b> It stays in your world. Type <b>projects</b> for more ideas.');
+    renderSandboxRail();
+  }
+  function projStop(){
+    var p=proj.p;proj=null;P.proj.cur=null;save();
+    pr('<span class="hi">Left the project</span> '+esc(projName(p))+'. What you made so far stays. Type <b>build</b> to start one again.');
+    say('<b>Sandbox:</b> free play again. Type <b>projects</b> for things to build.');
+    renderSandboxRail();
+  }
+  function projResume(){
+    var c=P.proj&&P.proj.cur,p=c?projById(c.id):null;
+    if(!c)return;
+    if(!p||!projOpen(p)){P.proj.cur=null;return;}
+    var vals={},ok=true;
+    Object.keys(p.vars||{}).forEach(function(k){var v=c.vals&&c.vals[k];if(typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,20}$/.test(v))vals[k]=v;else ok=false;});
+    if(!ok){P.proj.cur=null;return;}
+    proj={p:p,vals:vals,ask:[],steps:projSteps(p,vals),idx:0,hint:!!c.hint};
+    proj.idx=Math.max(0,Math.min(c.idx||0,proj.steps.length-1));
+    projSetup(p,vals,true);
+    pr('<span class="ok">\ud83d\udd28 Welcome back!</span> You were building <b>'+esc(projName(p))+'</b>. Carry on with the step on the left (or type stop to leave it).');
+    projSay();
+  }
+  function projHint(){
+    if(!proj){say('<b>Sandbox:</b> free play \u2014 there is no task here! Type <b>projects</b> to pick something to build.');return;}
+    if(!proj.steps){say('<b>Hint:</b> type one word for the name \u2014 or just press Enter and I will pick one.');return;}
+    var t=proj.steps[proj.idx],hu=hintUsed;if(!t)return;
+    proj.hint=true;projSave();
+    var away=t.inDir&&abspath(cwd)!==norm(t.inDir)&&t.cmd.trim().split(/\s+/)[0]!=='cd';
+    hintSay(t,t.open,away?('first go to the right folder with <b>cd '+esc(t.inDir)+'</b>. Then '):'');
+    hintUsed=hu;
+  }
+  function projTeaser(){
+    if(!PROJECTS.length)return '';
+    var nx=projNext(),n=projCount();
+    return '<span class="pjt">\ud83d\udd28 Projects</span> '+n+' of '+PROJECTS.length+' built<br>'+(nx?'Next idea: <span class="kw">'+esc(projName(nx))+'</span> \u2014 type <b>build</b>':'<span class="mask">'+(n>=PROJECTS.length?'You built them all! \u2605':'Finish the next level in the quest to unlock more.')+'</span>');
+  }
+  /* The left panel in sandbox mode: the project being built (finished steps +
+     the current one \u2014 later steps stay a surprise), or the free-play banner. */
+  function renderSandboxRail(){
+    if(P.mode!=='sandbox')return;
+    var el=document.getElementById('check'),h='';
+    if(proj){
+      h='<span class="pjt">'+esc(projName(proj.p))+'</span><br>';
+      if(!proj.steps){h+='<span class="q">?</span> '+esc(proj.p.vars[proj.ask[0]].ask||'Pick a name!');}
+      else{
+        var S=proj.steps,i;
+        if(TOUCH){if(proj.idx>0)h+='<span class="ok">[x] '+proj.idx+' done</span><br>';}
+        else for(i=0;i<proj.idx;i++)h+='<span class="ok">[x] </span><span class="ok">'+taskLabel(S[i])+'</span><br>';
+        var t=S[proj.idx];
+        if(t)h+='[ ] '+taskLabel(t)+(t.open?' <span class="mask">(your own choice!)</span>':'')+'<br>';
+        var left=S.length-proj.idx-1;
+        h+='<span class="mask">step '+(proj.idx+1)+' of '+S.length+(left>0?' \u00b7 '+left+' more to come':'')+' \u00b7 type stop to leave</span>';
+      }
+    }else h=sandboxBanner()+'<br>'+projTeaser();
+    el.innerHTML=h;updateTap();
+  }
+  function projSeen(){if(!P.proj.seen){P.proj.seen=1;save();}var b=document.getElementById('bProj');if(b)b.classList.remove('fresh');}
+  function renderProjOv(){
+    projSeen();
+    var L=projSorted(),h='';
+    L.forEach(function(p,i){
+      var d=projDone(p),open=projOpen(p),cur=!!((P.proj.cur&&P.proj.cur.id===p.id)||(proj&&proj.p===p)),act;
+      if(!open){var u=projAfterIdx(p);act='<span class="rbadge soon">\ud83d\udd12 Finish Level '+(u+1)+' \u2014 '+esc(LEVELS[u].title)+'</span>';}
+      else act=(d?'<span class="rbadge done">'+(d>1?'\u2605\u2605 Built solo':'\u2605 Built')+'</span>':'')+'<button class="pjbtn" data-id="'+esc(p.id)+'">'+(cur?'\u25b6 Continue':(d?'\u25b6 Build again':'\u25b6 Build this'))+'</button>';
+      h+='<div class="region'+(d?' done':(open?' ready':''))+(cur?' cur':'')+'"><div class="rnum">Project '+(i+1)+'</div><div class="rtitle">'+esc(projName(p))+'</div><div class="rteach">'+esc(p.blurb||'')+'</div><div class="pjact">'+act+'</div></div>';
+    });
+    document.getElementById('projgrid').innerHTML=h||'<p class="maphint">No projects yet.</p>';
+    document.getElementById('projsum').textContent=projCount()+' of '+L.length+' built';
+    document.getElementById('projov').hidden=false;
+  }
+  /* ---- Reward puzzle ----------------------------------------------------
+     Every finished level wins one jigsaw piece of a big picture
+     (GREPPO.puzzle: grid + piece order from content/puzzle.json, the art from
+     content/puzzle.svg). Pieces are counted in P.pz — the most levels ever
+     finished — so a new quest (play) never takes the picture away. When all
+     pieces are in, the picture becomes a printable certificate. */
+  var PZ=(window.GREPPO&&window.GREPPO.puzzle)||null;
+  if(PZ&&!(PZ.art&&PZ.cells&&PZ.cells.length&&PZ.cols>0&&PZ.rows>0&&PZ.w>0&&PZ.h>0))PZ=null;
+  (function(){
+    if(!PZ)return;
+    /* the art lives once in the page; every piece (and the certificate) re-uses it */
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs><g id="pzArt">'+PZ.art+'</g></defs></svg>';
+    document.body.appendChild(d);
+  })();
+  function pzTotal(){return PZ?Math.min(PZ.cells.length,LEVELS.length):0;}
+  function pzEarned(){return Math.max(0,Math.min(P.pz||0,pzTotal()));}
+  function pzToday(){var d=new Date(),m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
+  function pzSync(){
+    if(!PZ||practice)return;
+    var n=Math.min(pzTotal(),doneLevels());
+    if(n>(P.pz||0))P.pz=n;
+    if(pzEarned()>=pzTotal()&&!P.pzDate)P.pzDate=pzToday();
+  }
+  /* Jigsaw outlines for a cols x rows cut. Each inner edge gets one knob; the
+     two pieces that share an edge trace the same curve in opposite directions. */
+  function pzGeom(){
+    if(PZ._g)return PZ._g;
+    var C=PZ.cols,R=PZ.rows,cw=PZ.w/C,ch=PZ.h/R,out=[],T=0.1;
+    function tabH(r,c){return ((r*3+c*5+r*c)%2)?1:-1;}       /* the edge under cell (r,c): +1 = knob points down */
+    function tabV(r,c){return ((r*5+c*3+r+c*c+1)%2)?1:-1;}   /* the edge right of cell (r,c): +1 = knob points right */
+    function E(ax,ay,bx,by,s){
+      if(!s)return 'L'+bx.toFixed(1)+' '+by.toFixed(1);
+      function P(l,w){return (ax+(bx-ax)*l-(by-ay)*w*s).toFixed(1)+' '+(ay+(by-ay)*l+(bx-ax)*w*s).toFixed(1);}
+      return 'C'+P(0.2,0)+' '+P(0.5,-T)+' '+P(0.5-T,T)+'C'+P(0.5-2*T,3*T)+' '+P(0.5+2*T,3*T)+' '+P(0.5+T,T)+'C'+P(0.5,-T)+' '+P(0.8,0)+' '+P(1,0);
+    }
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++){
+      var x0=c*cw,y0=r*ch,x1=x0+cw,y1=y0+ch;
+      out.push('M'+x0.toFixed(1)+' '+y0.toFixed(1)
+        +E(x0,y0,x1,y0,r>0?tabH(r-1,c):0)
+        +E(x1,y0,x1,y1,c<C-1?-tabV(r,c):0)
+        +E(x1,y1,x0,y1,r<R-1?-tabH(r,c):0)
+        +E(x0,y1,x0,y0,c>0?tabV(r,c-1):0)+'Z');
+    }
+    PZ._g=out;return out;
+  }
+  function pzBoardSVG(newLi){
+    var g=pzGeom(),n=pzEarned(),W=PZ.w,H=PZ.h,cw=W/PZ.cols,ch=H/PZ.rows,m=12,k,li,defs='',slots='',on='',top='';
+    var lvOf=[];for(li=0;li<PZ.cells.length;li++)lvOf[PZ.cells[li]]=li;
+    for(k=0;k<g.length;k++){
+      li=lvOf[k];
+      if(typeof li!=='number'||li>=pzTotal())continue;
+      var cx=((k%PZ.cols)+0.5)*cw,cy=(Math.floor(k/PZ.cols)+0.5)*ch;
+      if(li<n){
+        defs+='<clipPath id="pzc'+k+'"><path d="'+g[k]+'"/></clipPath>';
+        var pc='<g class="pzp on'+(li===newLi?' new':'')+'" data-li="'+li+'"><g clip-path="url(#pzc'+k+')"><use href="#pzArt"/></g><path class="pzline" d="'+g[k]+'"/></g>';
+        if(li===newLi)top=pc;else on+=pc;
+      }else slots+='<g class="pzp off" data-li="'+li+'"><path class="pzslot" d="'+g[k]+'"/><text class="pznum" x="'+cx.toFixed(0)+'" y="'+cy.toFixed(0)+'">'+(li+1)+'</text></g>';
+    }
+    return '<svg class="pzsvg" viewBox="'+(-m)+' '+(-m)+' '+(W+2*m)+' '+(H+2*m)+'" role="img" aria-label="'+esc(PZ.title||'Puzzle')+': '+n+' of '+pzTotal()+' pieces"><defs>'+defs+'</defs>'
+      +'<rect class="pzmat" x="'+(-m)+'" y="'+(-m)+'" width="'+(W+2*m)+'" height="'+(H+2*m)+'" rx="16"/>'+slots+on+top+'</svg>';
+  }
+  /* what a level taught: its new commands, or (for levels about a new idea) its first lesson */
+  function lvlSkills(li){
+    var cs=CMDS.filter(function(c){return CMD_LEVEL[c]===li;});
+    if(cs.length)return cs.join(', ');
+    var ls=LEVELS[li]&&LEVELS[li].lessons[0];return ls?ls.teach:'';
+  }
+  function pzInfo(li){
+    var lv=LEVELS[li];if(!lv)return '';
+    return li<pzEarned()
+      ?'\ud83e\udde9 <b>Piece '+(li+1)+'</b> \u2014 you won it in Level '+(li+1)+': <b>'+esc(lv.title)+'</b> <span class="mask">('+esc(lvlSkills(li))+')</span>'
+      :'\ud83d\udd12 <b>Piece '+(li+1)+'</b> \u2014 finish Level '+(li+1)+': <b>'+esc(lv.title)+'</b> to win it.';
+  }
+  var pzAfter=null;
+  /* mode: 'view' (the Puzzle button) or 'award' (a level was just finished) */
+  function pzShow(mode,after){
+    if(!PZ){if(after)after();return;}
+    var n=pzEarned(),tot=pzTotal(),full=n>=tot,award=(mode==='award');
+    pzAfter=after||null;
+    document.getElementById('pzTitle').textContent=award?(full?'\ud83c\udf89 The picture is complete!':'\ud83e\udde9 New puzzle piece!'):(PZ.title||'Puzzle');
+    var sub;
+    if(award){
+      var np=projAfterLevel(n-1).filter(projOpen);
+      sub=(full?'You won the last piece \u2014 all '+tot+' are in!':'Piece '+n+' of '+tot+' is yours. '+(tot-n)+' more to go!')
+        +(np.length?'<br>\ud83c\udf81 New Sandbox project unlocked: <b>'+esc(projName(np[0]))+'</b>':'');
+    }else sub=full?'All '+tot+' pieces \u2014 you finished the whole quest!':(n+' of '+tot+' pieces \u00b7 '+esc(PZ.caption||'Finish a level to win the next piece.'));
+    document.getElementById('pzSub').innerHTML=sub;
+    document.getElementById('pzBoard').innerHTML=pzBoardSVG(award?n-1:-1);
+    document.getElementById('pzInfo').innerHTML=award&&n>0?pzInfo(n-1):(n?'Tap a piece to see which level it came from.':'Finish Level 1 to win your first piece!');
+    document.getElementById('pzCert').hidden=!full;
+    document.getElementById('pzClose').textContent=award?'Continue \u25b6':'Close';
+    document.getElementById('pzov').hidden=false;
+    if(P.pzSeen!==n){P.pzSeen=n;save();}
+    var bp=document.getElementById('bPuzzle');if(bp)bp.classList.remove('fresh');
+    if(award)sfx('letter');
+  }
+  function pzClose(){
+    document.getElementById('pzov').hidden=true;
+    var f=pzAfter;pzAfter=null;if(f)f();else focusInp();
+  }
+  /* ---- Certificate (one self-contained SVG: shown, printed and saved as-is) ---- */
+  function certDate(){
+    var s=P.pzDate||pzToday(),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s),d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
+    try{return d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}catch(e){return s;}
+  }
+  function certSVG(){
+    var W=1000,H=1414,nm=esc(P.name||'Explorer'),built=projCount(),allb=PROJECTS.length>0&&built>=PROJECTS.length;
+    var ncmd=Object.keys(CMD_LEVEL).length,SER='Georgia,\'Times New Roman\',serif',MON='ui-monospace,Menlo,Consolas,\'DejaVu Sans Mono\',monospace';
+    function star(x,y,r,fill){var k=r*0.24;return '<path d="M'+x+' '+(y-r)+'L'+(x+k)+' '+(y-k)+'L'+(x+r)+' '+y+'L'+(x+k)+' '+(y+k)+'L'+x+' '+(y+r)+'L'+(x-k)+' '+(y+k)+'L'+(x-r)+' '+y+'L'+(x-k)+' '+(y-k)+'Z" fill="'+fill+'"/>';}
+    var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'
+      +'<rect width="'+W+'" height="'+H+'" fill="#fbf5e4"/>'
+      +'<rect x="26" y="26" width="'+(W-52)+'" height="'+(H-52)+'" rx="20" fill="none" stroke="#c9a44a" stroke-width="7"/>'
+      +'<rect x="44" y="44" width="'+(W-88)+'" height="'+(H-88)+'" rx="12" fill="none" stroke="#c9a44a" stroke-width="2"/>'
+      +star(92,92,22,'#e0b84f')+star(W-92,92,22,'#e0b84f')+star(92,H-92,22,'#e0b84f')+star(W-92,H-92,22,'#e0b84f')
+      +'<text x="500" y="118" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="34" letter-spacing="12" fill="#1c8a52">GREPPO</text>'
+      +'<text x="500" y="206" text-anchor="middle" font-family="'+SER+'" font-weight="700" font-size="78" letter-spacing="6" fill="#1c2733">CERTIFICATE</text>'
+      +'<text x="500" y="254" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="34" fill="#5a6878">of a Terminal Explorer</text>'
+      +'<text x="500" y="318" text-anchor="middle" font-family="'+SER+'" font-size="28" fill="#1c2733">This certifies that</text>'
+      +'<text x="500" y="398" text-anchor="middle" font-family="'+SER+'" font-weight="700" font-style="italic" font-size="74" fill="#a8771f">'+nm+'</text>'
+      +'<path d="M270 420H730" stroke="#c9a44a" stroke-width="2.5"/>'
+      +'<text x="500" y="466" text-anchor="middle" font-family="'+SER+'" font-size="27" fill="#1c2733">explored all '+LEVELS.length+' levels of Greppo\u2019s world, learned '+ncmd+' Linux commands</text>'
+      +'<text x="500" y="502" text-anchor="middle" font-family="'+SER+'" font-size="27" fill="#1c2733">and put the whole picture together, piece by piece.</text>'
+      +'<rect x="184" y="534" width="632" height="632" rx="10" fill="#c9a44a"/>'
+      +'<svg x="190" y="540" width="620" height="620" viewBox="0 0 '+PZ.w+' '+PZ.h+'">'+PZ.art+'</svg>'
+      +'<text x="230" y="1238" text-anchor="middle" font-family="'+SER+'" font-size="26" fill="#1c2733">'+esc(certDate())+'</text>'
+      +'<path d="M110 1250H350" stroke="#1c2733" stroke-width="1.5"/><text x="230" y="1278" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="20" fill="#5a6878">date</text>'
+      +'<text x="770" y="1238" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="28" fill="#1c8a52">&gt;_ Greppo</text>'
+      +'<path d="M650 1250H890" stroke="#1c2733" stroke-width="1.5"/><text x="770" y="1278" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="20" fill="#5a6878">your pet, in its MEGA form</text>'
+      +'<circle cx="500" cy="1236" r="50" fill="#e0b84f" stroke="#a8771f" stroke-width="4"/><circle cx="500" cy="1236" r="40" fill="none" stroke="#fbf5e4" stroke-width="2"/>'
+      +'<text x="500" y="1232" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="21" fill="#5a3d0a">'+pzTotal()+'/'+pzTotal()+'</text>'
+      +'<text x="500" y="1256" text-anchor="middle" font-family="'+MON+'" font-weight="700" font-size="12" letter-spacing="2" fill="#5a3d0a">PIECES</text>'
+      +'<text x="500" y="1326" text-anchor="middle" font-family="'+SER+'" font-size="24" fill="'+(allb?'#a8771f':'#1c2733')+'"'+(allb?' font-weight="700"':'')+'>'+(allb?'\u2605 MASTER BUILDER \u2605  all '+PROJECTS.length+' sandbox projects built':(PROJECTS.length?'Sandbox projects built: '+built+' of '+PROJECTS.length:''))+'</text>'
+      +'<text x="500" y="1362" text-anchor="middle" font-family="'+SER+'" font-style="italic" font-size="17" fill="#7a8796">A just-for-fun award from the Greppo learning game \u2014 not an official qualification.</text>'
+      +'</svg>';
+    return s;
+  }
+  function certNote(t){var el=document.getElementById('certNote');if(el)el.textContent=t||'';}
+  function certShow(){
+    if(!PZ||pzEarned()<pzTotal())return;
+    pzSync();
+    document.getElementById('certPaper').innerHTML=certSVG();
+    certNote('');
+    document.getElementById('pzov').hidden=true;
+    document.getElementById('certov').hidden=false;
+  }
+  function certPrint(){
+    document.body.classList.add('printcert');
+    var off=function(){document.body.classList.remove('printcert');window.removeEventListener('afterprint',off);};
+    window.addEventListener('afterprint',off);
+    try{window.print();}catch(e){off();certNote('Printing is not available here \u2014 try Save as picture.');}
+    setTimeout(off,60000);
+  }
+  function certSave(){
+    var fail=function(){certNote('Could not save a picture here \u2014 try Print, or take a screenshot.');};
+    try{
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var cv=document.createElement('canvas');cv.width=2000;cv.height=2828;
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          var go=function(url){var a=document.createElement('a');a.href=url;a.download='greppo-certificate.png';document.body.appendChild(a);a.click();a.remove();certNote('Saved as greppo-certificate.png \u2014 look in your downloads.');};
+          if(cv.toBlob)cv.toBlob(function(b){if(!b){fail();return;}var u=URL.createObjectURL(b);go(u);setTimeout(function(){URL.revokeObjectURL(u);},5000);},'image/png');
+          else go(cv.toDataURL('image/png'));
+        }catch(e){fail();}
+      };
+      img.onerror=fail;
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(certSVG());
+    }catch(e){fail();}
+  }
+
   function replay(){
     var fr=[];for(var i=0;i<LEVELS.length;i++)fr.push([]);
-    P.lvl=0;P.lesson=0;P.lessonMax=0;P.task=0;P.found=fr;grown=false;pendingWord=null;P.mode='quest';
+    if(P.mode==='sandbox')saveSandbox();
+    P.lvl=0;P.lesson=0;P.lessonMax=0;P.task=0;P.found=fr;grown=false;P.grad=false;pendingWord=null;P.mode='quest';proj=null;
+    document.body.classList.remove('sb');
     P.words=pickWords();P.runs=(P.runs||0)+1;
     newWorld();clearTerm();
     document.getElementById('ps').textContent=prompt();
@@ -1029,6 +1755,7 @@
     if(idx<0||idx>=LEVELS.length)return;
     /* Snapshot the REAL progress only the first time, so you can freely hop
        between finished regions without losing where you actually are. */
+    if(P.mode==='sandbox'){saveSandbox();proj=null;P.mode='quest';document.body.classList.remove('sb');}
     if(!practice){practiceSnap=JSON.parse(JSON.stringify(P));practice=true;}
     P.lvl=idx;P.lesson=0;P.lessonMax=LEVELS[idx].lessons.length-1;P.task=0;grown=false;pendingWord=null;P.mode='quest';
     /* keep P.found[idx] full so the completed achievements stay shown */
@@ -1042,7 +1769,8 @@
   }
   function exitPractice(won){
     if(!practice)return;
-    P=practiceSnap;practiceSnap=null;practice=false;pendingWord=null;
+    P=practiceSnap;practiceSnap=null;practice=false;pendingWord=null;P.mode='quest';proj=null;
+    document.body.classList.remove('sb');var bm=document.getElementById('bMode');if(bm)bm.textContent='Sandbox';
     grown=((P.found[LEVELS.length-1]||[]).length>=wordFor(LEVELS.length-1).length);
     newWorld();clearTerm();
     document.getElementById('ps').textContent=prompt();
@@ -1172,7 +1900,7 @@
   }
 
   var hist=[],histIdx=-1,sbActions=0;
-  function runCommand(v){sfx('click');pr('<span class="ps">'+esc(prompt())+'</span> '+esc(v));if(v.trim()){hist.push(v);if(hist.length>60)hist.shift();exec(v);if(P.mode==='sandbox'&&!ttt&&!bs&&!sud){sbActions++;if(sbActions%5===0&&!grown)nudgeQuest();else sandboxTip(st.cmd);}}histIdx=-1;var i2=document.getElementById('in');i2.value='';if(!TOUCH)i2.focus();}
+  function runCommand(v){sfx('click');pr('<span class="ps">'+esc(prompt())+'</span> '+esc(v));if(v.trim()){hist.push(v);if(hist.length>60)hist.shift();var hadProj=!!proj;exec(v);if(P.mode==='sandbox'){saveSandbox();if(!ttt&&!bs&&!sud&&!proj&&!hadProj){sbActions++;if(sbActions%5===0&&!grown)nudgeQuest();else sandboxTip(st.cmd,st.args);}}}else if(P.mode==='sandbox'&&proj&&proj.ask.length){projInput('');saveSandbox();}histIdx=-1;var i2=document.getElementById('in');i2.value='';if(!TOUCH)i2.focus();}
 
   /* ---- Mobile tap-tile builder (Duolingo style). Touch devices only; desktop
      keeps the plain keyboard input exactly as before. ---- */
@@ -1191,11 +1919,14 @@
     for(var i=0;i<n;i++){var c=pick(order[i%order.length]);if(c)out.push(c);}
     return out;
   }
-  function tapBuild(tokens){tapSelIdx=[];tapTiles=tapShuffle(tokens.slice().concat(tapDistractors(tokens)));tapRender();}
+  function tapBuild(tokens,decoys){
+    var extra=(decoys||[]).map(String).filter(function(d){return tokens.indexOf(d)<0;});
+    tapSelIdx=[];tapTiles=tapShuffle(tokens.slice().concat(extra,tapDistractors(tokens.concat(extra))));tapRender();
+  }
   function tapRender(){
     if(!TOUCH)return;var bar=document.getElementById('tapbar');if(!bar)return;
     inp.value=tapSelIdx.map(function(i){return tapTiles[i];}).join(tapJoin);
-    var hint=tapMode==='word'?'tap the letters to spell the glowing word':'tap the right pieces, in order · tap again to undo';
+    var hint=tapMode==='word'?'tap the letters to spell the glowing word':(tapMode==='pick'?'tap a name, then Check · or ⌨ type your own':'tap the right pieces, in order · tap again to undo');
     var h='<div class="taphint">'+hint+'</div><div class="tapchips">';
     for(var i=0;i<tapTiles.length;i++){var used=tapSelIdx.indexOf(i)>=0;h+='<button data-i="'+i+'"'+(used?' class="used"':'')+'>'+esc(tapTiles[i])+'</button>';}
     h+='</div><div class="tapchips controls"><button class="key" data-act="undo">⌫ undo</button><button class="key" data-act="type">⌨ type</button><button class="run" data-act="check">Check ✓</button></div>';
@@ -1204,10 +1935,20 @@
   function updateTap(){
     if(!TOUCH)return;var bar=document.getElementById('tapbar');if(!bar)return;
     if(document.getElementById('win').hidden){bar.innerHTML='';bar.hidden=true;return;}
-    if(pendingWord){tapMode='word';tapJoin='';var w=pendingWord.split(''),extra=[],A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';while(extra.length<2){var c=A[Math.floor(Math.random()*26)];if(w.indexOf(c)<0&&extra.indexOf(c)<0)extra.push(c);}tapBuild(w.concat(extra));return;}
-    if(P.mode==='sandbox'){tapMode='sandbox';tapJoin=' ';tapBuild(['ls','cd','cat','help','meow','games']);return;}
-    var t=curTasks[P.task];if(!t){bar.innerHTML='';bar.hidden=true;return;}
-    tapMode='task';tapJoin=' ';tapBuild((t.cmd||'').trim().split(/\s+/).filter(Boolean));
+    if(pendingWord&&P.mode==='quest'){tapMode='word';tapJoin='';var w=pendingWord.split(''),extra=[],A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';while(extra.length<2){var c=A[Math.floor(Math.random()*26)];if(w.indexOf(c)<0&&extra.indexOf(c)<0)extra.push(c);}tapBuild(w.concat(extra));return;}
+    if(P.mode==='sandbox'){
+      tapJoin=' ';
+      if(proj&&!proj.steps){tapMode='pick';tapSelIdx=[];tapTiles=projIdeas(proj.ask[0]);tapRender();return;}
+      var ps=proj&&proj.steps&&proj.steps[proj.idx];
+      if(ps){tapMode='task';tapBuild((ps.cmd||'').trim().split(/\s+/).filter(Boolean),ps.decoys);return;}
+      /* free play: the pieces of Greppo's last suggestion (if it is short) plus a few always-handy commands */
+      var tt=(tipTry||'').trim().split(/\s+/).filter(Boolean);if(tt.length>5)tt=[];
+      tapMode='sandbox';tapBuild(tt.concat((tt.length?['ls','cd','cat','help','projects']:['ls','cd','cat','help','meow','games','projects']).filter(function(x){return tt.indexOf(x)<0;})));return;
+    }
+    var t=curTasks[P.task];
+    if(!t&&graduated()){tapMode='sandbox';tapJoin=' ';tapBuild(['sandbox','help','ls','cat','play']);return;}
+    if(!t){bar.innerHTML='';bar.hidden=true;return;}
+    tapMode='task';tapJoin=' ';tapBuild((t.cmd||'').trim().split(/\s+/).filter(Boolean),t.decoys);
   }
   function doTab(){
     var v=inp.value,sp=v.lastIndexOf(' ');
@@ -1231,10 +1972,12 @@
     if(act==='check'){
       var v=tapSelIdx.map(function(i){return tapTiles[i];}).join(tapJoin);
       if(!v.trim())return;
-      var before=P.task+'|'+P.lesson+'|'+P.lvl+'|'+(pendingWord||'');
+      var sig=function(){return P.task+'|'+P.lesson+'|'+P.lvl+'|'+(pendingWord||'')+'|'+P.mode+'|'+(proj?proj.p.id+':'+proj.idx+':'+proj.ask.length:'-')+'|'+projCount();};
+      var ps=proj&&proj.steps&&proj.steps[proj.idx];
+      var before=sig(),free=(tapMode==='sandbox')||!!(ps&&ps.open);   /* free play and "your own choice" steps have no wrong answer */
       runCommand(v);
-      var after=P.task+'|'+P.lesson+'|'+P.lvl+'|'+(pendingWord||'');
-      if(before===after){bar.classList.add('shake');setTimeout(function(){bar.classList.remove('shake');},360);}
+      var after=sig();
+      if(before===after&&!free){bar.classList.add('shake');setTimeout(function(){bar.classList.remove('shake');},360);}
       updateTap();
       return;
     }
@@ -1262,10 +2005,10 @@
   document.getElementById('lnext').addEventListener('click',function(){gotoLesson(P.lesson+1);});
   document.getElementById('bKeys').addEventListener('click',function(){document.getElementById('keysov').hidden=false;});
   document.getElementById('keysClose').addEventListener('click',function(){document.getElementById('keysov').hidden=true;focusInp();});
-  document.getElementById('bHome').addEventListener('click',function(){cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();clearTerm();flashPet('happy');sfx('ding');pr('<span class="ok">Back at the start.</span> You are home now (~). Nothing was lost \u2014 keep going!');var t=curTasks[P.task];if(t)say('You are back home. Next \u2192 '+taskLabel(t));else say('You are back home.');focusInp();});
+  document.getElementById('bHome').addEventListener('click',function(){cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();clearTerm();flashPet('happy');sfx('ding');pr('<span class="ok">Back at the start.</span> You are home now (~). Nothing was lost \u2014 keep going!');var t=(P.mode==='sandbox')?(proj&&proj.steps&&proj.steps[proj.idx]):curTasks[P.task];if(t)say('You are back home. Next \u2192 '+taskLabel(t));else say('You are back home.');focusInp();});
   document.getElementById('bReset').addEventListener('click',function(){document.getElementById('confirm').hidden=false;});
   document.getElementById('cfCancel').addEventListener('click',function(){document.getElementById('confirm').hidden=true;});
-  document.getElementById('cfYes').addEventListener('click',function(){document.getElementById('confirm').hidden=true;var fr=[];for(var fi=0;fi<LEVELS.length;fi++)fr.push([]);P={name:'',user:'',lvl:0,lesson:0,task:0,found:fr,mastery:{},review:{},muted:P.muted,seenIntro:false};pendingWord=null;grown=false;hist=[];save();showIntro();});
+  document.getElementById('cfYes').addEventListener('click',function(){document.getElementById('confirm').hidden=true;var fr=[];for(var fi=0;fi<LEVELS.length;fi++)fr.push([]);P={name:'',user:'',lvl:0,lesson:0,task:0,found:fr,mastery:{},review:{},muted:P.muted,seenIntro:false,seenArt:{},proj:{done:{}}};pendingWord=null;grown=false;hist=[];proj=null;SW=null;try{localStorage.removeItem(SB_KEY);}catch(e){}document.body.classList.remove('sb');save();showIntro();});
   document.getElementById('mxGo').addEventListener('click',function(){if(mxDone)mxDone();});
   document.getElementById('bookNext').addEventListener('click',bookNext);
   document.getElementById('bookBack').addEventListener('click',bookBack);
@@ -1328,6 +2071,24 @@
   document.getElementById('mapClose').addEventListener('click',function(){document.getElementById('mapov').hidden=true;focusInp();});
   document.getElementById('mapgrid').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pbtn');if(b){var idx=parseInt(b.getAttribute('data-idx'),10);enterPractice(idx);}});
 
+  document.getElementById('bPuzzle').addEventListener('click',function(){pzSync();pzShow('view');});
+  document.getElementById('pzClose').addEventListener('click',pzClose);
+  document.getElementById('pzCert').addEventListener('click',certShow);
+  document.getElementById('pzBoard').addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.pzp');if(!g)return;var li=parseInt(g.getAttribute('data-li'),10);if(!isNaN(li))document.getElementById('pzInfo').innerHTML=pzInfo(li);});
+  document.getElementById('certClose').addEventListener('click',function(){document.getElementById('certov').hidden=true;document.body.classList.remove('printcert');var f=pzAfter;pzAfter=null;if(f)f();else focusInp();});
+  document.getElementById('certPrint').addEventListener('click',certPrint);
+  document.getElementById('certSave').addEventListener('click',certSave);
+  document.getElementById('bProj').addEventListener('click',renderProjOv);
+  document.getElementById('projClose').addEventListener('click',function(){document.getElementById('projov').hidden=true;focusInp();});
+  document.getElementById('projgrid').addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.pjbtn');if(!b)return;
+    var p=projById(b.getAttribute('data-id'));document.getElementById('projov').hidden=true;if(!p)return;
+    var mine=P.proj.cur&&P.proj.cur.id===p.id;
+    if(P.mode!=='sandbox')setMode('sandbox',!mine);     /* resume only if this is the one in progress */
+    if(!(proj&&proj.p===p))projStart(p);
+    focusInp();
+  });
+
   function showIntro(){
     document.getElementById('win').hidden=true;
     document.getElementById('btns').hidden=true;
@@ -1336,7 +2097,7 @@
     var ni=document.getElementById('nameIn');ni.value='';setTimeout(function(){ni.focus();},50);
   }
   function startGame(){
-    USER=P.user;newWorld();P.mode='quest';
+    USER=P.user;P.mode='quest';proj=null;document.body.classList.remove('sb');newWorld();
     var bm=document.getElementById('bMode');if(bm)bm.textContent='Sandbox';
     document.getElementById('intro').hidden=true;
     document.getElementById('win').hidden=false;
@@ -1346,14 +2107,21 @@
     var subEl=document.getElementById('sub');if(subEl)subEl.textContent='learn the Linux terminal — '+LEVELS.length+' levels, 12 regions · one evolving pet';
     document.getElementById('ps').textContent=prompt();
     grown=((P.found[LEVELS.length-1]||[]).length>=wordFor(LEVELS.length-1).length);
+    var bPz=document.getElementById('bPuzzle'),bPj=document.getElementById('bProj');
+    if(bPz)bPz.hidden=!PZ;if(bPj)bPj.hidden=!PROJECTS.length;
+    pzSync();
     /* Decide the intro BEFORE startLesson so the first lesson's article waits
        for the story to finish (story -> article -> task). */
     var willIntro=(!P.seenIntro && P.lvl===0 && P.lesson===0 && (P.found[0]||[]).length===0);
     if(willIntro)storyActive=true;
     startLesson();
-    if(P.found[P.lvl]&&curLevel()&&P.found[P.lvl].length>=wordFor(P.lvl).length){pendingWord=wordFor(P.lvl);say('Read the glowing word on the left and type it in!');}
+    if(!graduated()&&P.found[P.lvl]&&curLevel()&&P.found[P.lvl].length>=wordFor(P.lvl).length){pendingWord=wordFor(P.lvl);say('Read the glowing word on the left and type it in!');}
     updateTap();
     pr('<span class="ok">Welcome'+((P.lvl||P.lesson)?' back':'')+', '+esc(P.name||'friend')+'!</span> This is a safe pretend terminal \u2014 nothing real can break.\nType a command and press <b>Enter</b> to run it. Follow the steps on the left. Type <span class="hi">help</span> to see what every command does.');if(CONTENT_ERRORS&&CONTENT_ERRORS.length)pr('<span class="er">Content check: '+CONTENT_ERRORS.join('; ')+'</span>');
+    /* a save from before the puzzle existed: its finished levels count straight away */
+    if(PZ&&pzEarned()>(P.pzSeen||0)){pr('<span class="spk">\ud83e\udde9 New: the Puzzle!</span> Every level you finish wins a piece of a big picture. You already have <b>'+pzEarned()+' of '+pzTotal()+'</b> \u2014 press the <b>Puzzle</b> button to see them.');if(bPz)bPz.classList.add('fresh');save();}
+    var openPj=PROJECTS.filter(projOpen).length;
+    if(openPj&&!P.proj.seen){pr('<span class="spk">\ud83d\udd28 New: Sandbox projects!</span> Build your own things, step by step, in a world that is saved. <b>'+openPj+'</b> '+(openPj===1?'project is':'projects are')+' already open for you \u2014 press the <b>Projects</b> button.');if(bPj)bPj.classList.add('fresh');}
     if(willIntro){P.seenIntro=true;save();showBook(function(){focusInp();});}
     else focusInp();
   }

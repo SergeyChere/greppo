@@ -1,10 +1,13 @@
 /*
  * Content validator for Greppo (no browser needed — fast, CI-friendly).
  *
- * Loads web/content.js in a sandbox and checks the course data is well formed:
+ * Loads content.js in a sandbox and checks the course data is well formed:
  * stable unique IDs, 5-letter secret words, every word slot covered, valid
- * tasks and variants, a 12-region roadmap whose "ready" regions point at real
- * levels, and a review question per shape. Exits non-zero on any problem.
+ * tasks and variants (every `check` uses the engine's vocabulary), a 12-region
+ * roadmap whose "ready" regions point at real levels, a review question per
+ * shape, sandbox projects that only use commands taught by the time they
+ * unlock, and a reward puzzle with exactly one piece per level.
+ * Exits non-zero on any problem.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -44,11 +47,43 @@ else if (G.stageNames.length !== G.levels.length + 1)
 if (!Array.isArray(G.wordPool) || !G.wordPool.length) fail('wordPool empty');
 else G.wordPool.forEach((w) => { if (!/^[A-Z]{5}$/.test(w)) fail(`wordPool word not 5 uppercase letters: ${w}`); });
 
+// --- the declarative check vocabulary the engine understands (compileCheck) ---
+const CHECK_KEYS = {
+  ran: 'string', ranArg: 'pair', cd: 'string', cdHome: 'any', cwd: 'string', cat: 'string',
+  exists: 'string', isFile: 'string', isDir: 'string', gone: 'string', fileHas: 'pair',
+  out: 'pair', argHas: 'pair', typed: 'list', setVar: 'string', varHas: 'pair',
+  hasDirs: 'count', hasFiles: 'count', lines: 'count', locked: 'string', procGone: 'number',
+};
+function checkShape(c, label) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) { fail(`${label}: check must be an object`); return; }
+  const keys = Object.keys(c);
+  if (keys.length !== 1) { fail(`${label}: a check has exactly one key (got ${keys.join(', ') || 'none'})`); return; }
+  const k = keys[0], v = c[k];
+  if (k === 'and' || k === 'or') {
+    if (!Array.isArray(v) || !v.length) fail(`${label}: "${k}" needs a non-empty list`);
+    else v.forEach((x, i) => checkShape(x, `${label}.${k}[${i}]`));
+    return;
+  }
+  const kind = CHECK_KEYS[k];
+  if (!kind) { fail(`${label}: unknown check "${k}" (the engine would never pass it)`); return; }
+  const isStr = (x) => typeof x === 'string' && x.length > 0;
+  if (kind === 'string' && !isStr(v)) fail(`${label}: "${k}" needs a string`);
+  if (kind === 'number' && typeof v !== 'number') fail(`${label}: "${k}" needs a number`);
+  if (kind === 'pair' && !(Array.isArray(v) && v.length === 2 && v.every(isStr))) fail(`${label}: "${k}" needs [text, text]`);
+  if (kind === 'count' && !(Array.isArray(v) && v.length === 2 && isStr(v[0]) && Number.isInteger(v[1]) && v[1] > 0)) fail(`${label}: "${k}" needs [path, number]`);
+  if (kind === 'list' && !(Array.isArray(v) && v.length && v.every(isStr))) fail(`${label}: "${k}" needs a list of texts`);
+}
+
 // --- a task (base or variant) ---
 function checkTaskBody(t, label) {
   if (!t.check) fail(`${label} missing check`);
+  else checkShape(t.check, label);
   if (t.ask && !t.cmd) fail(`${label} is a recall (ask) but has no cmd`);
   if (!t.ask && !t.show) fail(`${label} has neither ask nor show`);
+  // The text says the GOAL; the command itself belongs to the Hint button.
+  // (A text that spells out its own command gets masked into "[which command?] ..." in the game.)
+  const text = String(t.ask || t.show || ''), cmd = String(t.cmd || '').trim();
+  if (cmd.split(/\s+/).length > 1 && text.includes(cmd)) fail(`${label}: the text gives away its own command "${cmd}" - describe the goal instead`);
 }
 
 // --- levels ---
@@ -93,18 +128,172 @@ else {
 if (G.review) Object.keys(G.review).forEach((k) => {
   const r = G.review[k];
   if (!r.ask || !r.cmd || !r.check) fail(`review "${k}" needs ask + cmd + check`);
+  else checkShape(r.check, `review "${k}"`);
 });
 
+// The level that first uses each command (same rule as the engine's CMD_LEVEL).
+const cmdLevel = Object.create(null);
+G.levels.forEach((lv, li) => lv.lessons.forEach((ls) => ls.tasks.forEach((t) => [t].concat(t.alts || []).forEach((v) => {
+  const base = (v.cmd || '').trim().split(/\s+/)[0];
+  if (base && !base.includes('=') && !(base in cmdLevel)) cmdLevel[base] = li;
+}))));
+const knownCmds = new Set((G.knowledge || []).map((k) => k.cmd));
+
 // --- articles (keyed by lesson id) ---
-const lessonIds = new Set();
-G.levels.forEach((lv) => lv.lessons.forEach((ls) => lessonIds.add(ls.id)));
+const lessonLevel = new Map();
+G.levels.forEach((lv, li) => lv.lessons.forEach((ls) => lessonLevel.set(ls.id, li)));
+const lessonIds = new Set(lessonLevel.keys());
 if (G.articles) Object.keys(G.articles).forEach((id) => {
   if (!lessonIds.has(id)) fail(`article "${id}" has no matching lesson`);
   const ar = G.articles[id];
   if (!ar.title) fail(`article "${id}" needs a title`);
-  (ar.examples || []).forEach((e, i) => { if (!e.cmd) fail(`article "${id}" example ${i} needs a cmd`); });
+  if (!Array.isArray(ar.examples) || !ar.examples.length) fail(`article "${id}" needs at least one example`);
+  (ar.examples || []).forEach((e, i) => {
+    if (!e.cmd) { fail(`article "${id}" example ${i} needs a cmd`); return; }
+    if (!e.desc) fail(`article "${id}" example ${i} needs a desc (what the command does)`);
+    // an example must be something the child can really type at that point:
+    // a known command, already unlocked by the article's own level
+    String(e.cmd).split('|').forEach((stage) => {
+      const tok = stage.trim().split(/\s+/)[0];
+      if (!tok || /^[A-Za-z_]\w*=/.test(tok)) return;
+      if (!knownCmds.has(tok)) fail(`article "${id}" example "${e.cmd}": "${tok}" is not a command in knowledge`);
+      else if (tok in cmdLevel && cmdLevel[tok] > lessonLevel.get(id)) fail(`article "${id}" example "${e.cmd}": "${tok}" is only taught in level ${cmdLevel[tok] + 1}`);
+    });
+  });
+  if (ar.topics && !(Array.isArray(ar.topics) && ar.topics.every((t) => typeof t === 'string' && t.length))) fail(`article "${id}": topics must be a list of words`);
 });
 const articleCount = G.articles ? Object.keys(G.articles).length : 0;
+
+// --- sandbox projects ---
+const levelIndex = (id) => G.levels.findIndex((l) => l.id === id);
+const TYPED_NAME = /^[A-Za-z][A-Za-z0-9_-]{1,13}$/;   // what a child may type as a name
+const AUTO_VALUE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,20}$/;  // what the engine may pick by itself
+function eachString(o, fn) {
+  if (typeof o === 'string') fn(o);
+  else if (Array.isArray(o)) o.forEach((x) => eachString(x, fn));
+  else if (o && typeof o === 'object') Object.keys(o).forEach((k) => eachString(o[k], fn));
+}
+let projectSteps = 0;
+if (G.projects && !Array.isArray(G.projects)) fail('projects must be a list');
+(Array.isArray(G.projects) ? G.projects : []).forEach((pj) => {
+  uniqueId(pj.id, 'project');
+  const L = `project ${pj.id}`;
+  if (!pj.title) fail(`${L}: needs a title`);
+  const after = pj.after ? levelIndex(pj.after) : -1;
+  if (pj.after && after < 0) fail(`${L}: "after" names an unknown level "${pj.after}"`);
+
+  const vars = pj.vars || {};
+  Object.keys(vars).forEach((k) => {
+    const d = vars[k];
+    if (!/^\w+$/.test(k)) fail(`${L}: var name "${k}" must be letters/digits`);
+    if (!Array.isArray(d.pick) || !d.pick.length) { fail(`${L}: var "${k}" needs a non-empty pick list`); return; }
+    d.pick.forEach((v) => { if (!(d.auto ? AUTO_VALUE : TYPED_NAME).test(String(v))) fail(`${L}: var "${k}" pick "${v}" is not a simple one-word name`); });
+    if (!d.auto && !d.ask) fail(`${L}: var "${k}" needs an "ask" question (or "auto": true)`);
+    if (d.fresh && !(typeof d.fresh === 'string' && d.fresh.startsWith('~/') && d.fresh.includes('{' + k + '}'))) fail(`${L}: var "${k}" fresh must be a ~/ path that uses {${k}}`);
+    if (!d.auto) d.pick.forEach((v) => { if (knownCmds.has(String(v))) fail(`${L}: var "${k}" idea "${v}" is a command name (a child could not use it)`); });
+  });
+  // every {placeholder} must be a declared var (\${name} is a shell variable, not a placeholder)
+  eachString({ steps: pj.steps, setup: pj.setup, finish: pj.finish, vars: Object.keys(vars).map((k) => vars[k].fresh) }, (str) => {
+    str.replace(/\{(\w+)\}/g, (m, name, off) => { if (!(off > 0 && str[off - 1] === '$') && !(name in vars)) fail(`${L}: {${name}} is used but not declared in vars`); return m; });
+  });
+
+  (pj.setup || []).forEach((it, i) => {
+    const kinds = ['dir', 'file', 'proc', 'page'].filter((k) => k in it);
+    if (kinds.length !== 1) { fail(`${L}: setup[${i}] needs exactly one of dir / file / proc / page`); return; }
+    if (it.dir && !String(it.dir).startsWith('~/')) fail(`${L}: setup[${i}] dir must start with ~/`);
+    if (it.file && (!String(it.file).startsWith('~/') || typeof it.text !== 'string')) fail(`${L}: setup[${i}] file needs a ~/ path and a text`);
+    if (it.swap && !(Array.isArray(it.swap) && it.swap.length === 2)) fail(`${L}: setup[${i}] swap needs [from, to]`);
+    if (it.proc && !(Array.isArray(it.proc) && Number.isInteger(it.proc[0]) && it.proc[0] > 1 && typeof it.proc[1] === 'string')) fail(`${L}: setup[${i}] proc needs [pid > 1, name]`);
+    if (it.page && !(Array.isArray(it.page) && it.page.length === 2 && it.page.every((x) => typeof x === 'string'))) fail(`${L}: setup[${i}] page needs [address, text]`);
+  });
+
+  if (!Array.isArray(pj.steps) || !pj.steps.length) { fail(`${L}: no steps`); return; }
+  pj.steps.forEach((st) => {
+    uniqueId(st.id, 'project step');
+    projectSteps++;
+    const S = `step ${st.id}`;
+    if (!!st.ask === !!st.show) fail(`${S}: needs exactly one of ask / show`);
+    if (!st.cmd) fail(`${S}: needs a cmd (the hint and the phone tiles are built from it)`);
+    if (!st.check) fail(`${S}: missing check`); else checkShape(st.check, S);
+    if (st.in && !String(st.in).startsWith('~')) fail(`${S}: "in" must be a ~ path`);
+    if (st.decoys && !Array.isArray(st.decoys)) fail(`${S}: decoys must be a list`);
+    // only commands the child has been taught by the time the project unlocks
+    String(st.cmd || '').split('|').forEach((stage) => {
+      const tok = stage.trim().split(/\s+/)[0];
+      if (!tok || tok.includes('=')) return;
+      if (!knownCmds.has(tok)) fail(`${S}: "${tok}" is not a command in knowledge`);
+      else if (tok in cmdLevel && cmdLevel[tok] > after) fail(`${S}: uses "${tok}" (taught in level ${cmdLevel[tok] + 1}) but the project unlocks after level ${after + 1}`);
+    });
+  });
+});
+const projectCount = Array.isArray(G.projects) ? G.projects.length : 0;
+
+// --- free-play tips for the Sandbox (what Greppo suggests after a command) ---
+const TIP_KEYS_EXTRA = new Set(['_', 'pipe', 'set']);          // fallback, any pipe, name=value
+const SANDBOX_WORDS = new Set(['projects', 'build']);           // commands that live outside `knowledge`
+const TIP_HOLDERS = ['{file}', '{dir}', '{var}'];
+let tipCount = 0;
+if (G.tips) {
+  if (typeof G.tips !== 'object' || Array.isArray(G.tips)) fail('tips must be an object keyed by command');
+  else {
+    Object.keys(G.tips).forEach((key) => {
+      if (!TIP_KEYS_EXTRA.has(key) && !knownCmds.has(key)) fail(`tips: "${key}" is not a command in knowledge`);
+      const list = G.tips[key];
+      if (!Array.isArray(list) || !list.length) { fail(`tips "${key}": needs a non-empty list`); return; }
+      list.forEach((t, i) => {
+        tipCount++;
+        const L = `tip ${key}[${i}]`;
+        if (!t || typeof t.say !== 'string' || !t.say.trim()) { fail(`${L}: needs a "say" sentence`); return; }
+        if (t.say.length > 110) fail(`${L}: "say" is too long for the speech bubble (${t.say.length} > 110 letters)`);
+        Object.keys(t).forEach((k) => { if (!['say', 'try', 'from'].includes(k)) fail(`${L}: unknown key "${k}"`); });
+        if (t.from !== undefined && levelIndex(t.from) < 0) fail(`${L}: "from" names an unknown level "${t.from}"`);
+        if (t.try === undefined) return;
+        if (typeof t.try !== 'string' || !t.try.trim()) { fail(`${L}: "try" must be a command`); return; }
+        (t.try.match(/\{\w*\}/g) || []).forEach((ph) => { if (!TIP_HOLDERS.includes(ph)) fail(`${L}: unknown placeholder ${ph} (use {file}, {dir} or {var})`); });
+        if (t.try.includes('{var}') && key !== 'set') fail(`${L}: {var} is only known in tips for "set"`);
+        if (/\{(file|dir)\}/.test(t.try) && TIP_KEYS_EXTRA.has(key)) fail(`${L}: {file} / {dir} are not known after "${key}"`);
+        t.try.split('|').forEach((stage) => {
+          const tok = stage.trim().split(/\s+/)[0];
+          if (!tok || /^[A-Za-z_]\w*=/.test(tok)) return;
+          if (!knownCmds.has(tok) && !SANDBOX_WORDS.has(tok)) fail(`${L}: "${tok}" is not a command`);
+        });
+        // the child's world is saved: a tip must never suggest destroying what they made
+        if (/(^|\|)\s*rm\b/.test(t.try) || /(^|[^>])>(?!>)/.test(t.try)) fail(`${L}: a tip must not delete or overwrite (no rm; use >> instead of >)`);
+      });
+    });
+    if (!Array.isArray(G.tips._) || !G.tips._.some((t) => t && (!t.try || !t.try.includes('{')))) fail('tips: "_" needs a tip without placeholders (the fallback)');
+    // every command the quest teaches has a tip, so free play keeps teaching at every level
+    Object.keys(cmdLevel).forEach((c) => { if (!G.tips[c]) fail(`tips: no tip for "${c}" (taught in level ${cmdLevel[c] + 1})`); });
+  }
+}
+
+// --- every command a level uses must be in the knowledge base (help, Tab and man read it) ---
+G.levels.forEach((lv) => lv.lessons.forEach((ls) => ls.tasks.forEach((t) => [t].concat(t.alts || []).forEach((v) => {
+  String(v.cmd || '').split('|').forEach((stage) => {
+    const tok = stage.trim().split(/\s+/)[0];
+    if (tok && !tok.includes('=') && !knownCmds.has(tok)) fail(`task ${t.id}: "${tok}" is used but missing from knowledge in meta.json`);
+  });
+}))));
+
+// --- reward puzzle: one piece per level ---
+if (G.puzzle) {
+  const z = G.puzzle;
+  if (!(Number.isInteger(z.cols) && z.cols > 0 && Number.isInteger(z.rows) && z.rows > 0)) fail('puzzle: cols and rows must be positive whole numbers');
+  if (!(z.w > 0 && z.h > 0)) fail('puzzle: the picture needs a viewBox size');
+  if (typeof z.art !== 'string' || z.art.length < 50) fail('puzzle: the picture (content/puzzle.svg) is empty');
+  if (/<script|javascript:|\son\w+\s*=/i.test(z.art || '')) fail('puzzle: the picture must not contain scripts');
+  if (!Array.isArray(z.cells)) fail('puzzle: cells must be a list');
+  else {
+    if (z.cells.length !== G.levels.length) fail(`puzzle: ${z.cells.length} pieces but ${G.levels.length} levels — every level wins exactly one piece`);
+    if (z.cells.length !== z.cols * z.rows) fail(`puzzle: ${z.cells.length} pieces do not fill a ${z.cols}x${z.rows} grid`);
+    const seen = new Set();
+    z.cells.forEach((c) => {
+      if (!Number.isInteger(c) || c < 0 || c >= z.cols * z.rows) fail(`puzzle: cell ${c} is outside the grid`);
+      else if (seen.has(c)) fail(`puzzle: cell ${c} is used twice`);
+      seen.add(c);
+    });
+  }
+}
 
 const levelCount = G.levels.length;
 const taskCount = G.levels.reduce((n, lv) => n + lv.lessons.reduce((m, ls) => m + ls.tasks.length, 0), 0);
@@ -115,4 +304,4 @@ if (errs.length) {
   errs.forEach((e) => console.error('   - ' + e));
   process.exit(1);
 }
-console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages`);
+console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}`);

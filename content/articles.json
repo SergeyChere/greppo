@@ -37,6 +37,33 @@
     ],
     "tip": "~ always means your home folder."
   },
+  "nav.paths": {
+    "title": "Paths — the address of a file",
+    "intro": "A path is the address of a file or a folder. There are two ways to write one.",
+    "examples": [
+      {
+        "cmd": "cd games",
+        "desc": "a relative path: it starts from where you are now"
+      },
+      {
+        "cmd": "cd ~/box",
+        "desc": "an absolute path: it starts from home (~) and works from anywhere"
+      },
+      {
+        "cmd": "cat ~/games/secret.txt",
+        "desc": "paths work with every command, not only cd"
+      },
+      {
+        "cmd": "cd ..",
+        "desc": ".. is the folder above you"
+      }
+    ],
+    "tip": "Lost? Type pwd to see where you are. A path that starts with ~ works from anywhere.",
+    "topics": [
+      "path",
+      "paths"
+    ]
+  },
   "nav.read": {
     "title": "cat — read a file",
     "intro": "cat prints everything inside a text file.",
@@ -95,23 +122,27 @@
         "desc": "ADDS a line to the end of note.txt"
       }
     ],
-    "tip": "> replaces the file, >> adds to the end."
+    "tip": "> replaces the file, >> adds to the end.",
+    "topics": [
+      ">",
+      ">>"
+    ]
   },
   "make.copy": {
     "title": "cp & mv — copy and rename",
     "intro": "cp copies a file; mv moves or renames it.",
     "examples": [
       {
-        "cmd": "cp a.txt b.txt",
-        "desc": "makes a copy called b.txt"
+        "cmd": "cp welcome.txt copy.txt",
+        "desc": "makes a copy of welcome.txt called copy.txt"
       },
       {
-        "cmd": "mv b.txt c.txt",
-        "desc": "renames b.txt to c.txt"
+        "cmd": "mv copy.txt spare.txt",
+        "desc": "renames copy.txt to spare.txt"
       },
       {
-        "cmd": "mv c.txt box/",
-        "desc": "moves c.txt into the box folder"
+        "cmd": "mv spare.txt box/",
+        "desc": "moves spare.txt into the folder box"
       }
     ],
     "tip": "cp keeps the first file, mv does not."
@@ -174,18 +205,24 @@
         "desc": "finds names with toy anywhere in them"
       }
     ],
-    "tip": "Mix * with other commands to work on lots of files at once."
+    "tip": "Mix * with other commands to work on lots of files at once.",
+    "topics": [
+      "star",
+      "wildcard",
+      "wildcards",
+      "*"
+    ]
   },
   "view.peek": {
     "title": "head & tail — peek at a file",
     "intro": "head shows the FIRST lines, tail shows the LAST lines.",
     "examples": [
       {
-        "cmd": "head poem.txt",
+        "cmd": "head library/poem.txt",
         "desc": "shows the first few lines"
       },
       {
-        "cmd": "tail poem.txt",
+        "cmd": "tail library/poem.txt",
         "desc": "shows the last few lines"
       }
     ],
@@ -196,8 +233,8 @@
     "intro": "wc counts the lines, words and letters in a file.",
     "examples": [
       {
-        "cmd": "wc poem.txt",
-        "desc": "prints: lines words letters  poem.txt"
+        "cmd": "wc library/poem.txt",
+        "desc": "prints three numbers: lines, words, letters"
       }
     ],
     "tip": "wc stands for “word count”."
@@ -207,7 +244,7 @@
     "intro": "sort shows a file's lines in A-Z (or number) order.",
     "examples": [
       {
-        "cmd": "sort animals.txt",
+        "cmd": "sort library/animals.txt",
         "desc": "shows the animals in A-Z order"
       }
     ],
@@ -218,7 +255,7 @@
     "intro": "uniq removes repeated lines that are next to each other.",
     "examples": [
       {
-        "cmd": "uniq animals.txt",
+        "cmd": "uniq library/animals.txt",
         "desc": "drops side-by-side duplicate lines"
       }
     ],
@@ -229,7 +266,7 @@
     "intro": "rev flips each line of text backwards, letter by letter.",
     "examples": [
       {
-        "cmd": "rev poem.txt",
+        "cmd": "rev library/poem.txt",
         "desc": "prints every line reversed, olleh -> hello"
       }
     ],
@@ -240,37 +277,71 @@
     "intro": "tr swaps one set of letters for another.",
     "examples": [
       {
-        "cmd": "tr a-z A-Z poem.txt",
+        "cmd": "tr a-z A-Z library/poem.txt",
         "desc": "turns small letters into BIG ones (SHOUTING)"
       },
       {
-        "cmd": "tr o 0 poem.txt",
+        "cmd": "tr o 0 library/poem.txt",
         "desc": "changes every o into a 0"
       }
     ],
     "tip": "tr means “translate” — swap these for those."
+  },
+  "flip.swap": {
+    "title": "tr — swap one letter",
+    "intro": "Give tr two letters. Every first letter in the text turns into the second one.",
+    "examples": [
+      {
+        "cmd": "tr o 0 library/poem.txt",
+        "desc": "every o becomes a 0 (zero)"
+      },
+      {
+        "cmd": "tr e 3 library/colors.txt",
+        "desc": "every e becomes a 3"
+      }
+    ],
+    "tip": "Swapping letters is the oldest way to write a secret code."
   },
   "slice.cut": {
     "title": "cut — take part of a line",
     "intro": "cut keeps only part of each line.",
     "examples": [
       {
-        "cmd": "cut -c1-3 colors.txt",
+        "cmd": "cut -c1-3 library/colors.txt",
         "desc": "keeps the first 3 letters of each line"
       },
       {
-        "cmd": "cut -f1 scores.txt",
+        "cmd": "cut -f1 library/scores.txt",
         "desc": "keeps the first word of each line"
       }
     ],
     "tip": "-c picks letters, -f picks word columns."
+  },
+  "slice.field": {
+    "title": "cut -f — take one word from each line",
+    "intro": "Some files have a few words on every line, like a little table. cut -f picks one column of words.",
+    "examples": [
+      {
+        "cmd": "cat library/scores.txt",
+        "desc": "every line has a name and a score"
+      },
+      {
+        "cmd": "cut -f1 library/scores.txt",
+        "desc": "column 1: only the names"
+      },
+      {
+        "cmd": "cut -f2 library/scores.txt",
+        "desc": "column 2: only the scores"
+      }
+    ],
+    "tip": "-f means “field”: the 1st, 2nd or 3rd word of the line."
   },
   "slice.nl": {
     "title": "nl — number the lines",
     "intro": "nl puts a line number in front of every line.",
     "examples": [
       {
-        "cmd": "nl poem.txt",
+        "cmd": "nl library/poem.txt",
         "desc": "1  first line, 2  second line, ..."
       }
     ],
@@ -281,19 +352,121 @@
     "intro": "A pipe | sends one command's output straight INTO the next one.",
     "examples": [
       {
-        "cmd": "cat animals.txt | sort",
+        "cmd": "cat library/animals.txt | sort",
         "desc": "read the file, then sort it"
       },
       {
-        "cmd": "cat animals.txt | sort | uniq",
+        "cmd": "cat library/animals.txt | sort | uniq",
         "desc": "read, sort, then remove repeats"
       },
       {
-        "cmd": "cat animals.txt | wc",
+        "cmd": "cat library/animals.txt | wc",
         "desc": "read, then count it"
       }
     ],
-    "tip": "Think of | as a water pipe carrying text from one command to the next."
+    "tip": "Think of | as a water pipe carrying text from one command to the next.",
+    "topics": [
+      "pipe",
+      "pipes"
+    ]
+  },
+  "pipe.uniq": {
+    "title": "sort | uniq — remove every repeat",
+    "intro": "uniq only removes repeats that sit next to each other. So sort goes first: it brings the same lines together.",
+    "examples": [
+      {
+        "cmd": "cat library/animals.txt | uniq",
+        "desc": "nothing is removed: the repeats are not next to each other"
+      },
+      {
+        "cmd": "cat library/animals.txt | sort | uniq",
+        "desc": "sorted first, so every repeat is gone"
+      }
+    ],
+    "tip": "Read a pipe from left to right: read the file, then sort, then remove repeats."
+  },
+  "pipe.count": {
+    "title": "| wc — count what comes out",
+    "intro": "Put wc at the end of a pipe and it counts whatever flows into it.",
+    "examples": [
+      {
+        "cmd": "cat library/animals.txt | wc",
+        "desc": "counts the lines, words and letters of the file"
+      },
+      {
+        "cmd": "ls | wc",
+        "desc": "how many things are in this folder? Look at the first number"
+      }
+    ],
+    "tip": "wc prints three numbers. The first one is the number of lines."
+  },
+  "pipe.grep": {
+    "title": "| grep — keep only some lines",
+    "intro": "In a pipe, grep works like a sieve: only the lines with your word get through.",
+    "examples": [
+      {
+        "cmd": "cat library/scores.txt | grep max",
+        "desc": "only the lines that mention max"
+      },
+      {
+        "cmd": "ls | grep txt",
+        "desc": "only the names with txt in them"
+      }
+    ],
+    "tip": "First get all the lines, then keep the ones you need. Pipes are great at that."
+  },
+  "flow.rev": {
+    "title": "Old commands in a pipe",
+    "intro": "Commands you already know can stand at the end of a pipe. Then they work on the text that flows in, not on a file.",
+    "examples": [
+      {
+        "cmd": "rev library/colors.txt",
+        "desc": "the old way: rev reads the file by itself"
+      },
+      {
+        "cmd": "cat library/colors.txt | rev",
+        "desc": "the pipe way: cat reads the file, rev flips what comes through"
+      },
+      {
+        "cmd": "echo hello | rev",
+        "desc": "any text can flow in, even from echo"
+      }
+    ],
+    "tip": "Both ways print the same thing. The pipe way lets you add more steps later."
+  },
+  "flow.tr": {
+    "title": "tr in a pipe — SHOUT what flows through",
+    "intro": "tr can stand in a pipe too. It changes the letters of the text that flows through it.",
+    "examples": [
+      {
+        "cmd": "cat library/colors.txt | tr a-z A-Z",
+        "desc": "all the colors in CAPITALS"
+      },
+      {
+        "cmd": "echo hello | tr a-z A-Z",
+        "desc": "prints HELLO"
+      }
+    ],
+    "tip": "a-z means every small letter from a to z. A-Z means every capital letter."
+  },
+  "flow.big": {
+    "title": "Long pipes — one step at a time",
+    "intro": "A pipe can have many steps. The text flows from left to right, and each command does one small job.",
+    "examples": [
+      {
+        "cmd": "cat library/scores.txt | sort",
+        "desc": "step 1: put the lines in order"
+      },
+      {
+        "cmd": "cat library/scores.txt | sort | uniq",
+        "desc": "step 2: also remove the repeats"
+      },
+      {
+        "cmd": "cat library/scores.txt | sort | uniq | wc",
+        "desc": "step 3: also count what is left"
+      }
+    ],
+    "tip": "Build a long pipe piece by piece: run it, look at the result, then add the next | step."
   },
   "vars.set": {
     "title": "Variables — boxes for words",
@@ -308,7 +481,32 @@
         "desc": "shows what's in the box: dragon"
       }
     ],
-    "tip": "The $ means “what's inside this box”."
+    "tip": "The $ means “what's inside this box”.",
+    "topics": [
+      "variable",
+      "variables",
+      "vars",
+      "$"
+    ]
+  },
+  "vars.use": {
+    "title": "A variable inside a sentence",
+    "intro": "A variable can stand in the middle of other words. The computer swaps $name for what is in the box, and then runs the command.",
+    "examples": [
+      {
+        "cmd": "pet=dragon",
+        "desc": "put the word dragon into the box called pet"
+      },
+      {
+        "cmd": "echo my pet is $pet",
+        "desc": "prints: my pet is dragon"
+      },
+      {
+        "cmd": "echo I like my $pet",
+        "desc": "prints: I like my dragon"
+      }
+    ],
+    "tip": "Put a new word in the box (pet=cat) and the same sentence prints something new."
   },
   "vars.who": {
     "title": "whoami, $USER, date",
@@ -349,6 +547,10 @@
     "intro": "chmod can lock a file so it can't be changed, or unlock it again.",
     "examples": [
       {
+        "cmd": "echo gold > vault.txt",
+        "desc": "first make a file worth protecting"
+      },
+      {
         "cmd": "chmod -w vault.txt",
         "desc": "locks vault.txt (no changes allowed)"
       },
@@ -359,13 +561,40 @@
     ],
     "tip": "Try to delete a locked file and the computer will politely refuse."
   },
+  "guard.try": {
+    "title": "What a lock does",
+    "intro": "A locked file can still be read. But nobody can change it or delete it until it is unlocked.",
+    "examples": [
+      {
+        "cmd": "cat vault.txt",
+        "desc": "reading a locked file still works"
+      },
+      {
+        "cmd": "rm vault.txt",
+        "desc": "refused: the file is locked"
+      },
+      {
+        "cmd": "echo oops > vault.txt",
+        "desc": "refused too: nothing can be written into it"
+      },
+      {
+        "cmd": "chmod +w vault.txt",
+        "desc": "unlocks it again"
+      }
+    ],
+    "tip": "Lock the things you care about. A lock keeps them safe from mistakes, even your own.",
+    "topics": [
+      "lock",
+      "locks"
+    ]
+  },
   "depth.du": {
     "title": "du — how big?",
     "intro": "du measures how big a file or folder is.",
     "examples": [
       {
-        "cmd": "du poem.txt",
-        "desc": "shows the size of poem.txt"
+        "cmd": "du library/poem.txt",
+        "desc": "shows the size of the poem, in letters"
       }
     ],
     "tip": "du means “disk usage”."
@@ -386,7 +615,7 @@
     "intro": "stat shows everything about a file: type, size and lock.",
     "examples": [
       {
-        "cmd": "stat poem.txt",
+        "cmd": "stat library/poem.txt",
         "desc": "name, type, size and lock status"
       }
     ],
@@ -414,6 +643,21 @@
     ],
     "tip": "Use ps first to see the PIDs, then kill the one you want."
   },
+  "motor.top": {
+    "title": "top — watch the programs",
+    "intro": "top is another way to see the programs that are running right now, each with its number (PID).",
+    "examples": [
+      {
+        "cmd": "top",
+        "desc": "shows the programs that are running"
+      },
+      {
+        "cmd": "ps",
+        "desc": "the same programs as a neat table"
+      }
+    ],
+    "tip": "On a real computer top keeps updating by itself, like a live scoreboard, and shows which program works the hardest."
+  },
   "panel.env": {
     "title": "env & $PATH — settings",
     "intro": "env lists the computer's settings (its variables). $PATH is where commands live.",
@@ -440,6 +684,29 @@
     ],
     "tip": "Every command is really a little program stored somewhere."
   },
+  "panel.var": {
+    "title": "Your own settings",
+    "intro": "A setting is just a variable. Make one yourself and it joins the computer's list of settings.",
+    "examples": [
+      {
+        "cmd": "level=5",
+        "desc": "make a setting called level"
+      },
+      {
+        "cmd": "echo $level",
+        "desc": "look inside it"
+      },
+      {
+        "cmd": "env",
+        "desc": "your new setting is now in the list"
+      }
+    ],
+    "tip": "Programs read settings to decide what to do. $PATH tells the computer where to look for commands.",
+    "topics": [
+      "setting",
+      "settings"
+    ]
+  },
   "radio.ping": {
     "title": "ping — are you awake?",
     "intro": "ping asks another computer “are you there?” and waits for a reply.",
@@ -462,6 +729,21 @@
     ],
     "tip": "A web page is really just a file on another computer."
   },
+  "radio.both": {
+    "title": "Check first, then fetch",
+    "intro": "Before you fetch a page from another computer, it is smart to check that the computer is awake.",
+    "examples": [
+      {
+        "cmd": "ping help.greppo.world",
+        "desc": "is it awake? Wait for the replies"
+      },
+      {
+        "cmd": "curl help.greppo.world",
+        "desc": "it answered, so now fetch its page"
+      }
+    ],
+    "tip": "When a page will not load, ping tells you if the other computer is there at all."
+  },
   "spell.make": {
     "title": "Scripts — a spell book",
     "intro": "A script is a file full of commands. Write the lines with echo and >, >>.",
@@ -475,7 +757,11 @@
         "desc": "add a second line, ls"
       }
     ],
-    "tip": "A .sh file is a script you can run again and again."
+    "tip": "A .sh file is a script you can run again and again.",
+    "topics": [
+      "script",
+      "scripts"
+    ]
   },
   "spell.run": {
     "title": "run — cast the spell",

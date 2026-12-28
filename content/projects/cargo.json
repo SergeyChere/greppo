@@ -1,0 +1,84 @@
+{
+  "id": "cargo",
+  "title": "Weigh the cargo",
+  "icon": "📦",
+  "after": "depth",
+  "blurb": "Your ship is loaded with boxes. Weigh each one, find the heaviest and check there is room for more.",
+  "vars": {
+    "ship": {
+      "ask": "Name your cargo ship!",
+      "pick": ["shuttle", "galleon", "freighter", "skytruck"],
+      "fresh": "~/{ship}"
+    }
+  },
+  "setup": [
+    { "file": "~/{ship}/feathers.txt", "text": "soft" },
+    { "file": "~/{ship}/apples.txt", "text": "ten red apples and ten green apples" },
+    { "file": "~/{ship}/bricks.txt", "text": "brick brick brick brick brick brick brick brick brick brick brick brick brick brick brick brick" }
+  ],
+  "steps": [
+    {
+      "id": "cargo.1",
+      "show": "Go aboard your ship: the folder {ship}",
+      "cmd": "cd {ship}",
+      "check": { "cwd": "~/{ship}" }
+    },
+    {
+      "id": "cargo.2",
+      "show": "See what cargo is on board.",
+      "cmd": "ls",
+      "check": { "ran": "ls" },
+      "in": "~/{ship}"
+    },
+    {
+      "id": "cargo.3",
+      "show": "Weigh the box feathers.txt: how big is it?",
+      "cmd": "du feathers.txt",
+      "check": { "argHas": ["du", "feathers.txt"] },
+      "in": "~/{ship}"
+    },
+    {
+      "id": "cargo.4",
+      "ask": "Now weigh apples.txt",
+      "cmd": "du apples.txt",
+      "check": { "argHas": ["du", "apples.txt"] },
+      "in": "~/{ship}"
+    },
+    {
+      "id": "cargo.5",
+      "ask": "And weigh bricks.txt",
+      "cmd": "du bricks.txt",
+      "check": { "argHas": ["du", "bricks.txt"] },
+      "in": "~/{ship}"
+    },
+    {
+      "id": "cargo.6",
+      "ask": "Which box is the heaviest? Write its name (without .txt) into the file heaviest.txt",
+      "cmd": "echo bricks > heaviest.txt",
+      "check": { "fileHas": ["~/{ship}/heaviest.txt", "bricks"] },
+      "decoys": ["feathers", "apples"],
+      "in": "~/{ship}"
+    },
+    {
+      "id": "cargo.7",
+      "ask": "Get the full report about the heaviest box.",
+      "cmd": "stat bricks.txt",
+      "check": { "argHas": ["stat", "bricks.txt"] },
+      "in": "~/{ship}"
+    },
+    {
+      "id": "cargo.8",
+      "ask": "Weigh the whole ship at once. (A dot . means: this folder.)",
+      "cmd": "du .",
+      "check": { "or": [ { "ranArg": ["du", "."] }, { "ranArg": ["du", "~/{ship}"] } ] },
+      "in": "~/{ship}"
+    },
+    {
+      "id": "cargo.9",
+      "ask": "Is there still room on the disk for more cargo?",
+      "cmd": "df",
+      "check": { "ran": "df" }
+    }
+  ],
+  "finish": "All weighed! The {ship} is ready to fly. du measures one thing, df shows the room that is left."
+}

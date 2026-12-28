@@ -143,7 +143,7 @@
       "tasks": [
         {
           "id": "depth.mix.1",
-          "ask": "Measure library/numbers.txt with du.",
+          "ask": "Measure how big library/numbers.txt is.",
           "cmd": "du library/numbers.txt",
           "check": {
             "argHas": [
@@ -154,7 +154,7 @@
         },
         {
           "id": "depth.mix.2",
-          "ask": "Count library/poem.txt (old skill: wc).",
+          "ask": "An old skill: count the lines and words in library/poem.txt",
           "cmd": "wc library/poem.txt",
           "check": {
             "argHas": [

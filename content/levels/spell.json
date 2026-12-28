@@ -85,7 +85,7 @@
         },
         {
           "id": "spell.repeat.2",
-          "ask": "Repeat 5 times: repeat 5 echo yay",
+          "ask": "Say yay 5 times with one command.",
           "cmd": "repeat 5 echo yay",
           "check": {
             "argHas": [
@@ -95,7 +95,7 @@
           },
           "alts": [
             {
-              "ask": "Repeat 4 times: repeat 4 echo yay",
+              "ask": "Say yay 4 times with one command.",
               "cmd": "repeat 4 echo yay",
               "check": {
                 "argHas": [
@@ -105,7 +105,7 @@
               }
             },
             {
-              "ask": "Repeat 6 times: repeat 6 echo yay",
+              "ask": "Say yay 6 times with one command.",
               "cmd": "repeat 6 echo yay",
               "check": {
                 "argHas": [
@@ -127,7 +127,7 @@
       "tasks": [
         {
           "id": "spell.mix.1",
-          "ask": "Make a script: echo date > show.sh",
+          "ask": "Make a script file show.sh whose only line is date.",
           "cmd": "echo date > show.sh",
           "check": {
             "fileHas": [
@@ -138,7 +138,7 @@
         },
         {
           "id": "spell.mix.2",
-          "ask": "Run it: run show.sh",
+          "ask": "Run your script show.sh.",
           "cmd": "run show.sh",
           "check": {
             "argHas": [
@@ -149,7 +149,7 @@
         },
         {
           "id": "spell.mix.3",
-          "ask": "Repeat 2 times: repeat 2 echo done",
+          "ask": "Say done 2 times with one command.",
           "cmd": "repeat 2 echo done",
           "check": {
             "argHas": [
@@ -159,7 +159,7 @@
           },
           "alts": [
             {
-              "ask": "Repeat 3 times: repeat 3 echo done",
+              "ask": "Say done 3 times with one command.",
               "cmd": "repeat 3 echo done",
               "check": {
                 "argHas": [
@@ -169,7 +169,7 @@
               }
             },
             {
-              "ask": "Repeat 4 times: repeat 4 echo done",
+              "ask": "Say done 4 times with one command.",
               "cmd": "repeat 4 echo done",
               "check": {
                 "argHas": [
@@ -192,7 +192,7 @@
       "tasks": [
         {
           "id": "spell.check.1",
-          "ask": "Make a script: echo whoami > final.sh",
+          "ask": "Make a script file final.sh whose only line is whoami.",
           "cmd": "echo whoami > final.sh",
           "check": {
             "fileHas": [
@@ -203,7 +203,7 @@
         },
         {
           "id": "spell.check.2",
-          "ask": "Run it: run final.sh",
+          "ask": "Run your script final.sh.",
           "cmd": "run final.sh",
           "check": {
             "argHas": [
@@ -214,7 +214,7 @@
         },
         {
           "id": "spell.check.3",
-          "ask": "Repeat 3 times: repeat 3 echo win",
+          "ask": "Say win 3 times with one command.",
           "cmd": "repeat 3 echo win",
           "check": {
             "argHas": [
@@ -224,7 +224,7 @@
           },
           "alts": [
             {
-              "ask": "Repeat 4 times: repeat 4 echo win",
+              "ask": "Say win 4 times with one command.",
               "cmd": "repeat 4 echo win",
               "check": {
                 "argHas": [
@@ -234,7 +234,7 @@
               }
             },
             {
-              "ask": "Repeat 5 times: repeat 5 echo win",
+              "ask": "Say win 5 times with one command.",
               "cmd": "repeat 5 echo win",
               "check": {
                 "argHas": [
@@ -247,7 +247,7 @@
         },
         {
           "id": "spell.check.4",
-          "ask": "The grand finale — open the treasure: cat ~/treasure.txt",
+          "ask": "The grand finale: open the treasure. Read ~/treasure.txt",
           "cmd": "cat ~/treasure.txt",
           "check": {
             "cat": "~/treasure.txt"

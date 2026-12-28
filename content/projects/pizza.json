@@ -1,0 +1,77 @@
+{
+  "id": "pizza",
+  "title": "Pizza shop pipes",
+  "icon": "🍕",
+  "after": "pipe",
+  "blurb": "Your pizza shop has a pile of orders. Build pipes to sort them, count them and find the favorite.",
+  "vars": {
+    "shop": {
+      "ask": "Name your pizza shop!",
+      "pick": ["pizzeria", "slicehouse", "cheesecave", "ovenroom"],
+      "fresh": "~/{shop}"
+    }
+  },
+  "setup": [
+    { "file": "~/{shop}/orders.txt", "text": "cheese\nham\ncheese\nmushroom\npineapple\nham\ncheese\nolive\ncheese\nham" }
+  ],
+  "steps": [
+    {
+      "id": "pizza.1",
+      "show": "Go into your shop: the folder {shop}",
+      "cmd": "cd {shop}",
+      "check": { "cwd": "~/{shop}" }
+    },
+    {
+      "id": "pizza.2",
+      "show": "Read today's orders in orders.txt",
+      "cmd": "cat orders.txt",
+      "check": { "cat": "~/{shop}/orders.txt" },
+      "in": "~/{shop}"
+    },
+    {
+      "id": "pizza.3",
+      "ask": "Send the orders through a pipe into sort, so the same toppings line up.",
+      "cmd": "cat orders.txt | sort",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["orders.txt", "|", "sort"] } ] },
+      "in": "~/{shop}"
+    },
+    {
+      "id": "pizza.4",
+      "ask": "Add one more pipe to remove the repeats.",
+      "cmd": "cat orders.txt | sort | uniq",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["orders.txt", "sort", "uniq"] } ] },
+      "in": "~/{shop}"
+    },
+    {
+      "id": "pizza.5",
+      "ask": "How many DIFFERENT toppings are there? Add a pipe that counts them.",
+      "cmd": "cat orders.txt | sort | uniq | wc",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["orders.txt", "sort", "uniq", "wc"] } ] },
+      "in": "~/{shop}"
+    },
+    {
+      "id": "pizza.6",
+      "ask": "The first number is the answer. Write it into the file answer.txt",
+      "cmd": "echo 5 > answer.txt",
+      "check": { "fileHas": ["~/{shop}/answer.txt", "5"] },
+      "decoys": ["4", "6", "10"],
+      "in": "~/{shop}"
+    },
+    {
+      "id": "pizza.7",
+      "ask": "How many orders want cheese? Keep only the cheese lines with grep in a pipe, then count.",
+      "cmd": "cat orders.txt | grep cheese | wc",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["orders.txt", "grep", "cheese", "wc"] } ] },
+      "in": "~/{shop}"
+    },
+    {
+      "id": "pizza.8",
+      "ask": "A new order just came in! Add your own favorite topping to orders.txt with >>",
+      "cmd": "echo pepperoni >> orders.txt",
+      "check": { "lines": ["~/{shop}/orders.txt", 11] },
+      "open": true,
+      "in": "~/{shop}"
+    }
+  ],
+  "finish": "Your {shop} is open for business! One pipe after another did a job that would take ages by hand."
+}

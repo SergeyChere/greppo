@@ -67,7 +67,7 @@
         },
         {
           "id": "make.write.3",
-          "ask": "Create a new file hello.txt with the word hi inside. Use echo with > to make the file",
+          "ask": "Make a new file hello.txt with the word hi inside, in one command.",
           "cmd": "echo hi > hello.txt",
           "check": {
             "fileHas": [

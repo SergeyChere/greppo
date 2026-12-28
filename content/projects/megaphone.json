@@ -1,0 +1,53 @@
+{
+  "id": "megaphone",
+  "title": "The megaphone machine",
+  "icon": "📣",
+  "after": "flow",
+  "blurb": "Turn a word backwards, SHOUT it, or both at once. Pipes can do it in one line.",
+  "vars": {
+    "word": {
+      "ask": "Pick a word to play with.",
+      "pick": ["pizza", "dragon", "banana", "robot"]
+    }
+  },
+  "steps": [
+    {
+      "id": "megaphone.1",
+      "show": "Make the terminal say {word}",
+      "cmd": "echo {word}",
+      "check": { "argHas": ["echo", "{word}"] }
+    },
+    {
+      "id": "megaphone.2",
+      "show": "Send {word} through a pipe into rev, to say it backwards.",
+      "cmd": "echo {word} | rev",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["echo", "{word}", "rev"] } ] }
+    },
+    {
+      "id": "megaphone.3",
+      "ask": "SHOUT it: pipe {word} into the command that swaps a-z for A-Z.",
+      "cmd": "echo {word} | tr a-z A-Z",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["echo", "{word}", "tr", "a-z", "A-Z"] } ] }
+    },
+    {
+      "id": "megaphone.4",
+      "ask": "Do both at once: backwards AND shouting, with two pipes.",
+      "cmd": "echo {word} | rev | tr a-z A-Z",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["echo", "rev", "tr", "A-Z"] } ] }
+    },
+    {
+      "id": "megaphone.5",
+      "ask": "Your turn! Shout ANY sentence of your own through the megaphone.",
+      "cmd": "echo i love {word} | tr a-z A-Z",
+      "check": { "and": [ { "ran": "pipe" }, { "typed": ["echo", "tr", "A-Z"] } ] },
+      "open": true
+    },
+    {
+      "id": "megaphone.6",
+      "ask": "Look back at everything you typed.",
+      "cmd": "history",
+      "check": { "ran": "history" }
+    }
+  ],
+  "finish": "Loud and clear! echo makes the words, and every pipe changes them a little more."
+}

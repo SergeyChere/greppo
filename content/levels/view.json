@@ -76,7 +76,7 @@
         },
         {
           "id": "view.count.3",
-          "ask": "Read the whole poem with cat (an old skill!). The file is library/poem.txt",
+          "ask": "An old skill: read the whole poem. The file is library/poem.txt",
           "cmd": "cat library/poem.txt",
           "check": {
             "cat": "~/library/poem.txt"
@@ -151,7 +151,7 @@
         },
         {
           "id": "view.more.3",
-          "ask": "Read library/numbers.txt with cat.",
+          "ask": "Read the whole file library/numbers.txt",
           "cmd": "cat library/numbers.txt",
           "check": {
             "cat": "~/library/numbers.txt"
@@ -276,7 +276,7 @@
         },
         {
           "id": "view.check.5",
-          "ask": "Read library/animals.txt with cat.",
+          "ask": "Read the whole file library/animals.txt",
           "cmd": "cat library/animals.txt",
           "check": {
             "cat": "~/library/animals.txt"

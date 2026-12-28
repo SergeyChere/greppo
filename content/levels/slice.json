@@ -23,7 +23,7 @@
         },
         {
           "id": "slice.cut.2",
-          "ask": "Take just the first letter of each color. (cut -c1 ...)",
+          "ask": "Take just the first letter of each line in library/colors.txt",
           "cmd": "cut -c1 library/colors.txt",
           "check": {
             "argHas": [
@@ -33,7 +33,7 @@
           },
           "alts": [
             {
-              "ask": "Take the first 2 letters of each line in library/colors.txt (cut -c1-2 ...)",
+              "ask": "Take just the first 2 letters of each line in library/colors.txt",
               "cmd": "cut -c1-2 library/colors.txt",
               "check": {
                 "argHas": [
@@ -43,7 +43,7 @@
               }
             },
             {
-              "ask": "Take the first 4 letters of each line in library/animals.txt (cut -c1-4 ...)",
+              "ask": "Take just the first 4 letters of each line in library/animals.txt",
               "cmd": "cut -c1-4 library/animals.txt",
               "check": {
                 "argHas": [
@@ -76,7 +76,7 @@
         },
         {
           "id": "slice.field.2",
-          "ask": "Now take just the scores (the second word): cut -f2 library/scores.txt",
+          "ask": "Now take just the scores (the second word) from library/scores.txt",
           "cmd": "cut -f2 library/scores.txt",
           "check": {
             "argHas": [
@@ -171,7 +171,7 @@
         },
         {
           "id": "slice.mix.3",
-          "ask": "What day is it? Type the command that shows the date.",
+          "ask": "What day is it today? Ask the computer.",
           "cmd": "date",
           "check": {
             "ran": "date"

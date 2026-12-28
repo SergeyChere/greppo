@@ -140,7 +140,7 @@
         },
         {
           "id": "flip.swap.2",
-          "ask": "In library/colors.txt, swap every e for 3. (tr e 3 ...)",
+          "ask": "In library/colors.txt, swap every e for 3.",
           "cmd": "tr e 3 library/colors.txt",
           "check": {
             "argHas": [
@@ -160,7 +160,7 @@
       "tasks": [
         {
           "id": "flip.mix.1",
-          "ask": "Read library/poem.txt with cat.",
+          "ask": "An old skill: read the file library/poem.txt",
           "cmd": "cat library/poem.txt",
           "check": {
             "cat": "~/library/poem.txt"
@@ -271,7 +271,7 @@
         },
         {
           "id": "flip.check.4",
-          "ask": "Read library/colors.txt with cat.",
+          "ask": "Read the file library/colors.txt",
           "cmd": "cat library/colors.txt",
           "check": {
             "cat": "~/library/colors.txt"

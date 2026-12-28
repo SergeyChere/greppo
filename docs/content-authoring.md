@@ -6,6 +6,10 @@ Content is authored as **JSON** under `content/`, never in the engine:
   `roadmap`, `review`, and `levelOrder` (the level ids in play order).
 - `content/levels/<id>.json` — one level each (its `id`, `word`, `title`,
   `lessons`).
+- `content/articles.json` — the mini-articles, keyed by lesson id.
+- `content/tips.json` — Greppo's free-play tips for the Sandbox.
+- `content/projects/<id>.json` — one Sandbox project each.
+- `content/puzzle.json` + `content/puzzle.svg` — the reward picture.
 
 `content.js` is **generated** from these by `npm run build`
 (`tools/build-content.mjs`) and is committed so the site needs no build to
@@ -20,7 +24,7 @@ Append a lesson object to a level file's `lessons` array
 
 ```json
 {"id":"view.peek", "title":"head + tail — peek at a file", "letters":[0], "tasks":[
-  {"id":"view.peek.1", "show":"Peek at the first lines. Use <b>head library/poem.txt</b>",
+  {"id":"view.peek.1", "show":"Show the first lines of library/poem.txt.",
    "cmd":"head library/poem.txt", "check":{"argHas":["head","poem.txt"]}},
   {"id":"view.peek.3", "ask":"Which command shows the FIRST lines of a file? Use it on library/poem.txt",
    "cmd":"head library/poem.txt", "check":{"argHas":["head","poem.txt"]}}
@@ -39,16 +43,22 @@ Rules:
 - teach tasks use `show`; recall tasks use `ask`. Both set `cmd` and `check`.
 
 ## Write the task text so the child thinks
-The engine hides only the **command word** in the task text and keeps the data
-(file names, folders, words) visible — the child must recall *which* command,
-not copy a ready line. So:
-- Put the target data in the prose: "Find the file **robot-toy.txt**", not just
-  "find it".
-- In a teach task you may still write the full command in `<b>…</b>`; the engine
-  masks the verb automatically (`find <b>ball.txt</b>` → shows "ball.txt",
-  hides `find`). Single-word commands (`pwd`, `ls`) are shown in full.
-- The **Hint** button reveals the command in three steps (name → shape → full),
-  built from `cmd`. Make sure `cmd` is the exact command that satisfies `check`.
+The text says the **goal**. The command belongs to the Hint button. The child
+must recall *which* command does the job, not copy a ready line.
+
+- Say what should happen and name the data: "Make a new folder called **den**",
+  "From library/scores.txt keep only the lines with max, using a pipe".
+- Do **not** write the command into the text — no "…: cd box/toys", no
+  "(chmod -w …)", no "with cat". The validator rejects a text that contains its
+  own command.
+- The data the child has to type (file names, folders, words, numbers) is
+  highlighted automatically — it is taken from the arguments of `cmd`, so use
+  the same spelling in the text.
+- A new symbol or idea may be explained in brackets: "(> puts text into a
+  file)", "(.. means the folder above)".
+- The **Hint** button has two steps, built from `cmd`: 1 — which command to use
+  and what it does, 2 — the full command. So `cmd` must be the exact line that
+  satisfies `check`.
 
 ## Random variants (keep replays fresh)
 Give a task an `alts` array of equivalent versions (same shape). Each play the
@@ -76,16 +86,27 @@ the right position, and (if it's a new region) set that `roadmap` region to
 `levelOrder.length + 1`.
 
 ## Checks
-Prefer checking the resulting world state (`cwd`, `exists`, `fileHas`, `cat`)
-over exact command text, so alternative correct solutions pass. Use
+Prefer checking the resulting world state (`cwd`, `isFile`, `isDir`, `fileHas`,
+`cat`, `locked`) over exact command text, so alternative correct solutions
+pass — and so that a wrong command cannot pass by accident (`mkdir` must not
+complete a "make a file" task; `chmod +w` must not complete "lock it"). Use
 `ran`/`argHas` when the lesson is specifically about typing that command, and
 `typed` for pipe / `$variable` lessons where the whole line matters
 (`{typed:["cat","|","sort"]}`, `{typed:["echo","$pet"]}`). Variable lessons can
 also use `{setVar:"pet"}` and `{varHas:["pet","dragon"]}`.
 
 Full `check` vocabulary: `ran`, `ranArg`, `cd`, `cdHome`, `cwd`, `cat`,
-`exists`, `gone`, `fileHas`, `out`, `argHas`, `typed`, `setVar`, `varHas`,
+`exists`, `isFile`, `isDir`, `gone`, `fileHas`, `out`, `argHas`, `typed`,
+`setVar`, `varHas`, `hasDirs`, `hasFiles`, `lines`, `locked`, `procGone`,
 `and`, `or`. Paths may use `~ .. .`.
+
+| check | passes when |
+| --- | --- |
+| `{"isFile":"~/a.txt"}` / `{"isDir":"~/den"}` | that path exists and is a file / a folder |
+| `{"hasDirs":["~/den",3]}` / `{"hasFiles":["~/den",2]}` | the folder holds at least that many folders / files |
+| `{"lines":["~/list.txt",3]}` | the file has at least 3 lines |
+| `{"locked":"~/vault.txt"}` | the file is locked (`chmod -w`) |
+| `{"procGone":77}` | no program with that PID is running any more |
 
 The `roadmap` in `meta.json` is the 12-region map. A `"status":"ready"` region
 lists its `levelIds`; `"status":"soon"` regions show as "coming soon".
@@ -107,14 +128,137 @@ shows it once per profile (after any story/level-up animation):
 }
 ```
 
-An example may also carry `"out"` (sample output). Only teach lessons need an
-article; the key must match an existing lesson id (the validator checks this).
+Rules for articles (the validator checks them):
+- the key must be an existing lesson id; checkpoints and "mix" lessons need
+  none, but every lesson that brings a **new command or idea** should have one;
+- every example needs `cmd` and `desc`, and must be something the child can
+  really type at that point: a known command that is already unlocked at the
+  article's level;
+- write examples so that they work **when typed from the home folder**
+  (`head library/poem.txt`, not `head poem.txt`). The integration tests type
+  every example; the only exceptions are the delete patterns (`rm old.txt`),
+  listed as `shapeOnly` in `tests/integration.test.mjs`.
+- an example may also carry `"out"` (a short sample of what it prints).
+
+`man <command>` re-opens the article of the first lesson that uses that
+command. Add `"topics": ["pipe", "pipes"]` to make an article reachable by
+other words too (`man pipes`).
+
+## Free-play tips (the Sandbox teaches too)
+When the child plays freely in the Sandbox, Greppo answers each command with
+one idea for what to try next. The ideas live in `content/tips.json`, keyed by
+the command that was just typed:
+
+```json
+"mkdir": [
+  { "say": "Nice folder! Put a file inside it.", "try": "touch {dir}/note.txt" },
+  { "say": "Folders can live inside folders.",   "try": "mkdir {dir}/secret" }
+],
+"ls": [
+  { "say": "See the details: sizes and locks.", "try": "ls -l", "from": "guard" }
+]
+```
+
+- `say` — one short sentence (at most 110 letters).
+- `try` (optional) — a command to suggest, shown as "Try: …". `{file}` and
+  `{dir}` become the file / folder the child just named (`mkdir zoo` →
+  `touch zoo/note.txt`), so the idea is about their own things; a tip that
+  needs one is skipped when the command named none. `{var}` (tips for `set`
+  only) becomes the variable just made, with its `$`.
+- The engine offers a tip only when every command in `try` is already earned,
+  and pipes (`|`), the star (`*`) and `$variables` only from the level that
+  teaches them — you do not have to mark that. Use `"from": "<level id>"` for
+  what the engine cannot see, such as a flag taught later (`ls -l`).
+- Special keys: `"pipe"` (after any pipe), `"set"` (after `name=value`) and
+  `"_"` (the fallback, also used for commands without tips of their own).
+- Never suggest something that destroys the child's work: no `rm`, and `>>`
+  instead of `>`. The world is saved. The validator enforces this, and that
+  every command taught in the quest has at least one tip.
+
+## Sandbox projects
+A project is a guided build in the child's own saved world. One file per
+project in `content/projects/` (the file name must equal the `id`); new files
+are picked up automatically.
+
+```json
+{
+  "id": "base", "title": "Secret base", "icon": "🏠",
+  "after": "make",
+  "blurb": "Build a secret base with rooms, a bed and a sign on the door.",
+  "vars": {
+    "base": { "ask": "What will you call your secret base?",
+              "pick": ["treehouse", "castle", "rocket"],
+              "fresh": "~/{base}" }
+  },
+  "steps": [
+    { "id": "base.1", "show": "Make a folder called {base}.",
+      "cmd": "mkdir {base}", "check": { "isDir": "~/{base}" }, "in": "~" },
+    { "id": "base.4", "ask": "Now invent one more room inside {base}. Any name you like!",
+      "cmd": "mkdir {base}/lab", "check": { "hasDirs": ["~/{base}", 3] },
+      "open": true, "in": "~" }
+  ],
+  "finish": "Your {base} is built, and it is saved in your world."
+}
+```
+
+- `after` — the level that unlocks the project. Use **only commands taught up
+  to that level** (the validator checks every step). `order` (a number) sorts
+  projects that share a level.
+- `vars` — `{name}` placeholders. A var with `ask` is named by the child
+  (typed, or tapped on a phone; `pick` are the ideas offered and the fallback
+  when the child just presses Enter). A var with `"auto": true` is picked by
+  the engine from `pick` (the thief in the detective story). `fresh` is a path
+  that must not exist yet — the engine refuses a name that would land on
+  something the child already has. Names are one word, and a command name is
+  refused. A shell variable in a command is written `$name` or `${name}` and is
+  left alone.
+- `setup` (optional) — things placed in the world before step 1, with
+  placeholders filled: `{"dir":"~/{office}/rooms"}`,
+  `{"file":"~/{office}/case.txt","text":"…"}` (optional `"rev":true` stores
+  the text backwards, `"swap":["e","3"]` swaps letters — for decoding
+  puzzles), `{"proc":[99,"{bot}"]}` (a pretend running program, PID > 1),
+  `{"page":["{base}.greppo.world","text"]}` (a pretend web page for `curl`).
+  A project where the child builds everything (like the secret base) needs no
+  setup; a story to explore (the detective case) is all setup.
+- `steps` — like lesson tasks: `id`, `ask` **or** `show`, `cmd`, `check`.
+  Extra keys: `open:true` — an "invent your own" step: any answer that makes
+  the check true counts, and the hint shows `cmd` as an example; `in` — the
+  folder the step is meant to be done in (for the "that works from the folder
+  …" tip); `decoys` — extra wrong tiles for the phone builder.
+- Check the **result** (`isDir`, `fileHas`, `hasDirs`, `lines`, `locked`,
+  `procGone`), not the typed text, so the child's own way of getting there
+  counts. A step whose check is already true is skipped.
+- `finish` — the closing line. What was built stays in the child's world.
+
+Every project must be solvable from start to end by following its own hints —
+the integration tests play all of them.
+
+## The reward puzzle
+Each finished level wins one piece of a big picture.
+
+- `content/puzzle.svg` — the picture: a plain, self-contained SVG with a
+  `viewBox` (no scripts, no event handlers, no external links or images; give
+  ids a `pz-` prefix so they cannot clash with the page). To change the
+  picture, replace this file and rebuild — nothing else.
+- `content/puzzle.json` — `title`, `caption`, the grid (`cols`, `rows`) and
+  `cells`: the board cell (0 = top left, counted row by row) that each level
+  wins, in level order. `cols × rows` must equal the number of levels, and
+  every cell is used once. Order the cells so the picture stays a surprise
+  (corners first, the most interesting part last).
+
+Adding a level therefore also means changing the grid (for example 17 levels
+do not fit a rectangle — add levels in a number that does, or change the
+grid to one that fits).
 
 ## Validation
-`npm run build` fails on malformed JSON, a missing `levelOrder` entry, or a
-level file whose `id` doesn't match its filename. After building, the engine's
-`validateContent()` runs on load and reports (in the terminal): duplicate ids,
-non-5-letter words, missing tasks/checks, recall tasks (and variants) without a
-`cmd`, uncovered letter slots, and `ready` regions pointing at unknown levels.
-The same checks (plus roadmap and stage-count) run headless in
+`npm run build` fails on malformed JSON, a missing `levelOrder` entry, a level
+or project file whose `id` doesn't match its filename, a project whose `after`
+is not a level, or a puzzle picture that contains scripts or external links.
+After building, the engine's `validateContent()` runs on load and reports (in
+the terminal): duplicate ids, non-5-letter words, missing tasks/checks, recall
+tasks (and variants) without a `cmd`, uncovered letter slots, `ready` regions
+pointing at unknown levels, broken projects and a puzzle whose piece count
+does not match the levels.
+The same checks and many more (check shapes, give-away task texts, article
+examples, project placeholders and commands, the puzzle grid) run headless in
 `tests/validate-content.mjs` — see `testing.md`.

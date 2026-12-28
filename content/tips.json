@@ -1,0 +1,467 @@
+{
+  "pwd": [
+    {
+      "say": "That is your address in this world. Now look around.",
+      "try": "ls"
+    },
+    {
+      "say": "Want to see everything at once?",
+      "try": "tree"
+    }
+  ],
+  "ls": [
+    {
+      "say": "Some names hide! They start with a dot and only show like this.",
+      "try": "ls -a"
+    },
+    {
+      "say": "Go inside that folder.",
+      "try": "cd {dir}"
+    },
+    {
+      "say": "See your whole world as a map.",
+      "try": "tree"
+    },
+    {
+      "say": "Only the text files, please.",
+      "try": "ls *.txt"
+    },
+    {
+      "say": "How many things are here? Count them.",
+      "try": "ls | wc"
+    },
+    {
+      "say": "See the details: sizes and locks.",
+      "try": "ls -l",
+      "from": "guard"
+    }
+  ],
+  "cd": [
+    {
+      "say": "Look around your new place.",
+      "try": "ls"
+    },
+    {
+      "say": "Where are you now? Ask.",
+      "try": "pwd"
+    },
+    {
+      "say": "Go back up one folder.",
+      "try": "cd .."
+    },
+    {
+      "say": "Jump home from anywhere.",
+      "try": "cd ~"
+    }
+  ],
+  "cat": [
+    {
+      "say": "Which other files are here? Look.",
+      "try": "ls"
+    },
+    {
+      "say": "Psst: one file is hiding in your home folder.",
+      "try": "ls -a ~"
+    },
+    {
+      "say": "Count its lines and words.",
+      "try": "wc {file}"
+    },
+    {
+      "say": "Look at just the top of it.",
+      "try": "head {file}"
+    },
+    {
+      "say": "Sort its lines. The file itself will not change.",
+      "try": "sort {file}"
+    },
+    {
+      "say": "Read it backwards, like a secret code!",
+      "try": "rev {file}"
+    },
+    {
+      "say": "Now SHOUT it!",
+      "try": "tr a-z A-Z {file}"
+    },
+    {
+      "say": "Put a number on every line.",
+      "try": "nl {file}"
+    }
+  ],
+  "tree": [
+    {
+      "say": "Every folder you make shows up on this map. Build something big!"
+    },
+    {
+      "say": "Go into that folder and look around.",
+      "try": "cd {dir}"
+    },
+    {
+      "say": "Find every text file on the map.",
+      "try": "find *.txt"
+    }
+  ],
+  "mkdir": [
+    {
+      "say": "Nice folder! Put a file inside it.",
+      "try": "touch {dir}/note.txt"
+    },
+    {
+      "say": "Folders can live inside folders.",
+      "try": "mkdir {dir}/secret"
+    },
+    {
+      "say": "Go inside your new folder.",
+      "try": "cd {dir}"
+    }
+  ],
+  "touch": [
+    {
+      "say": "A new file! Write something into it.",
+      "try": "echo hello >> {file}"
+    },
+    {
+      "say": "See your new file in the list.",
+      "try": "ls"
+    }
+  ],
+  "echo": [
+    {
+      "say": "You wrote into a file! Read it back.",
+      "try": "cat {file}"
+    },
+    {
+      "say": "Add one more line with >>.",
+      "try": "echo more >> {file}"
+    },
+    {
+      "say": "Count what you wrote.",
+      "try": "wc {file}"
+    },
+    {
+      "say": "echo only prints. Add the words to a file with >>.",
+      "try": "echo hello >> notes.txt"
+    }
+  ],
+  "cp": [
+    {
+      "say": "Now there are two! Check the list.",
+      "try": "ls"
+    },
+    {
+      "say": "cp keeps the first file. To rename a file, use mv."
+    }
+  ],
+  "mv": [
+    {
+      "say": "Moved! See where it is now.",
+      "try": "ls"
+    },
+    {
+      "say": "mv renames too: give the old name, then the new name."
+    }
+  ],
+  "rm": [
+    {
+      "say": "Gone! In your world that is safe. On a real computer rm is forever."
+    },
+    {
+      "say": "A whole folder needs the -r flag."
+    }
+  ],
+  "find": [
+    {
+      "say": "find looks at names. grep looks INSIDE files for a word.",
+      "try": "grep treasure"
+    },
+    {
+      "say": "A star matches anything. Find every text file.",
+      "try": "find *.txt"
+    }
+  ],
+  "grep": [
+    {
+      "say": "grep shows every line with your word. Try another word!"
+    },
+    {
+      "say": "To search in just one file, put its name after the word."
+    }
+  ],
+  "head": [
+    {
+      "say": "And the other end of the file?",
+      "try": "tail {file}"
+    },
+    {
+      "say": "How long is the whole file? Count it.",
+      "try": "wc {file}"
+    }
+  ],
+  "tail": [
+    {
+      "say": "And the top of the file?",
+      "try": "head {file}"
+    },
+    {
+      "say": "Read all of it.",
+      "try": "cat {file}"
+    }
+  ],
+  "wc": [
+    {
+      "say": "Three numbers: lines, words, letters. Now number the lines.",
+      "try": "nl {file}"
+    },
+    {
+      "say": "Count the things in this folder.",
+      "try": "ls | wc"
+    },
+    {
+      "say": "The first number is the number of lines."
+    }
+  ],
+  "sort": [
+    {
+      "say": "sort only shows the lines in order. The file did not change.",
+      "try": "cat {file}"
+    },
+    {
+      "say": "Sorted! Now remove the repeats too.",
+      "try": "cat {file} | sort | uniq"
+    }
+  ],
+  "uniq": [
+    {
+      "say": "uniq only removes repeats that sit next to each other. Sort first!",
+      "try": "cat {file} | sort | uniq"
+    },
+    {
+      "say": "How many different lines are there?",
+      "try": "cat {file} | sort | uniq | wc"
+    },
+    {
+      "say": "uniq only removes repeats that sit next to each other."
+    }
+  ],
+  "rev": [
+    {
+      "say": "A secret code! Flip it twice and it is back to normal.",
+      "try": "cat {file} | rev | rev"
+    },
+    {
+      "say": "Now SHOUT it too.",
+      "try": "tr a-z A-Z {file}"
+    }
+  ],
+  "tr": [
+    {
+      "say": "tr only shows the change. Your file is still the same.",
+      "try": "cat {file}"
+    },
+    {
+      "say": "Swap any letter: turn every a into a 4.",
+      "try": "tr a 4 {file}"
+    }
+  ],
+  "cut": [
+    {
+      "say": "Take just the first letter of every line.",
+      "try": "cut -c1 {file}"
+    },
+    {
+      "say": "cut only shows a part. The file keeps every letter.",
+      "try": "cat {file}"
+    }
+  ],
+  "nl": [
+    {
+      "say": "Now you can say “line 2”! Look at the top of the file.",
+      "try": "head {file}"
+    },
+    {
+      "say": "nl only shows the numbers. They are not saved in the file."
+    }
+  ],
+  "whoami": [
+    {
+      "say": "The computer keeps your name in a variable too.",
+      "try": "echo $USER"
+    },
+    {
+      "say": "See your ID card.",
+      "try": "id"
+    },
+    {
+      "say": "That is the name the computer knows you by."
+    }
+  ],
+  "date": [
+    {
+      "say": "And the whole month?",
+      "try": "cal"
+    }
+  ],
+  "cal": [
+    {
+      "say": "What day is it today?",
+      "try": "date"
+    }
+  ],
+  "history": [
+    {
+      "say": "The computer remembers what you typed. Clean the screen any time.",
+      "try": "clear"
+    }
+  ],
+  "chmod": [
+    {
+      "say": "See the lock in the details list.",
+      "try": "ls -l"
+    },
+    {
+      "say": "Ask for the full info about it.",
+      "try": "stat {file}"
+    }
+  ],
+  "id": [
+    {
+      "say": "That is your ID card. See who may change the files here.",
+      "try": "ls -l"
+    }
+  ],
+  "du": [
+    {
+      "say": "How big is your whole world?",
+      "try": "du ~"
+    },
+    {
+      "say": "Bigger files have more letters. Measure another one!"
+    }
+  ],
+  "df": [
+    {
+      "say": "Plenty of room! How big is your own world?",
+      "try": "du ~"
+    }
+  ],
+  "stat": [
+    {
+      "say": "Lock it, then ask for its info again.",
+      "try": "chmod -w {file}"
+    },
+    {
+      "say": "How big is it? Measure.",
+      "try": "du {file}"
+    },
+    {
+      "say": "stat is like an ID card for a file."
+    }
+  ],
+  "ps": [
+    {
+      "say": "Every program has a number, its PID. Watch them another way.",
+      "try": "top"
+    },
+    {
+      "say": "Every program has a number, its PID."
+    }
+  ],
+  "kill": [
+    {
+      "say": "See what is still running.",
+      "try": "ps"
+    }
+  ],
+  "top": [
+    {
+      "say": "The same programs as a table.",
+      "try": "ps"
+    }
+  ],
+  "env": [
+    {
+      "say": "Make a setting of your own, then look at the list again.",
+      "try": "mood=happy"
+    }
+  ],
+  "which": [
+    {
+      "say": "Every command is a little program. Where does this one live?",
+      "try": "which cat"
+    }
+  ],
+  "ping": [
+    {
+      "say": "It is awake! Now fetch its page.",
+      "try": "curl greppo.world"
+    },
+    {
+      "say": "ping asks another computer: are you there?"
+    }
+  ],
+  "curl": [
+    {
+      "say": "A web page is a file on another computer. Try another address.",
+      "try": "curl pet.greppo.world"
+    },
+    {
+      "say": "Check that a computer is awake before you fetch.",
+      "try": "ping help.greppo.world"
+    }
+  ],
+  "run": [
+    {
+      "say": "Add one more line to your script, then run it again.",
+      "try": "echo date >> {file}"
+    },
+    {
+      "say": "A script does every line for you, top to bottom."
+    }
+  ],
+  "repeat": [
+    {
+      "say": "repeat can run any command many times.",
+      "try": "repeat 3 echo hooray"
+    }
+  ],
+  "man": [
+    {
+      "say": "Every command you have earned has a manual page.",
+      "try": "man ls"
+    }
+  ],
+  "pipe": [
+    {
+      "say": "Add one more step at the end: | wc counts what comes out."
+    },
+    {
+      "say": "A pipe can be as long as you like. Each step does one small job."
+    }
+  ],
+  "set": [
+    {
+      "say": "Look inside your new box.",
+      "try": "echo {var}"
+    },
+    {
+      "say": "Use it in a sentence.",
+      "try": "echo I like {var}"
+    }
+  ],
+  "_": [
+    {
+      "say": "This is YOUR world, and it is saved. Build anything you like!"
+    },
+    {
+      "say": "Fun to try: meow, dance, rainbow, fortune, ttt."
+    },
+    {
+      "say": "Want an idea? See what you can build.",
+      "try": "projects"
+    },
+    {
+      "say": "Stuck? Every command is explained here.",
+      "try": "help"
+    }
+  ]
+}

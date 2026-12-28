@@ -4,12 +4,21 @@ Content split from engine. The engine never grows with the amount of course
 material — adding levels/lessons/tasks is editing data only.
 
 ## content/ — the source data (JSON)
-Authored content lives in `content/meta.json` (version, stageNames, wordPool,
-knowledge, roadmap, review, and `levelOrder`), `content/levels/<id>.json`
-(one level each), and `content/articles.json` (mini-articles shown before a
-lesson, keyed by lesson id). `tools/build-content.mjs` (`npm run build`)
-assembles them into `content.js`. `content.js` is committed so the static site needs no build
-to serve, but it is generated — edit the JSON, not `content.js`.
+Authored content lives in:
+- `content/meta.json` — version, stageNames, wordPool, knowledge, roadmap,
+  review, and `levelOrder`
+- `content/levels/<id>.json` — one level each
+- `content/articles.json` — mini-articles shown before a lesson (and by `man`),
+  keyed by lesson id
+- `content/tips.json` — what Greppo suggests after a free-play command in the
+  Sandbox, keyed by command
+- `content/projects/<id>.json` — one Sandbox project each (found automatically)
+- `content/puzzle.json` + `content/puzzle.svg` — the reward picture and how it
+  is cut into pieces
+
+`tools/build-content.mjs` (`npm run build`) assembles them into `content.js`.
+`content.js` is committed so the static site needs no build to serve, but it is
+generated — edit the sources, not `content.js`.
 
 ## content.js — the generated registry (`window.GREPPO`)
 Plain data, no functions. Loaded by a plain `<script>` (no network), so it works
@@ -24,11 +33,19 @@ opened from disk, on GitHub Pages and inside the artifact:
   that implement it. `soon` regions are shown under "coming soon".
 - `review` — one canonical recall question per command (spaced repetition);
   checkpoints resurface a few of these for commands the player needed a hint on
+- `articles` — mini-articles by lesson id: `{title, intro, examples:[{cmd,
+  desc}], tip, topics?}`
+- `tips` — free-play tips by command: `[{say, try?, from?}]` (`pipe`, `set`
+  and `_` are the keys for any pipe, `name=value` and the fallback)
+- `projects[]` — Sandbox projects, sorted by the level that unlocks them (see
+  "Sandbox projects" below)
+- `puzzle` — `{title, caption, cols, rows, cells, w, h, art}`; `art` is the
+  inner SVG markup of the picture, `cells[i]` is the board cell won by level `i`
 - `levels[]` → `lessons[]` → `tasks[]`, each with a stable `id`
 
 Task shapes:
-- teach  — `{id, show:"...<b>cmd</b>...", cmd, check}`
-- recall — `{id, ask:"question", cmd, check}`
+- teach  — `{id, show:"the goal, in words", cmd, check}`
+- recall — `{id, ask:"question or goal", cmd, check}`
 - either may carry `alts:[{...}, ...]` — equivalent variants (same shape). The
   engine shows the base task or a random variant on each play, so repeats and
   practice feel fresh. The `id` is shared across variants.
@@ -38,21 +55,37 @@ interlude, e.g. the absolute-vs-relative-path lesson).
 
 Declarative `check` vocabulary (compiled by the engine). All paths may use
 `~ .. .`:
-- `ran`, `ranArg`, `cd`, `cdHome`, `cwd`, `cat`, `exists`, `gone`, `fileHas`,
-  `out`, `argHas`
+- `ran`, `ranArg`, `cd`, `cdHome`, `cwd`, `cat`, `exists`, `isFile`, `isDir`,
+  `gone`, `fileHas`, `out`, `argHas`
 - `typed` — the raw typed line contains all the given pieces (used for pipe and
   `$variable` lessons, where the exact line matters)
 - `setVar` — a variable of that name was created (`name=value`)
 - `varHas` — a variable exists and its value contains text
+- `hasDirs:[path,n]`, `hasFiles:[path,n]` — the folder holds at least `n`
+  folders / files; `lines:[path,n]` — the file has at least `n` lines (these
+  make open "invent your own" steps possible)
+- `locked:path` — the file is locked (`chmod -w`); `procGone:pid` — that
+  program is no longer running
 - `and`, `or` — combine
 
 ## index.html — the engine
 Modules (functions/sections inside one file):
 - **virtual file system** — `seed`, `resolve`, `norm`, `fromAbs`, …; nodes carry
-  an optional `locked` flag used by `chmod`
+  an optional `locked` flag used by `chmod`. Folder contents and every table
+  that is looked up by a typed word (commands, variables, pages) are
+  prototype-less objects (`NP`), so `constructor` or `toString` are ordinary
+  names for a child's folder, and no typed word can match by accident.
+- **two worlds** — `QW` is the quest world, seeded fresh every session so that
+  lessons always start from known files. `SW` is the player's own Sandbox world:
+  it is created on the first visit, saved after every sandbox command
+  (`localStorage` key `greppo_sandbox_v1`, `serNode`/`deNode`, size-capped) and
+  survives reloads. `useWorld()` swaps the active `root/home/cwd/vars`;
+  `setMode()` switches between them. Nothing made in one world shows up in the
+  other. `rm`/`mv` refuse to remove or move the home folder or the folder the
+  player is standing in.
 - **command engine** (`exec`): `pwd ls cd cat tree mkdir touch echo cp mv rm
   find grep head tail wc sort uniq rev tr cut nl whoami date cal history chmod
-  id du df stat ps kill top env which ping curl run repeat`, plus:
+  id du df stat ps kill top env which ping curl run repeat man`, plus:
   - wildcards (`*`), `ls -a` (hidden), `ls -l` (long listing with the lock flag)
   - **pipes** — `cmd | cmd | …` chains sources (`cat`/`echo`/`ls`) through text
     filters (`sort uniq head tail wc grep rev tr nl cut`)
@@ -66,21 +99,48 @@ Modules (functions/sections inside one file):
   `CMD_LEVEL` (which level first teaches each command)
 - **lessons runtime** — checklist, learn→recall, checkpoints, letters, secret
   word. Every lesson starts the player at home (`~`) so relative paths always
-  work. Task text hides only the command **verb** (`maskText`) and keeps the
-  data visible; the **Hint** button reveals it in three steps (name → shape →
-  full command).
+  work. Task text states the **goal** and highlights the data to type
+  (`hiData`); the command itself comes from the **Hint** button in two steps
+  (1: which command and what it does, 2: the full command). `maskText` is only
+  a safety net for a text that still spells out its command — the validator
+  rejects such texts.
+- **learning aids** — `man <command|topic>` re-opens the mini-article of the
+  lesson that taught it (`manIndex`; locked until that level is reached);
+  `suggest()` explains a mistyped command (typo, CAPITALS, a missing space, a
+  file or folder name typed as a command) and only ever suggests commands the
+  player has earned; `taskMiss()` answers a near miss ("Almost!" for the right
+  command with the wrong name, a pointer when it was typed in the wrong folder,
+  a one-time nudge towards Hint).
 - **pet/evolution**, story intro + original chiptune, Matrix transitions (a
   generic transition is used for levels beyond the hand-written story)
-- **sandbox mode** — easter eggs and mini-games (tic-tac-toe, battleship,
-  sudoku). Commands are gated by progress: a command the player hasn't reached
-  is refused with a friendly "earn it in the quest" message (`cmdLearned` /
-  `CMD_LEVEL`), and `help` marks locked commands.
+- **sandbox mode** — the player's own saved world, plus easter eggs and
+  mini-games (tic-tac-toe, battleship, sudoku). Commands are gated by progress:
+  a command the player hasn't reached is refused with a friendly "earn it in
+  the quest" message (`cmdLearned` / `CMD_LEVEL`), and `help` marks locked
+  commands.
+- **free-play tips** (`sandboxTip`) — after a free-play command in the
+  Sandbox Greppo suggests one next thing to try. A tip is offered only when
+  every command in its `try` is already earned (`cmdLearned`, and `SYM_LEVEL`
+  for pipes, the star and `$variables`), and `{file}` / `{dir}` / `{var}` are
+  filled with what the child just typed — so the idea is about *their* file.
+  A failed or still-locked command gets no tip. Every fifth command is the
+  reminder that the quest is waiting.
+- **sandbox projects** — guided builds inside the player's own world (see
+  below).
+- **reward puzzle + certificate** — one jigsaw piece per finished level (see
+  below).
 - **world map / practice** — the Map overlay renders `roadmap`; completed levels
   offer a Practice run (`enterPractice`/`exitPractice`) that leaves real
   progress untouched (saving is suspended during practice), and a "Back to my
   quest" button returns to the real current level.
 - **progress** — `localStorage` (`greppo_web_v4`), padded/migrated to the
-  current number of levels on load (never silently reset)
+  current number of levels on load (never silently reset). Newer optional
+  fields get defaults on load, so older saves keep working: `proj` (`done` per
+  project id: 1 = built, 2 = built without hints; `cur` = the build in
+  progress; `seen`), `pz` (most levels ever finished — the pieces won),
+  `pzSeen`, `pzDate`, and `grad` (the quest was finished, so a returning
+  graduate is not asked for the last word again). The Sandbox world is a
+  separate key (`greppo_sandbox_v1`); "Reset progress" clears both.
 
 The engine reads `GREPPO`, validates it, compiles checks, and runs. It does not
 contain course content.
@@ -92,4 +152,49 @@ On touch devices (`pointer: coarse`, or `?tap=1` for testing) the engine adds
 current task's command pieces as tiles mixed with a few wrong distractors
 (scaled by level); the child taps them in order and presses Check, which runs
 the assembled command through the normal engine. A ⌨ type chip falls back to the
-keyboard. Desktop (fine pointer) is completely unchanged — none of this renders.
+keyboard. Sandbox projects use the same builder: name ideas and step commands
+are offered as tiles (a step's `decoys` are added to the wrong ones), and an
+`open` step never counts an answer as wrong. In free play the pieces of
+Greppo's last suggestion are offered as tiles too. Desktop (fine pointer) is
+completely unchanged — none of this renders.
+
+## Sandbox projects
+A project is a guided build in the player's **own** world: "Secret base",
+"Detective: who ate the cake?", "My robot"… Each one is data
+(`content/projects/<id>.json`) and is unlocked by finishing one level
+(`after`), so it only uses commands the child has already learned — it is
+practice that produces something of their own.
+
+- `vars` — things the child names (`ask` + `pick` ideas, typed or tapped) or
+  the engine picks (`auto`). `{name}` in any text, path, command or check is
+  replaced by the chosen value. `fresh` is a path that must not exist yet, so a
+  project never overwrites what the child already built.
+- `setup` — files, folders, pretend programs (`proc`) and pretend web pages
+  (`page`) placed in the world before step 1.
+- `steps` — the same shape as lesson tasks (`ask`/`show`, `cmd`, `check`) plus
+  `open:true` for "invent your own" steps (any answer that satisfies the check
+  counts; the hint gives an example), `in` (the folder the step is meant to be
+  done in — used for the "wrong folder" tip) and `decoys` (extra wrong tiles on
+  phones).
+
+Runtime (`proj*` functions): steps that are already true are skipped; the
+build survives reloads (`P.proj.cur`); finishing without the Hint button wins a
+"solo star". Commands: `projects`, `build [n|id]`, `stop`, `newworld`. The
+Projects button opens the same list as an overlay.
+
+## Reward puzzle and certificate
+`content/puzzle.svg` is one picture; `content/puzzle.json` cuts it into
+`cols × rows` jigsaw pieces — exactly one per level. Finishing level `i` wins
+the piece for board cell `cells[i]`. The engine draws the pieces itself
+(`pzGeom` builds the jigsaw outlines; the board is the same SVG shown through
+one clip-path per piece), so replacing the picture needs no engine change.
+Pieces are counted from saved progress (`P.pz`), so a save made before the
+puzzle existed gets its pieces at once, and replaying the quest never takes
+pieces away.
+
+When every piece is in place the picture is complete and a **certificate**
+opens (`certSVG`): one self-contained SVG with the child's name, the number
+of levels and commands learned, the finished picture and the date. It can be
+printed (`@media print`) or saved as a PNG. It is a keepsake built from saved
+progress, not an official qualification — the wording says so.
+

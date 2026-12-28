@@ -12,7 +12,7 @@
       "tasks": [
         {
           "id": "flow.rev.1",
-          "show": "Send library/colors.txt through rev using a pipe.",
+          "show": "Flip library/colors.txt backwards, this time through a pipe.",
           "cmd": "cat library/colors.txt | rev",
           "check": {
             "typed": [
@@ -24,7 +24,7 @@
         },
         {
           "id": "flow.rev.2",
-          "ask": "Send library/poem.txt through rev.",
+          "ask": "Flip library/poem.txt backwards through a pipe.",
           "cmd": "cat library/poem.txt | rev",
           "check": {
             "typed": [
@@ -35,7 +35,7 @@
           },
           "alts": [
             {
-              "ask": "Send library/animals.txt through rev.",
+              "ask": "Flip library/animals.txt backwards through a pipe.",
               "cmd": "cat library/animals.txt | rev",
               "check": {
                 "typed": [
@@ -46,7 +46,7 @@
               }
             },
             {
-              "ask": "Send library/scores.txt through rev.",
+              "ask": "Flip library/scores.txt backwards through a pipe.",
               "cmd": "cat library/scores.txt | rev",
               "check": {
                 "typed": [
@@ -69,7 +69,7 @@
       "tasks": [
         {
           "id": "flow.tr.1",
-          "show": "Send library/colors.txt through tr a-z A-Z (make it SHOUT) using a pipe.",
+          "show": "Make library/colors.txt SHOUT in capitals, this time through a pipe.",
           "cmd": "cat library/colors.txt | tr a-z A-Z",
           "check": {
             "typed": [
@@ -80,7 +80,7 @@
         },
         {
           "id": "flow.tr.2",
-          "ask": "Send library/animals.txt through tr a-z A-Z.",
+          "ask": "Make library/animals.txt SHOUT in capitals through a pipe.",
           "cmd": "cat library/animals.txt | tr a-z A-Z",
           "check": {
             "typed": [
@@ -91,7 +91,7 @@
           },
           "alts": [
             {
-              "ask": "Send library/colors.txt through tr a-z A-Z.",
+              "ask": "Make library/colors.txt SHOUT in capitals through a pipe.",
               "cmd": "cat library/colors.txt | tr a-z A-Z",
               "check": {
                 "typed": [
@@ -102,7 +102,7 @@
               }
             },
             {
-              "ask": "Send library/poem.txt through tr a-z A-Z.",
+              "ask": "Make library/poem.txt SHOUT in capitals through a pipe.",
               "cmd": "cat library/poem.txt | tr a-z A-Z",
               "check": {
                 "typed": [
@@ -137,7 +137,7 @@
         },
         {
           "id": "flow.big.2",
-          "ask": "Do a 3-step pipe on library/animals.txt: sort then uniq then wc.",
+          "ask": "In one long pipe: sort library/animals.txt, remove the repeats, then count.",
           "cmd": "cat library/animals.txt | sort | uniq | wc",
           "check": {
             "typed": [
@@ -167,7 +167,7 @@
         },
         {
           "id": "flow.mix.2",
-          "ask": "From library/colors.txt keep only the line with blue. (| grep blue)",
+          "ask": "From library/colors.txt keep only the line with blue, using a pipe.",
           "cmd": "cat library/colors.txt | grep blue",
           "check": {
             "typed": [
@@ -196,7 +196,7 @@
       "tasks": [
         {
           "id": "flow.check.1",
-          "ask": "Send library/colors.txt through rev with a pipe.",
+          "ask": "Flip library/colors.txt backwards through a pipe.",
           "cmd": "cat library/colors.txt | rev",
           "check": {
             "typed": [
@@ -207,7 +207,7 @@
           },
           "alts": [
             {
-              "ask": "Send library/poem.txt through rev with a pipe.",
+              "ask": "Flip library/poem.txt backwards through a pipe.",
               "cmd": "cat library/poem.txt | rev",
               "check": {
                 "typed": [
@@ -218,7 +218,7 @@
               }
             },
             {
-              "ask": "Send library/animals.txt through rev with a pipe.",
+              "ask": "Flip library/animals.txt backwards through a pipe.",
               "cmd": "cat library/animals.txt | rev",
               "check": {
                 "typed": [
@@ -232,7 +232,7 @@
         },
         {
           "id": "flow.check.2",
-          "ask": "SHOUT library/animals.txt through a pipe (| tr a-z A-Z).",
+          "ask": "Make library/animals.txt SHOUT in capitals through a pipe.",
           "cmd": "cat library/animals.txt | tr a-z A-Z",
           "check": {
             "typed": [
@@ -243,7 +243,7 @@
           },
           "alts": [
             {
-              "ask": "SHOUT library/colors.txt through a pipe (| tr a-z A-Z).",
+              "ask": "Make library/colors.txt SHOUT in capitals through a pipe.",
               "cmd": "cat library/colors.txt | tr a-z A-Z",
               "check": {
                 "typed": [
@@ -254,7 +254,7 @@
               }
             },
             {
-              "ask": "SHOUT library/poem.txt through a pipe (| tr a-z A-Z).",
+              "ask": "Make library/poem.txt SHOUT in capitals through a pipe.",
               "cmd": "cat library/poem.txt | tr a-z A-Z",
               "check": {
                 "typed": [
@@ -268,7 +268,7 @@
         },
         {
           "id": "flow.check.3",
-          "ask": "Sort, uniq and count library/scores.txt in one long pipe.",
+          "ask": "In one long pipe: sort library/scores.txt, remove the repeats, then count.",
           "cmd": "cat library/scores.txt | sort | uniq | wc",
           "check": {
             "typed": [

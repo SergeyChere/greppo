@@ -1,0 +1,66 @@
+{
+  "id": "cards",
+  "title": "Monster cards",
+  "icon": "👾",
+  "after": "slice",
+  "blurb": "Invent your own card collection, then slice it up: only the names, only the powers, numbered.",
+  "vars": {
+    "deck": {
+      "ask": "What kind of cards will you collect?",
+      "pick": ["monsters", "heroes", "robots", "dinos"],
+      "fresh": "~/{deck}.txt"
+    }
+  },
+  "steps": [
+    {
+      "id": "cards.1",
+      "show": "Make your first card: write the line zap 90 blue into {deck}.txt (that is a name, a power and a color).",
+      "cmd": "echo zap 90 blue > {deck}.txt",
+      "check": { "fileHas": ["~/{deck}.txt", "zap 90 blue"] },
+      "in": "~"
+    },
+    {
+      "id": "cards.2",
+      "ask": "Invent 3 more cards. Each card is one line: a name, a power, a color. Add them with >>",
+      "cmd": "echo grumpo 75 green >> {deck}.txt",
+      "check": { "lines": ["~/{deck}.txt", 4] },
+      "open": true,
+      "in": "~"
+    },
+    {
+      "id": "cards.3",
+      "ask": "Number your cards: 1, 2, 3 and so on.",
+      "cmd": "nl {deck}.txt",
+      "check": { "argHas": ["nl", "{deck}.txt"] },
+      "in": "~"
+    },
+    {
+      "id": "cards.4",
+      "show": "Show only the names: cut out word number 1 of every line.",
+      "cmd": "cut -f1 {deck}.txt",
+      "check": { "argHas": ["cut", "-f1"] },
+      "in": "~"
+    },
+    {
+      "id": "cards.5",
+      "ask": "Now show only the powers (word number 2).",
+      "cmd": "cut -f2 {deck}.txt",
+      "check": { "argHas": ["cut", "-f2"] },
+      "in": "~"
+    },
+    {
+      "id": "cards.6",
+      "ask": "Show just the first 3 letters of every line.",
+      "cmd": "cut -c1-3 {deck}.txt",
+      "check": { "argHas": ["cut", "-c1-3"] },
+      "in": "~"
+    },
+    {
+      "id": "cards.7",
+      "ask": "When did you start your collection? Ask the computer for today's date.",
+      "cmd": "date",
+      "check": { "ran": "date" }
+    }
+  ],
+  "finish": "Your {deck} collection is saved in {deck}.txt. Add new cards any time with >>."
+}

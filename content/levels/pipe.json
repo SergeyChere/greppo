@@ -24,7 +24,7 @@
         },
         {
           "id": "pipe.first.2",
-          "ask": "Send the colors file into sort: cat library/colors.txt | sort",
+          "ask": "Send library/colors.txt into sort, joined with a pipe.",
           "cmd": "cat library/colors.txt | sort",
           "check": {
             "typed": [
@@ -35,7 +35,7 @@
           },
           "alts": [
             {
-              "ask": "Send the animals file into sort: cat library/animals.txt | sort",
+              "ask": "Send library/animals.txt into sort, joined with a pipe.",
               "cmd": "cat library/animals.txt | sort",
               "check": {
                 "typed": [
@@ -46,7 +46,7 @@
               }
             },
             {
-              "ask": "Send the scores file into sort: cat library/scores.txt | sort",
+              "ask": "Send library/scores.txt into sort, joined with a pipe.",
               "cmd": "cat library/scores.txt | sort",
               "check": {
                 "typed": [
@@ -81,7 +81,7 @@
         },
         {
           "id": "pipe.uniq.2",
-          "ask": "Do the same for library/scores.txt: sort then uniq.",
+          "ask": "Do the same for library/scores.txt: sort it, then remove the repeats, in one pipe.",
           "cmd": "cat library/scores.txt | sort | uniq",
           "check": {
             "typed": [
@@ -114,7 +114,7 @@
         },
         {
           "id": "pipe.count.2",
-          "ask": "Sort the animals and count them: cat library/animals.txt | sort | wc",
+          "ask": "Sort library/animals.txt and then count the lines, in one pipe.",
           "cmd": "cat library/animals.txt | sort | wc",
           "check": {
             "typed": [
@@ -147,7 +147,7 @@
         },
         {
           "id": "pipe.grep.2",
-          "ask": "From library/scores.txt keep only robert's lines. (| grep robert)",
+          "ask": "From library/scores.txt keep only the lines with robert, using a pipe.",
           "cmd": "cat library/scores.txt | grep robert",
           "check": {
             "typed": [
@@ -157,7 +157,7 @@
           },
           "alts": [
             {
-              "ask": "From library/scores.txt keep only lily's lines. (| grep lily)",
+              "ask": "From library/scores.txt keep only the lines with lily, using a pipe.",
               "cmd": "cat library/scores.txt | grep lily",
               "check": {
                 "typed": [
@@ -167,7 +167,7 @@
               }
             },
             {
-              "ask": "From library/colors.txt keep only the blue line. (| grep blue)",
+              "ask": "From library/colors.txt keep only the line with blue, using a pipe.",
               "cmd": "cat library/colors.txt | grep blue",
               "check": {
                 "typed": [
@@ -190,7 +190,7 @@
       "tasks": [
         {
           "id": "pipe.check.1",
-          "ask": "Sort library/colors.txt with a pipe: cat ... | sort",
+          "ask": "Sort library/colors.txt with a pipe.",
           "cmd": "cat library/colors.txt | sort",
           "check": {
             "typed": [
@@ -201,7 +201,7 @@
           },
           "alts": [
             {
-              "ask": "Sort library/animals.txt with a pipe: cat ... | sort",
+              "ask": "Sort library/animals.txt with a pipe.",
               "cmd": "cat library/animals.txt | sort",
               "check": {
                 "typed": [
@@ -212,7 +212,7 @@
               }
             },
             {
-              "ask": "Sort library/scores.txt with a pipe: cat ... | sort",
+              "ask": "Sort library/scores.txt with a pipe.",
               "cmd": "cat library/scores.txt | sort",
               "check": {
                 "typed": [

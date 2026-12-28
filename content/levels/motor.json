@@ -88,7 +88,7 @@
         },
         {
           "id": "motor.top.2",
-          "ask": "List the programs with ps again.",
+          "ask": "Now list the running programs as a table again.",
           "cmd": "ps",
           "check": {
             "ran": "ps"
@@ -121,7 +121,7 @@
         },
         {
           "id": "motor.mix.3",
-          "ask": "Try kill 42 — that's greppo! See what happens.",
+          "ask": "Try to stop program number 42. That is Greppo! See what happens.",
           "cmd": "kill 42",
           "check": {
             "argHas": [
@@ -173,7 +173,7 @@
         },
         {
           "id": "motor.check.3",
-          "ask": "Watch the programs with top.",
+          "ask": "Which command lets you watch the running programs? Type it.",
           "cmd": "top",
           "check": {
             "ran": "top"

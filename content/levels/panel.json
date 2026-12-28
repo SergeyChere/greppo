@@ -50,7 +50,7 @@
         },
         {
           "id": "panel.which.2",
-          "ask": "Find where cat lives: which cat",
+          "ask": "Find out where the cat command lives.",
           "cmd": "which cat",
           "check": {
             "argHas": [
@@ -60,7 +60,7 @@
           },
           "alts": [
             {
-              "ask": "Find where sort lives: which sort",
+              "ask": "Find out where the sort command lives.",
               "cmd": "which sort",
               "check": {
                 "argHas": [
@@ -70,7 +70,7 @@
               }
             },
             {
-              "ask": "Find where find lives: which find",
+              "ask": "Find out where the find command lives.",
               "cmd": "which find",
               "check": {
                 "argHas": [
@@ -92,7 +92,7 @@
       "tasks": [
         {
           "id": "panel.var.1",
-          "ask": "Make a setting of your own: level=5",
+          "ask": "Make a setting of your own: a variable called level with the number 5.",
           "cmd": "level=5",
           "check": {
             "setVar": "level"
@@ -100,7 +100,7 @@
         },
         {
           "id": "panel.var.2",
-          "ask": "Show it: echo $level",
+          "ask": "Show what is inside level.",
           "cmd": "echo $level",
           "check": {
             "typed": [
@@ -119,7 +119,7 @@
       "tasks": [
         {
           "id": "panel.mix.1",
-          "ask": "Show all the settings with env.",
+          "ask": "Show all the computer's settings.",
           "cmd": "env",
           "check": {
             "ran": "env"
@@ -127,7 +127,7 @@
         },
         {
           "id": "panel.mix.2",
-          "ask": "Where does sort live? (which sort)",
+          "ask": "Where does the sort command live?",
           "cmd": "which sort",
           "check": {
             "argHas": [
@@ -138,7 +138,7 @@
         },
         {
           "id": "panel.mix.3",
-          "ask": "Show your name variable: echo $USER",
+          "ask": "Show what is inside the variable $USER.",
           "cmd": "echo $USER",
           "check": {
             "typed": [
@@ -199,7 +199,7 @@
         },
         {
           "id": "panel.check.3",
-          "ask": "Show the PATH setting: echo $PATH",
+          "ask": "Show the PATH setting: what is inside $PATH?",
           "cmd": "echo $PATH",
           "check": {
             "typed": [

@@ -1,0 +1,80 @@
+{
+  "id": "robot",
+  "title": "Robot builder",
+  "icon": "🤖",
+  "after": "spell",
+  "blurb": "Write a script, press the button, and your robot builds a whole place by itself.",
+  "vars": {
+    "thing": {
+      "ask": "Your robot will build something all by itself. What should it build?",
+      "pick": ["playground", "spaceport", "farm", "funfair"],
+      "fresh": "~/{thing}"
+    }
+  },
+  "steps": [
+    {
+      "id": "robot.1",
+      "show": "Write the robot's first instruction into build.sh: the line mkdir {thing}",
+      "cmd": "echo mkdir {thing} > build.sh",
+      "check": { "fileHas": ["~/build.sh", "mkdir {thing}"] },
+      "in": "~"
+    },
+    {
+      "id": "robot.2",
+      "show": "Add a second instruction with >> : the line touch {thing}/slide.txt",
+      "cmd": "echo touch {thing}/slide.txt >> build.sh",
+      "check": { "fileHas": ["~/build.sh", "touch {thing}/slide.txt"] },
+      "in": "~"
+    },
+    {
+      "id": "robot.3",
+      "ask": "Add a third instruction: the line touch {thing}/swing.txt",
+      "cmd": "echo touch {thing}/swing.txt >> build.sh",
+      "check": { "fileHas": ["~/build.sh", "touch {thing}/swing.txt"] },
+      "in": "~"
+    },
+    {
+      "id": "robot.4",
+      "ask": "Read your script to check it.",
+      "cmd": "cat build.sh",
+      "check": { "cat": "~/build.sh" },
+      "in": "~"
+    },
+    {
+      "id": "robot.5",
+      "ask": "Press the big red button: run the script!",
+      "cmd": "run build.sh",
+      "check": { "and": [ { "isFile": "~/{thing}/slide.txt" }, { "isFile": "~/{thing}/swing.txt" } ] },
+      "in": "~"
+    },
+    {
+      "id": "robot.6",
+      "ask": "Look what your robot built: show {thing} as a tree.",
+      "cmd": "tree {thing}",
+      "check": { "ran": "tree" },
+      "in": "~"
+    },
+    {
+      "id": "robot.7",
+      "ask": "Robots love cheering. Make it say hooray 3 times with ONE command.",
+      "cmd": "repeat 3 echo hooray",
+      "check": { "argHas": ["repeat", "hooray"] }
+    },
+    {
+      "id": "robot.8",
+      "ask": "Teach your robot one more trick: add any instruction of your own to build.sh",
+      "cmd": "echo touch {thing}/sandpit.txt >> build.sh",
+      "check": { "lines": ["~/build.sh", 4] },
+      "open": true,
+      "in": "~"
+    },
+    {
+      "id": "robot.9",
+      "ask": "Run the script again to see the new trick.",
+      "cmd": "run build.sh",
+      "check": { "ran": "run" },
+      "in": "~"
+    }
+  ],
+  "finish": "Your robot built the {thing} by itself! A script is a list of commands that the computer runs for you."
+}

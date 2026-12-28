@@ -1,0 +1,92 @@
+{
+  "id": "hunt",
+  "title": "Treasure hunt",
+  "icon": "💎",
+  "after": "nav",
+  "blurb": "A treasure is hidden in a place you have never seen. Follow the clues from file to file!",
+  "vars": {
+    "place": {
+      "ask": "Where is the treasure hidden? Give the place a name.",
+      "pick": ["island", "jungle", "volcano", "canyon"],
+      "fresh": "~/{place}"
+    }
+  },
+  "setup": [
+    { "file": "~/{place}/start.txt", "text": "Welcome to the {place}, explorer!\nClue 1: go into the folder called beach and read the note there." },
+    { "file": "~/{place}/beach/shell.txt", "text": "Just a pretty shell. Keep looking!" },
+    { "file": "~/{place}/beach/note.txt", "text": "Clue 2: go back up, then walk through hills into cave.\nThe chest is waiting there!" },
+    { "file": "~/{place}/hills/rock.txt", "text": "A big grey rock. Nothing under it." },
+    { "file": "~/{place}/hills/cave/chest.txt", "text": "TREASURE! Gold coins, a ruby and a map of the stars.\nYou are a real explorer!" },
+    { "file": "~/{place}/swamp/frog.txt", "text": "Ribbit! No treasure here." }
+  ],
+  "steps": [
+    {
+      "id": "hunt.1",
+      "show": "Go into your new place: the folder {place}.",
+      "cmd": "cd {place}",
+      "check": { "cwd": "~/{place}" }
+    },
+    {
+      "id": "hunt.2",
+      "show": "Look around. What is in here?",
+      "cmd": "ls",
+      "check": { "ran": "ls" },
+      "in": "~/{place}"
+    },
+    {
+      "id": "hunt.3",
+      "show": "Read the file start.txt to get your first clue.",
+      "cmd": "cat start.txt",
+      "check": { "cat": "~/{place}/start.txt" },
+      "in": "~/{place}"
+    },
+    {
+      "id": "hunt.4",
+      "ask": "Follow clue 1: go into the folder beach.",
+      "cmd": "cd beach",
+      "check": { "cwd": "~/{place}/beach" },
+      "in": "~/{place}"
+    },
+    {
+      "id": "hunt.5",
+      "ask": "Read the note you find there: note.txt",
+      "cmd": "cat note.txt",
+      "check": { "cat": "~/{place}/beach/note.txt" },
+      "in": "~/{place}/beach"
+    },
+    {
+      "id": "hunt.6",
+      "ask": "Go back up one folder.",
+      "cmd": "cd ..",
+      "check": { "cwd": "~/{place}" }
+    },
+    {
+      "id": "hunt.7",
+      "ask": "Follow clue 2: go through hills into cave. Can you do it in ONE step, with a path?",
+      "cmd": "cd hills/cave",
+      "check": { "cwd": "~/{place}/hills/cave" },
+      "in": "~/{place}"
+    },
+    {
+      "id": "hunt.8",
+      "ask": "Open the chest! Read chest.txt",
+      "cmd": "cat chest.txt",
+      "check": { "cat": "~/{place}/hills/cave/chest.txt" },
+      "in": "~/{place}/hills/cave"
+    },
+    {
+      "id": "hunt.9",
+      "ask": "Jump straight back home with one short command.",
+      "cmd": "cd ~",
+      "check": { "cwd": "~" }
+    },
+    {
+      "id": "hunt.10",
+      "ask": "Draw the whole map of your {place} as a tree.",
+      "cmd": "tree {place}",
+      "check": { "ran": "tree" },
+      "in": "~"
+    }
+  ],
+  "finish": "You found the treasure! Your {place} stays in your world, so you can explore it again any time."
+}

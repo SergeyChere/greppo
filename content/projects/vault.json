@@ -1,0 +1,72 @@
+{
+  "id": "vault",
+  "title": "Treasure vault",
+  "icon": "🔐",
+  "after": "guard",
+  "blurb": "Lock up your treasure, then play the thief and see if the lock really holds.",
+  "vars": {
+    "gem": {
+      "ask": "What treasure will you guard?",
+      "pick": ["gold", "ruby", "diamond", "crown"],
+      "fresh": "~/{gem}.txt"
+    }
+  },
+  "steps": [
+    {
+      "id": "vault.1",
+      "show": "Put your treasure in a file: write the word shiny into {gem}.txt",
+      "cmd": "echo shiny > {gem}.txt",
+      "check": { "fileHas": ["~/{gem}.txt", "shiny"] },
+      "in": "~"
+    },
+    {
+      "id": "vault.2",
+      "show": "Lock {gem}.txt so nobody can change or delete it.",
+      "cmd": "chmod -w {gem}.txt",
+      "check": { "locked": "~/{gem}.txt" },
+      "in": "~"
+    },
+    {
+      "id": "vault.3",
+      "ask": "See the lock: show the long list with all the details.",
+      "cmd": "ls -l",
+      "check": { "argHas": ["ls", "-l"] },
+      "in": "~"
+    },
+    {
+      "id": "vault.4",
+      "ask": "Pretend to be a thief: try to delete {gem}.txt (it should NOT work!)",
+      "cmd": "rm {gem}.txt",
+      "check": { "argHas": ["rm", "{gem}.txt"] },
+      "in": "~"
+    },
+    {
+      "id": "vault.5",
+      "ask": "The lock held! Now unlock {gem}.txt again.",
+      "cmd": "chmod +w {gem}.txt",
+      "check": { "argHas": ["chmod", "+w"] },
+      "in": "~"
+    },
+    {
+      "id": "vault.6",
+      "ask": "Add more treasure: add the word sparkly to the end of {gem}.txt",
+      "cmd": "echo sparkly >> {gem}.txt",
+      "check": { "fileHas": ["~/{gem}.txt", "sparkly"] },
+      "in": "~"
+    },
+    {
+      "id": "vault.7",
+      "ask": "Lock it again, for good.",
+      "cmd": "chmod -w {gem}.txt",
+      "check": { "locked": "~/{gem}.txt" },
+      "in": "~"
+    },
+    {
+      "id": "vault.8",
+      "ask": "Who are you to the computer? Show your ID card.",
+      "cmd": "id",
+      "check": { "ran": "id" }
+    }
+  ],
+  "finish": "Your {gem} is safe and locked. Only someone who knows chmod +w can open it again."
+}

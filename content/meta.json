@@ -187,6 +187,10 @@
       "sum": "stop a running program by its number"
     },
     {
+      "cmd": "top",
+      "sum": "watch the programs that are running"
+    },
+    {
       "cmd": "env",
       "sum": "show the computer's settings (variables)"
     },
@@ -209,6 +213,10 @@
     {
       "cmd": "repeat",
       "sum": "do a command many times: repeat 3 echo hi"
+    },
+    {
+      "cmd": "man",
+      "sum": "open the manual page of a command: man ls"
     },
     {
       "cmd": "clear",
@@ -495,7 +503,7 @@
       }
     },
     "tr": {
-      "ask": "Review: make library/poem.txt SHOUT (tr a-z A-Z ...).",
+      "ask": "Review: make library/poem.txt SHOUT in capitals.",
       "cmd": "tr a-z A-Z library/poem.txt",
       "check": {
         "argHas": [
@@ -569,7 +577,7 @@
       }
     },
     "run": {
-      "ask": "Review: a script runs with which command? Make echo hi > r.sh then run r.sh.",
+      "ask": "Review: make a script file r.sh with the line whoami, then run it.",
       "cmd": "run r.sh",
       "check": {
         "ran": "run"

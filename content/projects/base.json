@@ -1,0 +1,81 @@
+{
+  "id": "base",
+  "title": "Secret base",
+  "icon": "🏠",
+  "after": "make",
+  "blurb": "Every explorer needs a secret base. Build one with rooms, a bed and a sign on the door.",
+  "vars": {
+    "base": {
+      "ask": "What will you call your secret base?",
+      "pick": ["treehouse", "castle", "rocket", "igloo", "bunker"],
+      "fresh": "~/{base}"
+    }
+  },
+  "steps": [
+    {
+      "id": "base.1",
+      "show": "Make a folder called {base}.",
+      "cmd": "mkdir {base}",
+      "check": { "isDir": "~/{base}" },
+      "in": "~"
+    },
+    {
+      "id": "base.2",
+      "show": "Make a room inside it: {base}/bedroom",
+      "cmd": "mkdir {base}/bedroom",
+      "check": { "isDir": "~/{base}/bedroom" },
+      "in": "~"
+    },
+    {
+      "id": "base.3",
+      "ask": "Make a second room: {base}/kitchen",
+      "cmd": "mkdir {base}/kitchen",
+      "check": { "isDir": "~/{base}/kitchen" },
+      "in": "~"
+    },
+    {
+      "id": "base.4",
+      "ask": "Now invent one more room inside {base}. Any name you like!",
+      "cmd": "mkdir {base}/lab",
+      "check": { "hasDirs": ["~/{base}", 3] },
+      "open": true,
+      "in": "~"
+    },
+    {
+      "id": "base.5",
+      "show": "Put a bed in the bedroom: make the empty file {base}/bedroom/bed.txt",
+      "cmd": "touch {base}/bedroom/bed.txt",
+      "check": { "isFile": "~/{base}/bedroom/bed.txt" },
+      "in": "~"
+    },
+    {
+      "id": "base.6",
+      "show": "Make a sign for the door: write the word Welcome into {base}/sign.txt",
+      "cmd": "echo Welcome > {base}/sign.txt",
+      "check": { "fileHas": ["~/{base}/sign.txt", "Welcome"] },
+      "in": "~"
+    },
+    {
+      "id": "base.7",
+      "ask": "Add a second line to the sign: the word Secret. Use >> so the first line stays!",
+      "cmd": "echo Secret >> {base}/sign.txt",
+      "check": { "and": [ { "fileHas": ["~/{base}/sign.txt", "Secret"] }, { "lines": ["~/{base}/sign.txt", 2] } ] },
+      "in": "~"
+    },
+    {
+      "id": "base.8",
+      "ask": "Read your sign.",
+      "cmd": "cat {base}/sign.txt",
+      "check": { "cat": "~/{base}/sign.txt" },
+      "in": "~"
+    },
+    {
+      "id": "base.9",
+      "ask": "Admire your work: show everything inside {base} as a tree.",
+      "cmd": "tree {base}",
+      "check": { "ran": "tree" },
+      "in": "~"
+    }
+  ],
+  "finish": "Your {base} is built, and it is saved in your world. Add more rooms and files whenever you like!"
+}

@@ -1,0 +1,77 @@
+{
+  "id": "detective",
+  "title": "Detective: who ate the cake?",
+  "icon": "🔎",
+  "after": "seek",
+  "blurb": "Someone ate the birthday cake! Search the files, find the clue and catch the thief.",
+  "vars": {
+    "office": {
+      "ask": "Every detective needs an office. What is yours called?",
+      "pick": ["office", "agency", "casefiles", "spyroom"],
+      "fresh": "~/{office}"
+    },
+    "thief": { "auto": true, "pick": ["cat", "dog", "parrot"] }
+  },
+  "setup": [
+    { "file": "~/{office}/case.txt", "text": "THE CASE OF THE MISSING CAKE\nSomeone ate the birthday cake last night!\nThere are three suspects: cat, dog and parrot.\nA clue is hidden in a file called clue.txt, somewhere in this office." },
+    { "file": "~/{office}/suspects/cat.txt", "text": "I was asleep on the sofa all night. Purr." },
+    { "file": "~/{office}/suspects/dog.txt", "text": "I was chasing my tail in the garden. Woof." },
+    { "file": "~/{office}/suspects/parrot.txt", "text": "I was singing songs in my cage. Squawk." },
+    { "file": "~/{office}/suspects/{thief}.txt", "text": "I only LOOKED at the cake. Honest!\nWhy is there frosting on my face?" },
+    { "file": "~/{office}/rooms/kitchen/clue.txt", "text": "The thief left sweet frosting everywhere.\nSearch ALL the files for the word frosting!" },
+    { "file": "~/{office}/rooms/garden/leaf.txt", "text": "A green leaf. Not a clue." },
+    { "file": "~/{office}/rooms/hall/hat.txt", "text": "A detective hat. It suits you." }
+  ],
+  "steps": [
+    {
+      "id": "detective.1",
+      "show": "Go into your office: the folder {office}.",
+      "cmd": "cd {office}",
+      "check": { "cwd": "~/{office}" }
+    },
+    {
+      "id": "detective.2",
+      "show": "Read the case file: case.txt",
+      "cmd": "cat case.txt",
+      "check": { "cat": "~/{office}/case.txt" },
+      "in": "~/{office}"
+    },
+    {
+      "id": "detective.3",
+      "ask": "See all the suspects at once: list every .txt file in the folder suspects, using a star.",
+      "cmd": "ls suspects/*.txt",
+      "check": { "and": [ { "ran": "ls" }, { "typed": ["suspects", "*"] } ] },
+      "in": "~/{office}"
+    },
+    {
+      "id": "detective.4",
+      "ask": "The clue is in a file named clue.txt. But where? Search for it by its name.",
+      "cmd": "find clue.txt",
+      "check": { "out": ["find", "clue.txt"] },
+      "in": "~/{office}"
+    },
+    {
+      "id": "detective.5",
+      "ask": "Read the clue. Use the path that the search showed you.",
+      "cmd": "cat rooms/kitchen/clue.txt",
+      "check": { "cat": "~/{office}/rooms/kitchen/clue.txt" },
+      "in": "~/{office}"
+    },
+    {
+      "id": "detective.6",
+      "ask": "Do what the clue says: search inside ALL the files for the word frosting.",
+      "cmd": "grep frosting",
+      "check": { "out": ["grep", "frosting on my face"] },
+      "in": "~/{office}"
+    },
+    {
+      "id": "detective.7",
+      "ask": "Who did it? Write the name of the thief into the file solved.txt",
+      "cmd": "echo {thief} > solved.txt",
+      "check": { "fileHas": ["~/{office}/solved.txt", "{thief}"] },
+      "decoys": ["cat", "dog", "parrot"],
+      "in": "~/{office}"
+    }
+  ],
+  "finish": "Case closed, detective! It was the {thief}. Your {office} stays in your world."
+}

@@ -23,7 +23,7 @@
         },
         {
           "id": "guard.look.2",
-          "show": "Ask the computer who you are (your id).",
+          "show": "Ask the computer for your ID card: who you are and which groups you are in.",
           "cmd": "id",
           "check": {
             "ran": "id"
@@ -54,9 +54,16 @@
           "show": "Lock vault.txt so nobody can change it.",
           "cmd": "chmod -w vault.txt",
           "check": {
-            "argHas": [
-              "chmod",
-              "vault.txt"
+            "and": [
+              {
+                "argHas": [
+                  "chmod",
+                  "vault.txt"
+                ]
+              },
+              {
+                "locked": "~/vault.txt"
+              }
             ]
           }
         }
@@ -82,9 +89,19 @@
           "show": "Unlock vault.txt again.",
           "cmd": "chmod +w vault.txt",
           "check": {
-            "argHas": [
-              "chmod",
-              "vault.txt"
+            "and": [
+              {
+                "argHas": [
+                  "chmod",
+                  "+w"
+                ]
+              },
+              {
+                "argHas": [
+                  "chmod",
+                  "vault.txt"
+                ]
+              }
             ]
           }
         }
@@ -99,7 +116,7 @@
       "tasks": [
         {
           "id": "guard.mix.1",
-          "ask": "Make a file: echo secret > diary.txt",
+          "ask": "Make a file diary.txt with the word secret inside.",
           "cmd": "echo secret > diary.txt",
           "check": {
             "fileHas": [
@@ -110,12 +127,19 @@
         },
         {
           "id": "guard.mix.2",
-          "ask": "Lock diary.txt so it can't change (chmod -w ...).",
+          "ask": "Lock diary.txt so that it cannot be changed.",
           "cmd": "chmod -w diary.txt",
           "check": {
-            "argHas": [
-              "chmod",
-              "diary.txt"
+            "and": [
+              {
+                "argHas": [
+                  "chmod",
+                  "diary.txt"
+                ]
+              },
+              {
+                "locked": "~/diary.txt"
+              }
             ]
           }
         },
@@ -131,7 +155,7 @@
           },
           "alts": [
             {
-              "ask": "Who are you to the computer? Show your id.",
+              "ask": "Who are you to the computer? Show your ID card.",
               "cmd": "id",
               "check": {
                 "ran": "id"
@@ -171,7 +195,7 @@
         },
         {
           "id": "guard.check.2",
-          "ask": "Make a file: echo mine > box.txt",
+          "ask": "Make a file box.txt with the word mine inside.",
           "cmd": "echo mine > box.txt",
           "check": {
             "fileHas": [
@@ -182,23 +206,40 @@
         },
         {
           "id": "guard.check.3",
-          "ask": "Lock box.txt (chmod -w ...).",
+          "ask": "Lock box.txt.",
           "cmd": "chmod -w box.txt",
           "check": {
-            "argHas": [
-              "chmod",
-              "box.txt"
+            "and": [
+              {
+                "argHas": [
+                  "chmod",
+                  "box.txt"
+                ]
+              },
+              {
+                "locked": "~/box.txt"
+              }
             ]
           }
         },
         {
           "id": "guard.check.4",
-          "ask": "Unlock box.txt again (chmod +w ...).",
+          "ask": "Unlock box.txt again.",
           "cmd": "chmod +w box.txt",
           "check": {
-            "argHas": [
-              "chmod",
-              "box.txt"
+            "and": [
+              {
+                "argHas": [
+                  "chmod",
+                  "+w"
+                ]
+              },
+              {
+                "argHas": [
+                  "chmod",
+                  "box.txt"
+                ]
+              }
             ]
           }
         }

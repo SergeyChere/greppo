@@ -31,21 +31,21 @@
         },
         {
           "id": "vars.set.3",
-          "ask": "Make a variable called hero with any name: hero=...",
+          "ask": "Make a variable called hero and put any name in it.",
           "cmd": "hero=greppo",
           "check": {
             "setVar": "hero"
           },
           "alts": [
             {
-              "ask": "Make a variable called hero with any name: hero=...",
+              "ask": "Make a variable called hero and put any name in it.",
               "cmd": "hero=max",
               "check": {
                 "setVar": "hero"
               }
             },
             {
-              "ask": "Make a variable called hero with any name: hero=...",
+              "ask": "Make a variable called hero and put any name in it.",
               "cmd": "hero=luna",
               "check": {
                 "setVar": "hero"
@@ -74,7 +74,7 @@
         },
         {
           "id": "vars.use.2",
-          "ask": "Show your hero variable: echo $hero",
+          "ask": "Show what is inside your variable hero.",
           "cmd": "echo $hero",
           "check": {
             "typed": [
@@ -111,7 +111,7 @@
         },
         {
           "id": "vars.who.3",
-          "ask": "What day is it? Type the date command.",
+          "ask": "What day is it today? Ask the computer.",
           "cmd": "date",
           "check": {
             "ran": "date"
@@ -128,21 +128,21 @@
       "tasks": [
         {
           "id": "vars.mix.1",
-          "ask": "Make a variable color with your favorite color: color=...",
+          "ask": "Make a variable called color and put your favorite color in it.",
           "cmd": "color=blue",
           "check": {
             "setVar": "color"
           },
           "alts": [
             {
-              "ask": "Make a variable color with your favorite color: color=...",
+              "ask": "Make a variable called color and put your favorite color in it.",
               "cmd": "color=green",
               "check": {
                 "setVar": "color"
               }
             },
             {
-              "ask": "Make a variable color with your favorite color: color=...",
+              "ask": "Make a variable called color and put your favorite color in it.",
               "cmd": "color=gold",
               "check": {
                 "setVar": "color"
@@ -152,7 +152,7 @@
         },
         {
           "id": "vars.mix.2",
-          "ask": "Show it: echo $color",
+          "ask": "Now show what is inside color.",
           "cmd": "echo $color",
           "check": {
             "typed": [
@@ -180,7 +180,7 @@
       "tasks": [
         {
           "id": "vars.check.1",
-          "ask": "Print your name with whoami.",
+          "ask": "Print your user name.",
           "cmd": "whoami",
           "check": {
             "ran": "whoami"
@@ -188,21 +188,21 @@
         },
         {
           "id": "vars.check.2",
-          "ask": "Make a variable star with any word: star=...",
+          "ask": "Make a variable called star and put any word in it.",
           "cmd": "star=shine",
           "check": {
             "setVar": "star"
           },
           "alts": [
             {
-              "ask": "Make a variable star with any word: star=...",
+              "ask": "Make a variable called star and put any word in it.",
               "cmd": "star=sparkle",
               "check": {
                 "setVar": "star"
               }
             },
             {
-              "ask": "Make a variable star with any word: star=...",
+              "ask": "Make a variable called star and put any word in it.",
               "cmd": "star=comet",
               "check": {
                 "setVar": "star"
@@ -212,7 +212,7 @@
         },
         {
           "id": "vars.check.3",
-          "ask": "Show it: echo $star",
+          "ask": "Show what is inside star.",
           "cmd": "echo $star",
           "check": {
             "typed": [
@@ -222,7 +222,7 @@
         },
         {
           "id": "vars.check.4",
-          "ask": "Show your name variable: echo $USER",
+          "ask": "Show what is inside the ready-made variable $USER.",
           "cmd": "echo $USER",
           "check": {
             "typed": [

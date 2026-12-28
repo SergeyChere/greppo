@@ -1,0 +1,56 @@
+{
+  "id": "repair",
+  "title": "Runaway machines",
+  "icon": "🔧",
+  "after": "motor",
+  "blurb": "Two machines in the workshop will not stop. Find them in the list of running programs and switch them off.",
+  "vars": {
+    "bot": {
+      "ask": "A machine went wild in the workshop! What is it called?",
+      "pick": ["disco-bot", "toaster", "vacuum", "blender"]
+    }
+  },
+  "setup": [
+    { "proc": [99, "{bot}"] },
+    { "proc": [55, "alarm-clock"] }
+  ],
+  "steps": [
+    {
+      "id": "repair.1",
+      "show": "List the programs that are running. Can you spot {bot}?",
+      "cmd": "ps",
+      "check": { "ran": "ps" }
+    },
+    {
+      "id": "repair.2",
+      "ask": "Stop {bot}! Use its number from the list.",
+      "cmd": "kill 99",
+      "check": { "procGone": 99 }
+    },
+    {
+      "id": "repair.3",
+      "ask": "The alarm-clock will not stop ringing. Stop it too.",
+      "cmd": "kill 55",
+      "check": { "procGone": 55 }
+    },
+    {
+      "id": "repair.4",
+      "ask": "Check the list again. Are they really gone?",
+      "cmd": "ps",
+      "check": { "ran": "ps" }
+    },
+    {
+      "id": "repair.5",
+      "ask": "Now try to stop the system itself: it is number 1. What happens?",
+      "cmd": "kill 1",
+      "check": { "ranArg": ["kill", "1"] }
+    },
+    {
+      "id": "repair.6",
+      "ask": "Watch what is still running, with the other command you know for that.",
+      "cmd": "top",
+      "check": { "ran": "top" }
+    }
+  ],
+  "finish": "The workshop is quiet again. Every program has a number (its PID), and kill stops the one you name."
+}

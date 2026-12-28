@@ -1,0 +1,61 @@
+{
+  "id": "cockpit",
+  "title": "Spaceship control panel",
+  "icon": "🚀",
+  "after": "panel",
+  "blurb": "Tune your own spaceship with settings, find them on the control panel and announce your flight.",
+  "steps": [
+    {
+      "id": "cockpit.1",
+      "show": "Name your spaceship: save a name in a variable called ship.",
+      "cmd": "ship=comet",
+      "check": { "typed": ["ship="] },
+      "open": true
+    },
+    {
+      "id": "cockpit.2",
+      "show": "Set its speed: make a variable called speed, with a number.",
+      "cmd": "speed=7",
+      "check": { "typed": ["speed="] },
+      "open": true
+    },
+    {
+      "id": "cockpit.3",
+      "ask": "Open the control panel: show ALL the settings. Can you find ship and speed in the list?",
+      "cmd": "env",
+      "check": { "ran": "env" }
+    },
+    {
+      "id": "cockpit.4",
+      "ask": "Announce it! Say: ship $ship flies at speed $speed",
+      "cmd": "echo ship $ship flies at speed $speed",
+      "check": { "typed": ["echo", "$ship", "$speed"] }
+    },
+    {
+      "id": "cockpit.5",
+      "ask": "Where does the echo command live?",
+      "cmd": "which echo",
+      "check": { "ranArg": ["which", "echo"] }
+    },
+    {
+      "id": "cockpit.6",
+      "ask": "Show the list of places where the computer looks for commands. It is kept in $PATH",
+      "cmd": "echo $PATH",
+      "check": { "typed": ["echo", "$PATH"] }
+    },
+    {
+      "id": "cockpit.7",
+      "ask": "Full power! Change speed to a bigger number.",
+      "cmd": "speed=99",
+      "check": { "typed": ["speed="] },
+      "open": true
+    },
+    {
+      "id": "cockpit.8",
+      "ask": "Announce it again. (Tip: the arrow-up key brings back old commands!)",
+      "cmd": "echo ship $ship flies at speed $speed",
+      "check": { "typed": ["echo", "$ship", "$speed"] }
+    }
+  ],
+  "finish": "Ready for lift-off! Settings are just variables, and env shows every one of them."
+}

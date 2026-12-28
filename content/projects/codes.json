@@ -1,0 +1,84 @@
+{
+  "id": "codes",
+  "title": "Secret agent codes",
+  "icon": "🔑",
+  "after": "flip",
+  "blurb": "Two secret messages are waiting. One is written backwards, one is in code. Crack them both!",
+  "vars": {
+    "agent": {
+      "ask": "Choose your secret agent name.",
+      "pick": ["falcon", "shadow", "comet", "tiger"],
+      "fresh": "~/{agent}"
+    },
+    "word": { "auto": true, "pick": ["greenapple", "silverkey", "redrocket"] }
+  },
+  "setup": [
+    { "file": "~/{agent}/mission.txt", "text": "Agent {agent}, here is your first order: make a folder called hideout right here.", "rev": true },
+    { "file": "~/{agent}/code.txt", "text": "the secret password is {word}", "swap": ["e", "3"] }
+  ],
+  "steps": [
+    {
+      "id": "codes.1",
+      "show": "Go into your agent folder: {agent}",
+      "cmd": "cd {agent}",
+      "check": { "cwd": "~/{agent}" }
+    },
+    {
+      "id": "codes.2",
+      "show": "Read your orders in mission.txt. Hmm, something looks strange!",
+      "cmd": "cat mission.txt",
+      "check": { "cat": "~/{agent}/mission.txt" },
+      "in": "~/{agent}"
+    },
+    {
+      "id": "codes.3",
+      "ask": "The message is written backwards! Flip it so you can read it.",
+      "cmd": "rev mission.txt",
+      "check": { "argHas": ["rev", "mission.txt"] },
+      "in": "~/{agent}"
+    },
+    {
+      "id": "codes.4",
+      "ask": "Now do what the message tells you.",
+      "cmd": "mkdir hideout",
+      "check": { "isDir": "~/{agent}/hideout" },
+      "in": "~/{agent}"
+    },
+    {
+      "id": "codes.5",
+      "show": "A second message waits in code.txt. Read it.",
+      "cmd": "cat code.txt",
+      "check": { "cat": "~/{agent}/code.txt" },
+      "in": "~/{agent}"
+    },
+    {
+      "id": "codes.6",
+      "ask": "Every e was swapped for a 3! Swap them back to read the password.",
+      "cmd": "tr 3 e code.txt",
+      "check": { "argHas": ["tr", "3 e"] },
+      "in": "~/{agent}"
+    },
+    {
+      "id": "codes.7",
+      "ask": "Save the password: write it into hideout/password.txt",
+      "cmd": "echo {word} > hideout/password.txt",
+      "check": { "fileHas": ["~/{agent}/hideout/password.txt", "{word}"] },
+      "decoys": ["greenapple", "silverkey", "redrocket"],
+      "in": "~/{agent}"
+    },
+    {
+      "id": "codes.8",
+      "ask": "SHOUT the password in capital letters: swap a-z for A-Z in hideout/password.txt",
+      "cmd": "tr a-z A-Z hideout/password.txt",
+      "check": { "argHas": ["tr", "a-z A-Z"] },
+      "in": "~/{agent}"
+    },
+    {
+      "id": "codes.9",
+      "ask": "Last check: ask the computer who you are.",
+      "cmd": "whoami",
+      "check": { "ran": "whoami" }
+    }
+  ],
+  "finish": "Mission complete, Agent {agent}! You can read mirror writing and crack codes."
+}
