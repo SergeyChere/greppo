@@ -27,6 +27,10 @@ The whole file system is simulated in memory — no real shell, no real files.
 - The cave (the pixel-art scene) is only a VIEW of the virtual file system: it
   must never change a file or decide a task, and the game must play the same
   with it switched off.
+- Keep the play screen light: the cave, Greppo's words, the step to do now, the
+  terminal and six buttons. Explanations and rarely used controls go behind
+  the Menu / "How to play" (see "The screen" in `docs/architecture.md`), not
+  onto the screen.
 - Every change needs a test (see `docs/testing.md`). Don't weaken a test to make
   it pass; fix the cause.
 - Ask before adding unrequested features, dependencies, big refactors or

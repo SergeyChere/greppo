@@ -21,6 +21,8 @@ Every change needs a test; integration tests are required (Definition of Done).
 - The cave shows what the file system holds — no more, no less — after every
   command, in both worlds, with animations off, with reduced motion and on a
   phone; and the game plays the same when the cave cannot run.
+- The play screen stays light: what is always visible, what waits in the Menu
+  and in "How to play", and that the game fits the window at every size.
 
 ## The test suite
 
@@ -78,9 +80,21 @@ Two files under `tests/`, run together by `npm test`:
     motion still follows every command; broken or missing scene data is
     reported and the game carries on; on a small laptop screen the terminal
     grows to fill its column next to the cave;
-  - **phones** — the cave fits the width, the layout still fits the screen, a
-    short screen never cuts off the Check button and keeps the cave and the
-    current task in view, and a very short one keeps the ASCII pet;
+  - **cave sizes** — 3× on a small laptop, 4× on a big screen, 2× in a short
+    or narrow window, always with a terminal of a decent width beside it and
+    nothing to scroll; name tags grow with the picture;
+  - **phones** — the cave runs from edge to edge (7 rows on a tall phone, 5 on
+    a shorter one), the layout still fits the screen, a short screen never
+    cuts off the Check button, a squeezed rail scrolls the current step back
+    into view under the pinned cave, and a very short one keeps the ASCII pet;
+  - **a tidy screen** — the start screen keeps the title and the explanation
+    and the game hides them; six buttons and a Menu that opens above its
+    button, closes on Esc, on a click elsewhere and after a choice; "How to
+    play" holds the explanations; the window bar shows the secret letters,
+    level, lesson and stage; the task panel shows one step and
+    opens to the whole list; Greppo does not repeat the step; the short
+    welcome, the one-line Sandbox intro and the `games` list; the six buttons
+    fit a phone;
   - no uncaught page errors anywhere.
 
 The cave is a canvas, so the tests read its state instead of its pixels:
@@ -88,6 +102,10 @@ The cave is a canvas, so the tests read its state instead of its pixels:
 every name tag is a real element (`data-n`, `data-k`, class `off` while the
 room is dark). Wait for `data-busy="0"` (the `caveIdle` helper) before
 asserting on what a command changed.
+
+Three helpers follow the tidy screen: `menuClick(page, id)` opens the Menu
+before pressing one of its buttons, `nowText(page)` reads the step to do now,
+and `allSteps(page)` opens the step list and returns every step of the lesson.
 
 The page asks the network only for a web font; the tests block that request, so
 the suite behaves the same with or without internet access.

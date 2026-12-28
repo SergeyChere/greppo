@@ -165,6 +165,38 @@ and inside a claude.ai artifact. Three things follow from the hosts:
 - the only outside request is the web font (linked at the end of `<body>` so
   that an offline start is never held up); everything else is in the two files.
 
+## The screen
+The play screen is kept light on purpose: a child should see the game, not a
+page of instructions. Always on screen:
+
+- **the window bar** — the status line: the secret letters (`#barLock`), level
+  and lesson (`#barLvl`, a short form on a phone) and the pet's stage
+  (`#barStage`). The old lines `#lock`, `#lvl` and `#stage` still hold the
+  same text (hidden), and `renderLock` / `setLvl` / `renderStage` write both.
+- **the cave**, Greppo's words (`#say`) and **the step to do now**. The task
+  panel (`#check`) shows a row of boxes — one per step of the lesson, ticked
+  when done — and under it only the current step (`.now`). A click on the row
+  (`#stepsBtn`) opens the whole list and closes it again (`checklistHTML`,
+  `stepsOpen`). Because the step is always in view, Greppo's words never
+  repeat it. Finished project steps fold into one line ("[x] 3 done").
+- **the terminal** and its input.
+- **six buttons**: Hint, Map, Puzzle, Sandbox, Projects and **Menu**.
+
+Everything that is needed only now and then is one click away instead:
+
+- the **Menu** (`#menu`, opened by `menuOpen`) — How to play, Hot keys, Story,
+  Sound, Animations, Back to start, Reset progress. It opens above its button
+  and closes after a choice, on a click elsewhere and on Esc.
+- **How to play** (`#howov`) — the explanations that used to be printed on the
+  page: what the game is, how a step is done, what the cave shows, the letters
+  and the puzzle, `help` and `man`.
+- the list of Sandbox games and toys — the `games` command.
+
+The title and the long explanation for grown-ups are shown on the start screen
+only (`body.ingame` hides them once the game window is up). On a computer the
+game then fills the window: the terminal grows to the bottom edge and the row
+of buttons sits under it.
+
 ## Mobile (touch) mode
 On touch devices (`pointer: coarse`, or `?tap=1` for testing) the engine adds
 `body.tap`: a full-height app layout (task on top, terminal in the middle) and a
@@ -183,18 +215,21 @@ short (a phone browser with its bars showing) it is the side rail that gives
 way and scrolls, and the current task (`#check .now`) is scrolled back into
 view whenever the rail is squeezed (`railFocus`).
 
-With the cave on, a phone packs the rail tighter: the subtitle goes, the stage
-name moves into the window bar (`#barStage`), the cave stays pinned at the top
-of the rail (`position: sticky`) while the text under it scrolls, and on short
-screens the page title goes too. A screen shorter than 640 px keeps the small
-ASCII pet instead of the cave (`scTight`).
+A phone uses every pixel: the window runs from edge to edge, the bar shows a
+short status line, and the cave spans
+the full width — all 7 rows on a tall screen, 5 on a shorter one. The cave
+stays pinned at the top of the rail (`position: sticky`) while the text under
+it scrolls. The "tap the pieces" line above the tiles is shown during the
+first level only. A screen shorter than 640 px keeps the small ASCII pet
+instead of the cave (`scTight`).
 
 ## The cave
 The cave turns the terminal into a small cartoon: the folder the player is in
 is a **room**, its sub-folders are **doorways** in the back wall, its files are
 **things** on the floor, the parent folder is the exit on the left, and Greppo
 is the **hero** who acts out every command. It replaces the ASCII pet in the
-side rail (`#scwrap` → `#scene` → a canvas plus `#sclabs`).
+side rail (`#scwrap` → `#scene` → a canvas plus `#sclabs`) and is the biggest
+thing on the screen.
 
 It is a view and nothing more. After every command `runCommand` calls
 `scSync`, which compares what the picture shows with what the file system now
@@ -230,16 +265,21 @@ How it is built:
 - **self-healing** — lessons, projects, the Sandbox switch and scripts change
   the world without `runCommand`; every 240 ms the loop compares a cheap
   signature of the folder with the picture and redraws if they differ.
-- **drawing** — tiles of 16 logical pixels on a canvas scaled 2× (a phone
-  stretches 8–12 columns over its width). Sprites are text grids from
-  `scene.json`, cached as small canvases. Name tags are real DOM text over the
-  canvas: `scFit` gives each row of tags two lines and tries two arrangements,
-  keeping the one that shortens names least.
+- **size** — `scPlan` decides how big the picture is. Beside the terminal on
+  a computer the tiles are shown 2×, 3× or 4× — the largest that still leaves
+  the window room for the text under the cave and a terminal of a decent
+  width — and the side rail is made to fit (so a small laptop gets 576×336
+  and a big screen 768×448). A phone stretches 8–12 columns over its full
+  width. Name tags grow with the picture (11, 13 or 15 px).
+- **drawing** — tiles of 16 logical pixels on a small canvas that CSS scales
+  up. Sprites are text grids from `scene.json`, cached as small canvases. Name
+  tags are real DOM text over the canvas: `scFit` gives each row of tags two
+  lines and tries two arrangements, keeping the one that shortens names least.
 - **for tests and tools** — `#scene` carries `data-room`, `data-lit`,
   `data-stage` and `data-busy`; every tag has `data-n` (full name) and
   `data-k` (its sprite), with class `off` while the room is dark.
 
-The **Animations** button switches the cave off (`P.anim = false`) and the
+**Animations** in the Menu switches the cave off (`P.anim = false`) and the
 ASCII pet returns. With the system setting "reduce motion" the cave is still
 drawn and still follows every command, but nothing walks, bobs or bursts. If
 the scene data is missing or broken (`validateContent`), or the browser has no

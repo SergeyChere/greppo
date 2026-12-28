@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Greppo</title>
-<meta name="claude:search" content="Greppo is a browser game that teaches children the Linux terminal. The player types real commands such as ls, cd, cat and mkdir into a pretend terminal, and a pixel-art cave beside it shows the folder as a room that every command changes. Glowing letters spell secret words and the pet hero Greppo evolves across 16 levels. It looks like a dark terminal window with a small pixel cave, a task list and a row of buttons, with a sandbox for building projects and a jigsaw puzzle reward. An educational coding game and command line tutorial for kids, in the spirit of Duolingo for the shell.">
+<meta name="claude:search" content="Greppo is a browser game that teaches children the Linux terminal. The player types real commands such as ls, cd, cat and mkdir into a pretend terminal, and a pixel-art cave beside it shows the folder as a room that every command changes. Glowing letters spell secret words and the pet hero Greppo evolves across 16 levels. It looks like a dark terminal window with a large pixel cave, one step to do at a time and a few buttons, plus a sandbox for projects and a jigsaw puzzle reward. An educational coding game and command line tutorial for kids, in the spirit of Duolingo for the shell.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -47,7 +47,13 @@
   .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--edge);}
   .dot{width:11px;height:11px;border-radius:50%;}
   .d1{background:#ff5f57;}.d2{background:#febc2e;}.d3{background:#28c840;}
-  .bar .name{margin-left:8px;font-size:12.5px;color:var(--dim);}
+  .bar .name{margin-left:8px;font-size:12.5px;color:var(--dim);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  /* the bar is also the status line: the secret letters, level and lesson, the pet's stage */
+  .bar .blv,.bar .bst,.bar .blk{flex:none;white-space:nowrap;font-size:11.5px;}
+  .bar .blk{order:1;margin:-4px auto;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:3px;color:var(--lock);transition:transform .18s ease;}
+  .bar .blv{order:2;color:var(--dim);}
+  .bar .bst{order:3;margin-left:10px;color:var(--amber);}
+  .rail .stage,.rail .lvl,.rail .lock{display:none;}   /* shown in the bar */
   .body{display:flex;flex-wrap:wrap;align-items:stretch;}
   .rail{flex:1 1 240px;min-width:0;padding:14px 16px;border-right:1px solid var(--edge);display:flex;flex-direction:column;gap:10px;}
   .pet{white-space:pre;line-height:1.12;font-size:15px;color:#d7e8de;min-height:132px;animation:petbob 2.8s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 2px 6px rgba(110,231,135,.18));will-change:transform;}
@@ -77,6 +83,13 @@
   .check .q{color:var(--blue);}
   .check .kw{color:var(--amber);font-weight:500;}
   .check .mask,.say .mask{color:#6a7f72;font-style:italic;font-weight:400;}
+  /* the step to do now stands out; the row of boxes above it opens the whole list */
+  .check .now{color:var(--fg);font-size:13.5px;}
+  .check .steps{display:block;font:inherit;color:var(--dim);background:none;border:none;padding:0;margin:0 0 3px;cursor:pointer;text-align:left;}
+  .check .steps:hover .mask,.check .steps:focus-visible .mask{color:var(--fg);}
+  /* a bigger cave gets bigger words under it */
+  .rail[data-s="3"] .say{font-size:14px;}.rail[data-s="3"] .check{font-size:13.5px;}.rail[data-s="3"] .check .now{font-size:15px;}
+  .rail[data-s="4"] .say{font-size:15.5px;}.rail[data-s="4"] .check{font-size:14.5px;}.rail[data-s="4"] .check .now{font-size:16.5px;}
   .mast{font-size:11.5px;color:var(--dim);line-height:1.5;border-top:1px solid var(--edge);padding-top:8px;}
   .mast .s{color:var(--amber);}
   .main{flex:2 1 360px;min-width:0;display:flex;flex-direction:column;}
@@ -86,11 +99,9 @@
   .inrow .ps{color:var(--green);font-size:13px;white-space:nowrap;}
   #in{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--fg);font-family:var(--mono);font-size:14px;}
   #in::placeholder{color:#546273;}
-  .hintbar{font-size:11.5px;color:var(--dim);padding:6px 14px 10px;background:var(--panel);}
   /* Tap-tile builder — only shown on touch devices (body.tap) */
   .tapbar{display:none;}
   body.tap .tapbar{display:block;background:#0c1119;border-top:1px solid var(--edge);padding:9px 10px 11px;}
-  body.tap .hintbar{display:none;}
   .tapbar .taphint{font-size:11px;color:var(--dim);text-align:center;margin-bottom:8px;}
   .tapchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
   .tapchips button{font-family:var(--mono);font-size:15px;font-weight:700;border-radius:10px;padding:10px 14px;border:1px solid var(--edge);background:#17202b;color:var(--fg);box-shadow:0 2px 0 #0b1119;cursor:pointer;}
@@ -101,7 +112,11 @@
   .tapbar.shake{animation:tapshake .35s;}
   @keyframes tapshake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
   /* App-like full-height layout on phones (touch only) so tiles sit at the bottom */
-  body.tap{overflow:hidden;padding-block:0;}
+  body.tap{overflow:hidden;padding-block:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);}
+  body.tap .bar .dot,body.tap .bar .name{display:none;}
+  body.tap .bar .blv{order:0;}
+  body.tap .bar .blk{margin:0 auto;font-size:17px;letter-spacing:1px;}
+  body.tap .bar .bst{margin-left:0;}
   body.tap .wrap{display:flex;flex-direction:column;height:100vh;height:100dvh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:none;width:100%;margin:0;}
   body.tap .title{flex:0 0 auto;padding:6px 14px 2px;margin:0;}
   body.tap .title h1{font-size:18px;}
@@ -111,14 +126,34 @@
   body.tap .win .body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;}
   body.tap .rail{flex:0 1 auto;min-height:96px;max-height:40vh;overflow:auto;border-right:none;border-bottom:1px solid var(--edge);max-width:none;}
   body.tap .pet{min-height:3.6em;font-size:13px;}
+  body.tap .say{min-height:0;}
   body.tap .main{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;}
   body.tap .term{flex:1 1 0;min-height:56px;height:auto;}
   body.tap .inrow{flex:0 0 auto;}
   body.tap .tapbar{flex:0 0 auto;}
-  body.tap .btns{flex:0 0 auto;overflow-x:auto;flex-wrap:nowrap;margin:0;padding:8px 10px;}
-  body.tap .btns button{flex:0 0 auto;}
+  body.tap .btns{flex:0 0 auto;overflow-x:auto;flex-wrap:nowrap;margin:0;padding:8px 10px;gap:5px;justify-content:space-between;}
+  body.tap .btns button{flex:0 0 auto;padding:7px 7px;font-size:12px;}
+  body.tap .btns .hb{margin:0 3px;}
+  body.tap .btns .mt{display:none;}   /* six buttons share a phone's width: the menu is its three bars */
   body.tap .foot{display:none;}
   .btns{display:flex;gap:8px;margin:12px 2px 0;flex-wrap:wrap;}
+  .btns .hb{display:inline-block;width:12px;height:2px;margin:0 8px 0 1px;vertical-align:middle;background:currentColor;box-shadow:0 -4px 0 currentColor,0 4px 0 currentColor;}
+  /* everything that is rarely needed sits behind the Menu button */
+  .menu{position:absolute;z-index:35;display:flex;flex-direction:column;gap:6px;min-width:200px;padding:8px;background:var(--panel);border:1px solid #2d3f52;border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.65);}
+  .menu button{font-family:var(--mono);font-size:13px;text-align:left;color:var(--fg);background:var(--panel2);border:1px solid var(--edge);border-radius:9px;padding:9px 12px;cursor:pointer;}
+  .menu button:hover{border-color:#2d3f52;background:#132030;}
+  .menu button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+  .menu #bHome{margin-top:6px;}
+  .menu #bReset{color:var(--pink);}
+  /* in the game the page is only the game: the title and the long explanation stay on the start screen */
+  body.ingame .title,body.ingame .foot{display:none;}
+  body.ingame .wrap{max-width:1680px;}
+  @media (min-width:760px){
+    body.ingame:not(.tap){padding-block:12px;}
+    body.ingame:not(.tap) .wrap{display:flex;flex-direction:column;min-height:calc(100vh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));}
+    body.ingame:not(.tap) .win{flex:1 1 auto;display:flex;flex-direction:column;}
+    body.ingame:not(.tap) .body{flex:1 1 auto;}
+  }
   .btns button{font-family:var(--mono);font-size:12.5px;color:var(--fg);background:var(--panel);border:1px solid var(--edge);border-radius:9px;padding:7px 12px;cursor:pointer;}
   .btns button:hover{border-color:#2d3f52;background:#132030;}
   .btns button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
@@ -154,6 +189,11 @@
   table.keys td:first-child{white-space:nowrap;width:40%;}
   kbd{display:inline-block;font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:2px 6px;color:var(--blue);}
   .keystip{margin:12px 0 14px;color:var(--dim);font-size:12.5px;text-align:center;}
+  .confirm .howcard{max-width:540px;max-height:100%;overflow:auto;text-align:left;}
+  .confirm .howcard .keystip{margin:12px 0 14px;color:var(--dim);font-size:12.5px;text-align:center;}
+  ul.how{margin:0;padding:0 0 0 18px;color:var(--fg);font-size:13.5px;line-height:1.55;}
+  ul.how li{margin:0 0 9px;}
+  ul.how b{color:var(--amber);font-weight:700;}
   #keysClose{background:var(--green);color:#06240f;border:none;}
   .artcard{max-width:520px;text-align:left;max-height:80vh;overflow:auto;}
   .artcard h3{margin:0 0 4px;color:var(--amber);font-size:19px;text-align:center;}
@@ -194,7 +234,7 @@
   .scwrap{display:flex;justify-content:center;}
   .scene{position:relative;flex:none;border-radius:10px;overflow:hidden;background:#0a0d12;box-shadow:0 0 0 1px var(--edge);}
   .scene canvas{display:block;width:100%;height:100%;image-rendering:crisp-edges;image-rendering:pixelated;}
-  .sl{position:absolute;transform:translate(-50%,-50%);font:500 11px/14px var(--mono);padding:0 4px;border-radius:4px;background:rgba(8,11,16,.84);color:#f3e2b0;white-space:nowrap;}
+  .sl{position:absolute;transform:translate(-50%,-50%);font:500 var(--slf,11px)/var(--sll,14px) var(--mono);padding:0 4px;border-radius:4px;background:rgba(8,11,16,.84);color:#f3e2b0;white-space:nowrap;}
   .sl.d{color:#9ad1ff;}
   .sl.g{color:#9be8ff;opacity:.8;}
   .sl.x{color:#8395a6;}
@@ -204,16 +244,9 @@
   @keyframes slpop{from{opacity:0;transform:translate(-50%,-50%) scale(.6);}}
   @media (prefers-reduced-motion:reduce){.sl.pop,.sl.sign{animation:none;}}
   body.scn #pet{display:none;}
-  /* phones: the cave needs room, so the subtitle goes, the stage name moves up into the
-     window bar and the side rail is packed a little tighter. On a short screen the
-     title goes too and the text scrolls under the cave, which stays in view. */
-  .bar .bst{display:none;margin-left:auto;flex:none;white-space:nowrap;font-size:11.5px;color:var(--amber);}
-  body.tap.scn .bar .bst{display:block;}
-  body.tap.scn .bar .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  body.tap.scn .title .sub,body.tap.scn #stage{display:none;}
-  body.tap.scn .rail{max-height:52vh;min-height:190px;gap:6px;padding-top:0;padding-bottom:10px;}
-  body.tap.scn .scwrap{position:-webkit-sticky;position:sticky;top:0;z-index:1;padding:10px 0 4px;background:var(--panel);}
-  @media (max-height:760px){body.tap.scn .title{display:none;}}
+  /* phones: the cave runs from edge to edge and stays in view while the text under it scrolls */
+  body.tap.scn .rail{max-height:64vh;gap:6px;padding-top:0;padding-bottom:10px;}
+  body.tap.scn .scwrap{position:-webkit-sticky;position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 0 4px;background:var(--panel);}
   /* Sandbox: the quest's lesson nav and secret word step aside; projects take the panel */
   body.sb #lnav,body.sb #lock{display:none;}
   .pjt{color:var(--amber);font-weight:700;}
@@ -253,7 +286,7 @@
   @page{margin:10mm;}
   @media print{
     body.printcert{background:#fff!important;padding:0!important;overflow:visible!important;}
-    body.printcert .wrap{display:block!important;height:auto!important;max-width:none!important;}
+    body.printcert .wrap{display:block!important;height:auto!important;min-height:0!important;max-width:none!important;}
     body.printcert .wrap>*{display:none!important;}
     body.printcert #certov{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important;border-radius:0!important;}
     body.printcert #certov .pzbtns,body.printcert #certov .pzinfo{display:none!important;}
@@ -265,8 +298,7 @@
   body.tap .btns{flex-wrap:nowrap;overflow-x:auto;}
   body.tap .btns button{flex:0 0 auto;}
   body.tap .wrap{padding-block:10px;}
-  body.tap #bHint{order:1;}body.tap #bPuzzle{order:2;}body.tap #bMode{order:3;}body.tap #bProj{order:4;}body.tap #bMap{order:5;}
-  body.tap #bStory{order:6;}body.tap #bSound{order:7;}body.tap #bAnim{order:8;}body.tap #bHome{order:9;}body.tap #bKeys{order:10;}body.tap #bReset{order:11;}
+  body.tap #bHint{order:1;}body.tap #bPuzzle{order:2;}body.tap #bMode{order:3;}body.tap #bProj{order:4;}body.tap #bMap{order:5;}body.tap #bMenu{order:6;}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
 </head>
@@ -286,7 +318,7 @@
   </div>
 
   <div class="win" id="win" hidden>
-    <div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name" id="barName">greppo</span><span class="bst" id="barStage"></span></div>
+    <div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name" id="barName">greppo</span><span class="blv" id="barLvl"></span><span class="blk" id="barLock" title="the secret word of this level"></span><span class="bst" id="barStage"></span></div>
     <div class="body">
       <div class="rail">
         <div class="scwrap" id="scwrap" hidden><div class="scene" id="scene"><canvas id="scv" role="img" aria-label="Greppo's cave: a picture of the folder you are in. Sub-folders are doorways, files are things on the floor."></canvas><div id="sclabs"></div></div></div>
@@ -305,22 +337,25 @@
           <span class="ps" id="ps">~$</span>
           <input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="type a command, then press Enter" aria-label="terminal command input">
         </div>
-        <div class="hintbar">Press <b>Enter</b> to run &nbsp;·&nbsp; don't type the ( ) brackets &nbsp;·&nbsp; press the <b>Hot keys</b> button for shortcuts</div>
         <div class="tapbar" id="tapbar" hidden></div>
       </div>
     </div>
   </div>
 
   <div class="btns" id="btns" hidden>
-    <button id="bSound">Sound: on</button>
-    <button id="bAnim" hidden>Animations: on</button>
     <button id="bHint">Hint</button>
-    <button id="bKeys">Hot keys</button>
     <button id="bMap">Map</button>
     <button id="bPuzzle">Puzzle</button>
     <button id="bMode">Sandbox</button>
     <button id="bProj">Projects</button>
+    <button id="bMenu" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><span class="hb" aria-hidden="true"></span><span class="mt">Menu</span></button>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <button id="bHow">How to play</button>
+    <button id="bKeys">Hot keys</button>
     <button id="bStory">Story</button>
+    <button id="bSound">Sound: on</button>
+    <button id="bAnim" hidden>Animations: on</button>
     <button id="bHome">Back to start</button>
     <button id="bReset">Reset progress</button>
   </div>
@@ -390,6 +425,21 @@
       </table>
       <p class="keystip">Tip: you never type the ( ) brackets you see in lessons.</p>
       <div class="row"><button id="keysClose">Got it</button></div>
+    </div>
+  </div>
+
+  <div class="confirm" id="howov" hidden>
+    <div class="card keyscard howcard">
+      <h3>How to play</h3>
+      <ul class="how">
+        <li><b>Type a command</b> and press <b>Enter</b>. On a phone, tap the pieces in order and press <b>Check</b> &mdash; tap a piece again to take it back.</li>
+        <li><b>Do the step</b> shown under the picture. Stuck? Press <b>Hint</b> &mdash; press it twice to see the whole command. You never type the ( ) brackets you see in lessons.</li>
+        <li><b>The cave</b> is the folder you are in: doorways are folders, things on the floor are files. <b>ls</b> lights it up, <b>cd</b> walks through a doorway.</li>
+        <li><b>Glowing letters:</b> every lesson gives you one. Spell the secret word and Greppo evolves. Each level you finish wins a piece of the <b>Puzzle</b> and opens a <b>Project</b> in your <b>Sandbox</b> &mdash; your own saved world.</li>
+        <li>Type <b>help</b> to see every command you know, or <b>man ls</b> to read about one again.</li>
+      </ul>
+      <p class="keystip">Safe practice terminal &mdash; nothing on a real computer can be changed.</p>
+      <div class="row"><button id="howClose">Got it</button></div>
     </div>
   </div>
 
@@ -591,7 +641,7 @@
     petMood('think',12);
     if(wordMode){
       if(line.trim().toUpperCase()===pendingWord){doLevelUp();return;}
-      pr('<span class="er">Not quite! Read the glowing letters on the left and type that word.</span>');sfx('error');return;
+      pr('<span class="er">Not quite! Read the glowing letters '+whereWord()+' and type that word.</span>');sfx('error');return;
     }
     function O(h){st.out+=(h+'\n');pr(h);}
     if((cmd in CMD_LEVEL)&&!cmdLearned(cmd)){O(lockMsg(cmd));sfx('error');return done();}
@@ -786,7 +836,7 @@
       case 'battleship': case 'bs': bsStart(O);return true;
       case 'sudoku': sudStart(O,a[0]&&/easy/i.test(a[0]));return true;
       case 'symbols': case 'operators': O(SYMBOLS);return true;
-      case 'games': O('<span class="hi">Mini-games:</span> type <b>ttt</b> to play tic-tac-toe against Greppo!');return true;
+      case 'games': O('<span class="hi">Games:</span>  ttt (tic-tac-toe)   ·   bs (battleship vs Greppo, use flag b3)   ·   sudoku (or sudoku easy)\n<span class="hi">Fun:</span>    meow  woof  dance  rainbow  fortune  magic   ·   ls -a finds hidden files   ·   symbols explains > >> ~ .. . *');return true;
     }
     return false;
   }
@@ -859,7 +909,7 @@
 
   function sandboxBanner(){
     if(grown)return '<span class="ok">⭐ Quest complete! Free play as much as you like.</span>';
-    return '<span class="q">▶ Quest waiting</span>: Level '+(P.lvl+1)+', lesson '+(P.lesson+1)+'. I am a <b>'+STAGE_NAMES[stageIndex()]+'</b> — type <b>quest</b> to help me grow!';
+    return '<span class="q">▶ Quest waiting</span>: Level '+(P.lvl+1)+', lesson '+(P.lesson+1)+' — type <b>quest</b>';
   }
   function nudgeQuest(){
     if(grown)return;flashPet('think',24);
@@ -1119,7 +1169,7 @@
     return t;
   }
 
-  function renderLock(){var lv=curLevel();if(!lv){document.getElementById('lock').textContent='';return;}var w=wordFor(P.lvl),fnd=P.found[P.lvl]||[];var s=[];for(var i=0;i<w.length;i++)s.push(fnd.indexOf(i)>=0?w[i]:'_');document.getElementById('lock').textContent=s.join(' ');}
+  function renderLock(){var lv=curLevel(),s=[];if(lv){var w=wordFor(P.lvl),fnd=P.found[P.lvl]||[];for(var i=0;i<w.length;i++)s.push(fnd.indexOf(i)>=0?w[i]:'_');}document.getElementById('lock').textContent=s.join(' ');document.getElementById('barLock').textContent=s.join(' ');}
   var KSUM=NP();(function(){var G=window.GREPPO;if(G&&G.knowledge)G.knowledge.forEach(function(k){KSUM[k.cmd]=k.sum;});})();
   /* Hide the ready-made command from a task's text so kids build it themselves;
      the exact command is given step by step through the Hint button. */
@@ -1157,15 +1207,23 @@
     return text;
   }
   function taskLabel(t){var base=t.q?('<span class="q">?</span> '+maskText(t.q,t.cmd)):maskText(t.d,t.cmd);return hiData(base,t.cmd);}
+  /* The task panel shows the step to do now under a row of boxes (one per step of
+     the lesson). A click on that row opens the whole list, and closes it again. */
+  var stepsOpen=false;
+  function checklistHTML(){
+    var n=curTasks.length,k=Math.min(P.task,n),h='',i;
+    if(stepsOpen){
+      for(i=0;i<n;i++){var label=taskLabel(curTasks[i]);h+=(i<k?'<span class="ok">[x] </span><span class="ok">'+label+'</span>':(i===k?'<span class="now">[ ] '+label+'</span>':'[ ] '+label))+'<br>';}
+      return h+'<button class="steps" id="stepsBtn" aria-expanded="true"><span class="mask">\u25b4 show only this step</span></button>';
+    }
+    h='<button class="steps" id="stepsBtn" aria-expanded="false" title="Show every step of this lesson">';
+    for(i=0;i<n;i++)h+=(i<k?'<span class="ok">[x]</span> ':'[ ] ');
+    h+='<span class="mask">'+(k<n?'step '+(k+1)+' of '+n:'all done')+' \u25be</span></button>';
+    return h+(k<n?'<span class="now">'+taskLabel(curTasks[k])+'</span>':'');
+  }
   function renderChecklist(){
     var el=document.getElementById('check');if(!curTasks.length){el.innerHTML='';return;}
-    var h='';
-    for(var i=0;i<curTasks.length;i++){
-      var t=curTasks[i],dn=i<P.task;
-      var label=taskLabel(t);
-      h+=(dn?'<span class="ok">[x] </span><span class="ok">'+label+'</span>':(i===P.task?'<span class="now">[ ] '+label+'</span>':'[ ] '+label))+'<br>';
-    }
-    el.innerHTML=h;
+    el.innerHTML=checklistHTML();
     updateTap();railFocus();
   }
   /* phones: when the side rail is too short for its text, keep the current task in view */
@@ -1200,8 +1258,8 @@
   }
   function showHint(){
     if(P.mode==='sandbox'){projHint();return;}
-    if(pendingWord){say('<b>Hint:</b> read the glowing letters on the left and type that word.');return;}
-    var t=curTasks[P.task];if(!t||!t.cmd){say('<b>Hint:</b> follow the step on the left.');return;}
+    if(pendingWord){say('<b>Hint:</b> read the glowing letters '+whereWord()+' and type that word.');return;}
+    var t=curTasks[P.task];if(!t||!t.cmd){say('<b>Hint:</b> follow the step '+whereSteps()+'.');return;}
     hintSay(t,false,'');
   }
   /* Gentle feedback when a try does not finish the step: say when the command
@@ -1221,7 +1279,7 @@
   }
   function renderHead(){
     var lv=curLevel();
-    document.getElementById('lvl').textContent=grown?'Graduated! ⭐':(lv?('Level '+(P.lvl+1)+' of '+LEVELS.length+'   ·   lesson '+(P.lesson+1)+' of '+lv.lessons.length):'All done!');
+    if(grown)setLvl('Graduated! ⭐');else if(lv)setLvl('Level '+(P.lvl+1)+' of '+LEVELS.length+'   ·   lesson '+(P.lesson+1)+' of '+lv.lessons.length,'Level '+(P.lvl+1)+' · '+(P.lesson+1)+'/'+lv.lessons.length);else setLvl('All done!');
     var nav=document.getElementById('lnav');if(!nav)return;
     var lmax=(typeof P.lessonMax==='number')?P.lessonMax:P.lesson;
     if(!lv||pendingWord||(P.lesson===0&&lmax===0)){nav.hidden=true;return;}
@@ -1238,6 +1296,11 @@
     P.lesson=idx;pendingWord=null;save();startLesson();focusInp();
   }
   function renderStage(){var t='Stage: '+STAGE_NAMES[stageIndex()];document.getElementById('stage').textContent=t;document.getElementById('barStage').textContent=t;}
+  /* where things are on the screen, for the messages that point at them */
+  function whereWord(){return 'at the top';}
+  function whereSteps(){return TOUCH?'above':'on the left';}
+  /* the level line: in full for the wide bar, short for a phone */
+  function setLvl(full,short){document.getElementById('lvl').textContent=full;document.getElementById('barLvl').textContent=(TOUCH&&short)||full;}
   function renderMastery(){var el=document.getElementById('mastery');if(el)el.hidden=true;}
   var sayTO=null;
   function say(t){var el=document.getElementById('say');el.style.opacity='0';clearTimeout(sayTO);sayTO=setTimeout(function(){el.innerHTML=t;el.style.opacity='1';railFocus();},120);}
@@ -1252,7 +1315,7 @@
       pendingWord=wordFor(P.lvl);
       renderChecklist();renderHead();renderLock();renderMastery();renderStage();
       cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
-      say('✨ You found every letter! Read the glowing word on the left and type it in, then press Enter!');
+      say('✨ You found every letter! Read the glowing word '+whereWord()+' and type it in, then press Enter!');
       updateTap();return;
     }
     renderChecklist();renderHead();renderLock();renderMastery();renderStage();
@@ -1262,7 +1325,7 @@
     cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
     if(ls.checkpoint){
       clearTerm();
-      pr('<span class="ok">Checkpoint!</span> You are back home (~). Answer each question on the left by typing <b>one</b> command, then press Enter. Do them one at a time, top to bottom.');
+      pr('<span class="ok">Checkpoint!</span> You are back home (~). Answer each question by typing <b>one</b> command, then press Enter.');
       say('<b>Checkpoint:</b> answer the first question by typing one command, then Enter.');
     } else {
       pr('<span class="dim">\ud83d\udccd You are home (~). New lesson: '+esc(ls.teach)+'</span>');
@@ -1324,7 +1387,7 @@
       else say('\u2b50 You reviewed the whole region! Press <b>Map</b> or <b>Back to my quest</b>.');
       return;
     }
-    if(P.found[P.lvl].length>=wordFor(P.lvl).length){pendingWord=wordFor(P.lvl);say('\u2728 You found every letter! Read the glowing word on the left and type it in, then press Enter!');updateTap();}
+    if(P.found[P.lvl].length>=wordFor(P.lvl).length){pendingWord=wordFor(P.lvl);say('\u2728 You found every letter! Read the glowing word '+whereWord()+' and type it in, then press Enter!');updateTap();}
     else{say(ls.checkpoint?'\u2b50 Checkpoint passed! You earned a letter!':'\u2b50 Lesson done! You earned a letter!');P.lesson++;P.lessonMax=Math.max(P.lessonMax||0,P.lesson);startLesson();}
     save();
   }
@@ -1347,7 +1410,7 @@
     }else{
       grown=true;P.grad=true;pzSync();
       showMatrix(STORY[STORY.length-1],function(){
-        showGraduated();renderStage();document.getElementById('lvl').textContent='Graduated! \u2b50';
+        showGraduated();renderStage();setLvl('Graduated! \u2b50');
         say('\u2691 You did it, '+esc(P.name||'')+'! Greppo reached its MEGA form!');
         pr('<span class="ok">\u2691 DIPLOMA: '+esc(P.name||'Explorer')+' \u2014 Terminal Explorer! \u2691</span>');sparkleLine();
         levelGifts(LEVELS.length-1);
@@ -1375,10 +1438,7 @@
       useWorld(SW);st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
       if(b)b.textContent='Back to quest';
       sbActions=0;
-      pr('<span class="ok">Sandbox mode!</span> Free play in YOUR own world \u2014 try ANY command and see what happens. Make folders, break things, hunt for secrets. What you build here is <b>saved</b>, even for tomorrow.');
-      if(PROJECTS.length)pr('<span class="hi">\ud83d\udd28 Projects:</span> type <b>projects</b> to see things you can build here \u2014 every level you finish in the quest unlocks a new one.');
-      pr('<span class="hi">Games:</span>  ttt (tic-tac-toe)   ·   bs (battleship vs Greppo, use flag b3)   ·   sudoku (or sudoku easy)\n<span class="hi">Fun:</span>    meow  woof  dance  rainbow  fortune  magic   ·   ls -a finds hidden files   ·   symbols explains > >> ~ .. . *');
-      pr('Type <span class="hi">quest</span> (or press the button) to go back to the story.');
+      pr('<span class="ok">Sandbox mode!</span> Your own world \u2014 what you build here is <b>saved</b>. Type <span class="hi">'+(PROJECTS.length?'projects</span> to build something, <span class="hi">':'')+'games</span> for games and fun, <span class="hi">quest</span> to go back.');
       say('<b>Sandbox:</b> this world is yours \u2014 nothing can go wrong. Type <b>projects</b> for things to build, or <b>quest</b> when you want to grow me more.');
       if(!noResume)projResume();
       renderSandboxRail();
@@ -1389,7 +1449,7 @@
       st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
       renderChecklist();
       pr('<span class="ok">Back to the quest!</span> You are home (~). Your progress is safe.');
-      var t=curTasks[P.task];say(pendingWord?'\u2728 Read the glowing word on the left and type it in!':(t?('Next → '+taskLabel(t)):'Keep going!'));
+      var t=curTasks[P.task];say(pendingWord?'\u2728 Read the glowing word '+whereWord()+' and type it in!':(t?'Next step \u2192':'Keep going!'));
     }
     updateTap();
     if(!TOUCH)document.getElementById('in').focus();
@@ -1503,8 +1563,8 @@
   }
   function projAsk(){
     var k=proj.ask[0],def=proj.p.vars[k],ideas=projIdeas(k),q=esc(def.ask||'Pick a name!');
-    pr('<span class="hi">Greppo:</span> '+q+' <span class="dim">Type ONE word and press Enter. Ideas: '+esc(ideas.join(', '))+' \u2014 or just press Enter and I will pick.</span>');
-    say('<b>'+q+'</b> Type one word, then Enter. Ideas: '+ideas.map(function(v){return '<span class="kw">'+esc(v)+'</span>';}).join(', '));
+    pr('<span class="hi">Greppo:</span> '+q);
+    say('Type <b>one word</b>, then Enter \u2014 or just Enter and I will pick. Ideas: '+ideas.map(function(v){return '<span class="kw">'+esc(v)+'</span>';}).join(', '));
     renderSandboxRail();
   }
   function projInput(v){
@@ -1518,14 +1578,14 @@
     pr('<span class="ok">\u2714 '+esc(v)+'</span> \u2014 great choice!');
     if(proj.ask.length)projAsk();else projBegin();
   }
-  function projSay(){var t=proj&&proj.steps&&proj.steps[proj.idx];if(t)say('Next \u2192 '+taskLabel(t));}
+  function projSay(){var t=proj&&proj.steps&&proj.steps[proj.idx];if(t)say('Next step \u2192');}
   function projSave(){P.proj.cur=(proj&&proj.steps)?{id:proj.p.id,vals:proj.vals,idx:proj.idx,hint:proj.hint}:null;save();}
   function projNeutral(){return {cmd:'',args:[],cwdAbs:abspath(cwd),catAbs:null,out:'',raw:''};}
   function projBegin(){
     projSetup(proj.p,proj.vals,false);
     proj.steps=projSteps(proj.p,proj.vals);proj.idx=0;hintLevel=0;missN=0;missTold=false;
     cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
-    pr('<span class="dim">Do the steps on the left, one at a time. Stuck? Press Hint. Type stop to leave the project.</span>');
+    pr('<span class="dim">Do the steps '+whereSteps()+', one at a time. Stuck? Press Hint. Type stop to leave the project.</span>');
     projSave();renderSandboxRail();projSay();
   }
   function projCheck(){
@@ -1539,7 +1599,7 @@
     var n=projNeutral();while(proj.idx<proj.steps.length&&proj.steps[proj.idx].c(n))proj.idx++;
     if(proj.idx>=proj.steps.length){projFinish();return;}
     sfx('ding');flashPet('happy');projSave();renderSandboxRail();
-    say('Nice! Next step \u2192 '+taskLabel(proj.steps[proj.idx]));
+    say('Nice! Next step \u2192');
   }
   function projFinish(){
     var p=proj.p,solo=!proj.hint,vals=proj.vals;
@@ -1570,7 +1630,7 @@
     proj={p:p,vals:vals,ask:[],steps:projSteps(p,vals),idx:0,hint:!!c.hint};
     proj.idx=Math.max(0,Math.min(c.idx||0,proj.steps.length-1));
     projSetup(p,vals,true);
-    pr('<span class="ok">\ud83d\udd28 Welcome back!</span> You were building <b>'+esc(projName(p))+'</b>. Carry on with the step on the left (or type stop to leave it).');
+    pr('<span class="ok">\ud83d\udd28 Welcome back!</span> You were building <b>'+esc(projName(p))+'</b>. Carry on with the step '+whereSteps()+' (or type stop to leave it).');
     projSay();
   }
   function projHint(){
@@ -1585,7 +1645,7 @@
   function projTeaser(){
     if(!PROJECTS.length)return '';
     var nx=projNext(),n=projCount();
-    return '<span class="pjt">\ud83d\udd28 Projects</span> '+n+' of '+PROJECTS.length+' built<br>'+(nx?'Next idea: <span class="kw">'+esc(projName(nx))+'</span> \u2014 type <b>build</b>':'<span class="mask">'+(n>=PROJECTS.length?'You built them all! \u2605':'Finish the next level in the quest to unlock more.')+'</span>');
+    return '<span class="pjt">\ud83d\udd28 Projects</span> '+n+' of '+PROJECTS.length+' built \u00b7 '+(nx?'next: <span class="kw">'+esc(projName(nx))+'</span> \u2014 type <b>build</b>':'<span class="mask">'+(n>=PROJECTS.length?'You built them all! \u2605':'Finish the next level in the quest to unlock more.')+'</span>');
   }
   /* The left panel in sandbox mode: the project being built (finished steps +
      the current one \u2014 later steps stay a surprise), or the free-play banner. */
@@ -1594,11 +1654,10 @@
     var el=document.getElementById('check'),h='';
     if(proj){
       h='<span class="pjt">'+esc(projName(proj.p))+'</span><br>';
-      if(!proj.steps){h+='<span class="q">?</span> '+esc(proj.p.vars[proj.ask[0]].ask||'Pick a name!');}
+      if(!proj.steps){h+='<span class="now"><span class="q">?</span> '+esc(proj.p.vars[proj.ask[0]].ask||'Pick a name!')+'</span>';}
       else{
         var S=proj.steps,i;
-        if(TOUCH){if(proj.idx>0)h+='<span class="ok">[x] '+proj.idx+' done</span><br>';}
-        else for(i=0;i<proj.idx;i++)h+='<span class="ok">[x] </span><span class="ok">'+taskLabel(S[i])+'</span><br>';
+        if(proj.idx>0)h+='<span class="ok">[x] '+proj.idx+' done</span><br>';
         var t=S[proj.idx];
         if(t)h+='<span class="now">[ ] '+taskLabel(t)+(t.open?' <span class="mask">(your own choice!)</span>':'')+'</span><br>';
         var left=S.length-proj.idx-1;
@@ -1885,7 +1944,7 @@
   var frame=0,mood='idle',moodUntil=0,blinkUntil=0,nextBlink=30,spark=0,act=0,actUntil=0,nextAct=50,actTick=0;
   function flashPet(m,dur){mood=m;moodUntil=frame+(dur||28);if(m==='happy'){spark=frame+28;if(scOn())sc.cheer=true;}}
   function petMood(m,d){flashPet(m,d);}
-  function flashLock(){var el=document.getElementById('lock');el.style.transform='scale(1.4)';setTimeout(function(){el.style.transform='scale(1)';},200);}
+  function flashLock(){['lock','barLock'].forEach(function(id){var el=document.getElementById(id);el.style.transform='scale(1.4)';setTimeout(function(){el.style.transform='scale(1)';},200);});}
   function S(c,t){return '<span class="'+c+'">'+t+'</span>';}
 
   function eggStr(big){
@@ -1992,7 +2051,9 @@
         window.addEventListener('resize',function(){
           var t=scTight();
           if(t!==sc.tight){sc.tight=t;scApply();return;}
-          if(!sc.L||sc.wrap.clientWidth===sc.L.avail)return;
+          if(!scOn()||!sc.L)return;
+          var p=scPlan();
+          if(p.S===sc.L.S&&p.cols===sc.L.W&&p.rows===sc.L.H&&p.railW===sc.L.railW)return;
           scFlush();sc.L=null;sc.room=null;
         });
         requestAnimationFrame(scLoop);
@@ -2004,7 +2065,7 @@
   function scApply(){
     var on=scOn(),b=document.getElementById('bAnim');
     document.body.classList.toggle('scn',on);
-    if(sc){sc.wrap.hidden=!on;if(on){if(sc.L)scFlush();sc.q=[];sc.L=null;sc.room=null;}else if(sc.wrap.parentNode)sc.wrap.parentNode.style.scrollPaddingTop='';}
+    if(sc){sc.wrap.hidden=!on;if(on){if(sc.L)scFlush();sc.q=[];sc.L=null;sc.room=null;}else{var rl=sc.wrap.parentNode;rl.style.scrollPaddingTop='';rl.style.minHeight='';rl.style.flex='';rl.style.maxWidth='';rl.removeAttribute('data-s');}}
     if(b){b.hidden=!sc;b.textContent='Animations: '+(P.anim===false?'off':'on');}
     railFocus();
   }
@@ -2014,23 +2075,49 @@
   function scPath(d){var p=abspath(d),hp=HOME();return p.indexOf(hp)===0?'~'+p.slice(hp.length):(p||'/');}
   function scSize(name){var r=SCN.sprites[name];return r?[r[0].length,r.length]:[0,0];}
 
-  /* Where things stand. Tiles are 16 logical pixels. A wide rail shows them at
-     2x with the roomy layout (7 rows, two rows of things); a phone stretches
-     8-12 columns over its width and gets 5 rows. Doors and things use every
-     other column first, so a small folder looks airy; the columns in between
-     are only used when a folder fills up. */
+  /* How big the picture can be. Tiles are 16 logical pixels and a room is 12
+     tiles wide where there is room for it.
+     - A computer, cave beside the terminal: the tiles are shown 2x, 3x or 4x,
+       whichever still leaves the window room for the text under the cave and
+       for a terminal of a decent width; the side rail is made to fit.
+     - A phone: the room runs from edge to edge. A tall screen gets the full
+       7 rows (two rows of things), a short one 5.
+     - Anything else (a narrow window, a tablet): the rail is as wide as the
+       page, and the picture takes what it finds. */
+  function scPlan(){
+    var rail=sc.wrap.parentNode,bw=rail.parentNode.clientWidth,vh=window.innerHeight,S,cols,rows=7,raw,fit;
+    if(!TOUCH&&bw>=760){
+      fit=Math.min(bw*0.56,bw-420)-32;
+      S=(vh>=705&&fit>=768)?4:((vh>=592&&fit>=576)?3:2);
+      cols=Math.max(7,Math.min(12,Math.floor(fit/(16*S))));
+      return {side:true,small:false,S:S,cols:cols,rows:rows,railW:cols*16*S+32,avail:0};
+    }
+    rail.style.flex='';rail.style.maxWidth='';
+    raw=sc.wrap.clientWidth||384;
+    if(TOUCH&&raw<560){
+      cols=Math.max(8,Math.min(12,Math.floor(raw/26)));rows=vh>=770?7:5;
+      return {side:false,small:rows===5,S:Math.min(2.1,raw/(cols*16)),cols:cols,rows:rows,railW:0,avail:raw};
+    }
+    S=(raw>=620&&vh>=900)?3:2;
+    return {side:false,small:false,S:S,cols:Math.max(7,Math.min(15,Math.floor(raw/(16*S)))),rows:rows,railW:0,avail:raw};
+  }
+  /* Where things stand. Doors and things use every other column first, so a
+     small folder looks airy; the columns in between are only used when a
+     folder fills up. */
   function scLayout(){
-    var raw=sc.wrap.clientWidth,avail=raw||384,small=TOUCH&&avail<560,cols=small?Math.max(8,Math.min(12,Math.floor(avail/26))):Math.max(7,Math.min(15,Math.floor(avail/32))),S=small?Math.min(2,avail/(cols*16)):2;
-    var rows=small?5:7,ra=small?3:4,odd=[],even=[],c;
-    var L={W:cols,H:rows,S:S,avail:raw,doorRow:1,lane:2,floor1:small?3:5,rowA:ra,small:small,doors:[],items:[],torches:[0,cols-1]};
+    var P2=scPlan(),cols=P2.cols,rows=P2.rows,S=P2.S,small=P2.small,ra=small?3:4,odd=[],even=[],c,rail=sc.wrap.parentNode;
+    var fs=S>=4?15:(S>=3?13:11),lh=Math.round(fs*1.27);
+    var L={W:cols,H:rows,S:S,railW:P2.railW,avail:P2.avail,fs:fs,lh:lh,doorRow:1,lane:2,floor1:small?3:5,rowA:ra,small:small,doors:[],items:[],torches:[0,cols-1]};
     for(c=1;c<=cols-2;c++)(c%2?odd:even).push(c);
     odd.concat(even).forEach(function(x){L.doors.push({x:x});});
     odd.forEach(function(x){L.items.push({x:x,y:ra});});
     if(!small)even.forEach(function(x){L.items.push({x:x,y:5});});
     even.forEach(function(x){L.items.push({x:x,y:ra});});
     if(!small)odd.forEach(function(x){L.items.push({x:x,y:5});});
+    if(P2.side){rail.style.flex='0 0 '+P2.railW+'px';rail.style.maxWidth='none';rail.setAttribute('data-s',String(S));}else rail.removeAttribute('data-s');
     sc.L=L;sc.cv.width=cols*16;sc.cv.height=rows*16;sc.el.style.width=Math.round(cols*16*S)+'px';sc.el.style.height=Math.round(rows*16*S)+'px';sc.bgKey='';
-    if(TOUCH&&sc.wrap.parentNode){sc.wrap.parentNode.style.scrollPaddingTop=(Math.round(rows*16*S)+18)+'px';railFocus();}   /* phones: text scrolls under the cave */
+    sc.el.style.setProperty('--slf',fs+'px');sc.el.style.setProperty('--sll',lh+'px');
+    if(TOUCH){rail.style.scrollPaddingTop=(Math.round(rows*16*S)+16)+'px';rail.style.minHeight=(Math.round(rows*16*S)+76)+'px';railFocus();}   /* phones: text scrolls under the cave, and the rail never gets shorter than the cave plus a step */
   }
   /* Name tags. Every row of doors or things has two lines for its tags. Two
      ways of arranging a row are tried: "walk" goes left to right and gives each
@@ -2127,7 +2214,7 @@
       scFit(list,full,cw);
       list.forEach(function(q){
         var key=q.cls.charAt(0)+q.text,fresh=!was[key];now[key]=1;
-        h+=span(q,fresh?' pop':'',' style="left:'+Math.round(q.x)+'px;top:'+Math.round(base*S+dir*(q.line?19.5:6))+'px'+(fresh?';animation-delay:'+((n++)*45)+'ms':'')+'">'+esc(q.show));
+        h+=span(q,fresh?' pop':'',' style="left:'+Math.round(q.x)+'px;top:'+Math.round(base*S+dir*(q.line?L.lh*1.5-1.5:L.lh/2-1))+'px'+(fresh?';animation-delay:'+((n++)*45)+'ms':'')+'">'+esc(q.show));
       });
     }
     if(r){
@@ -2462,7 +2549,7 @@
     if(!TOUCH)return;var bar=document.getElementById('tapbar');if(!bar)return;
     inp.value=tapSelIdx.map(function(i){return tapTiles[i];}).join(tapJoin);
     var hint=tapMode==='word'?'tap the letters to spell the glowing word':(tapMode==='pick'?'tap a name, then Check · or ⌨ type your own':'tap the right pieces, in order · tap again to undo');
-    var h='<div class="taphint">'+hint+'</div><div class="tapchips">';
+    var h=(P.lvl>0||grown?'':'<div class="taphint">'+hint+'</div>')+'<div class="tapchips">';
     for(var i=0;i<tapTiles.length;i++){var used=tapSelIdx.indexOf(i)>=0;h+='<button data-i="'+i+'"'+(used?' class="used"':'')+'>'+esc(tapTiles[i])+'</button>';}
     h+='</div><div class="tapchips controls"><button class="key" data-act="undo">⌫ undo</button><button class="key" data-act="type">⌨ type</button><button class="run" data-act="check">Check ✓</button></div>';
     bar.innerHTML=h;bar.hidden=false;
@@ -2536,12 +2623,31 @@
   });
   document.getElementById('bSound').addEventListener('click',function(){P.muted=!P.muted;this.textContent='Sound: '+(P.muted?'off':'on');if(P.muted){musicStop();}else{sfx('ding');if(!document.getElementById('book').hidden)musicStart();}save();});
   document.getElementById('bHint').addEventListener('click',showHint);
+  /* The Menu holds what is rarely needed (how to play, hot keys, the story, sound, animations, going home, reset). */
+  function menuOpen(on){
+    var m=document.getElementById('menu'),b=document.getElementById('bMenu'),w=document.querySelector('.wrap');
+    m.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');
+    if(!on)return;
+    var r=b.getBoundingClientRect(),wr=w.getBoundingClientRect();
+    m.style.left=Math.max(4,Math.min(r.left-wr.left,wr.width-m.offsetWidth-4))+'px';
+    m.style.bottom=Math.round(wr.bottom-r.top+6)+'px';
+  }
+  document.getElementById('bMenu').addEventListener('click',function(e){e.stopPropagation();menuOpen(document.getElementById('menu').hidden);});
+  document.getElementById('menu').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button'))menuOpen(false);});
+  document.addEventListener('click',function(e){var m=document.getElementById('menu');if(!m.hidden&&!m.contains(e.target))menuOpen(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.getElementById('menu').hidden)menuOpen(false);});
+  document.getElementById('bHow').addEventListener('click',function(){document.getElementById('howov').hidden=false;});
+  document.getElementById('check').addEventListener('click',function(e){
+    if(!(e.target.closest&&e.target.closest('#stepsBtn'))||P.mode==='sandbox'||!curTasks.length)return;
+    stepsOpen=!stepsOpen;document.getElementById('check').innerHTML=checklistHTML();railFocus();focusInp();
+  });
+  document.getElementById('howClose').addEventListener('click',function(){document.getElementById('howov').hidden=true;focusInp();});
   document.getElementById('lprev').addEventListener('click',function(){gotoLesson(P.lesson-1);});
   document.getElementById('lnext').addEventListener('click',function(){gotoLesson(P.lesson+1);});
   document.getElementById('bKeys').addEventListener('click',function(){document.getElementById('keysov').hidden=false;});
   document.getElementById('bAnim').addEventListener('click',function(){P.anim=(P.anim===false);if(practice&&practiceSnap)practiceSnap.anim=P.anim;save();scInit();focusInp();});
   document.getElementById('keysClose').addEventListener('click',function(){document.getElementById('keysov').hidden=true;focusInp();});
-  document.getElementById('bHome').addEventListener('click',function(){cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();clearTerm();flashPet('happy');sfx('ding');pr('<span class="ok">Back at the start.</span> You are home now (~). Nothing was lost \u2014 keep going!');var t=(P.mode==='sandbox')?(proj&&proj.steps&&proj.steps[proj.idx]):curTasks[P.task];if(t)say('You are back home. Next \u2192 '+taskLabel(t));else say('You are back home.');focusInp();});
+  document.getElementById('bHome').addEventListener('click',function(){cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();clearTerm();flashPet('happy');sfx('ding');pr('<span class="ok">Back at the start.</span> You are home now (~). Nothing was lost \u2014 keep going!');say('You are back home.');focusInp();});
   document.getElementById('bReset').addEventListener('click',function(){document.getElementById('confirm').hidden=false;});
   document.getElementById('cfCancel').addEventListener('click',function(){document.getElementById('confirm').hidden=true;});
   document.getElementById('cfYes').addEventListener('click',function(){document.getElementById('confirm').hidden=true;var fr=[];for(var fi=0;fi<LEVELS.length;fi++)fr.push([]);P={name:'',user:'',lvl:0,lesson:0,task:0,found:fr,mastery:{},review:{},muted:P.muted,seenIntro:false,seenArt:{},proj:{done:{}}};pendingWord=null;grown=false;hist=[];proj=null;SW=null;try{localStorage.removeItem(SB_KEY);}catch(e){}document.body.classList.remove('sb');save();showIntro();});
@@ -2628,6 +2734,8 @@
   function showIntro(){
     document.getElementById('win').hidden=true;
     document.getElementById('btns').hidden=true;
+    document.getElementById('menu').hidden=true;
+    document.body.classList.remove('ingame');
     document.getElementById('intro').hidden=false;
     document.getElementById('introPet').textContent=eggStr(true);
     var ni=document.getElementById('nameIn');ni.value='';setTimeout(function(){ni.focus();},50);
@@ -2638,6 +2746,7 @@
     document.getElementById('intro').hidden=true;
     document.getElementById('win').hidden=false;
     document.getElementById('btns').hidden=false;
+    document.body.classList.add('ingame');
     document.getElementById('bSound').textContent='Sound: '+(P.muted?'off':'on');
     scInit();
     document.getElementById('barName').textContent=USER+'@greppo';
@@ -2652,9 +2761,9 @@
     var willIntro=(!P.seenIntro && P.lvl===0 && P.lesson===0 && (P.found[0]||[]).length===0);
     if(willIntro)storyActive=true;
     startLesson();
-    if(!graduated()&&P.found[P.lvl]&&curLevel()&&P.found[P.lvl].length>=wordFor(P.lvl).length){pendingWord=wordFor(P.lvl);say('Read the glowing word on the left and type it in!');}
+    if(!graduated()&&P.found[P.lvl]&&curLevel()&&P.found[P.lvl].length>=wordFor(P.lvl).length){pendingWord=wordFor(P.lvl);say('Read the glowing word '+whereWord()+' and type it in!');}
     updateTap();
-    pr('<span class="ok">Welcome'+((P.lvl||P.lesson)?' back':'')+', '+esc(P.name||'friend')+'!</span> This is a safe pretend terminal \u2014 nothing real can break.\nType a command and press <b>Enter</b> to run it. Follow the steps on the left. Type <span class="hi">help</span> to see what every command does.');if(CONTENT_ERRORS&&CONTENT_ERRORS.length)pr('<span class="er">Content check: '+CONTENT_ERRORS.join('; ')+'</span>');
+    pr('<span class="ok">Welcome'+((P.lvl||P.lesson)?' back':'')+', '+esc(P.name||'friend')+'!</span>'+((P.lvl||P.lesson)?'':' Type a command and press <b>Enter</b>. Stuck? Press <b>Hint</b>.'));if(CONTENT_ERRORS&&CONTENT_ERRORS.length)pr('<span class="er">Content check: '+CONTENT_ERRORS.join('; ')+'</span>');
     /* a save from before the puzzle existed: its finished levels count straight away */
     if(PZ&&pzEarned()>(P.pzSeen||0)){pr('<span class="spk">\ud83e\udde9 New: the Puzzle!</span> Every level you finish wins a piece of a big picture. You already have <b>'+pzEarned()+' of '+pzTotal()+'</b> \u2014 press the <b>Puzzle</b> button to see them.');if(bPz)bPz.classList.add('fresh');save();}
     var openPj=PROJECTS.filter(projOpen).length;

@@ -108,6 +108,16 @@ const cave = (page) => page.evaluate(() => {
 // wait until the cave has finished playing what the last command changed
 const caveIdle = async (page) => { await page.waitForFunction(() => document.getElementById('scene').dataset.busy === '0', null, { timeout: 8000 }); await page.waitForTimeout(50); };
 const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// The rarely needed buttons live in the Menu: open it, then press the button.
+const menuClick = async (page, id) => { if (await page.evaluate(() => document.getElementById('menu').hidden)) await page.click('#bMenu'); await page.click('#' + id); await page.waitForTimeout(60); };
+// The task panel shows the step to do now ...
+const nowText = (page) => page.evaluate(() => { const n = document.querySelector('#check .now'); return n ? n.innerText : ''; });
+// ... and the row of boxes above it opens the whole list of the lesson (one "[ ] text" line per step).
+const allSteps = async (page) => {
+  await page.evaluate(() => { const b = document.getElementById('stepsBtn'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); });
+  await page.waitForTimeout(30);
+  return page.evaluate(() => document.getElementById('check').innerText.split('\n').filter((l) => /^\[.\]/.test(l)));
+};
 
 const browser = await chromium.launch();
 try {
@@ -165,7 +175,7 @@ try {
   section('task text & hints');
   {
     const { ctx, page } = await freshPage(browser, seed({ lvl: 1, lesson: 2 })); // make.copy (cp teach)
-    const label = (await page.evaluate(() => document.getElementById('check').innerText.split('\n')[0]));
+    const label = await nowText(page);
     ok(/den\/bowl\.txt/.test(label), 'the data (file names) stays visible in the task text');
     ok(!/\bcp\b/.test(label) && !/which command\?/.test(label), 'the ready command is not in the task text');
     const hint = async () => { await page.click('#bHint'); await page.waitForTimeout(160); return page.evaluate(() => document.getElementById('say').innerText); };
@@ -301,7 +311,7 @@ try {
     for (let i = 0; i < 25; i++) {
       // the seeded save is re-applied on every navigation (addInitScript),
       // and startLesson randomizes which variant it shows each load
-      const labels = await page.evaluate(() => document.getElementById('check').innerText.split('\n'));
+      const labels = await allSteps(page);
       const m = (labels[1] || '').match(/[a-z0-9\-]+\.txt/);
       if (m) seen.add(m[0]);
       await page.evaluate(() => location.reload());
@@ -315,7 +325,7 @@ try {
   section('hot keys');
   {
     const { ctx, page } = await freshPage(browser, seed());
-    await page.click('#bKeys'); await page.waitForTimeout(80);
+    await menuClick(page, 'bKeys'); await page.waitForTimeout(80);
     ok(await page.evaluate(() => !document.getElementById('keysov').hidden), 'Hot keys panel opens');
     await page.click('#keysClose'); await page.waitForTimeout(60);
     const r = run(page);
@@ -455,7 +465,7 @@ try {
     const tr = await o('tree zoo');
     ok(/cats\//.test(tr) && /birds\//.test(tr) && /lion\.txt/.test(tr) && /tiger\.txt/.test(tr), 'mkdir -p, several names at once, and tree <folder> work');
     // Reset progress also clears the sandbox world
-    await page.click('#bReset'); await page.click('#cfYes'); await page.waitForTimeout(150);
+    await menuClick(page, 'bReset'); await page.click('#cfYes'); await page.waitForTimeout(150);
     await page.fill('#nameIn', 'Robert'); await page.click('#startBtn'); await page.waitForTimeout(300);
     await page.click('#bookSkip').catch(() => {}); await page.waitForTimeout(450); await dismissArticle(page);
     await page.click('#bMode'); await page.waitForTimeout(80);
@@ -769,7 +779,7 @@ try {
   section('clearer lessons');
   {
     // a task text says the GOAL; the command is never spelled out (and so never masked)
-    const panel = async (s) => { const { ctx, page } = await freshPage(browser, seed(s)); const t = await checkText(page); await ctx.close(); return t; };
+    const panel = async (s) => { const { ctx, page } = await freshPage(browser, seed(s)); await allSteps(page); const t = await checkText(page); await ctx.close(); return t; };
     const map = await panel({ lvl: 0, lesson: 4 });                                   // nav.map
     ok(/straight into box\/toys/.test(map) && !/cd box/.test(map) && !/which command\?\]/.test(map), 'nav.map: the text gives the goal, not "cd box/toys"');
     const pipe = await panel({ lvl: 7, lesson: 3, found: doneFound(7) });             // pipe.grep
@@ -783,7 +793,7 @@ try {
     const r = run(page), lesson = async () => (await saved(page)).lesson;
     await r('echo gold > vault.txt');
     await r('chmod +w vault.txt');
-    ok((await lesson()) === 1 && !/\[x\][^\n]*Lock/.test(await checkText(page)), 'chmod +w does not pass for "lock vault.txt"');
+    ok((await lesson()) === 1 && !(await allSteps(page)).some((l) => /^\[x\]/.test(l) && /Lock/.test(l)) && (await allSteps(page)).some((l) => /^\[ \]/.test(l) && /Lock/.test(l)), 'chmod +w does not pass for "lock vault.txt"');
     await r('chmod -w vault.txt'); await page.waitForTimeout(80);
     ok((await lesson()) === 2, 'chmod -w locks it and finishes the lesson');
     await dismissArticle(page);                                                       // guard.try now has its own article
@@ -1017,13 +1027,29 @@ try {
   }
 
   {
-    // a small laptop screen: the cave makes the side rail the taller column, and the terminal grows to match it
+    // a small laptop screen: the cave is shown at 3x, and the window still fits without scrolling
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: 1366, height: 650 } } });
     await caveIdle(page);
-    const m = await page.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); return { gap: q('#win').bottom - q('.hintbar').bottom, term: q('#term').height, rail: q('.rail').height, btns: q('#btns').bottom, vh: innerHeight, cave: q('#scene').height }; });
-    ok(m.cave > 200 && m.gap >= 0 && m.gap <= 2 && m.term >= m.vh * 0.5, 'on a small laptop screen the terminal fills its column next to the cave (no empty strip under it: ' + Math.round(m.gap) + 'px)');
-    ok(m.btns <= m.vh, 'and the row of buttons is still on screen without scrolling');
+    const m = await page.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); const sc = q('#scene'); return { w: sc.width, h: sc.height, gap: q('#win').bottom - q('.inrow').bottom, term: q('#term'), rail: q('.rail').width, btns: q('#btns').bottom, vh: innerHeight, vw: innerWidth, doc: document.documentElement.scrollHeight, docW: document.documentElement.scrollWidth, tag: parseFloat(getComputedStyle(document.querySelector('#sclabs .sl')).fontSize) }; });
+    ok(m.w === 576 && m.h === 336 && m.tag === 13, 'on a small laptop screen the cave is drawn at 3x, with bigger name tags (' + m.w + 'x' + m.h + ')');
+    ok(m.gap >= 0 && m.gap <= 2 && m.term.width >= 420, 'the terminal fills the rest of the window next to it (no empty strip under the input line)');
+    ok(m.btns <= m.vh && m.btns >= m.vh - 30 && m.doc <= m.vh && m.docW <= m.vw, 'the game fills the window exactly: buttons at the bottom edge, nothing to scroll');
     await ctx.close();
+  }
+  {
+    // a big screen gets a 4x cave; a short or narrow window falls back to smaller ones
+    const size = async (w, h2) => {
+      const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: w, height: h2 } } });
+      await caveIdle(page);
+      const r = await page.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), sc = q('#scene'), t = q('#term'), rl = q('.rail'); return { w: sc.width, h: sc.height, right: sc.right, vw: innerWidth, docW: document.documentElement.scrollWidth, term: t.width, side: t.left >= rl.right - 1, inRail: sc.left >= rl.left && sc.right <= rl.right + 1 && sc.right <= t.left + 1, btns: q('#btns').bottom, vh: innerHeight }; });
+      await ctx.close(); return r;
+    };
+    const big = await size(1920, 1000), short = await size(1366, 560), narrow = await size(900, 700), slim = await size(700, 800), stacked = await size(560, 800), frame = await size(1200, 609);
+    ok(big.w === 768 && big.h === 448 && big.side && big.inRail && big.term >= 700 && big.btns >= big.vh - 30, 'a big screen shows the cave at 4x beside a wide terminal, filling the window (' + big.w + 'x' + big.h + ')');
+    ok(short.w === 384 && short.h === 224 && short.btns <= short.vh, 'a short window keeps the 2x cave so that everything still fits');
+    ok(frame.w === 576 && frame.h === 336 && frame.inRail && frame.btns <= frame.vh, 'a window as short as 609 px (the artifact viewer) already gets the 3x cave');
+    ok(narrow.side && narrow.inRail && narrow.term >= 420 && narrow.docW <= narrow.vw, 'a narrow window still leaves the terminal a decent width (' + Math.round(narrow.w) + ' cave, ' + Math.round(narrow.term) + ' terminal)');
+    ok(slim.w >= 224 && slim.right <= slim.vw && slim.docW <= slim.vw && !stacked.side && stacked.w >= 224 && stacked.right <= stacked.vw && stacked.docW <= stacked.vw, 'a very narrow window (the cave beside or above the terminal) never overflows sideways');
   }
 
   section('the cave: animations off, reduced motion, broken data');
@@ -1031,7 +1057,7 @@ try {
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { keep: true });
     await caveIdle(page);
     ok((await page.textContent('#bAnim')) === 'Animations: on' && (await cave(page)).on && (await saved(page)).anim === undefined, 'an old save (no setting yet) gets the cave');
-    await page.click('#bAnim'); await page.waitForTimeout(150);
+    await menuClick(page, 'bAnim'); await page.waitForTimeout(150);
     let c = await cave(page);
     ok(!c.on && c.pet && (await page.textContent('#bAnim')) === 'Animations: off' && (await page.evaluate(() => document.getElementById('pet').textContent.trim().length > 3)), '"Animations: off" brings the ASCII pet back');
     ok((await saved(page)).anim === false, 'the choice is saved');
@@ -1040,7 +1066,7 @@ try {
     await page.reload(); await page.waitForTimeout(400); await dismissArticle(page);
     c = await cave(page);
     ok(!c.on && c.pet && (await page.textContent('#bAnim')) === 'Animations: off', 'and it survives a reload');
-    await page.click('#bAnim'); await page.waitForTimeout(200); await caveIdle(page);
+    await menuClick(page, 'bAnim'); await page.waitForTimeout(200); await caveIdle(page);
     c = await cave(page);
     ok(c.on && !c.pet && c.room === '~' && (await saved(page)).anim === true, 'switching it back on shows the cave again');
     await ctx.close();
@@ -1085,8 +1111,8 @@ try {
       return { on: document.body.classList.contains('scn'), w: sc.width, h: sc.height, left: sc.left, right: sc.right, vw: innerWidth, vh: innerHeight, barStage: getComputedStyle(bs).display !== 'none' ? bs.textContent : '',
         railStage: getComputedStyle(document.getElementById('stage')).display, hintBottom: q('#bHint').bottom, scroll: document.documentElement.scrollHeight, railFits: rail.scrollHeight <= rail.clientHeight + 1, term: q('#term').height };
     });
-    ok(m.on && m.w > 250 && m.left >= 0 && m.right <= m.vw && m.h < 170, 'a phone gets a compact cave that fits its width (' + Math.round(m.w) + 'x' + Math.round(m.h) + ')');
-    ok(/^Stage: \S/.test(m.barStage) && m.railStage === 'none', 'the stage name moves up into the window bar to make room');
+    ok(m.on && m.w >= m.vw - 8 && m.left >= 0 && m.right <= m.vw && m.h > 215 && m.h < 240, 'a tall phone gets the cave from edge to edge with all 7 rows (' + Math.round(m.w) + 'x' + Math.round(m.h) + ')');
+    ok(/^Stage: \S/.test(m.barStage) && m.railStage === 'none', 'the stage name is in the window bar');
     ok(m.hintBottom <= m.vh && m.scroll <= m.vh && m.railFits && m.term >= 56, 'the phone layout still fits the screen with the cave in it');
     await ctx.close();
   }
@@ -1099,13 +1125,22 @@ try {
     const m = await page.evaluate(() => {
       const q = (s) => document.querySelector(s).getBoundingClientRect(), rail = q('.rail'), now = q('#check .now'), sc = q('#scene');
       const R = document.querySelector('.rail');
-      return { on: document.body.classList.contains('scn'), check: q('#tapbar [data-act="check"]').bottom, btns: q('#btns').top, hint: q('#bHint').bottom, vh: innerHeight, scrolled: R.scrollTop,
+      return { on: document.body.classList.contains('scn'), check: q('#tapbar [data-act="check"]').bottom, btns: q('#btns').top, hint: q('#bHint').bottom, vh: innerHeight, scrolled: R.scrollTop, caveH: sc.height,
         nowIn: now.height > 0 && now.top >= rail.top - 1 && now.bottom <= rail.bottom + 1, caveIn: sc.height > 0 && sc.top >= rail.top - 1 && sc.bottom <= now.top + 1 };
     });
     const which = 'short phone, cave ' + (anim ? 'on' : 'off') + ': ';
     ok(m.on === anim && m.check <= m.btns + 1 && m.hint <= m.vh, which + 'the Check button and the bottom buttons are never cut off');
-    ok(m.scrolled > 20 && m.nowIn, which + 'the rail has scrolled to keep the current task in view');
-    if (anim) ok(m.caveIn, which + 'the cave stays pinned in view above the task');
+    ok(m.nowIn, which + 'the current step is in view');
+    if (anim) ok(m.caveIn && m.caveH > 130 && m.caveH < 175, which + 'the cave is the shorter 5-row one and sits above the step');
+    // squeeze the rail on purpose (as a tall tile bar or the keyboard would): the step must be scrolled back into view
+    await page.addStyleTag({ content: '.rail{max-height:' + (anim ? 205 : 80) + 'px!important;min-height:0!important}' });
+    await page.click('#bHint'); await page.waitForTimeout(500);
+    const z = await page.evaluate(() => {
+      const q = (s) => document.querySelector(s).getBoundingClientRect(), rail = q('.rail'), now = q('#check .now'), sc = q('#scene'), R = document.querySelector('.rail');
+      return { over: R.scrollHeight > R.clientHeight + 1, scrolled: R.scrollTop, nowIn: now.height > 0 && now.top >= rail.top - 1 && now.bottom <= rail.bottom + 1, cavePinned: sc.top >= rail.top - 1 && sc.bottom <= now.top + 1 };
+    });
+    ok(z.over && z.scrolled > 10 && z.nowIn, which + 'when the rail is squeezed it scrolls to keep the current step in view');
+    if (anim) ok(z.cavePinned, which + 'and the cave stays pinned above it');
     await ctx.close();
   }
   {
@@ -1116,6 +1151,108 @@ try {
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
     c = await cave(page);
     ok(c.on && !c.pet && c.room === '~', 'and gets the cave as soon as the screen is tall enough');
+    await ctx.close();
+  }
+
+  // ---- less on the screen: a status bar, a menu, one step at a time ----
+  section('a tidy screen');
+  {
+    // the start screen keeps the title and the explanation (for the grown-up who opens the page)
+    const { ctx, page } = await freshPage(browser, null, { context: { viewport: { width: 1280, height: 800 } } });
+    const shown = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; }, sel);
+    ok((await shown('.title')) && (await shown('.foot')) && !(await shown('#btns')), 'the start screen shows the title and the explanation, and no game buttons');
+    await page.fill('#nameIn', 'Robert'); await page.click('#startBtn'); await page.waitForTimeout(300);
+    ok(!(await shown('.title')) && !(await shown('.foot')) && !(await page.evaluate(() => !!document.querySelector('.hintbar'))), 'in the game the title, the long explanation and the tip line under the input are gone');
+    const t = await term(page);
+    ok(/Welcome, Robert!/.test(t) && /Press Hint/.test(t) && !/safe pretend terminal/.test(t), 'a new player gets a one-line welcome');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: 1280, height: 800 } } });
+    const r = run(page);
+    await caveIdle(page);
+    const buttons = () => page.evaluate(() => [...document.querySelectorAll('#btns > button')].filter((b) => !b.hidden && b.getBoundingClientRect().width > 0).map((b) => b.textContent.trim()));
+    ok(sameList(await buttons(), ['Hint', 'Map', 'Puzzle', 'Sandbox', 'Projects', 'Menu']) && (await hidden(page, 'menu')), 'six buttons are always there; the rest waits in the Menu');
+    const t = await term(page);
+    ok(/Welcome back, Robert!/.test(t) && !/safe pretend terminal/.test(t) && !/Type a command and press/.test(t), 'a returning player is greeted in three words');
+    const bar = await page.evaluate(() => { const d = (id) => getComputedStyle(document.getElementById(id)).display, tx = (id) => document.getElementById(id).textContent; return { lvl: tx('barLvl'), same: tx('barLvl') === tx('lvl'), stage: tx('barStage'), railLvl: d('lvl'), railStage: d('stage'), lock: d('lock'), barLock: d('barLock'), barLvlShown: d('barLvl') !== 'none' && d('barStage') !== 'none' }; });
+    ok(/Level 4 of 16/.test(bar.lvl) && /lesson 1 of 5/.test(bar.lvl) && bar.same && bar.stage === 'Stage: Junior' && bar.barLvlShown && bar.railLvl === 'none' && bar.railStage === 'none', 'the window bar shows the level, the lesson and the stage (they are no longer lines of their own)');
+    ok(bar.lock === 'none' && bar.barLock !== 'none' && (await page.evaluate(() => { const a = document.getElementById('barLock'), b = document.getElementById('lock'); return a.textContent === b.textContent && a.textContent.replace(/\s/g, '') === '_____' && parseFloat(getComputedStyle(a).fontSize) >= 18; })), 'the secret letters are in the bar too, big enough to read');
+    // the Menu
+    await page.click('#bMenu'); await page.waitForTimeout(80);
+    const m = await page.evaluate(() => { const e = document.getElementById('menu'), q = e.getBoundingClientRect(); return { open: !e.hidden, exp: document.getElementById('bMenu').getAttribute('aria-expanded'), items: [...e.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()), inside: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, above: q.bottom <= document.getElementById('bMenu').getBoundingClientRect().top + 1 }; });
+    ok(m.open && m.exp === 'true' && sameList(m.items, ['How to play', 'Hot keys', 'Story', 'Sound: off', 'Animations: on', 'Back to start', 'Reset progress']), 'the Menu holds everything that is rarely needed (' + m.items.join(', ') + ')');
+    ok(m.inside && m.above, 'it opens above its button, inside the window');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(50);
+    ok((await hidden(page, 'menu')) && (await page.getAttribute('#bMenu', 'aria-expanded')) === 'false', 'Esc closes it');
+    await page.click('#bMenu'); await page.click('#term'); await page.waitForTimeout(50);
+    ok(await hidden(page, 'menu'), 'a click anywhere else closes it');
+    await menuClick(page, 'bSound');
+    ok((await hidden(page, 'menu')) && (await page.textContent('#bSound')) === 'Sound: on' && (await saved(page)).muted === false, 'choosing something does it and closes the Menu (the sound is on now)');
+    await menuClick(page, 'bSound');   // off again
+    await menuClick(page, 'bHow');
+    const how = await page.evaluate(() => (document.getElementById('howov').hidden ? '' : document.getElementById('howov').innerText));
+    ok(/How to play/.test(how) && /nothing on a real computer can be changed/.test(how) && /brackets/.test(how) && /Hint/.test(how) && /Check/.test(how) && /doorways are folders/.test(how) && /help/.test(how), '"How to play" keeps the explanations that used to be on the screen all the time');
+    await page.click('#howClose');
+    ok(await hidden(page, 'howov'), 'and it closes again');
+    // one step at a time
+    const steps = () => page.evaluate(() => { const c = document.getElementById('check'); return { text: c.innerText, lines: c.innerText.split('\n').filter(Boolean), now: (c.querySelector('.now') || {}).innerText || '', open: document.getElementById('stepsBtn').getAttribute('aria-expanded') }; });
+    let s = await steps();
+    ok(s.open === 'false' && s.lines.length === 2 && /^\[ \] \[ \] \[ \] step 1 of 3/.test(s.lines[0]) && s.lines[1] === s.now && s.now.length > 10, 'the task panel shows a row of boxes and only the step to do now (' + s.now + ')');
+    await page.click('#stepsBtn'); await page.waitForTimeout(40);
+    const o = await steps(), tasks = o.lines.filter((l) => /^\[.\]/.test(l));
+    ok(o.open === 'true' && tasks.length === 3 && tasks[0].slice(4) === s.now && tasks[1].length > 10 && !s.text.includes(tasks[1].slice(4)), 'a click on the boxes opens the whole list of the lesson, which was not on screen before');
+    await page.click('#stepsBtn'); await page.waitForTimeout(40);
+    s = await steps();
+    ok(s.open === 'false' && s.lines.length === 2, 'another click folds it again');
+    const cmd = await hintCommand(page); await r(cmd); await page.waitForTimeout(200);
+    s = await steps();
+    ok(/^\[x\] \[ \] \[ \] step 2 of 3/.test(s.lines[0]) && s.now === tasks[1].slice(4), 'finishing a step ticks a box and shows the next step');
+    ok(!(await sayText(page)).includes(s.now.slice(0, 20)), 'Greppo no longer repeats the step that is shown right under his words');
+    // the Sandbox
+    await page.click('#bMode'); await page.waitForTimeout(250);
+    const all = await term(page), intro = all.slice(all.lastIndexOf('Sandbox mode!'));
+    ok(/Sandbox mode!/.test(all) && intro.split('\n').filter(Boolean).length === 1 && /projects/.test(intro) && /games/.test(intro) && /quest/.test(intro) && !/tic-tac-toe/.test(intro), 'entering the Sandbox prints one short line');
+    const g = await out(page)('games');
+    ok(/tic-tac-toe/.test(g) && /battleship/.test(g) && /sudoku/.test(g) && /meow/.test(g) && /symbols/.test(g), 'the games and toys are listed by one command: games');
+    const free = await checkText(page);
+    ok(free.split('\n').filter(Boolean).length === 2 && /Quest waiting/.test(free) && /Projects/.test(free) && /build/.test(free), 'the free-play panel is two short lines');
+    await r('build'); await page.waitForTimeout(120);
+    const ask = await page.evaluate(() => (document.getElementById('check').querySelector('.now') || {}).innerText || '');
+    ok(ask.length > 10 && !(await sayText(page)).includes(ask.replace(/^\?\s*/, '').slice(0, 20)), 'a project asks for its name once (Greppo only says how to answer)');
+    await r(''); await page.waitForTimeout(150);   // Enter alone: Greppo picks a name
+    const c1 = await hintCommand(page); await r(c1); await page.waitForTimeout(200);
+    const pj = await checkText(page);
+    ok(/\[x\] 1 done/.test(pj) && (pj.match(/\[ \]/g) || []).length === 1, 'finished project steps fold into one line on a computer too');
+    await ctx.close();
+  }
+  {
+    // a phone: status in the bar (with the letters), six buttons that fit, the menu inside the screen
+    const found = doneFound(3); found[3] = [1, 3];
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found }), { context: { hasTouch: true, viewport: { width: 390, height: 844 } }, query: '?tap=1' });
+    await caveIdle(page);
+    const b = await page.evaluate(() => {
+      const d = (id) => getComputedStyle(document.getElementById(id)).display, tx = (id) => document.getElementById(id).textContent, btns = document.getElementById('btns');
+      return { lvl: tx('barLvl'), lock: tx('barLock'), sameLock: tx('barLock') === tx('lock'), lockShown: d('barLock') !== 'none', railLock: d('lock'), stage: tx('barStage'), dots: getComputedStyle(document.querySelector('.bar .dot')).display, name: d('barName'),
+        fits: btns.scrollWidth <= btns.clientWidth + 1, six: [...btns.querySelectorAll(':scope > button')].filter((x) => !x.hidden).length, menuText: getComputedStyle(document.querySelector('#bMenu .mt')).display, menuLabel: document.getElementById('bMenu').getAttribute('aria-label'),
+        caption: !!document.querySelector('#tapbar .taphint'), bar: document.querySelector('.bar').getBoundingClientRect().height };
+    });
+    ok(b.lvl === 'Level 4 \u00b7 1/5' && b.stage === 'Stage: Junior' && b.dots === 'none' && b.name === 'none' && b.bar < 44, 'a phone shows a short status line in the bar (' + b.lvl + ')');
+    ok(b.lockShown && b.sameLock && b.lock.replace(/\s/g, '') === '_C_U_' && b.railLock === 'none', 'the secret letters are in the bar on a phone (' + b.lock + ')');
+    ok(b.six === 6 && b.fits && b.menuText === 'none' && b.menuLabel === 'Menu', 'the six buttons fit across the phone without scrolling (the menu is its three bars)');
+    ok(!b.caption, 'after the first level the "tap the pieces" line is no longer shown');
+    await page.evaluate(() => document.getElementById('bMenu').click()); await page.waitForTimeout(80);
+    const m = await page.evaluate(() => { const e = document.getElementById('menu'), q = e.getBoundingClientRect(); return { open: !e.hidden, inside: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, n: [...e.querySelectorAll('button')].filter((x) => !x.hidden).length }; });
+    ok(m.open && m.inside && m.n === 7, 'the Menu opens inside the phone screen');
+    await page.evaluate(() => document.getElementById('bHow').click()); await page.waitForTimeout(80);
+    const card = await page.evaluate(() => { const q = document.querySelector('#howov .card').getBoundingClientRect(); return { top: q.top, bottom: q.bottom, vh: innerHeight, menu: document.getElementById('menu').hidden }; });
+    ok(card.top >= 0 && card.bottom <= card.vh && card.menu, '"How to play" fits the phone screen');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed(), { context: { hasTouch: true, viewport: { width: 390, height: 844 } }, query: '?tap=1' });
+    await page.waitForTimeout(200);
+    ok(/tap the right pieces/.test(await page.evaluate(() => (document.querySelector('#tapbar .taphint') || {}).textContent || '')), 'a beginner on a phone still gets the "tap the pieces" line (level 1)');
     await ctx.close();
   }
 

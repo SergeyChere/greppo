@@ -37,7 +37,7 @@ play the hosted version via GitHub Pages.
   the hero: `ls` lights the torches, `cd` walks through a doorway, `mkdir`
   digs a new one, `touch` drops a new thing, `rm` smashes it. Each level has
   its own cave colours and Greppo gets new gear at every one of his 17 stages.
-  An **Animations** button brings the classic ASCII pet back, and "reduce
+  **Animations** in the Menu brings the classic ASCII pet back, and "reduce
   motion" is respected.
 - A free-play **Sandbox**: the child's **own world, saved** between visits,
   that unlocks commands as they are earned. After each command Greppo suggests
@@ -49,7 +49,11 @@ play the hosted version via GitHub Pages.
 - A **reward puzzle**: every finished level wins one piece of a big picture.
   All 16 pieces complete it and open a printable **certificate** with the
   child's name.
-- Keyboard shortcuts behind a **Hot keys** panel: `Enter`, `↑/↓` history, `Tab`
+- **A light screen**: the cave, Greppo's words, the step to do now and the
+  terminal — the game fills the window and the cave is drawn as big as the
+  screen allows. Level, lesson and stage sit in the window bar; the rest
+  (How to play, Hot keys, Story, Sound, Animations, Reset) waits in a **Menu**.
+- Keyboard shortcuts in the **Hot keys** panel: `Enter`, `↑/↓` history, `Tab`
   completion, `Home/End`, `Ctrl+L` clear, `Ctrl+U`/`Esc` erase line.
 - Original 8-bit intro story + chiptune. Progress saved locally in the browser.
 
