@@ -31,7 +31,9 @@ async function hermetic(ctx) { await ctx.route(/fonts\.(googleapis|gstatic)\.com
                       survives a reload (by default the seed is re-applied on
                       every navigation).
    opts.context     — options for browser.newContext (viewport, touch, …).
-   opts.query       — text added to the URL, e.g. '?tap=1'. */
+   opts.query       — text added to the URL, e.g. '?tap=1'.
+   opts.init        — a function to run in the page before its own scripts
+                      (used to hand the engine broken content). */
 async function freshPage(browser, save, opts) {
   opts = opts || {};
   const ctx = await browser.newContext(opts.context || {});
@@ -39,6 +41,7 @@ async function freshPage(browser, save, opts) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => pageErrors.push('PAGEERROR ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_FAILED|Failed to load resource/.test(m.text())) pageErrors.push('CONSOLE ' + m.text()); });
+  if (opts.init) await page.addInitScript(opts.init);
   if (opts.keep) {
     // Write the seed from inside the page and load again: no init script is
     // left behind, so later reloads see exactly what the game itself saved.
@@ -82,6 +85,29 @@ async function hintCommand(page) {
   const m = say.match(/type\s+(.+)$/) || say.match(/use the (\S+) command/);
   return m ? m[1].trim() : null;
 }
+
+/* The cave is a picture, but what it shows is readable: #scene carries the room,
+   the light, the hero's stage and a busy flag as data-* attributes, and every
+   name tag is a real element (class "off" while the room is still dark). */
+const cave = (page) => page.evaluate(() => {
+  const d = document.getElementById('scene').dataset, tags = [...document.querySelectorAll('#sclabs .sl')];
+  const real = (e) => !!e.dataset.n && e.dataset.n !== '..';
+  const on = (e) => !e.classList.contains('off');
+  const names = (f) => tags.filter(f).map((e) => e.dataset.n).sort();
+  return {
+    on: document.body.classList.contains('scn') && !document.getElementById('scwrap').hidden,
+    pet: getComputedStyle(document.getElementById('pet')).display !== 'none',
+    room: d.room, lit: d.lit === '1', stage: Number(d.stage),
+    shown: names((e) => real(e) && on(e)), dark: names((e) => real(e) && !on(e)),
+    doors: names((e) => real(e) && on(e) && e.classList.contains('d')),
+    ghosts: names((e) => real(e) && on(e) && e.classList.contains('g')),
+    more: tags.filter((e) => e.classList.contains('more') && on(e)).map((e) => e.textContent),
+    kind: Object.fromEntries(tags.filter((e) => e.dataset.k).map((e) => [e.dataset.n, e.dataset.k])),
+  };
+});
+// wait until the cave has finished playing what the last command changed
+const caveIdle = async (page) => { await page.waitForFunction(() => document.getElementById('scene').dataset.busy === '0', null, { timeout: 8000 }); await page.waitForTimeout(50); };
+const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const browser = await chromium.launch();
 try {
@@ -832,6 +858,13 @@ try {
     ok(/no manual page/.test(await o('man __proto__')) && /no manual page/.test(await o('man constructor')), 'man answers for any word');
     ok(/could not reach/.test(await o('curl constructor')) && /No such project/.test(await o('build toString')), 'curl and build answer for any word');
     ok(/no such file/.test(await o('run')), 'run without a file name explains itself');
+    // . .. and ~ are folders that already exist — never names for something new
+    const listing = async () => (await o('ls -a')).trim();
+    const before = await listing();
+    ok(/is a folder, not a file/.test(await o('echo hi > ..')) && /is a folder, not a file/.test(await o('echo hi > .')) && /is a folder, not a file/.test(await o('echo hi >> ~')), 'echo will not write "into" . or .. or ~');
+    ok(/already exists/.test(await o('mkdir ~')), 'mkdir ~ says the home folder is already there');
+    await o('touch ~'); await o('touch ..'); await o('mkdir ..');
+    ok((await listing()) === before, 'none of these leaves a stray entry called . or .. or ~ behind (' + before + ')');
     // every command with nothing after it: an explanation, never an exception
     const cmds = await page.evaluate(() => window.GREPPO.knowledge.map((k) => k.cmd));
     for (const c of cmds) if (c !== 'clear') await o(c);
@@ -872,6 +905,207 @@ try {
     await page.evaluate(() => document.getElementById('pzClose').click()); await page.waitForTimeout(80);
     const fit = await page.evaluate(() => { const b = document.getElementById('bHint').getBoundingClientRect(), w = document.querySelector('.wrap').getBoundingClientRect(); return { top: w.top, bottom: b.bottom, vh: innerHeight, scroll: document.documentElement.scrollHeight }; });
     ok(fit.top >= 0 && fit.bottom <= fit.vh && fit.scroll <= fit.vh, 'the phone layout fits the screen exactly: the bottom button row is not cut off (' + JSON.stringify(fit) + ')');
+    await ctx.close();
+  }
+
+  // ---- the cave: a pixel-art picture of the folder you are in ----
+  section('the cave: a picture of the folder');
+  {
+    const { ctx, page } = await freshPage(browser, seed());
+    const r = run(page), o = out(page);
+    await caveIdle(page);
+    let c = await cave(page);
+    ok(c.on && !c.pet, 'the cave is shown in place of the ASCII pet');
+    ok(c.room === '~' && !c.lit && c.shown.length === 0 && c.dark.includes('games') && c.dark.includes('welcome.txt'), 'it starts as the home folder, dark: nothing is named until you look around');
+    ok(c.stage === 0, 'the hero is at the pet stage of the save (an egg at level 1)');
+    ok(await page.evaluate(() => { const v = document.getElementById('scv'), px = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 60) n++; return v.width >= 112 && v.height >= 80 && n > 500; }), 'the picture is really painted (not an empty canvas)');
+    const listing = async () => (await o('ls')).split('\n').map((l) => l.trim()).filter(Boolean)[0].split(/\s+/).map((x) => x.replace(/\/$/, '')).sort();
+    const home = await listing();
+    await caveIdle(page); c = await cave(page);
+    ok(c.lit && c.dark.length === 0 && sameList(c.shown, home), 'ls lights the torches: everything ls lists gets a name tag (' + c.shown.join(' ') + ')');
+    ok(c.doors.includes('games') && !c.doors.includes('welcome.txt') && c.kind['treasure.txt'] === 'chest' && c.kind['welcome.txt'] === 'sign', 'folders are doorways and files are things (a treasure file is a chest, a welcome file a sign)');
+    await r('cd games'); await caveIdle(page); c = await cave(page);
+    ok(c.room === '~/games' && !c.lit && c.shown.length === 0 && c.dark.length > 0, 'cd walks through the doorway into a new, dark room');
+    const games = await listing();
+    await caveIdle(page); c = await cave(page);
+    ok(c.lit && sameList(c.shown, games), 'ls lights that room too');
+    await r('cd ..'); await caveIdle(page); c = await cave(page);
+    ok(c.room === '~' && c.lit && sameList(c.shown, home), 'cd .. walks back out, and a room you have lit stays lit');
+    await r('mkdir den'); await caveIdle(page); c = await cave(page);   // mkdir is still locked at level 1
+    ok(/earned mkdir/.test(await term(page)) && sameList(c.shown, home), 'a locked command changes nothing in the cave');
+    await r('frobnicate'); await caveIdle(page); c = await cave(page);
+    ok(c.room === '~' && sameList(c.shown, home), 'an unknown command only makes the hero shrug');
+    ok(sameList(await listing(), home), 'the cave is only a view: the folder itself is untouched');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }));
+    const r = run(page);
+    await caveIdle(page);
+    let c = await cave(page);
+    ok(c.stage === 3, 'a level-4 save shows the level-4 hero');
+    await r('mkdir den'); await caveIdle(page); c = await cave(page);
+    ok(!c.lit && sameList(c.shown, ['den']) && sameList(c.doors, ['den']), 'mkdir digs a new doorway — you can see what you made even in a dark room');
+    await r('touch den/bed.txt'); await r('cd den'); await caveIdle(page); c = await cave(page);
+    ok(c.room === '~/den' && sameList(c.dark, ['bed.txt']) && c.kind['bed.txt'] === 'bed', 'the new room holds what was put into it');
+    await r('touch map.txt'); await caveIdle(page); c = await cave(page);
+    ok(c.shown.includes('map.txt') && c.kind['map.txt'] === 'map', 'touch puts a new thing on the floor, and its name decides what it looks like');
+    await r('touch thing.txt'); await caveIdle(page);
+    ok((await cave(page)).kind['thing.txt'] === 'paper', 'an empty file is a blank sheet');
+    await r('echo hello > thing.txt'); await caveIdle(page);
+    ok((await cave(page)).kind['thing.txt'] === 'scroll', 'writing into it turns the sheet into a scroll');
+    await r('cp thing.txt copy.txt'); await caveIdle(page); c = await cave(page);
+    ok(c.shown.includes('copy.txt') && c.shown.includes('thing.txt'), 'cp adds the copy and keeps the original');
+    await r('mv copy.txt story.txt'); await caveIdle(page); c = await cave(page);
+    ok(c.shown.includes('story.txt') && !c.shown.includes('copy.txt') && c.kind['story.txt'] === 'book', 'mv renames the thing (and a story becomes a book)');
+    await r('rm thing.txt'); await caveIdle(page); c = await cave(page);
+    ok(!c.shown.includes('thing.txt') && !c.dark.includes('thing.txt'), 'rm takes the thing away');
+    await r('cd ~/library'); await caveIdle(page);
+    ok((await cave(page)).room === '~/library', 'a jump to another branch lands in that room');
+    await r('cd'); await r('rm -r den'); await caveIdle(page); c = await cave(page);
+    ok(c.room === '~' && !c.shown.includes('den') && !c.dark.includes('den'), 'rm -r closes the doorway');
+    await r('ls'); await caveIdle(page); c = await cave(page);
+    ok(c.lit && !c.shown.includes('.secret') && !c.dark.includes('.secret'), 'a hidden file is not in the picture after a plain ls');
+    await r('ls -a'); await caveIdle(page); c = await cave(page);
+    ok(c.ghosts.includes('.secret'), 'ls -a reveals the hidden file as a ghost');
+    // a crowded folder
+    await r('touch ' + Array.from({ length: 24 }, (_, i) => 'file' + i + '.txt').join(' '));
+    await r('mkdir ' + Array.from({ length: 10 }, (_, i) => 'dir' + i).join(' '));
+    await r('touch a_really_long_file_name_for_a_small_cave.txt');
+    await caveIdle(page); c = await cave(page);
+    ok(c.more.length === 2 && c.more.every((t) => /^\+\d+$/.test(t)), 'a crowded folder shows what fits and counts the rest (' + c.more.join(' ') + ')');
+    const clash = await page.evaluate(() => {
+      const box = document.getElementById('scene').getBoundingClientRect(), bad = [];
+      const L = [...document.querySelectorAll('#sclabs .sl:not(.off)')].map((e) => ({ t: e.textContent, r: e.getBoundingClientRect() }));
+      L.forEach((a, i) => {
+        if (a.r.left < box.left - 1 || a.r.right > box.right + 1) bad.push(a.t + ' sticks out');
+        L.slice(i + 1).forEach((b) => { if (a.r.left < b.r.right - 1 && b.r.left < a.r.right - 1 && a.r.top < b.r.bottom - 2 && b.r.top < a.r.bottom - 2) bad.push(a.t + ' covers ' + b.t); });
+      });
+      return bad.join(', ');
+    });
+    ok(clash === '', 'name tags stay inside the picture and never cover each other (' + clash + ')');
+    await ctx.close();
+  }
+  {
+    // the hero grows with the pet
+    const found = doneFound(6); found[6] = [0, 1, 2, 3];
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 6, lesson: 4, found }));
+    const r = run(page);
+    await caveIdle(page);
+    ok((await cave(page)).stage === 6, 'the hero wears the look of the current stage');
+    for (let i = 0; i < 4; i++) { const cmd = await hintCommand(page); if (cmd) await r(cmd); }
+    await r('LASER'); await page.waitForTimeout(250);
+    if (await page.evaluate(() => !document.getElementById('mx').hidden)) await page.evaluate(() => document.getElementById('mxGo').click());
+    await page.waitForTimeout(300); await dismissArticle(page); await caveIdle(page);
+    ok(/Level 8 of 16/.test(await page.evaluate(() => document.getElementById('lvl').textContent)) && (await cave(page)).stage === 7, 'levelling up gives the hero the look of the next stage');
+    await ctx.close();
+  }
+  {
+    // quest and sandbox are two worlds: the cave follows the one you are in
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { keep: true });
+    const r = run(page);
+    await page.click('#bMode'); await page.waitForTimeout(250); await caveIdle(page);
+    await r('mkdir base'); await caveIdle(page);
+    ok((await cave(page)).doors.includes('base'), 'the sandbox has a cave of its own');
+    await page.click('#bMode'); await page.waitForTimeout(250); await caveIdle(page);
+    let c = await cave(page);
+    ok(c.room === '~' && !c.shown.includes('base') && !c.dark.includes('base'), 'back in the quest, the cave shows the quest world');
+    await page.click('#bMode'); await page.waitForTimeout(250); await caveIdle(page);
+    c = await cave(page);
+    ok(c.shown.includes('base') || c.dark.includes('base'), 'and the sandbox cave still has what was built there');
+    await ctx.close();
+  }
+
+  section('the cave: animations off, reduced motion, broken data');
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { keep: true });
+    await caveIdle(page);
+    ok((await page.textContent('#bAnim')) === 'Animations: on' && (await cave(page)).on && (await saved(page)).anim === undefined, 'an old save (no setting yet) gets the cave');
+    await page.click('#bAnim'); await page.waitForTimeout(150);
+    let c = await cave(page);
+    ok(!c.on && c.pet && (await page.textContent('#bAnim')) === 'Animations: off' && (await page.evaluate(() => document.getElementById('pet').textContent.trim().length > 3)), '"Animations: off" brings the ASCII pet back');
+    ok((await saved(page)).anim === false, 'the choice is saved');
+    await run(page)('mkdir den');
+    ok(/den\//.test(await out(page)('ls')), 'the game plays the same without the cave');
+    await page.reload(); await page.waitForTimeout(400); await dismissArticle(page);
+    c = await cave(page);
+    ok(!c.on && c.pet && (await page.textContent('#bAnim')) === 'Animations: off', 'and it survives a reload');
+    await page.click('#bAnim'); await page.waitForTimeout(200); await caveIdle(page);
+    c = await cave(page);
+    ok(c.on && !c.pet && c.room === '~' && (await saved(page)).anim === true, 'switching it back on shows the cave again');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { reducedMotion: 'reduce' } });
+    const r = run(page);
+    await caveIdle(page);
+    await r('ls'); await caveIdle(page);
+    let c = await cave(page);
+    ok(c.on && c.lit && c.shown.includes('games'), 'with "reduce motion" the cave is still there and ls still lights it');
+    await r('mkdir den'); await caveIdle(page);
+    await r('cd den'); await caveIdle(page);
+    await r('touch bed.txt'); await caveIdle(page);
+    c = await cave(page);
+    ok(c.room === '~/den' && sameList(c.shown, ['bed.txt']), 'it keeps following the commands, just without the walking and digging');
+    ok(await page.evaluate(() => { const t = document.querySelector('#sclabs .sl:not(.off)'); return !!t && getComputedStyle(t).animationName === 'none'; }), 'name tags do not pop in');
+    await ctx.close();
+  }
+  {
+    // content.js hands over scene data with a sprite missing: the engine must say so and carry on
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v && v.scene) delete v.scene.sprites.hero; g = v; } }); } });
+    const banner = await term(page), c = await cave(page);
+    ok(/Content check/.test(banner) && /scene sprite hero is missing/.test(banner), 'broken scene data is reported in the terminal');
+    ok(!c.on && c.pet && (await hidden(page, 'bAnim')), 'the game keeps the ASCII pet (and offers no animation switch)');
+    ok(/welcome\.txt/.test(await out(page)('ls')), 'and it still plays');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get() { return g; }, set(v) { if (v) delete v.scene; g = v; } }); } });
+    const banner = await term(page), c = await cave(page);
+    ok(!/Content check/.test(banner) && !c.on && c.pet && /welcome\.txt/.test(await out(page)('ls')), 'with no scene data at all the game runs as it did before the cave');
+    await ctx.close();
+  }
+
+  section('the cave on a phone');
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { hasTouch: true, viewport: { width: 390, height: 844 } }, query: '?tap=1' });
+    await caveIdle(page);
+    const m = await page.evaluate(() => {
+      const q = (s) => document.querySelector(s).getBoundingClientRect(), sc = q('#scene'), rail = document.querySelector('.rail'), bs = document.getElementById('barStage');
+      return { on: document.body.classList.contains('scn'), w: sc.width, h: sc.height, left: sc.left, right: sc.right, vw: innerWidth, vh: innerHeight, barStage: getComputedStyle(bs).display !== 'none' ? bs.textContent : '',
+        railStage: getComputedStyle(document.getElementById('stage')).display, hintBottom: q('#bHint').bottom, scroll: document.documentElement.scrollHeight, railFits: rail.scrollHeight <= rail.clientHeight + 1, term: q('#term').height };
+    });
+    ok(m.on && m.w > 250 && m.left >= 0 && m.right <= m.vw && m.h < 170, 'a phone gets a compact cave that fits its width (' + Math.round(m.w) + 'x' + Math.round(m.h) + ')');
+    ok(/^Stage: \S/.test(m.barStage) && m.railStage === 'none', 'the stage name moves up into the window bar to make room');
+    ok(m.hintBottom <= m.vh && m.scroll <= m.vh && m.railFits && m.term >= 56, 'the phone layout still fits the screen with the cave in it');
+    await ctx.close();
+  }
+  for (const anim of [true, false]) {
+    // a short screen (a small phone, or a browser with its bars showing): the side rail has to scroll
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3), anim }), { context: { hasTouch: true, viewport: { width: 360, height: 640 } }, query: '?tap=1' });
+    // the rail settles a moment after loading (Greppo's first words, the tiles): wait for the task to be in view rather than for a fixed time
+    await page.waitForFunction(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), rail = q('.rail'), now = q('#check .now'); return now.height > 0 && now.top >= rail.top - 1 && now.bottom <= rail.bottom + 1; }, null, { timeout: 4000 }).catch(() => {});
+    await page.waitForTimeout(200);
+    const m = await page.evaluate(() => {
+      const q = (s) => document.querySelector(s).getBoundingClientRect(), rail = q('.rail'), now = q('#check .now'), sc = q('#scene');
+      const R = document.querySelector('.rail');
+      return { on: document.body.classList.contains('scn'), check: q('#tapbar [data-act="check"]').bottom, btns: q('#btns').top, hint: q('#bHint').bottom, vh: innerHeight, scrolled: R.scrollTop,
+        nowIn: now.height > 0 && now.top >= rail.top - 1 && now.bottom <= rail.bottom + 1, caveIn: sc.height > 0 && sc.top >= rail.top - 1 && sc.bottom <= now.top + 1 };
+    });
+    const which = 'short phone, cave ' + (anim ? 'on' : 'off') + ': ';
+    ok(m.on === anim && m.check <= m.btns + 1 && m.hint <= m.vh, which + 'the Check button and the bottom buttons are never cut off');
+    ok(m.scrolled > 20 && m.nowIn, which + 'the rail has scrolled to keep the current task in view');
+    if (anim) ok(m.caveIn, which + 'the cave stays pinned in view above the task');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { hasTouch: true, viewport: { width: 320, height: 568 } }, query: '?tap=1' });
+    await page.waitForTimeout(300);
+    let c = await cave(page);
+    ok(!c.on && c.pet, 'a very short phone screen keeps the small ASCII pet instead of the cave');
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
+    c = await cave(page);
+    ok(c.on && !c.pet && c.room === '~', 'and gets the cave as soon as the screen is tall enough');
     await ctx.close();
   }
 

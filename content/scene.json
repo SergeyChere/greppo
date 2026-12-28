@@ -1,0 +1,613 @@
+{
+  "palette": {
+    "g": "#6ee787", "d": "#3fae5e", "G": "#b6f7c4", "w": "#ffffff", "k": "#10241a", "a": "#ffd86b",
+    "A": "#c99a2e", "o": "#ff9d3c", "r": "#e0564f", "R": "#a8322c", "e": "#f6a39d", "b": "#5b3a1c",
+    "n": "#a8672b", "s": "#8a5a2b", "p": "#f3e2b0", "q": "#d3bd84", "h": "#c9ced6", "H": "#7d8695",
+    "t": "#2b2f3a", "z": "#14171d", "c": "#7fe3ff", "C": "#3aa7c9", "u": "#5b8def", "U": "#2f5fc0",
+    "v": "#b48cf2", "V": "#7a55c7", "l": "#9be36b", "L": "#4f9a3a", "m": "#f6b4d0", "x": "#f2ecdc",
+    "X": "#cdc4ab", "f": "#fff1b8"
+  },
+  "sprites": {
+    "hero": [
+      "..a.......a..",
+      "...d.....d...",
+      "...ggggggg...",
+      "..gGGgggggg..",
+      ".ggwwgggwwgg.",
+      ".ggwkgggwkgg.",
+      ".ggggggggggg.",
+      ".gggkgggkggg.",
+      ".ggggkkkgggg.",
+      ".ddddddddddd.",
+      "..ddd...ddd..",
+      "..dd.....dd.."
+    ],
+    "hero_walk": [
+      "..a.......a..",
+      "...d.....d...",
+      "...ggggggg...",
+      "..gGGgggggg..",
+      ".ggwwgggwwgg.",
+      ".ggwkgggwkgg.",
+      ".ggggggggggg.",
+      ".gggkgggkggg.",
+      ".ggggkkkgggg.",
+      ".ddddddddddd.",
+      ".ddd.....ddd.",
+      ".dd.......dd."
+    ],
+    "hero_blink": [
+      "..a.......a..",
+      "...d.....d...",
+      "...ggggggg...",
+      "..gGGgggggg..",
+      ".ggggggggggg.",
+      ".ggkkgggkkgg.",
+      ".ggggggggggg.",
+      ".gggkgggkggg.",
+      ".ggggkkkgggg.",
+      ".ddddddddddd.",
+      "..ddd...ddd..",
+      "..dd.....dd.."
+    ],
+    "hero_happy": [
+      "..a.......a..",
+      "...d.....d...",
+      "g..ggggggg..g",
+      "g.gGGgggggg.g",
+      ".gggkgggkggg.",
+      ".ggkgkgkgkgg.",
+      ".ggggggggggg.",
+      ".gggkkkkkggg.",
+      ".ggggkrkgggg.",
+      ".ddddddddddd.",
+      "..ddd...ddd..",
+      "..dd.....dd.."
+    ],
+    "hero_huh": [
+      "..a........a.",
+      "...d......d..",
+      "...ggggggg...",
+      "..gGGgggggg..",
+      ".ggwwgggwwgg.",
+      ".ggkwgggwkgg.",
+      ".ggggggggggg.",
+      ".ggggggggggg.",
+      ".gggggkkgggg.",
+      ".ddddddddddd.",
+      "..ddd...ddd..",
+      "..dd.....dd.."
+    ],
+    "egg": [
+      "....xxxxx....",
+      "...xxxxxxx...",
+      "..xxwxxxxxx..",
+      "..xwxxxxxxx..",
+      ".xxxxxxxxxxx.",
+      ".xxxxxxxxxxx.",
+      ".xxxcxxxxxxx.",
+      ".xxxxxxxcxxx.",
+      ".xxxxxxxxxxx.",
+      ".XxxxxxxxxxX.",
+      "..XxxxxxxxX..",
+      "...XXXXXXX..."
+    ],
+    "egg_crack": [
+      "....xxxxx....",
+      "...xxxxxxx...",
+      "..xxwxxkxxx..",
+      "..xwxxkxxxx..",
+      ".xxxxkxkxxxx.",
+      ".xxxxxxxkxxx.",
+      ".xxxcxxxxxxx.",
+      ".xxxxxxxcxxx.",
+      ".xxxxxxxxxxx.",
+      ".XxxxxxxxxxX.",
+      "..XxxxxxxxX..",
+      "...XXXXXXX..."
+    ],
+    "egg_peek": [
+      "....xx.xx....",
+      "...xxk.kxx...",
+      "..xkkgggkkx..",
+      "..xgwkgwkgx..",
+      ".xxkgggggkxx.",
+      ".xxxkkkkkxxx.",
+      ".xxxcxxxxxxx.",
+      ".xxxxxxxcxxx.",
+      ".xxxxxxxxxxx.",
+      ".XxxxxxxxxxX.",
+      "..XxxxxxxxX..",
+      "...XXXXXXX..."
+    ],
+    "hatch": [
+      "..a.......a..",
+      "...d.....d...",
+      "...ggggggg...",
+      "..gGGgggggg..",
+      ".ggwwgggwwgg.",
+      ".ggwkgggwkgg.",
+      ".ggggggggggg.",
+      ".gggkgggkggg.",
+      ".xgggkkkgggx.",
+      ".xxXxxXxxXxx.",
+      "..xxxxxxxxx..",
+      "...XXXXXXX..."
+    ],
+    "g_sprout": [
+      "...l.L...",
+      "..llLL...",
+      "...lL...."
+    ],
+    "g_band": [
+      "..rrrrrrrrr.r",
+      "...........rR"
+    ],
+    "g_scout": [
+      "....sssss....",
+      "...sssssss...",
+      "..bbbabbbbb..",
+      "nnnnnnnnnnnnn"
+    ],
+    "g_ranger": [
+      "..........r..",
+      "...LLLLL.rr..",
+      "..LLLLLLLr...",
+      ".lLLLLLLLLLl."
+    ],
+    "g_pilot": [
+      "...bbbbbbb...",
+      "..bnnnnnnnb..",
+      ".bhhchbhchhb.",
+      ".bHccHbHccHb."
+    ],
+    "g_scarf": [
+      ".rrrrrrrrrrr.",
+      ".RrRrRrRrRrrR",
+      "...........rR",
+      "..........rR."
+    ],
+    "g_captain": [
+      "...wwwwwww...",
+      "..wwwwawwww..",
+      "..UUUUAUUUU..",
+      ".tttttttttttt"
+    ],
+    "g_knight": [
+      "......r......",
+      ".....rR......",
+      "...hhhhhhh...",
+      "..hhhhhhhhh..",
+      ".hhHHHHHHHhh.",
+      ".hH.......Hh.",
+      ".hH.......Hh."
+    ],
+    "g_shield": [
+      "hhhhh",
+      "hUaUh",
+      "hUaUh",
+      "hUaUh",
+      ".hUh.",
+      "..h.."
+    ],
+    "g_wizard": [
+      ".......V.....",
+      "......VVv....",
+      ".....VVVVv...",
+      "....VVaVVVv..",
+      "...VVVVVVVVv.",
+      "VVVVVVVVVVVVV"
+    ],
+    "g_staff": [
+      ".c.",
+      "cfc",
+      ".c.",
+      ".n.",
+      ".n.",
+      ".n.",
+      ".n.",
+      ".n.",
+      ".n.",
+      ".n."
+    ],
+    "g_cape": [
+      ".rr.........rr.",
+      "rRr.........rRr",
+      "rRr.........rRr",
+      "rRr.........rRr",
+      "rRr.........rRr",
+      "rRrr.......rrRr",
+      "rRRrr.....rrRRr",
+      ".rRRrr...rrRRr.",
+      "..rRR.....RRr.."
+    ],
+    "g_capegold": [
+      ".aa.........aa.",
+      "aAa.........aAa",
+      "aAa.........aAa",
+      "aAa.........aAa",
+      "aAa.........aAa",
+      "aAaa.......aaAa",
+      "aAAaa.....aaAAa",
+      ".aAAaa...aaAAa.",
+      "..aAA.....AAa.."
+    ],
+    "g_circlet": [
+      "..aaaaaaaaa..",
+      "..aaaacaaaa.."
+    ],
+    "g_bigshield": [
+      ".UUUUU.",
+      "UUaaaUU",
+      "UUaUaUU",
+      "UUaaaUU",
+      "UUUaUUU",
+      ".UUUUU.",
+      "..UUU.."
+    ],
+    "g_laurel": [
+      ".l.........l.",
+      "lL.........Ll",
+      "lL.........Ll",
+      ".l.........l."
+    ],
+    "g_titan": [
+      "h...........h",
+      "hh.........hh",
+      ".hhhhhhhhhhh.",
+      ".hHHHHcHHHHh."
+    ],
+    "g_pads": [
+      "HH...........HH",
+      "hHh.........hHh",
+      "hh...........hh"
+    ],
+    "g_crown": [
+      ".a..a..a..a..",
+      ".aa.aa.aa.aa.",
+      ".aaraacaaraa.",
+      ".AAAAAAAAAAA."
+    ],
+    "g_flag": [
+      "hfff.",
+      "hffff",
+      "hfff.",
+      "h....",
+      "h....",
+      "h....",
+      "h....",
+      "h....",
+      "h....",
+      "h....",
+      "h....",
+      "h...."
+    ],
+    "pick1": [
+      ".hhhhh.",
+      "h..s..h",
+      "...s...",
+      "...s...",
+      "...s...",
+      "...s..."
+    ],
+    "pick2": [
+      "..hh...",
+      ".h.....",
+      "h.sssss",
+      "h......",
+      ".h.....",
+      "..hh..."
+    ],
+    "paper": [
+      ".wwwwwwX..",
+      ".wwwwwwwX.",
+      ".wwwwwwwww",
+      ".wwwwwwwww",
+      ".wwwwwwwww",
+      ".wwwwwwwww",
+      ".wwwwwwwww",
+      ".wwwwwwwww",
+      ".wwwwwwwww",
+      ".XXXXXXXXX"
+    ],
+    "scroll": [
+      "ssssssssss",
+      ".pppppppp.",
+      ".pHHHHHHp.",
+      ".pppppppp.",
+      ".pHHHHppp.",
+      ".pppppppp.",
+      ".pHHHHHpp.",
+      ".pppppppp.",
+      ".qqqqqqqq.",
+      "ssssssssss"
+    ],
+    "book": [
+      ".UUUUUUUUU.",
+      "UuuuuuuuuuU",
+      "UuuaaaaauuU",
+      "UuuuuuuuuuU",
+      "UuuuaaauuuU",
+      "UuuuuuuuuuU",
+      "UuuuuuuuuuU",
+      "UwwwwwwwwwU",
+      ".UUUUUUUUU."
+    ],
+    "chest": [
+      ".bbbbbbbbbb.",
+      "bnnnnnnnnnnb",
+      "bnnnnnnnnnnb",
+      "bbbbbaabbbbb",
+      "bnnnnaannnnb",
+      "bnnnnnnnnnnb",
+      "bnnnnnnnnnnb",
+      "bbbbbbbbbbbb"
+    ],
+    "bot": [
+      ".....c.....",
+      ".....H.....",
+      "..HHHHHHH..",
+      ".HhhhhhhhH.",
+      ".HhcchcchH.",
+      ".HhhhhhhhH.",
+      ".HhttttthH.",
+      "..HHHHHHH..",
+      ".HhHhhhHhH.",
+      ".HH.HHH.HH."
+    ],
+    "bed": [
+      "b............b",
+      "bwwwwrrrrrrrrb",
+      "bwwwwrrrrrrrrb",
+      "bwwwwreeeeeerb",
+      "bwwwwrrrrrrrrb",
+      "bbbbbbbbbbbbbb",
+      "b............b"
+    ],
+    "sign": [
+      "nnnnnnnnnnn",
+      "npppppppppn",
+      "npbbbpbbbpn",
+      "npppppppppn",
+      "nnnnnnnnnnn",
+      "....bb.....",
+      "....bb.....",
+      "....bb.....",
+      "...bbbb...."
+    ],
+    "key": [
+      ".aaa.......",
+      "a...a......",
+      "a...aaaaaaa",
+      "a...a..a.a.",
+      ".aaa...a.a."
+    ],
+    "map": [
+      "pppppppppppp",
+      "pqpppppppqpp",
+      "ppLLpppuuppp",
+      "pLLLLppuuupp",
+      "pplpprpppupp",
+      "pppprprppppp",
+      "ppppprpppqpp",
+      "pqpprprppppp",
+      "pppppppppppp"
+    ],
+    "cake": [
+      ".....r.....",
+      "....rer....",
+      "..wwwwwww..",
+      ".wmwmwmwmw.",
+      ".mmmmmmmmm.",
+      ".nnnnnnnnn.",
+      ".mmmmmmmmm.",
+      ".nnnnnnnnn.",
+      "hhhhhhhhhhh"
+    ],
+    "pizza": [
+      "....aaaa....",
+      "..aannnnaa..",
+      ".anaaraaana.",
+      ".naraaaaran.",
+      "naaaalaaaaan",
+      "naaraaaaraan",
+      ".naaaaraaan.",
+      ".annaaaanna.",
+      "..aannnnaa..",
+      "....aaaa...."
+    ],
+    "gem": [
+      "..ccccc..",
+      ".cwcccCc.",
+      "cwccccCCc",
+      "ccccccCCc",
+      ".ccccCCc.",
+      "..cccCc..",
+      "...cCc...",
+      "....c...."
+    ],
+    "ball": [
+      "..rrrrr..",
+      ".rwwrrrr.",
+      "rwwrrrrRr",
+      "rrrrrrrRr",
+      "wwwwwwwww",
+      "rrrrrrrRr",
+      "rrrrrrRRr",
+      ".rrrrRRr.",
+      "..rrrrr.."
+    ],
+    "photo": [
+      "bbbbbbbbbbbb",
+      "bccccccaaccb",
+      "bcccccaaaacb",
+      "bccccccaaccb",
+      "buuuuuuuuuub",
+      "bUuuUuuuUuub",
+      "bppppppppppb",
+      "bbbbbbbbbbbb"
+    ],
+    "trophy": [
+      "a.aaaaaaa.a",
+      "aaaaaaaaaaa",
+      "a.aafaaaa.a",
+      "..aafaaaa..",
+      "...aaaaa...",
+      "....aaa....",
+      "....AAA....",
+      "...AAAAA...",
+      "..bbbbbbb.."
+    ],
+    "crate": [
+      "bbbbbbbbbbbb",
+      "bnnbnnnnbnnb",
+      "bnnnbnnbnnnb",
+      "bnnnnbbnnnnb",
+      "bnnnnbbnnnnb",
+      "bnnnbnnbnnnb",
+      "bnnbnnnnbnnb",
+      "bbbbbbbbbbbb"
+    ],
+    "lock": [
+      ".aaa.",
+      "a...a",
+      "AAAAA",
+      "AAkAA",
+      "AAAAA"
+    ],
+    "i_huh": [
+      ".kkk.",
+      "k...k",
+      "...k.",
+      "..k..",
+      ".....",
+      "..k.."
+    ],
+    "i_bang": [
+      "..r..",
+      "..r..",
+      "..r..",
+      "..r..",
+      ".....",
+      "..r.."
+    ],
+    "i_star": [
+      "...a...",
+      "...a...",
+      "aaaaaaa",
+      ".aaaaa.",
+      ".aa.aa.",
+      "a.....a"
+    ],
+    "i_read": [
+      "UUU.UUU",
+      "UwwUwwU",
+      "UwwUwwU",
+      "UwwUwwU",
+      "UUUUUUU"
+    ],
+    "i_write": [
+      ".....nn",
+      "....naa",
+      "...nan.",
+      "..nan..",
+      ".kn....",
+      "kk....."
+    ],
+    "i_pin": [
+      ".rrr.",
+      "rrwrr",
+      "rrrrr",
+      ".rrr.",
+      "..r..",
+      "..r.."
+    ],
+    "i_map": [
+      "p.ppp.p",
+      "pLppupp",
+      "ppprppp",
+      "pLppupp",
+      "p.ppp.p"
+    ],
+    "i_lock": [
+      ".aaa.",
+      "a...a",
+      "AAAAA",
+      "AAkAA",
+      "AAAAA"
+    ],
+    "i_magic": [
+      "..c....",
+      ".cfc..c",
+      "..c..cf",
+      "....c..",
+      "...cfc.",
+      "....c.."
+    ],
+    "i_zzz": [
+      "uuu....",
+      "..u.uuu",
+      ".u...u.",
+      "uuu.uuu"
+    ],
+    "i_dots": [
+      ".......",
+      "k..k..k",
+      "......."
+    ]
+  },
+  "things": [
+    {"has": ["treasure", "gold", "coin", "chest", "loot"], "sprite": "chest"},
+    {"has": ["bed", "sleep"], "sprite": "bed"},
+    {"has": ["sign", "door", "welcome"], "sprite": "sign"},
+    {"has": ["key", "secret", "password", "code"], "sprite": "key"},
+    {"has": ["map", "clue", "mystery", "case"], "sprite": "map"},
+    {"has": ["cake", "party", "birthday"], "sprite": "cake"},
+    {"has": ["pizza", "menu", "food"], "sprite": "pizza"},
+    {"has": ["gem", "crystal", "diamond", "magic"], "sprite": "gem"},
+    {"has": ["robot", "machine"], "sprite": "bot"},
+    {"has": ["ball", "toy", "game"], "sprite": "ball"},
+    {"has": ["photo", "beach", "picture", "image"], "sprite": "photo"},
+    {"has": ["score", "trophy", "prize", "medal"], "sprite": "trophy"},
+    {"has": ["book", "diary", "story", "poem", "note", "list"], "sprite": "book"},
+    {"ext": [".sh"], "sprite": "bot"}
+  ],
+  "stages": [
+    {"base": "egg"},
+    {"base": "hatch"},
+    {"base": "hero", "gear": [["g_sprout", 2, -2]]},
+    {"base": "hero"},
+    {"base": "hero", "gear": [["g_band", 0, 3]]},
+    {"base": "hero", "gear": [["g_scout", 0, -1]]},
+    {"base": "hero", "gear": [["g_ranger", 0, -1]]},
+    {"base": "hero", "gear": [["g_pilot", 0, -1]]},
+    {"base": "hero", "gear": [["g_pilot", 0, -1], ["g_scarf", 0, 8]]},
+    {"base": "hero", "gear": [["g_captain", 0, -1], ["g_scarf", 0, 8]]},
+    {"base": "hero", "gear": [["g_knight", 0, -2], ["g_shield", 9, 6]]},
+    {"base": "hero", "gear": [["g_wizard", 0, -3], ["g_staff", 13, 1]]},
+    {"base": "hero", "gear": [["g_cape", -1, 3, "back"], ["g_band", 0, 3]]},
+    {"base": "hero", "gear": [["g_cape", -1, 3, "back"], ["g_circlet", 0, 2], ["g_bigshield", -4, 5]]},
+    {"base": "hero", "gear": [["g_capegold", -1, 3, "back"], ["g_laurel", 0, 1]]},
+    {"base": "hero", "gear": [["g_capegold", -1, 3, "back"], ["g_titan", 0, -1], ["g_pads", -1, 6]]},
+    {"base": "hero", "gear": [["g_capegold", -1, 3, "back"], ["g_crown", 0, -2], ["g_flag", 13, -1]]}
+  ],
+  "biomes": [
+    {"floor": "#6b5a40", "rock": "#3a2f24", "face": "#8a7150", "ore": "#7fe3ff"},
+    {"floor": "#75603a", "rock": "#40301f", "face": "#9a7a45", "ore": "#ffd86b"},
+    {"floor": "#56633f", "rock": "#2d3524", "face": "#75855a", "ore": "#b6f7c4"},
+    {"floor": "#5d5878", "rock": "#2f2c44", "face": "#7d77a0", "ore": "#f3e2b0"},
+    {"floor": "#4c6a66", "rock": "#263a38", "face": "#6a8f89", "ore": "#7fe3ff"},
+    {"floor": "#5a6f86", "rock": "#2b3a4b", "face": "#7c95b0", "ore": "#ffffff"},
+    {"floor": "#7a5348", "rock": "#402822", "face": "#a06a5a", "ore": "#ffd86b"},
+    {"floor": "#44607a", "rock": "#22344a", "face": "#5f83a3", "ore": "#7fe3ff"},
+    {"floor": "#3f6672", "rock": "#1f3740", "face": "#5b8b99", "ore": "#b6f7c4"},
+    {"floor": "#67548a", "rock": "#34294a", "face": "#8a73b5", "ore": "#f6b4d0"},
+    {"floor": "#676b73", "rock": "#33363c", "face": "#8a8f99", "ore": "#ffd86b"},
+    {"floor": "#4a4f5e", "rock": "#22252e", "face": "#686e82", "ore": "#b48cf2"},
+    {"floor": "#73604a", "rock": "#3a3026", "face": "#987f60", "ore": "#ff9d3c"},
+    {"floor": "#3f5578", "rock": "#1f2a40", "face": "#5b78a8", "ore": "#7fe3ff"},
+    {"floor": "#4f4a7d", "rock": "#262345", "face": "#6f69aa", "ore": "#f6b4d0"},
+    {"floor": "#5f7068", "rock": "#2d3833", "face": "#84998f", "ore": "#9be36b"}
+  ],
+  "sandbox": {"floor": "#7a6344", "rock": "#3f3122", "face": "#a3855a", "ore": "#ffd86b"}
+}

@@ -4,8 +4,9 @@ A safe, kid-friendly game for learning the **Linux terminal**, right in the brow
 
 Children explore a pretend file system with real commands, first learning each
 command and then recalling it from memory. Collect the hidden letters, spell the
-secret word, and watch your ASCII pet **Greppo** evolve from egg to MEGA across
-**16 levels** in a 12-region world map.
+secret word, and watch your pet **Greppo** evolve from egg to MEGA across
+**16 levels** in a 12-region world map. Next to the terminal a pixel-art
+**cave** shows the folder you are in, and every command changes it.
 
 Nothing on a real computer is ever touched — the whole file system lives in
 memory. There is no real shell and no `eval`.
@@ -31,7 +32,13 @@ play the hosted version via GitHub Pages.
   **two-step Hint** reveals it gently. **Random variants** keep replays fresh.
 - Help that teaches: `man ls` re-opens the lesson's page, a mistyped command
   gets "did you mean…?", and a near miss gets "Almost!" instead of silence.
-- An evolving, animated ASCII pet (17 stages) that motivates finishing.
+- **The cave** — the terminal as a little cartoon. The folder you are in is a
+  room, sub-folders are doorways, files are things on the floor and Greppo is
+  the hero: `ls` lights the torches, `cd` walks through a doorway, `mkdir`
+  digs a new one, `touch` drops a new thing, `rm` smashes it. Each level has
+  its own cave colours and Greppo gets new gear at every one of his 17 stages.
+  An **Animations** button brings the classic ASCII pet back, and "reduce
+  motion" is respected.
 - A free-play **Sandbox**: the child's **own world, saved** between visits,
   that unlocks commands as they are earned. After each command Greppo suggests
   a next thing to try with the child's own files, using only commands already

@@ -18,6 +18,9 @@ Every change needs a test; integration tests are required (Definition of Done).
 - New content is checked like code: a task text must not give its command
   away, an article example must be typeable, a project may only use commands
   the child already has.
+- The cave shows what the file system holds — no more, no less — after every
+  command, in both worlds, with animations off, with reduced motion and on a
+  phone; and the game plays the same when the cave cannot run.
 
 ## The test suite
 
@@ -33,10 +36,12 @@ Two files under `tests/`, run together by `npm test`:
   ids, declared `{placeholders}`, sane names and setup, every step with
   `ask`/`show` + `cmd` + `check`, only commands taught by the unlocking level),
   every level command present in `knowledge`, free-play tips (known commands
-  and placeholders, a tip for every taught command, nothing destructive), and
-  the puzzle (grid = number of levels, every cell once, no scripts in the
-  picture). Fast; the first gate in
-  CI.
+  and placeholders, a tip for every taught command, nothing destructive), the
+  puzzle (grid = number of levels, every cell once, no scripts in the picture),
+  and the cave scene (palette colours, rectangular sprites that fit a tile and
+  only use palette letters, the sprites the engine needs, name rules that point
+  at real sprites, one look per pet stage, colours for every level and the
+  Sandbox). Fast; the first gate in CI.
 - **`tests/integration.test.mjs`** — headless Chromium via Playwright. Loads
   `index.html`, seeds `localStorage` for determinism, and drives the page like a
   child would. It covers: clean boot (no content errors), the region commands
@@ -63,7 +68,25 @@ Two files under `tests/`, run together by `npm test`:
     and that **every article example works when typed from home**;
   - **robust input** — odd words (`constructor`, `__proto__`), commands with
     nothing after them and unknown names never raise an error;
+  - **the cave** — it starts dark and `ls` lights it with exactly the names
+    `ls` lists; `cd` changes the room; `mkdir`, `touch`, `echo >`, `cp`, `mv`,
+    `rm`, `rm -r` and `ls -a` each change the picture the way they change the
+    folder; a locked or unknown command changes nothing; a crowded folder
+    counts what does not fit and its name tags never overlap; the hero's look
+    follows the pet stage through a level-up; quest and Sandbox each have their
+    own cave; "Animations: off" is saved and brings the ASCII pet back; reduced
+    motion still follows every command; broken or missing scene data is
+    reported and the game carries on;
+  - **phones** — the cave fits the width, the layout still fits the screen, a
+    short screen never cuts off the Check button and keeps the cave and the
+    current task in view, and a very short one keeps the ASCII pet;
   - no uncaught page errors anywhere.
+
+The cave is a canvas, so the tests read its state instead of its pixels:
+`#scene` carries `data-room`, `data-lit`, `data-stage` and `data-busy`, and
+every name tag is a real element (`data-n`, `data-k`, class `off` while the
+room is dark). Wait for `data-busy="0"` (the `caveIdle` helper) before
+asserting on what a command changed.
 
 The page asks the network only for a web font; the tests block that request, so
 the suite behaves the same with or without internet access.

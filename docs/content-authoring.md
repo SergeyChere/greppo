@@ -10,6 +10,8 @@ Content is authored as **JSON** under `content/`, never in the engine:
 - `content/tips.json` — Greppo's free-play tips for the Sandbox.
 - `content/projects/<id>.json` — one Sandbox project each.
 - `content/puzzle.json` + `content/puzzle.svg` — the reward picture.
+- `content/scene.json` — the cave: sprites, what files look like, the hero's
+  look per stage, cave colours per level.
 
 `content.js` is **generated** from these by `npm run build`
 (`tools/build-content.mjs`) and is committed so the site needs no build to
@@ -250,15 +252,77 @@ Adding a level therefore also means changing the grid (for example 17 levels
 do not fit a rectangle — add levels in a number that does, or change the
 grid to one that fits).
 
+## The cave (`content/scene.json`)
+The pixel-art room next to the terminal is drawn from data. Nothing here needs
+an engine change.
+
+**`palette`** — one letter per colour: `"g": "#6ee787"`. A dot (`.`) always
+means "see-through" and cannot be a colour.
+
+**`sprites`** — every picture is a list of text rows, one character per pixel:
+
+```json
+"key": [
+  ".aaa.......",
+  "a...a......",
+  "a...aaaaaaa",
+  "a...a..a.a.",
+  ".aaa...a.a."
+]
+```
+
+All rows of a sprite have the same length, every letter is in the palette, and
+a sprite is at most 16×16 (one floor tile). Things stand on the floor, so draw
+them touching the bottom row. Names are lower-case (`my_thing`).
+
+**`things`** — what a file looks like, decided by its name. The first rule that
+matches wins; a file that matches none is a blank `paper` while it is empty
+and a written `scroll` once it has text:
+
+```json
+{ "has": ["pizza", "menu", "food"], "sprite": "pizza" },
+{ "ext": [".sh"], "sprite": "bot" }
+```
+
+`has` matches anywhere in the name, `ext` only at its end; both are written in
+lower case (names are compared in lower case). To give the files of a new
+lesson or project their own look, draw a sprite and add a rule — put specific
+rules above general ones.
+
+**`stages`** — the hero's look at each pet stage, in the order of `stageNames`
+in `meta.json` (one entry per stage, no more, no less):
+
+```json
+{ "base": "hero", "gear": [["g_cape", -1, 3, "back"], ["g_crown", 0, -2]] }
+```
+
+`base` is the body sprite. Each piece of `gear` is `[sprite, x, y]`, counted
+in pixels from the top-left corner of the body; add `"back"` to draw it behind
+the body (a cape). The engine swaps the body for `hero_walk`, `hero_blink`,
+`hero_happy` and `hero_huh` by itself, so those must stay the size of `hero`.
+
+**`biomes`** — the cave colours of each level, in level order (one per level),
+and **`sandbox`** for the child's own world: `floor`, `rock` (the walls),
+`face` (the lit edge of the wall and the door frames) and `ore` (the sparkles).
+Adding a level means adding a biome.
+
+A few sprites are used by the engine by name and must exist: `hero` and its
+four poses, `egg`, `egg_crack`, `egg_peek`, `pick1`, `pick2`, `paper`,
+`scroll`, `crate`, `lock`, and the bubble icons `i_huh`, `i_bang`, `i_star`,
+`i_read`, `i_write`, `i_pin`, `i_map`, `i_lock`, `i_magic`.
+
 ## Validation
 `npm run build` fails on malformed JSON, a missing `levelOrder` entry, a level
 or project file whose `id` doesn't match its filename, a project whose `after`
-is not a level, or a puzzle picture that contains scripts or external links.
+is not a level, a puzzle picture that contains scripts or external links, or
+scene data without a palette or with a ragged sprite.
 After building, the engine's `validateContent()` runs on load and reports (in
 the terminal): duplicate ids, non-5-letter words, missing tasks/checks, recall
 tasks (and variants) without a `cmd`, uncovered letter slots, `ready` regions
-pointing at unknown levels, broken projects and a puzzle whose piece count
-does not match the levels.
+pointing at unknown levels, broken projects, a puzzle whose piece count
+does not match the levels, and scene data that points at missing sprites or
+lacks a look per stage / colours per level (the game then keeps the ASCII pet).
 The same checks and many more (check shapes, give-away task texts, article
-examples, project placeholders and commands, the puzzle grid) run headless in
+examples, project placeholders and commands, the puzzle grid, every scene
+sprite, rule, stage look and colour) run headless in
 `tests/validate-content.mjs` — see `testing.md`.

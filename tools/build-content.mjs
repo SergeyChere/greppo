@@ -12,6 +12,8 @@
  *                               folder is picked up — no list to maintain)
  *   content/puzzle.json         the reward puzzle: title, grid, piece order
  *   content/puzzle.svg          the big picture the pieces are cut from
+ *   content/scene.json          the cave picture: pixel sprites, which sprite a
+ *                               file gets, the pet's look per stage, cave colours
  *
  * Output is a plain `window.GREPPO = {...}` script so the game loads it with no
  * network — works opened from disk, on GitHub Pages and inside the artifact.
@@ -72,6 +74,15 @@ if (existsSync(resolve(root, 'content/puzzle.json'))) {
   puzzle.art = art;
 }
 
+/* The cave scene's art: sprites are rows of palette letters ("." = nothing). */
+const scene = existsSync(resolve(root, 'content/scene.json')) ? readJSON('content/scene.json') : null;
+if (scene) {
+  if (!scene.palette || !scene.sprites) die('content/scene.json needs a palette and sprites');
+  for (const [name, rows] of Object.entries(scene.sprites)) {
+    if (!Array.isArray(rows) || !rows.length || rows.some((r) => typeof r !== 'string' || r.length !== rows[0].length)) die(`content/scene.json: sprite "${name}" must be rows of equal length`);
+  }
+}
+
 // Assemble in a stable key order for clean diffs.
 const G = {
   version: meta.version,
@@ -84,6 +95,7 @@ const G = {
   tips,
   projects,
   puzzle,
+  scene,
   levels,
 };
 
@@ -93,4 +105,4 @@ const header =
   ' * `npm run build`. The game loads this as window.GREPPO with no network. */\n';
 
 writeFileSync(resolve(root, 'content.js'), header + 'window.GREPPO = ' + JSON.stringify(G, null, 2) + ';\n');
-console.log(`built content.js: ${levels.length} levels, ${projects.length} projects${tips ? ', tips' : ''}${puzzle ? ', puzzle' : ''} from content/`);
+console.log(`built content.js: ${levels.length} levels, ${projects.length} projects${tips ? ', tips' : ''}${puzzle ? ', puzzle' : ''}${scene ? ', scene' : ''} from content/`);

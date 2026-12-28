@@ -15,6 +15,8 @@ Authored content lives in:
 - `content/projects/<id>.json` — one Sandbox project each (found automatically)
 - `content/puzzle.json` + `content/puzzle.svg` — the reward picture and how it
   is cut into pieces
+- `content/scene.json` — the cave: pixel sprites, what a file looks like, the
+  hero's look at every pet stage and the cave colours of every level
 
 `tools/build-content.mjs` (`npm run build`) assembles them into `content.js`.
 `content.js` is committed so the static site needs no build to serve, but it is
@@ -41,6 +43,8 @@ opened from disk, on GitHub Pages and inside the artifact:
   "Sandbox projects" below)
 - `puzzle` — `{title, caption, cols, rows, cells, w, h, art}`; `art` is the
   inner SVG markup of the picture, `cells[i]` is the board cell won by level `i`
+- `scene` — `{palette, sprites, things, stages, biomes, sandbox}`, the data of
+  the cave (see "The cave" below)
 - `levels[]` → `lessons[]` → `tasks[]`, each with a stable `id`
 
 Task shapes:
@@ -113,6 +117,9 @@ Modules (functions/sections inside one file):
   a one-time nudge towards Hint).
 - **pet/evolution**, story intro + original chiptune, Matrix transitions (a
   generic transition is used for levels beyond the hand-written story)
+- **the cave** (`sc*` functions) — a pixel-art picture of the folder the player
+  is standing in, with Greppo as the hero. It is shown where the ASCII pet used
+  to be and is only a *view* of the virtual file system (see "The cave" below).
 - **sandbox mode** — the player's own saved world, plus easter eggs and
   mini-games (tic-tac-toe, battleship, sudoku). Commands are gated by progress:
   a command the player hasn't reached is refused with a friendly "earn it in
@@ -138,8 +145,9 @@ Modules (functions/sections inside one file):
   fields get defaults on load, so older saves keep working: `proj` (`done` per
   project id: 1 = built, 2 = built without hints; `cur` = the build in
   progress; `seen`), `pz` (most levels ever finished — the pieces won),
-  `pzSeen`, `pzDate`, and `grad` (the quest was finished, so a returning
-  graduate is not asked for the last word again). The Sandbox world is a
+  `pzSeen`, `pzDate`, `grad` (the quest was finished, so a returning
+  graduate is not asked for the last word again) and `anim` (`false` once the
+  player has switched the cave off; absent = on). The Sandbox world is a
   separate key (`greppo_sandbox_v1`); "Reset progress" clears both.
 
 The engine reads `GREPPO`, validates it, compiles checks, and runs. It does not
@@ -167,8 +175,75 @@ the assembled command through the normal engine. A ⌨ type chip falls back to t
 keyboard. Sandbox projects use the same builder: name ideas and step commands
 are offered as tiles (a step's `decoys` are added to the wrong ones), and an
 `open` step never counts an answer as wrong. In free play the pieces of
-Greppo's last suggestion are offered as tiles too. Desktop (fine pointer) is
-completely unchanged — none of this renders.
+Greppo's last suggestion are offered as tiles too. None of this renders on a
+desktop (fine pointer).
+
+The tap builder and the bottom buttons are never cut off: when the screen is
+short (a phone browser with its bars showing) it is the side rail that gives
+way and scrolls, and the current task (`#check .now`) is scrolled back into
+view whenever the rail is squeezed (`railFocus`).
+
+With the cave on, a phone packs the rail tighter: the subtitle goes, the stage
+name moves into the window bar (`#barStage`), the cave stays pinned at the top
+of the rail (`position: sticky`) while the text under it scrolls, and on short
+screens the page title goes too. A screen shorter than 640 px keeps the small
+ASCII pet instead of the cave (`scTight`).
+
+## The cave
+The cave turns the terminal into a small cartoon: the folder the player is in
+is a **room**, its sub-folders are **doorways** in the back wall, its files are
+**things** on the floor, the parent folder is the exit on the left, and Greppo
+is the **hero** who acts out every command. It replaces the ASCII pet in the
+side rail (`#scwrap` → `#scene` → a canvas plus `#sclabs`).
+
+It is a view and nothing more. After every command `runCommand` calls
+`scSync`, which compares what the picture shows with what the file system now
+holds and plays the difference. The scene never changes a file, never decides
+whether a task is done, and the game plays exactly the same without it.
+
+| The player types | The cave shows |
+| --- | --- |
+| `ls` | the torches flare up: the room is lit and every name appears (a room stays lit for the session) |
+| `ls -a` | hidden files appear as ghosts |
+| `ls folder`, `cat file`, … | the hero walks to that doorway or thing; a reading or magic bubble |
+| `pwd` | a signpost with the full path |
+| `cd folder` / `cd ..` / a jump | walks through the doorway / out of the exit / teleports with sparkles |
+| `mkdir` | the hero digs a new doorway with a pickaxe |
+| `touch`, `echo >`, `cp` | a new thing pops up (`cp` hops over from the original) |
+| `rm`, `mv` away | the thing is smashed or fades; a folder's doorway crumbles |
+| `echo >>`, `chmod` | a writing bubble; a padlock appears or goes |
+| a locked or unknown command | a padlock or "?" bubble and a shrug |
+| a finished task, a new stage | a jump with a star; a burst of sparks and new gear |
+
+How it is built:
+- **model** — `scBuild(dir)` reads one folder into `{doors, items, moreD,
+  moreF}`. Every node keeps the slot it first stood in (`WeakMap`), so things
+  do not jump around; what does not fit becomes a "+N" doorway or crate.
+- **what is known** — a room is dark until `ls` (`lit`), hidden files stay out
+  until `ls -a` (`hid`), and anything the player made or touched by name is
+  known at once (`known`) — all `WeakSet`s keyed by file-system nodes, so
+  nothing is saved and nothing leaks.
+- **animation** — a queue of small timed steps (`scAct`: walk, dig, fade,
+  burst…). A new command first finishes whatever is still playing (`scFlush`),
+  so the picture can never fall behind fast typing. More than four changes at
+  once are shown without animation.
+- **self-healing** — lessons, projects, the Sandbox switch and scripts change
+  the world without `runCommand`; every 240 ms the loop compares a cheap
+  signature of the folder with the picture and redraws if they differ.
+- **drawing** — tiles of 16 logical pixels on a canvas scaled 2× (a phone
+  stretches 8–12 columns over its width). Sprites are text grids from
+  `scene.json`, cached as small canvases. Name tags are real DOM text over the
+  canvas: `scFit` gives each row of tags two lines and tries two arrangements,
+  keeping the one that shortens names least.
+- **for tests and tools** — `#scene` carries `data-room`, `data-lit`,
+  `data-stage` and `data-busy`; every tag has `data-n` (full name) and
+  `data-k` (its sprite), with class `off` while the room is dark.
+
+The **Animations** button switches the cave off (`P.anim = false`) and the
+ASCII pet returns. With the system setting "reduce motion" the cave is still
+drawn and still follows every command, but nothing walks, bobs or bursts. If
+the scene data is missing or broken (`validateContent`), or the browser has no
+canvas, the engine quietly keeps the ASCII pet.
 
 ## Sandbox projects
 A project is a guided build in the player's **own** world: "Secret base",

@@ -6,7 +6,9 @@
  * tasks and variants (every `check` uses the engine's vocabulary), a 12-region
  * roadmap whose "ready" regions point at real levels, a review question per
  * shape, sandbox projects that only use commands taught by the time they
- * unlock, and a reward puzzle with exactly one piece per level.
+ * unlock, a reward puzzle with exactly one piece per level, and a cave scene
+ * whose sprites are well-formed pixel grids with a look for every pet stage
+ * and colours for every level.
  * Exits non-zero on any problem.
  */
 import { readFileSync } from 'node:fs';
@@ -295,6 +297,77 @@ if (G.puzzle) {
   }
 }
 
+// --- the cave scene: pixel sprites, what a file looks like, a look per stage, colours per level ---
+let spriteCount = 0;
+if (!G.scene) fail('scene: content/scene.json is missing from the build');
+else {
+  const S = G.scene;
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const pal = S.palette && typeof S.palette === 'object' ? S.palette : null;
+  const spr = S.sprites && typeof S.sprites === 'object' ? S.sprites : null;
+  if (!pal) fail('scene: palette is missing');
+  else Object.keys(pal).forEach((k) => {
+    if (k.length !== 1 || k === '.') fail(`scene: palette key "${k}" must be one character (and "." is reserved for see-through)`);
+    if (!HEX.test(pal[k])) fail(`scene: palette colour ${k} = "${pal[k]}" must look like #rrggbb`);
+  });
+  if (!spr) fail('scene: sprites are missing');
+  const size = (n) => (spr && Array.isArray(spr[n]) && spr[n].length ? [String(spr[n][0]).length, spr[n].length] : null);
+  if (pal && spr) {
+    Object.keys(spr).forEach((name) => {
+      spriteCount++;
+      const rows = spr[name];
+      if (!/^[a-z][a-z0-9_]*$/.test(name)) fail(`scene: sprite name "${name}" must be lower-case letters, digits and _`);
+      if (!Array.isArray(rows) || !rows.length || rows.some((r) => typeof r !== 'string' || !r.length)) { fail(`scene: sprite ${name} must be a list of text rows`); return; }
+      if (rows.some((r) => r.length !== rows[0].length)) fail(`scene: sprite ${name} has rows of different lengths`);
+      if (rows[0].length > 16 || rows.length > 16) fail(`scene: sprite ${name} is ${rows[0].length}x${rows.length} — one tile is 16x16`);
+      const bad = new Set();
+      rows.forEach((r) => r.split('').forEach((ch) => { if (ch !== '.' && !(ch in pal)) bad.add(ch); }));
+      if (bad.size) fail(`scene: sprite ${name} uses colour letters that are not in the palette: ${[...bad].join(' ')}`);
+      if (!rows.some((r) => /[^.]/.test(r))) fail(`scene: sprite ${name} is completely see-through`);
+    });
+    // sprites the engine draws by name
+    ['hero', 'hero_walk', 'hero_blink', 'hero_happy', 'hero_huh', 'egg', 'egg_crack', 'egg_peek', 'pick1', 'pick2', 'paper', 'scroll', 'crate', 'lock',
+      'i_huh', 'i_bang', 'i_star', 'i_read', 'i_write', 'i_pin', 'i_map', 'i_lock', 'i_magic'].forEach((n) => { if (!size(n)) fail(`scene: the engine needs a sprite called "${n}"`); });
+    // every pose must be the size of its base, or the gear would slip
+    [['hero', ['hero_walk', 'hero_blink', 'hero_happy', 'hero_huh']], ['egg', ['egg_crack', 'egg_peek']]].forEach(([base, poses]) => {
+      const b = size(base);
+      poses.forEach((n) => { const z = size(n); if (b && z && (z[0] !== b[0] || z[1] !== b[1])) fail(`scene: sprite ${n} must be the same size as ${base} (${b[0]}x${b[1]})`); });
+    });
+    if (!Array.isArray(S.things)) fail('scene: things must be a list of name rules');
+    else S.things.forEach((r, i) => {
+      const where = `scene: things[${i}]`;
+      if (!r || !size(r.sprite)) { fail(`${where} points at a sprite that does not exist: "${r && r.sprite}"`); return; }
+      const has = r.has || [], ext = r.ext || [];
+      if (!Array.isArray(has) || !Array.isArray(ext) || !(has.length + ext.length)) fail(`${where} needs "has" and/or "ext" (lists of text)`);
+      else {
+        has.concat(ext).forEach((w) => { if (typeof w !== 'string' || !w || w !== w.toLowerCase() || /\s/.test(w)) fail(`${where}: "${w}" must be lower-case text without spaces (file names are compared in lower case)`); });
+        ext.forEach((w) => { if (typeof w === 'string' && w[0] !== '.') fail(`${where}: ext "${w}" must start with a dot`); });
+      }
+    });
+    if (!Array.isArray(S.stages)) fail('scene: stages must be a list');
+    else {
+      if (S.stages.length !== G.stageNames.length) fail(`scene: ${S.stages.length} stage looks but ${G.stageNames.length} stage names — every pet stage needs its own look`);
+      S.stages.forEach((st, i) => {
+        const where = `scene: stages[${i}] (${G.stageNames[i] || '?'})`;
+        if (!st || !size(st.base)) { fail(`${where} needs a base sprite that exists`); return; }
+        if (st.gear !== undefined && !Array.isArray(st.gear)) fail(`${where}: gear must be a list`);
+        (Array.isArray(st.gear) ? st.gear : []).forEach((g) => {
+          if (!Array.isArray(g) || !size(g[0])) fail(`${where}: gear "${g && g[0]}" is not a sprite`);
+          else if (!Number.isInteger(g[1]) || !Number.isInteger(g[2])) fail(`${where}: gear ${g[0]} needs whole-number x and y offsets`);
+          else if (g.length > 3 && g[3] !== 'back') fail(`${where}: gear ${g[0]} — the only layer word is "back"`);
+        });
+      });
+    }
+    const biome = (b, where) => ['floor', 'rock', 'face', 'ore'].forEach((k) => { if (!b || !HEX.test(b[k] || '')) fail(`${where} needs a #rrggbb colour for "${k}"`); });
+    if (!Array.isArray(S.biomes)) fail('scene: biomes must be a list');
+    else {
+      if (S.biomes.length !== G.levels.length) fail(`scene: ${S.biomes.length} cave colour sets but ${G.levels.length} levels — every level has its own cave`);
+      S.biomes.forEach((b, i) => biome(b, `scene: biomes[${i}]`));
+    }
+    biome(S.sandbox, 'scene: sandbox');
+  }
+}
+
 const levelCount = G.levels.length;
 const taskCount = G.levels.reduce((n, lv) => n + lv.lessons.reduce((m, ls) => m + ls.tasks.length, 0), 0);
 const variantCount = G.levels.reduce((n, lv) => n + lv.lessons.reduce((m, ls) => m + ls.tasks.reduce((a, t) => a + (t.alts ? t.alts.length : 0), 0), 0), 0);
@@ -304,4 +377,4 @@ if (errs.length) {
   errs.forEach((e) => console.error('   - ' + e));
   process.exit(1);
 }
-console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}`);
+console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites` : ''}`);
