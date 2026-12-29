@@ -38,10 +38,13 @@
     },
     {
       "id": "make.write",
-      "title": "echo > — write into files",
+      "title": "echo > and >> — write into files",
       "letters": [
         1
       ],
+      "start": {
+        "~/den/": true
+      },
       "tasks": [
         {
           "id": "make.write.1",
@@ -55,15 +58,56 @@
           }
         },
         {
+          "id": "make.write.4",
+          "start": {
+            "~/den/bowl.txt": [
+              "food"
+            ]
+          },
+          "ask": "den/bowl.txt says food. Now you type `echo fish > den/bowl.txt`. What is in it then?",
+          "choose": [
+            "only fish",
+            [
+              "food and fish",
+              "One arrow never adds. It wipes the file first."
+            ],
+            [
+              "only food",
+              "The new word is always written."
+            ]
+          ],
+          "try": [
+            "echo fish > den/bowl.txt",
+            "cat den/bowl.txt"
+          ],
+          "why": "One arrow takes a clean sheet: food is wiped, then fish is written."
+        },
+        {
           "id": "make.write.2",
-          "ask": "Add the word yummy to the end of den/bowl.txt. Use >> to keep the old text",
+          "start": {
+            "~/den/bowl.txt": [
+              "food"
+            ]
+          },
+          "ask": "Add the word yummy to the end of den/bowl.txt. The old word food must stay. (>> adds a line)",
           "cmd": "echo yummy >> den/bowl.txt",
           "check": {
-            "fileHas": [
-              "~/den/bowl.txt",
-              "yummy"
+            "and": [
+              {
+                "fileHas": [
+                  "~/den/bowl.txt",
+                  "food"
+                ]
+              },
+              {
+                "fileHas": [
+                  "~/den/bowl.txt",
+                  "yummy"
+                ]
+              }
             ]
-          }
+          },
+          "why": "Two arrows left food alone and wrote yummy under it."
         },
         {
           "id": "make.write.3",
@@ -226,6 +270,53 @@
           }
         }
       ]
+    }
+  ],
+  "challenges": [
+    {
+      "id": "make.c.swap",
+      "title": "Mixed-up names",
+      "icon": "🔀",
+      "goal": "Somebody mixed up the names! apple.txt says banana, and banana.txt says apple. Put it right: every file must say what it is called. Leave no extra files behind.",
+      "start": { "~/apple.txt": ["banana"], "~/banana.txt": ["apple"] },
+      "end": { "~/apple.txt": ["apple"], "~/banana.txt": ["banana"] },
+      "tidy": true,
+      "hints": ["Two files cannot have the same name at the same time. A third name helps.", "Rename one file to something else first. Then its old name is free."],
+      "solution": ["mv apple.txt x.txt", "mv banana.txt apple.txt", "mv x.txt banana.txt"],
+      "finish": "Now the names are right. A third name for a moment: that is how programmers swap things!"
+    },
+    {
+      "id": "make.c.mess",
+      "title": "The big clean-up",
+      "icon": "🧹",
+      "goal": "The folder mess is a mess! Move the pictures mess/cat.jpg and mess/dog.jpg into a new folder mess/pictures. Move mess/song.mp3 into a new folder mess/music. Throw away the folder mess/junk with everything in it. Everything else stays where it is.",
+      "start": {
+        "~/mess/cat.jpg": ["(a sleepy cat)"], "~/mess/dog.jpg": ["(a happy dog)"], "~/mess/song.mp3": ["la la la"],
+        "~/mess/letter.txt": ["Dear grandma"], "~/mess/junk/old.txt": ["?"], "~/mess/junk/broken.txt": ["!"]
+      },
+      "end": {
+        "~/mess/pictures/cat.jpg": ["(a sleepy cat)"], "~/mess/pictures/dog.jpg": ["(a happy dog)"], "~/mess/music/song.mp3": ["la la la"],
+        "~/mess/junk/": false
+      },
+      "also": [
+        { "say": "no copies left behind", "check": { "files": { "~/mess/cat.jpg": false, "~/mess/dog.jpg": false, "~/mess/song.mp3": false } } },
+        { "say": "the letter is still there", "check": { "files": { "~/mess/letter.txt": ["Dear grandma"] } } }
+      ],
+      "hints": ["Make the two new folders first. Then move the things into them.", "A folder with things in it needs a flag to be deleted."],
+      "solution": ["mkdir mess/pictures", "mkdir mess/music", "mv mess/cat.jpg mess/pictures", "mv mess/dog.jpg mess/pictures", "mv mess/song.mp3 mess/music", "rm -r mess/junk"],
+      "finish": "So tidy! Look at it with tree mess."
+    },
+    {
+      "id": "make.c.town",
+      "title": "Build a town",
+      "icon": "🏘️",
+      "goal": "Build a folder called town with two houses in it: town/red and town/blue. In every house there is an empty file bed.txt. In the red house there is also a copy of the poem library/poem.txt, called poem.txt. And in the town itself there is a sign.txt that says: Welcome",
+      "end": {
+        "~/town/red/bed.txt": [], "~/town/blue/bed.txt": [], "~/town/red/poem.txt": "~/library/poem.txt", "~/town/sign.txt": ["Welcome"]
+      },
+      "hints": ["First the town, then the houses, then the things in them.", "mkdir makes folders, touch makes empty files, cp copies, and an arrow writes the sign."],
+      "solution": ["mkdir town", "mkdir town/red", "mkdir town/blue", "touch town/red/bed.txt", "touch town/blue/bed.txt", "cp library/poem.txt town/red/poem.txt", "echo Welcome > town/sign.txt"],
+      "finish": "Welcome to your town!"
     }
   ]
 }

@@ -280,5 +280,18 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "flow.c.spy",
+      "title": "The spy's message",
+      "icon": "🕵️",
+      "goal": "The spy is clever: in code.txt every line is backwards, and he wrote 3 for e, 4 for a and 0 for o. Make text.txt with the clear message.",
+      "start": { "~/code.txt": ["r3w0t dl0 3ht t4 t33m", "hcr0t 4 gnirb"] },
+      "end": { "~/text.txt": ["meet at the old tower", "bring a torch"] },
+      "hints": ["One long pipe can do it all. What flips a line, and what swaps letters?", "tr swaps many letters at once: the first one for the first one, the second for the second..."],
+      "solution": ["cat code.txt | rev | tr 340 eao > text.txt"],
+      "finish": "Decoded in one line!"
+    }
   ]
 }

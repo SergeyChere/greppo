@@ -106,23 +106,45 @@
     "tip": "Build folders inside folders: mkdir city, then mkdir city/park."
   },
   "make.write": {
-    "title": "echo and > — write into a file",
-    "intro": "echo prints text. Add > to send that text INTO a file.",
+    "title": "echo, > and >> — write into a file",
+    "intro": [
+      "echo prints words on the screen. An arrow sends them INTO a file instead.",
+      "One arrow > takes a clean sheet: the old words are wiped. Two arrows >> write under the last line: the old words stay."
+    ],
+    "pics": [
+      {
+        "have": {
+          "pet.txt": [
+            "cat"
+          ]
+        },
+        "file": "pet.txt",
+        "cmd": "echo dog > pet.txt",
+        "now": [
+          "dog"
+        ]
+      },
+      {
+        "have": {
+          "pet.txt": [
+            "cat"
+          ]
+        },
+        "file": "pet.txt",
+        "cmd": "echo dog >> pet.txt",
+        "now": [
+          "cat",
+          "dog"
+        ]
+      }
+    ],
     "examples": [
       {
         "cmd": "echo hello",
-        "desc": "just prints hello on the screen"
-      },
-      {
-        "cmd": "echo hello > note.txt",
-        "desc": "puts hello INTO note.txt (replaces it)"
-      },
-      {
-        "cmd": "echo more >> note.txt",
-        "desc": "ADDS a line to the end of note.txt"
+        "desc": "without an arrow: hello is only on the screen"
       }
     ],
-    "tip": "> replaces the file, >> adds to the end.",
+    "tip": "Do I still need the old words? Yes: >>. No: >.",
     "topics": [
       ">",
       ">>"

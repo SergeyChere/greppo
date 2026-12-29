@@ -293,5 +293,19 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "order.c.guests",
+      "title": "The guest list",
+      "icon": "🎈",
+      "goal": "guests.txt is a mess: the names are in no order, and some are there twice. Make list.txt with every name just once, from A to Z. Leave no other new files behind.",
+      "start": { "~/guests.txt": ["max", "ann", "lily", "max", "bob", "ann"] },
+      "end": { "~/list.txt": ["ann", "bob", "lily", "max"] },
+      "tidy": true,
+      "hints": ["uniq only sees repeats that stand next to each other. So what has to come first?", "Save the sorted names into a helper file. Then make list.txt from it, and delete the helper."],
+      "solution": ["sort guests.txt > s.txt", "uniq s.txt > list.txt", "rm s.txt"],
+      "finish": "Everybody is on the list, and nobody is there twice."
+    }
   ]
 }

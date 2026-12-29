@@ -68,7 +68,7 @@
     },
     {
       "cmd": "cat",
-      "sum": "show what is inside a file"
+      "sum": "show what is inside a file (or several files, one after another)"
     },
     {
       "cmd": "tree",
@@ -84,7 +84,15 @@
     },
     {
       "cmd": "echo",
-      "sum": "print text; echo hi > note.txt writes it into a file"
+      "sum": "print text; echo hi > note.txt writes it into a file, >> adds a line"
+    },
+    {
+      "cmd": "printf",
+      "sum": "print many lines at once: \\n inside the \"quotes\" starts a new line"
+    },
+    {
+      "cmd": "set",
+      "sum": "guard your files from > with set -o noclobber (off: set +o noclobber)"
     },
     {
       "cmd": "cp",
@@ -108,11 +116,11 @@
     },
     {
       "cmd": "head",
-      "sum": "show the first lines of a file"
+      "sum": "show the first lines of a file (head -n 2 shows two)"
     },
     {
       "cmd": "tail",
-      "sum": "show the last lines of a file"
+      "sum": "show the last lines of a file (tail -n 2 shows two)"
     },
     {
       "cmd": "wc",

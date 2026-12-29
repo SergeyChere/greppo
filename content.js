@@ -71,7 +71,7 @@ window.GREPPO = {
     },
     {
       "cmd": "cat",
-      "sum": "show what is inside a file"
+      "sum": "show what is inside a file (or several files, one after another)"
     },
     {
       "cmd": "tree",
@@ -87,7 +87,15 @@ window.GREPPO = {
     },
     {
       "cmd": "echo",
-      "sum": "print text; echo hi > note.txt writes it into a file"
+      "sum": "print text; echo hi > note.txt writes it into a file, >> adds a line"
+    },
+    {
+      "cmd": "printf",
+      "sum": "print many lines at once: \\n inside the \"quotes\" starts a new line"
+    },
+    {
+      "cmd": "set",
+      "sum": "guard your files from > with set -o noclobber (off: set +o noclobber)"
     },
     {
       "cmd": "cp",
@@ -111,11 +119,11 @@ window.GREPPO = {
     },
     {
       "cmd": "head",
-      "sum": "show the first lines of a file"
+      "sum": "show the first lines of a file (head -n 2 shows two)"
     },
     {
       "cmd": "tail",
-      "sum": "show the last lines of a file"
+      "sum": "show the last lines of a file (tail -n 2 shows two)"
     },
     {
       "cmd": "wc",
@@ -695,23 +703,45 @@ window.GREPPO = {
       "tip": "Build folders inside folders: mkdir city, then mkdir city/park."
     },
     "make.write": {
-      "title": "echo and > — write into a file",
-      "intro": "echo prints text. Add > to send that text INTO a file.",
+      "title": "echo, > and >> — write into a file",
+      "intro": [
+        "echo prints words on the screen. An arrow sends them INTO a file instead.",
+        "One arrow > takes a clean sheet: the old words are wiped. Two arrows >> write under the last line: the old words stay."
+      ],
+      "pics": [
+        {
+          "have": {
+            "pet.txt": [
+              "cat"
+            ]
+          },
+          "file": "pet.txt",
+          "cmd": "echo dog > pet.txt",
+          "now": [
+            "dog"
+          ]
+        },
+        {
+          "have": {
+            "pet.txt": [
+              "cat"
+            ]
+          },
+          "file": "pet.txt",
+          "cmd": "echo dog >> pet.txt",
+          "now": [
+            "cat",
+            "dog"
+          ]
+        }
+      ],
       "examples": [
         {
           "cmd": "echo hello",
-          "desc": "just prints hello on the screen"
-        },
-        {
-          "cmd": "echo hello > note.txt",
-          "desc": "puts hello INTO note.txt (replaces it)"
-        },
-        {
-          "cmd": "echo more >> note.txt",
-          "desc": "ADDS a line to the end of note.txt"
+          "desc": "without an arrow: hello is only on the screen"
         }
       ],
-      "tip": "> replaces the file, >> adds to the end.",
+      "tip": "Do I still need the old words? Yes: >>. No: >.",
       "topics": [
         ">",
         ">>"
@@ -1373,6 +1403,402 @@ window.GREPPO = {
         }
       ],
       "tip": "Computers are great at doing boring things many times."
+    },
+    "arrows.screen": {
+      "title": "Where do the words go?",
+      "intro": [
+        "Almost every command says something. Its words come out on the screen, and nowhere else. Nothing is saved.",
+        "Think of a water tap: the water runs into the sink and is gone. Soon we will put a bucket under the tap. The bucket is a file!"
+      ],
+      "examples": [
+        {
+          "cmd": "echo hello",
+          "out": "hello",
+          "desc": "the word is on the screen, and only there"
+        },
+        {
+          "cmd": "pwd",
+          "out": "/home/you",
+          "desc": "this answer is only on the screen, too"
+        }
+      ],
+      "tip": "The screen forgets. A file remembers."
+    },
+    "arrows.into": {
+      "title": "One arrow: into the file",
+      "intro": [
+        "The sign > looks like an arrow. It says: what is on the left goes INTO the file on the right.",
+        "The screen stays empty. That is not a mistake: the words went into the file."
+      ],
+      "pics": [
+        {
+          "file": "bowl.txt",
+          "cmd": "echo food > bowl.txt",
+          "now": [
+            "food"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "cmd": "cat welcome.txt",
+          "desc": "cat shows what is inside a file"
+        }
+      ],
+      "tip": "No words on the screen? Look inside the file with cat."
+    },
+    "arrows.make": {
+      "title": "No file yet? The arrow makes it",
+      "intro": [
+        "There is no such file yet? Then the arrow makes it. You do not need touch first.",
+        "But an arrow never makes a folder. The folder must be there already."
+      ],
+      "pics": [
+        {
+          "file": "pet.txt",
+          "cmd": "echo cat > pet.txt",
+          "now": [
+            "cat"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "cmd": "mkdir cave",
+          "desc": "first the folder"
+        },
+        {
+          "cmd": "echo hi > cave/note.txt",
+          "desc": "then a new file in it, with a word inside"
+        }
+      ],
+      "tip": "An arrow makes files, never folders."
+    },
+    "arrows.over": {
+      "title": "One arrow takes a clean sheet",
+      "intro": [
+        "One arrow says: take a CLEAN SHEET. First the whole file is wiped. Only then the new words are written.",
+        "So all the old words are gone, even if the new word is very short. And nobody asks if you are sure!"
+      ],
+      "pics": [
+        {
+          "have": {
+            "pet.txt": [
+              "cat"
+            ]
+          },
+          "file": "pet.txt",
+          "cmd": "echo dog > pet.txt",
+          "now": [
+            "dog"
+          ]
+        },
+        {
+          "have": {
+            "list.txt": [
+              "milk",
+              "bread",
+              "eggs"
+            ]
+          },
+          "file": "list.txt",
+          "cmd": "echo tea > list.txt",
+          "now": [
+            "tea"
+          ]
+        }
+      ],
+      "tip": "One arrow: only the new words are left."
+    },
+    "arrows.add": {
+      "title": "Two arrows write under the last line",
+      "intro": [
+        "Two arrows say: go to the LAST line of the file and write under it. The old words stay. The new words become the next line.",
+        "One arrow: only the new words. Two arrows: the old words and the new ones."
+      ],
+      "pics": [
+        {
+          "have": {
+            "pets.txt": [
+              "cat"
+            ]
+          },
+          "file": "pets.txt",
+          "cmd": "echo dog >> pets.txt",
+          "now": [
+            "cat",
+            "dog"
+          ]
+        },
+        {
+          "have": {
+            "pets.txt": [
+              "cat"
+            ]
+          },
+          "file": "pets.txt",
+          "cmd": "echo dog > pets.txt",
+          "now": [
+            "dog"
+          ]
+        }
+      ],
+      "tip": "To add to the end is called to append. Two arrows append."
+    },
+    "arrows.choose": {
+      "title": "Which arrow do I need?",
+      "intro": [
+        "Ask yourself one question: do I still need the old words? YES: take two arrows >>. NO: take one arrow >.",
+        "Not sure? Take two. An extra line is easy to remove. Wiped words never come back."
+      ],
+      "pics": [
+        {
+          "have": {
+            "diary.txt": [
+              "day 1",
+              "day 2"
+            ]
+          },
+          "file": "diary.txt",
+          "cmd": "echo day 3 >> diary.txt",
+          "now": [
+            "day 1",
+            "day 2",
+            "day 3"
+          ]
+        },
+        {
+          "have": {
+            "diary.txt": [
+              "day 1",
+              "day 2"
+            ]
+          },
+          "file": "diary.txt",
+          "cmd": "echo day 3 > diary.txt",
+          "now": [
+            "day 3"
+          ]
+        }
+      ],
+      "tip": "Do I still need the old words? Yes: >>. No: >."
+    },
+    "arrows.any": {
+      "title": "Arrows work with every command",
+      "intro": [
+        "An arrow does not care who is talking: echo, ls, pwd or tree. Whatever the command prints, the arrow puts into the file.",
+        "The command does not even know about it. The terminal does the work."
+      ],
+      "examples": [
+        {
+          "cmd": "ls library > list.txt",
+          "desc": "saves the list of files"
+        },
+        {
+          "cmd": "cat list.txt",
+          "desc": "one name on each line"
+        },
+        {
+          "cmd": "pwd >> list.txt",
+          "desc": "adds the folder you are in"
+        }
+      ],
+      "tip": "First the terminal opens the file. Then the command starts."
+    },
+    "arrows.glue": {
+      "title": "cat and an arrow: glue for files",
+      "intro": [
+        "cat can read many files, one after another. An arrow puts it all into a new file. So you can glue files together!",
+        "They are glued in the order you name them. The old files stay as they are."
+      ],
+      "pics": [
+        {
+          "have": {
+            "sun.txt": [
+              "sun"
+            ],
+            "moon.txt": [
+              "moon"
+            ]
+          },
+          "file": "sky.txt",
+          "cmd": "cat sun.txt moon.txt > sky.txt",
+          "now": [
+            "sun",
+            "moon"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "cmd": "cat welcome.txt treasure.txt",
+          "desc": "without an arrow: both files, one after the other, on the screen"
+        }
+      ],
+      "tip": "cat is short for concatenate: to put things in a row."
+    },
+    "arrows.trap": {
+      "title": "The trap: one file on both sides",
+      "intro": [
+        "The terminal wipes the file after the arrow BEFORE the command starts. So never read a file and write into it with > in the same command.",
+        "Below, cat wants to read a.txt, but it is already empty! The safe way: write into a NEW file, then give it the old name with mv."
+      ],
+      "pics": [
+        {
+          "have": {
+            "a.txt": [
+              "one"
+            ],
+            "b.txt": [
+              "two"
+            ]
+          },
+          "file": "a.txt",
+          "cmd": "cat a.txt b.txt > a.txt",
+          "now": [
+            "two"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "cmd": "cat treasure.txt welcome.txt > new.txt",
+          "desc": "the safe way, step 1: into a new file"
+        },
+        {
+          "cmd": "mv new.txt welcome.txt",
+          "desc": "step 2: the new file takes the old name"
+        }
+      ],
+      "tip": "Look at your command: is the same name on both sides of the arrow? Stop!"
+    },
+    "arrows.empty": {
+      "title": "An arrow with nothing before it",
+      "intro": [
+        "Nothing before the arrow? Then there is nothing to write. But the sheet is wiped all the same!",
+        "The file stays where it is, only empty. And if there was no file, you get a new empty one."
+      ],
+      "pics": [
+        {
+          "have": {
+            "list.txt": [
+              "milk",
+              "bread"
+            ]
+          },
+          "file": "list.txt",
+          "cmd": "> list.txt",
+          "now": []
+        }
+      ],
+      "tip": "rm throws the sheet away. > only wipes it."
+    },
+    "arrows.keys": {
+      "title": "cat listens to your keyboard",
+      "intro": [
+        "Type `cat > story.txt` and press Enter. No file to read? Then cat listens to your keyboard! Every line you type goes into the file.",
+        "There is no prompt while you write. Finished? Press Ctrl+D. It means: that is all."
+      ],
+      "examples": [
+        {
+          "cmd": "cat > story.txt",
+          "desc": "then type your lines, press Enter after each one, and Ctrl+D at the end"
+        },
+        {
+          "cmd": "cat story.txt",
+          "desc": "read what you wrote"
+        }
+      ],
+      "tip": "With two arrows, cat >> story.txt, your lines go to the end of the file."
+    },
+    "arrows.lines": {
+      "title": "printf writes many lines at once",
+      "intro": [
+        "echo writes one line. printf can write many! Inside its text, `\\n` starts a new line and `\\t` makes a wide gap.",
+        "Put the text in \"quotes\". And end the last line yourself: write `\\n` at the end, too."
+      ],
+      "pics": [
+        {
+          "file": "pets.txt",
+          "cmd": "printf \"cat\\ndog\\n\" > pets.txt",
+          "now": [
+            "cat",
+            "dog"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "cmd": "printf \"cat\\ndog\\n\"",
+          "desc": "without an arrow: two lines on the screen"
+        },
+        {
+          "cmd": "echo -e \"red\\nblue\"",
+          "desc": "echo can do it, too, if you ask it with -e"
+        }
+      ],
+      "tip": "n for new line, t for tab (a wide gap)."
+    },
+    "arrows.stay": {
+      "title": "echo -n does not end the line",
+      "intro": [
+        "echo always ends its line, so the next words go below it. echo -n does not end the line, so the next words go right behind it."
+      ],
+      "pics": [
+        {
+          "file": "word.txt",
+          "cmd": [
+            "echo rain > word.txt",
+            "echo bow >> word.txt"
+          ],
+          "now": [
+            "rain",
+            "bow"
+          ]
+        },
+        {
+          "file": "word.txt",
+          "cmd": [
+            "echo -n rain > word.txt",
+            "echo bow >> word.txt"
+          ],
+          "now": [
+            "rainbow"
+          ]
+        }
+      ],
+      "tip": "-n means: no new line."
+    },
+    "arrows.guard": {
+      "title": "A guard against the wrong arrow",
+      "intro": [
+        "One wrong arrow, and a whole file is wiped. But the terminal can guard your files: type `set -o noclobber`. (To clobber means to smash.)",
+        "Now > does not touch a file that is already there. >> still works, because it never wipes anything."
+      ],
+      "examples": [
+        {
+          "cmd": "set -o noclobber",
+          "desc": "the guard is on"
+        },
+        {
+          "cmd": "echo oops > welcome.txt",
+          "desc": "the guard says no, and the file stays as it was"
+        },
+        {
+          "cmd": "echo new >| welcome.txt",
+          "desc": "this arrow says: I really mean it, wipe the file"
+        },
+        {
+          "cmd": "set +o noclobber",
+          "desc": "the guard is off again"
+        }
+      ],
+      "tip": "Minus switches the guard on, plus switches it off. Strange, but true!",
+      "topics": [
+        "guard",
+        "noclobber",
+        ">|"
+      ]
     }
   },
   "tips": {
@@ -1411,6 +1837,11 @@ window.GREPPO = {
         "say": "See the details: sizes and locks.",
         "try": "ls -l",
         "from": "guard"
+      },
+      {
+        "say": "Save this list into a file. Every command can use arrows!",
+        "try": "ls >> list.txt",
+        "from": "seek"
       }
     ],
     "cd": [
@@ -1534,6 +1965,15 @@ window.GREPPO = {
       {
         "say": "Some things change when you write into them. Switch a lamp on!",
         "try": "echo on >> lamp.txt"
+      }
+    ],
+    "printf": [
+      {
+        "say": "Many lines in one go! Put them into a file.",
+        "try": "printf \"red\\nblue\\n\" >> colors.txt"
+      },
+      {
+        "say": "\\n starts a new line, \\t makes a wide gap."
       }
     ],
     "cp": [
@@ -3305,9 +3745,19 @@ window.GREPPO = {
           "ask": "Add more treasure: add the word sparkly to the end of {gem}.txt",
           "cmd": "echo sparkly >> {gem}.txt",
           "check": {
-            "fileHas": [
-              "~/{gem}.txt",
-              "sparkly"
+            "and": [
+              {
+                "fileHas": [
+                  "~/{gem}.txt",
+                  "shiny"
+                ]
+              },
+              {
+                "fileHas": [
+                  "~/{gem}.txt",
+                  "sparkly"
+                ]
+              }
             ]
           },
           "in": "~"
@@ -3807,9 +4257,19 @@ window.GREPPO = {
           "show": "Add a second instruction with >> : the line touch {thing}/slide.txt",
           "cmd": "echo touch {thing}/slide.txt >> build.sh",
           "check": {
-            "fileHas": [
-              "~/build.sh",
-              "touch {thing}/slide.txt"
+            "and": [
+              {
+                "fileHas": [
+                  "~/build.sh",
+                  "mkdir {thing}"
+                ]
+              },
+              {
+                "fileHas": [
+                  "~/build.sh",
+                  "touch {thing}/slide.txt"
+                ]
+              }
             ]
           },
           "in": "~"
@@ -3819,9 +4279,25 @@ window.GREPPO = {
           "ask": "Add a third instruction: the line touch {thing}/swing.txt",
           "cmd": "echo touch {thing}/swing.txt >> build.sh",
           "check": {
-            "fileHas": [
-              "~/build.sh",
-              "touch {thing}/swing.txt"
+            "and": [
+              {
+                "fileHas": [
+                  "~/build.sh",
+                  "mkdir {thing}"
+                ]
+              },
+              {
+                "fileHas": [
+                  "~/build.sh",
+                  "touch {thing}/slide.txt"
+                ]
+              },
+              {
+                "fileHas": [
+                  "~/build.sh",
+                  "touch {thing}/swing.txt"
+                ]
+              }
             ]
           },
           "in": "~"
@@ -3895,6 +4371,1637 @@ window.GREPPO = {
         }
       ],
       "finish": "Your robot built the {thing} by itself! A script is a list of commands that the computer runs for you."
+    }
+  ],
+  "blocks": [
+    {
+      "id": "arrows",
+      "title": "Arrows",
+      "icon": "🏹",
+      "after": "make",
+      "blurb": "Why does > wipe a file, and why does >> add to it? Learn when to take which.",
+      "lessons": [
+        {
+          "id": "arrows.screen",
+          "title": "Words go to the screen",
+          "tasks": [
+            {
+              "id": "arrows.screen.1",
+              "ask": "Print the word hello on the screen. Do not put it into any file.",
+              "cmd": "echo hello",
+              "check": {
+                "prints": [
+                  "hello"
+                ]
+              },
+              "why": "The word is on the screen. No file has changed."
+            },
+            {
+              "id": "arrows.screen.2",
+              "ask": "You type `echo fish`. Which file has the word fish in it now?",
+              "choose": [
+                "No file. It was only on the screen",
+                [
+                  "fish.txt",
+                  "echo never makes a file by itself."
+                ],
+                [
+                  "welcome.txt",
+                  "echo does not touch your files."
+                ]
+              ],
+              "try": [
+                "echo fish",
+                "ls"
+              ],
+              "why": "echo only prints. Without an arrow nothing is saved."
+            },
+            {
+              "id": "arrows.screen.3",
+              "ask": "The word fish is on the screen. Then you type `clear`, and the screen is empty. How do you see the word again?",
+              "choose": [
+                "Type `echo fish` again",
+                [
+                  "Read it with `cat fish`",
+                  "There is no file called fish. The word was never saved."
+                ],
+                [
+                  "Wait until it comes back",
+                  "The screen forgets what was on it."
+                ]
+              ],
+              "try": [
+                "echo fish",
+                "clear",
+                "cat fish"
+              ],
+              "why": "The screen forgets, so you have to run the command again."
+            },
+            {
+              "id": "arrows.screen.4",
+              "show": "Print these words on the screen: I love cats",
+              "cmd": "echo I love cats",
+              "check": {
+                "prints": [
+                  "I love cats"
+                ]
+              }
+            },
+            {
+              "id": "arrows.screen.5",
+              "ask": "Is there a new file now? List what is here.",
+              "cmd": "ls",
+              "check": {
+                "ran": "ls"
+              },
+              "why": "No new file. The words were only on the screen."
+            }
+          ]
+        },
+        {
+          "id": "arrows.into",
+          "title": "> sends words into a file",
+          "tasks": [
+            {
+              "id": "arrows.into.1",
+              "ask": "Write the word fish into the file bowl.txt",
+              "cmd": "echo fish > bowl.txt",
+              "check": {
+                "files": {
+                  "~/bowl.txt": [
+                    "fish"
+                  ]
+                }
+              },
+              "hint": "echo says the word. An arrow sends it into the file."
+            },
+            {
+              "id": "arrows.into.2",
+              "ask": "You type `echo food > bowl.txt`, and the screen shows nothing. What happened?",
+              "choose": [
+                "The word went into the file",
+                [
+                  "The command did not work",
+                  "No message means: all went well."
+                ],
+                [
+                  "The word is lost",
+                  "It is safe. Look inside the file!"
+                ]
+              ],
+              "try": [
+                "echo food > bowl.txt",
+                "cat bowl.txt"
+              ],
+              "why": "The arrow took the word into bowl.txt instead of the screen."
+            },
+            {
+              "id": "arrows.into.3",
+              "ask": "Write the words I like cats into the file notes/likes.txt",
+              "cmd": "echo I like cats > notes/likes.txt",
+              "check": {
+                "files": {
+                  "~/notes/likes.txt": [
+                    "I like cats"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.into.4",
+              "ask": "Your hero is called Luna. Write this name into hero.txt",
+              "cmd": "echo Luna > hero.txt",
+              "check": {
+                "files": {
+                  "~/hero.txt": [
+                    "Luna"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.into.5",
+              "ask": "Is the name really there? Read hero.txt",
+              "cmd": "cat hero.txt",
+              "check": {
+                "cat": "~/hero.txt"
+              }
+            }
+          ]
+        },
+        {
+          "id": "arrows.make",
+          "title": "> makes the file",
+          "tasks": [
+            {
+              "id": "arrows.make.1",
+              "ask": "There is no pet.txt here. Make it with the word cat inside, in one command.",
+              "cmd": "echo cat > pet.txt",
+              "check": {
+                "files": {
+                  "~/pet.txt": [
+                    "cat"
+                  ]
+                }
+              },
+              "why": "The arrow made the file and wrote into it, both at once."
+            },
+            {
+              "id": "arrows.make.2",
+              "ask": "There is no folder called cave. What happens if you type `echo hi > cave/note.txt`?",
+              "choose": [
+                "An error: that folder does not exist",
+                [
+                  "It makes the folder and the file",
+                  "An arrow makes files, but never folders."
+                ],
+                [
+                  "The word hi goes to the screen",
+                  "No. The file cannot be made, so nothing is written."
+                ]
+              ],
+              "try": [
+                "echo hi > cave/note.txt"
+              ],
+              "why": "An arrow makes files, not folders. So make the folder first."
+            },
+            {
+              "id": "arrows.make.3",
+              "ask": "Make a new folder called cave",
+              "cmd": "mkdir cave",
+              "check": {
+                "isDir": "~/cave"
+              }
+            },
+            {
+              "id": "arrows.make.4",
+              "ask": "Now make the file cave/note.txt with the word hi inside.",
+              "start": {
+                "~/cave/": true
+              },
+              "cmd": "echo hi > cave/note.txt",
+              "check": {
+                "files": {
+                  "~/cave/note.txt": [
+                    "hi"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.make.5",
+              "ask": "Make three files: a.txt with the word apple, b.txt with banana and c.txt with cherry.",
+              "cmds": [
+                "echo apple > a.txt",
+                "echo banana > b.txt",
+                "echo cherry > c.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/a.txt": [
+                    "apple"
+                  ],
+                  "~/b.txt": [
+                    "banana"
+                  ],
+                  "~/c.txt": [
+                    "cherry"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "arrows.over",
+          "title": "One arrow starts over",
+          "tasks": [
+            {
+              "id": "arrows.over.1",
+              "start": {
+                "~/pet.txt": [
+                  "cat"
+                ]
+              },
+              "ask": "pet.txt says cat. You type `echo dog > pet.txt`. What is in the file now?",
+              "choose": [
+                "only dog",
+                [
+                  "cat and dog",
+                  "One arrow never adds. It wipes the file first."
+                ],
+                [
+                  "only cat",
+                  "The new word is always written."
+                ]
+              ],
+              "try": [
+                "echo dog > pet.txt",
+                "cat pet.txt"
+              ],
+              "why": "The arrow took a clean sheet: cat was wiped, then dog was written."
+            },
+            {
+              "id": "arrows.over.2",
+              "start": {
+                "~/bowl.txt": [
+                  "yucky"
+                ]
+              },
+              "ask": "bowl.txt says yucky. Change it: only the word yummy must be in it.",
+              "cmd": "echo yummy > bowl.txt",
+              "check": {
+                "files": {
+                  "~/bowl.txt": [
+                    "yummy"
+                  ]
+                }
+              },
+              "hint": "The old word must go. Which arrow takes a clean sheet?",
+              "why": "yucky was wiped, yummy was written."
+            },
+            {
+              "id": "arrows.over.3",
+              "start": {
+                "~/big.txt": [
+                  "one",
+                  "two",
+                  "three",
+                  "four",
+                  "five",
+                  "six",
+                  "seven",
+                  "eight",
+                  "nine",
+                  "ten"
+                ]
+              },
+              "ask": "big.txt has ten lines. You type `echo hi > big.txt`. How many lines are in it now?",
+              "choose": [
+                "one line",
+                [
+                  "eleven lines",
+                  "That would be ten old lines and a new one. But the old ones are wiped."
+                ],
+                [
+                  "ten lines",
+                  "The whole file is wiped, not only one line of it."
+                ]
+              ],
+              "try": [
+                "echo hi > big.txt",
+                "cat big.txt"
+              ],
+              "why": "Only hi is left. It does not matter how much was there: one arrow wipes it all."
+            },
+            {
+              "id": "arrows.over.4",
+              "start": {
+                "~/password.txt": [
+                  "12345"
+                ]
+              },
+              "ask": "password.txt holds an old password. Put the word dragon there instead.",
+              "cmd": "echo dragon > password.txt",
+              "check": {
+                "files": {
+                  "~/password.txt": [
+                    "dragon"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.over.5",
+              "start": {
+                "~/score.txt": [
+                  "0"
+                ]
+              },
+              "ask": "score.txt always shows only the last score. Write 10, then 25, then 40.",
+              "cmds": [
+                "echo 10 > score.txt",
+                "echo 25 > score.txt",
+                "echo 40 > score.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/score.txt": [
+                    "40"
+                  ]
+                }
+              },
+              "why": "Every new score wiped the old one. For a scoreboard that is just right!"
+            }
+          ]
+        },
+        {
+          "id": "arrows.add",
+          "title": "Two arrows add",
+          "tasks": [
+            {
+              "id": "arrows.add.1",
+              "start": {
+                "~/list.txt": [
+                  "milk"
+                ]
+              },
+              "ask": "list.txt says milk. Add the word bread, so that milk stays.",
+              "cmd": "echo bread >> list.txt",
+              "check": {
+                "files": {
+                  "~/list.txt": [
+                    "milk",
+                    "bread"
+                  ]
+                }
+              },
+              "hint": "The old word must stay. Which arrow writes under the last line?",
+              "why": "Two arrows left milk alone and wrote bread under it."
+            },
+            {
+              "id": "arrows.add.2",
+              "start": {
+                "~/pets.txt": [
+                  "cat"
+                ]
+              },
+              "ask": "pets.txt says cat. You type `echo dog >> pets.txt` two times. What is in the file?",
+              "choose": [
+                "cat, dog, dog",
+                [
+                  "cat, dog",
+                  "Every time you run it, one more line is added."
+                ],
+                [
+                  "dog, dog",
+                  "Two arrows keep the old words. cat stays."
+                ]
+              ],
+              "try": [
+                "echo dog >> pets.txt",
+                "echo dog >> pets.txt",
+                "cat pets.txt"
+              ],
+              "why": "Two arrows add a line every time, and the old lines stay."
+            },
+            {
+              "id": "arrows.add.3",
+              "ask": "There is no diary.txt yet. Does `echo day 1 >> diary.txt` work?",
+              "choose": [
+                "Yes, it makes a new file",
+                [
+                  "No, there is nothing to add to",
+                  "Two arrows make the file, too, if it is not there."
+                ]
+              ],
+              "try": [
+                "echo day 1 >> diary.txt",
+                "cat diary.txt"
+              ],
+              "why": "If there is no file, two arrows make it, just like one arrow."
+            },
+            {
+              "id": "arrows.add.4",
+              "start": {
+                "~/team.txt": [
+                  "Ann",
+                  "Bob"
+                ]
+              },
+              "ask": "Kim joins the team. Add Kim to team.txt and lose nobody.",
+              "cmd": "echo Kim >> team.txt",
+              "check": {
+                "files": {
+                  "~/team.txt": [
+                    "Ann",
+                    "Bob",
+                    "Kim"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.add.5",
+              "ask": "Make log.txt with four lines: start, step 1, step 2, end",
+              "cmds": [
+                "echo start > log.txt",
+                "echo step 1 >> log.txt",
+                "echo step 2 >> log.txt",
+                "echo end >> log.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/log.txt": [
+                    "start",
+                    "step 1",
+                    "step 2",
+                    "end"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "arrows.choose",
+          "title": "Which arrow, > or >>",
+          "tasks": [
+            {
+              "id": "arrows.choose.1",
+              "ask": "Four commands, one after the other: `echo a > f.txt`, `echo b >> f.txt`, `echo c > f.txt`, `echo d >> f.txt`. What is in f.txt at the end?",
+              "choose": [
+                "c, d",
+                [
+                  "a, b, c, d",
+                  "Look at the third command: it has only one arrow."
+                ],
+                [
+                  "only d",
+                  "The last command has two arrows, so it adds."
+                ]
+              ],
+              "try": [
+                "echo a > f.txt",
+                "echo b >> f.txt",
+                "echo c > f.txt",
+                "echo d >> f.txt",
+                "cat f.txt"
+              ],
+              "why": "The third command took a clean sheet, so a and b were wiped. Then d was added."
+            },
+            {
+              "id": "arrows.choose.2",
+              "ask": "Make team.txt with three lines: robert, max, lily",
+              "cmds": [
+                "echo robert > team.txt",
+                "echo max >> team.txt",
+                "echo lily >> team.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/team.txt": [
+                    "robert",
+                    "max",
+                    "lily"
+                  ]
+                }
+              },
+              "why": "The first line may take a clean sheet. All the others must be added."
+            },
+            {
+              "id": "arrows.choose.3",
+              "ask": "Every day you write one more line into diary.txt. Which arrow do you need?",
+              "choose": [
+                "`>>`",
+                [
+                  "`>`",
+                  "Then only today would be left. All the old days would be wiped."
+                ]
+              ],
+              "hint": "Do you still need the old days?",
+              "why": "The old days must stay, so you add."
+            },
+            {
+              "id": "arrows.choose.4",
+              "start": {
+                "~/score.txt": [
+                  "10"
+                ],
+                "~/names.txt": [
+                  "Ann"
+                ]
+              },
+              "ask": "score.txt shows only the last score. names.txt collects all the names. Write the new score 25, and add the name Max.",
+              "cmds": [
+                "echo 25 > score.txt",
+                "echo Max >> names.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/score.txt": [
+                    "25"
+                  ],
+                  "~/names.txt": [
+                    "Ann",
+                    "Max"
+                  ]
+                }
+              },
+              "why": "One file forgets, the other one collects. You choose with the arrow!"
+            },
+            {
+              "id": "arrows.choose.5",
+              "start": {
+                "~/list.txt": [
+                  "old junk",
+                  "more junk"
+                ]
+              },
+              "ask": "list.txt is full of junk. It must have just two lines: tea and milk",
+              "cmds": [
+                "echo tea > list.txt",
+                "echo milk >> list.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/list.txt": [
+                    "tea",
+                    "milk"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "arrows.any",
+          "title": "Every command can use arrows",
+          "tasks": [
+            {
+              "id": "arrows.any.1",
+              "ask": "Save the list of the files in library into list.txt",
+              "cmd": "ls library > list.txt",
+              "check": {
+                "files": {
+                  "~/list.txt": [
+                    "animals.txt",
+                    "colors.txt",
+                    "numbers.txt",
+                    "poem.txt",
+                    "scores.txt"
+                  ]
+                }
+              },
+              "hint": "Which command lists files? Give its words an arrow."
+            },
+            {
+              "id": "arrows.any.2",
+              "ask": "Where are you now? Save the answer into where.txt",
+              "cmd": "pwd > where.txt",
+              "check": {
+                "fileHas": [
+                  "~/where.txt",
+                  "/home/"
+                ]
+              }
+            },
+            {
+              "id": "arrows.any.3",
+              "start": {
+                "~/list.txt": false
+              },
+              "ask": "There is no list.txt. You type `ls > list.txt`, and then you find list.txt in its own list! Why?",
+              "choose": [
+                "The file is made first, then ls looks around",
+                [
+                  "ls made a mistake",
+                  "No, ls is right: the file really was there already."
+                ],
+                [
+                  "There were two files list.txt",
+                  "One folder cannot have two files with the same name."
+                ]
+              ],
+              "try": [
+                "ls > list.txt",
+                "cat list.txt"
+              ],
+              "why": "The terminal opens the file first. Only then does ls start, and it sees list.txt."
+            },
+            {
+              "id": "arrows.any.4",
+              "start": {
+                "~/names.txt": [
+                  "My games:"
+                ]
+              },
+              "ask": "names.txt has a heading. Under it, add the list of what is in the folder games.",
+              "cmd": "ls games >> names.txt",
+              "check": {
+                "files": {
+                  "~/names.txt": [
+                    "My games:",
+                    "arcade",
+                    "secret.txt"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.any.5",
+              "ask": "Save a map of the folder box, with everything in it, into map.txt",
+              "cmd": "tree box > map.txt",
+              "check": {
+                "and": [
+                  {
+                    "fileHas": [
+                      "~/map.txt",
+                      "toys"
+                    ]
+                  },
+                  {
+                    "fileHas": [
+                      "~/map.txt",
+                      "ball.txt"
+                    ]
+                  }
+                ]
+              },
+              "hint": "Which command draws all folders and files?"
+            }
+          ]
+        },
+        {
+          "id": "arrows.glue",
+          "title": "Glue files together",
+          "tasks": [
+            {
+              "id": "arrows.glue.1",
+              "ask": "Glue two files into a new file book.txt: first welcome.txt, then treasure.txt",
+              "cmd": "cat welcome.txt treasure.txt > book.txt",
+              "check": {
+                "files": {
+                  "~/book.txt": [
+                    "Hi! Read notes with cat",
+                    "Peek in folders, find the hidden letters",
+                    "TREASURE FOUND! You are a real terminal explorer!"
+                  ]
+                }
+              },
+              "hint": "cat can read two files in one go. Name them both."
+            },
+            {
+              "id": "arrows.glue.2",
+              "ask": "Add the whole text of box/clue.txt to the end of notes/diary.txt",
+              "cmd": "cat box/clue.txt >> notes/diary.txt",
+              "check": {
+                "files": {
+                  "~/notes/diary.txt": [
+                    "Dear diary, today I met greppo the pet",
+                    "Clue: the treasure is at ~/treasure.txt"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.glue.3",
+              "start": {
+                "~/a.txt": [
+                  "one"
+                ],
+                "~/b.txt": [
+                  "two"
+                ]
+              },
+              "ask": "You want c.txt to have the text of b.txt first, and then the text of a.txt. What do you type?",
+              "choose": [
+                "`cat b.txt a.txt > c.txt`",
+                [
+                  "`cat a.txt b.txt > c.txt`",
+                  "cat reads the files in the order you name them."
+                ],
+                [
+                  "`cat c.txt > b.txt a.txt`",
+                  "The words go to the file after the arrow, and that must be c.txt."
+                ]
+              ],
+              "hint": "cat reads from left to right. And the words land in the file after the arrow.",
+              "why": "cat reads from left to right: b.txt first, then a.txt."
+            },
+            {
+              "id": "arrows.glue.4",
+              "start": {
+                "~/p1.txt": [
+                  "Once"
+                ],
+                "~/p2.txt": [
+                  "upon"
+                ],
+                "~/p3.txt": [
+                  "a time"
+                ]
+              },
+              "ask": "A story is in three pieces: p1.txt, p2.txt and p3.txt. Glue them into story.txt. Then delete the pieces.",
+              "cmds": [
+                "cat p1.txt p2.txt p3.txt > story.txt",
+                "rm p1.txt p2.txt p3.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/story.txt": [
+                    "Once",
+                    "upon",
+                    "a time"
+                  ],
+                  "~/p1.txt": false,
+                  "~/p2.txt": false,
+                  "~/p3.txt": false
+                }
+              }
+            },
+            {
+              "id": "arrows.glue.5",
+              "ask": "Make double.txt: the text of library/numbers.txt two times, one after the other.",
+              "cmd": "cat library/numbers.txt library/numbers.txt > double.txt",
+              "check": {
+                "files": {
+                  "~/double.txt": [
+                    "3",
+                    "1",
+                    "2",
+                    "2",
+                    "5",
+                    "3",
+                    "1",
+                    "2",
+                    "2",
+                    "5"
+                  ]
+                }
+              },
+              "hint": "You may name the same file twice."
+            }
+          ]
+        },
+        {
+          "id": "arrows.trap",
+          "title": "The trap: one file on both sides",
+          "tasks": [
+            {
+              "id": "arrows.trap.1",
+              "start": {
+                "~/a.txt": [
+                  "one"
+                ],
+                "~/b.txt": [
+                  "two"
+                ]
+              },
+              "ask": "a.txt says one, b.txt says two. You type `cat a.txt b.txt > a.txt`. What is in a.txt now?",
+              "choose": [
+                "only two",
+                [
+                  "one, two",
+                  "a.txt was wiped before cat could read it."
+                ],
+                [
+                  "only one",
+                  "It is the other way round: a.txt was wiped, b.txt was not."
+                ]
+              ],
+              "try": [
+                "cat a.txt b.txt > a.txt",
+                "cat a.txt"
+              ],
+              "why": "The arrow wiped a.txt first. cat found it empty and could read only b.txt."
+            },
+            {
+              "id": "arrows.trap.2",
+              "ask": "When does the terminal wipe the file after the arrow?",
+              "choose": [
+                "Before the command starts",
+                [
+                  "After the command is done",
+                  "Then there would be no trap at all."
+                ],
+                [
+                  "When you say yes",
+                  "It never asks. It just does it."
+                ]
+              ],
+              "hint": "Remember how list.txt was in its own list?",
+              "why": "First the file is opened and wiped, then the command starts."
+            },
+            {
+              "id": "arrows.trap.3",
+              "ask": "Which of these commands is safe?",
+              "choose": [
+                "`cat a.txt b.txt > c.txt`",
+                [
+                  "`cat a.txt b.txt > a.txt`",
+                  "a.txt is on both sides. It is wiped before it is read."
+                ],
+                [
+                  "`cat a.txt b.txt > b.txt`",
+                  "b.txt is on both sides. It is wiped before it is read."
+                ]
+              ],
+              "hint": "Look for a file that is on both sides of the arrow.",
+              "why": "c.txt is on one side only, so nothing is lost."
+            },
+            {
+              "id": "arrows.trap.4",
+              "start": {
+                "~/diary.txt": [
+                  "day 2",
+                  "day 3"
+                ]
+              },
+              "ask": "diary.txt begins with day 2. Somebody forgot the first day! Put the line day 1 at the TOP of it.",
+              "cmds": [
+                "echo day 1 > new.txt",
+                "cat diary.txt >> new.txt",
+                "mv new.txt diary.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/diary.txt": [
+                    "day 1",
+                    "day 2",
+                    "day 3"
+                  ]
+                }
+              },
+              "hint": "Two arrows write only at the end. So start a new file with day 1, add the old diary to it, and give it the old name."
+            },
+            {
+              "id": "arrows.trap.5",
+              "start": {
+                "~/a.txt": [
+                  "sun"
+                ],
+                "~/b.txt": [
+                  "moon"
+                ]
+              },
+              "ask": "a.txt says sun, b.txt says moon. Now a.txt must have both lines: first moon, then sun.",
+              "cmds": [
+                "cat b.txt a.txt > new.txt",
+                "mv new.txt a.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/a.txt": [
+                    "moon",
+                    "sun"
+                  ]
+                }
+              },
+              "hint": "Glue them into a new file in the right order. Then rename it."
+            }
+          ]
+        },
+        {
+          "id": "arrows.empty",
+          "title": "> alone makes a file empty",
+          "tasks": [
+            {
+              "id": "arrows.empty.1",
+              "ask": "Make treasure.txt empty, but do not delete it.",
+              "cmd": "> treasure.txt",
+              "check": {
+                "files": {
+                  "~/treasure.txt": []
+                }
+              },
+              "why": "The file is still there. It is only clean now."
+            },
+            {
+              "id": "arrows.empty.2",
+              "start": {
+                "~/notes.txt": [
+                  "my notes"
+                ]
+              },
+              "ask": "notes.txt says my notes. What is the difference between `> notes.txt` and `touch notes.txt`?",
+              "choose": [
+                "The arrow wipes the words, touch leaves them",
+                [
+                  "There is none",
+                  "Only for a new file. The words of an old file are wiped by the arrow."
+                ],
+                [
+                  "touch wipes the words, the arrow leaves them",
+                  "It is the other way round."
+                ]
+              ],
+              "try": [
+                "touch notes.txt",
+                "cat notes.txt",
+                "> notes.txt",
+                "cat notes.txt"
+              ],
+              "why": "touch only makes sure that the file is there. It never changes what is inside."
+            },
+            {
+              "id": "arrows.empty.3",
+              "start": {
+                "~/notes.txt": [
+                  "my notes"
+                ]
+              },
+              "ask": "And what is the difference between `> notes.txt` and `rm notes.txt`?",
+              "choose": [
+                "After the arrow the file is still there, but empty",
+                [
+                  "There is none",
+                  "After rm there is no file at all."
+                ],
+                [
+                  "After the arrow there is no file",
+                  "The file stays. Only its words are gone."
+                ]
+              ],
+              "try": [
+                "> notes.txt",
+                "ls",
+                "rm notes.txt",
+                "ls"
+              ],
+              "why": "The arrow wipes the sheet. rm throws the sheet away."
+            },
+            {
+              "id": "arrows.empty.4",
+              "start": {
+                "~/log.txt": [
+                  "start",
+                  "step 1",
+                  "step 2",
+                  "end"
+                ]
+              },
+              "ask": "log.txt is full of old lines. Make it empty again, but keep the file.",
+              "cmd": "> log.txt",
+              "check": {
+                "files": {
+                  "~/log.txt": []
+                }
+              }
+            },
+            {
+              "id": "arrows.empty.5",
+              "ask": "Make a new empty file called empty.txt. This time not with touch!",
+              "cmd": "> empty.txt",
+              "check": {
+                "and": [
+                  {
+                    "files": {
+                      "~/empty.txt": []
+                    }
+                  },
+                  {
+                    "used": [
+                      ">",
+                      "empty.txt"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "arrows.keys",
+          "title": "cat > file: write a whole text",
+          "tasks": [
+            {
+              "id": "arrows.keys.1",
+              "ask": "Write story.txt with your keyboard. Two lines: Once upon a time, and under it: there was a cat",
+              "cmd": "cat > story.txt",
+              "type": [
+                "Once upon a time",
+                "there was a cat"
+              ],
+              "check": {
+                "and": [
+                  {
+                    "files": {
+                      "~/story.txt": [
+                        "Once upon a time",
+                        "there was a cat"
+                      ]
+                    }
+                  },
+                  {
+                    "used": [
+                      "cat",
+                      ">"
+                    ]
+                  }
+                ]
+              },
+              "hint": "cat with an arrow, but with no file to read. Do not forget Ctrl+D at the end.",
+              "why": "cat put every line into the file, until Ctrl+D said: that is all."
+            },
+            {
+              "id": "arrows.keys.2",
+              "ask": "You typed `cat > story.txt` and wrote your lines. But the prompt does not come back. What now?",
+              "choose": [
+                "Press Ctrl+D",
+                [
+                  "Type stop",
+                  "Then the word stop lands in your file, too!"
+                ],
+                [
+                  "Wait",
+                  "cat waits, too: for your next line."
+                ]
+              ],
+              "hint": "cat is still listening. How do you say: that is all?",
+              "why": "cat listens until you press Ctrl+D."
+            },
+            {
+              "id": "arrows.keys.3",
+              "start": {
+                "~/story.txt": [
+                  "first"
+                ]
+              },
+              "ask": "story.txt says first. Add the line second with your keyboard. The old line must stay.",
+              "cmd": "cat >> story.txt",
+              "type": [
+                "second"
+              ],
+              "check": {
+                "files": {
+                  "~/story.txt": [
+                    "first",
+                    "second"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.keys.4",
+              "ask": "Write sky.txt with three lines: sun, moon, star",
+              "cmd": "cat > sky.txt",
+              "type": [
+                "sun",
+                "moon",
+                "star"
+              ],
+              "check": {
+                "files": {
+                  "~/sky.txt": [
+                    "sun",
+                    "moon",
+                    "star"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.keys.5",
+              "start": {
+                "~/sky.txt": [
+                  "sun"
+                ]
+              },
+              "ask": "sky.txt says sun. Add two lines to the end: rain and snow",
+              "cmd": "cat >> sky.txt",
+              "type": [
+                "rain",
+                "snow"
+              ],
+              "check": {
+                "files": {
+                  "~/sky.txt": [
+                    "sun",
+                    "rain",
+                    "snow"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "arrows.lines",
+          "title": "printf: many lines at once",
+          "tasks": [
+            {
+              "id": "arrows.lines.1",
+              "ask": "Make pets.txt with two lines, cat and dog, in one command.",
+              "cmd": "printf \"cat\\ndog\\n\" > pets.txt",
+              "check": {
+                "files": {
+                  "~/pets.txt": [
+                    "cat",
+                    "dog"
+                  ]
+                }
+              },
+              "hint": "printf writes many lines. `\\n` starts a new one. And do not forget the quotes."
+            },
+            {
+              "id": "arrows.lines.2",
+              "ask": "What does plain echo print if you type `echo \"a\\nb\"`?",
+              "choose": [
+                "a\\nb",
+                [
+                  "a, and b under it",
+                  "Only printf and echo -e know what \\n means."
+                ],
+                [
+                  "an error",
+                  "echo prints anything you give it."
+                ]
+              ],
+              "try": [
+                "echo \"a\\nb\""
+              ],
+              "why": "Plain echo does not know `\\n`. It prints every letter as it is."
+            },
+            {
+              "id": "arrows.lines.3",
+              "ask": "Print red and blue on the screen, in one line, with a wide gap between them.",
+              "cmd": "printf \"red\\tblue\\n\"",
+              "check": {
+                "prints": [
+                  "red\tblue"
+                ]
+              },
+              "hint": "`\\t` makes the wide gap: put it between the two words, without blanks."
+            },
+            {
+              "id": "arrows.lines.4",
+              "ask": "In one command, make days.txt with three lines: Mon, Tue, Wed",
+              "cmd": "printf \"Mon\\nTue\\nWed\\n\" > days.txt",
+              "check": {
+                "files": {
+                  "~/days.txt": [
+                    "Mon",
+                    "Tue",
+                    "Wed"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "arrows.lines.5",
+              "ask": "In one command, print three lines on the screen: up, left, down",
+              "cmd": "printf \"up\\nleft\\ndown\\n\"",
+              "check": {
+                "prints": [
+                  "up",
+                  "left",
+                  "down"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "arrows.stay",
+          "title": "echo -n: stay on the line",
+          "tasks": [
+            {
+              "id": "arrows.stay.1",
+              "ask": "Build one word in word.txt from two pieces: first rain, then bow. It must be one line: rainbow",
+              "cmds": [
+                "echo -n rain > word.txt",
+                "echo bow >> word.txt"
+              ],
+              "check": {
+                "and": [
+                  {
+                    "files": {
+                      "~/word.txt": [
+                        "rainbow"
+                      ]
+                    }
+                  },
+                  {
+                    "or": [
+                      {
+                        "used": [
+                          "-n"
+                        ]
+                      },
+                      {
+                        "used": [
+                          "printf"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "hint": "The first command must not end its line. Then the second one writes right behind it."
+            },
+            {
+              "id": "arrows.stay.2",
+              "ask": "First `echo -n a > f.txt`, then `echo b >> f.txt`. What is in f.txt?",
+              "choose": [
+                "one line: ab",
+                [
+                  "two lines: a and b",
+                  "-n says that the first line is not ended."
+                ],
+                [
+                  "one line: b",
+                  "Two arrows keep what was there."
+                ]
+              ],
+              "try": [
+                "echo -n a > f.txt",
+                "echo b >> f.txt",
+                "cat f.txt"
+              ],
+              "why": "The first line was left open, so b went right behind a."
+            },
+            {
+              "id": "arrows.stay.3",
+              "ask": "Which command leaves the line open, so that you can write more behind it?",
+              "choose": [
+                "`echo -n cat > w.txt`",
+                [
+                  "`echo cat > w.txt`",
+                  "Plain echo ends its line."
+                ],
+                [
+                  "`echo cat >> w.txt`",
+                  "Two arrows add, but plain echo still ends its line."
+                ]
+              ],
+              "hint": "Which one says: no new line?",
+              "why": "-n means: no new line."
+            },
+            {
+              "id": "arrows.stay.4",
+              "ask": "Write the number 123 into num.txt with three commands, one digit in each.",
+              "cmds": [
+                "echo -n 1 > num.txt",
+                "echo -n 2 >> num.txt",
+                "echo 3 >> num.txt"
+              ],
+              "check": {
+                "and": [
+                  {
+                    "files": {
+                      "~/num.txt": [
+                        "123"
+                      ]
+                    }
+                  },
+                  {
+                    "or": [
+                      {
+                        "used": [
+                          "-n"
+                        ]
+                      },
+                      {
+                        "used": [
+                          "printf"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "hint": "The first digit takes a clean sheet. The others are added, right behind it."
+            },
+            {
+              "id": "arrows.stay.5",
+              "ask": "Make load.txt with one line: Loading... done. Write Loading... first, and add done later.",
+              "cmds": [
+                "echo -n \"Loading... \" > load.txt",
+                "echo done >> load.txt"
+              ],
+              "check": {
+                "files": {
+                  "~/load.txt": [
+                    "Loading... done"
+                  ]
+                }
+              },
+              "hint": "Quotes keep the blank at the end: \"Loading... \""
+            }
+          ]
+        },
+        {
+          "id": "arrows.guard",
+          "title": "A guard for your files",
+          "tasks": [
+            {
+              "id": "arrows.guard.1",
+              "guard": false,
+              "ask": "Switch the guard on, so that one arrow cannot wipe your files any more.",
+              "cmd": "set -o noclobber",
+              "check": {
+                "guard": true
+              },
+              "why": "From now on > stops in front of a file that is already there."
+            },
+            {
+              "id": "arrows.guard.2",
+              "guard": true,
+              "start": {
+                "~/list.txt": [
+                  "milk"
+                ]
+              },
+              "ask": "The guard is on, and list.txt says milk. Does `echo bread >> list.txt` work?",
+              "choose": [
+                "Yes, two arrows never wipe anything",
+                [
+                  "No, the guard stops it",
+                  "The guard stops only what would wipe a file."
+                ]
+              ],
+              "try": [
+                "echo bread >> list.txt",
+                "cat list.txt"
+              ],
+              "why": "The guard watches one arrow only. Two arrows just add a line."
+            },
+            {
+              "id": "arrows.guard.3",
+              "guard": true,
+              "ask": "Test the guard! Try to write oops into welcome.txt with one arrow.",
+              "cmd": "echo oops > welcome.txt",
+              "check": {
+                "and": [
+                  {
+                    "guard": true
+                  },
+                  {
+                    "out": [
+                      "echo",
+                      "cannot overwrite"
+                    ]
+                  }
+                ]
+              },
+              "why": "The guard said no. welcome.txt is safe."
+            },
+            {
+              "id": "arrows.guard.4",
+              "guard": true,
+              "start": {
+                "~/bowl.txt": [
+                  "old"
+                ]
+              },
+              "ask": "The guard is on. But bowl.txt really must say only fish now. Make it so!",
+              "cmd": "echo fish >| bowl.txt",
+              "check": {
+                "files": {
+                  "~/bowl.txt": [
+                    "fish"
+                  ]
+                }
+              },
+              "hint": "One arrow is stopped. Which arrow says: I really mean it?"
+            },
+            {
+              "id": "arrows.guard.5",
+              "guard": true,
+              "ask": "Switch the guard off again. Then make treasure.txt say only empty",
+              "cmds": [
+                "set +o noclobber",
+                "echo empty > treasure.txt"
+              ],
+              "check": {
+                "and": [
+                  {
+                    "guard": false
+                  },
+                  {
+                    "files": {
+                      "~/treasure.txt": [
+                        "empty"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "arrows.c.diary",
+          "title": "Save the diary",
+          "icon": "📔",
+          "goal": "today.txt has one new line for the diary. Put it at the end of diary.txt and lose nothing. Then make today.txt empty, but keep it: you need it again tomorrow.",
+          "start": {
+            "~/diary.txt": [
+              "day 1: rain",
+              "day 2: sun"
+            ],
+            "~/today.txt": [
+              "day 3: snow"
+            ]
+          },
+          "end": {
+            "~/diary.txt": [
+              "day 1: rain",
+              "day 2: sun",
+              "day 3: snow"
+            ],
+            "~/today.txt": []
+          },
+          "hints": [
+            "The old days must stay. So which arrow goes to diary.txt?",
+            "To make a file empty, put nothing before the arrow."
+          ],
+          "solution": [
+            "cat today.txt >> diary.txt",
+            "> today.txt"
+          ],
+          "finish": "The diary is safe, and today.txt waits for tomorrow."
+        },
+        {
+          "id": "arrows.c.score",
+          "title": "The scoreboard",
+          "icon": "🎮",
+          "goal": "You play three rounds and win 10, then 25, then 40 points. At the end score.txt shows only the last score. history.txt keeps every score, each on its own line, in this order.",
+          "start": {
+            "~/score.txt": [
+              "0"
+            ]
+          },
+          "end": {
+            "~/score.txt": [
+              "40"
+            ],
+            "~/history.txt": [
+              "10",
+              "25",
+              "40"
+            ]
+          },
+          "hints": [
+            "One file forgets, the other one collects.",
+            "score.txt needs one arrow. history.txt needs two."
+          ],
+          "solution": [
+            "echo 10 >> history.txt",
+            "echo 25 >> history.txt",
+            "echo 40 >> history.txt",
+            "echo 40 > score.txt"
+          ],
+          "finish": "One file forgets, one remembers. That is how real games do it!"
+        },
+        {
+          "id": "arrows.c.four",
+          "title": "Four arrows",
+          "icon": "🎯",
+          "goal": "Make two new files. ab.txt has the text of a.txt first, then the text of b.txt. ba.txt has it the other way round. After that make a.txt empty (do not delete it!), and add the line end to b.txt.",
+          "start": {
+            "~/a.txt": [
+              "sun",
+              "moon"
+            ],
+            "~/b.txt": [
+              "cat",
+              "dog"
+            ]
+          },
+          "end": {
+            "~/ab.txt": [
+              "sun",
+              "moon",
+              "cat",
+              "dog"
+            ],
+            "~/ba.txt": [
+              "cat",
+              "dog",
+              "sun",
+              "moon"
+            ],
+            "~/a.txt": [],
+            "~/b.txt": [
+              "cat",
+              "dog",
+              "end"
+            ]
+          },
+          "hints": [
+            "Do it in this order: glue first, wipe later.",
+            "cat reads two files in the order you name them."
+          ],
+          "solution": [
+            "cat a.txt b.txt > ab.txt",
+            "cat b.txt a.txt > ba.txt",
+            "> a.txt",
+            "echo end >> b.txt"
+          ],
+          "finish": "Four arrows, and every one hit the mark."
+        },
+        {
+          "id": "arrows.c.todo",
+          "title": "Two jobs are done",
+          "icon": "✅",
+          "goal": "todo.txt has four jobs. The first one and the last one are done: move them to done.txt, in this order. The other two stay in todo.txt, in their order. Leave no extra files behind.",
+          "start": {
+            "~/todo.txt": [
+              "feed the cat",
+              "read a book",
+              "clean the room",
+              "call grandma"
+            ]
+          },
+          "end": {
+            "~/done.txt": [
+              "feed the cat",
+              "call grandma"
+            ],
+            "~/todo.txt": [
+              "read a book",
+              "clean the room"
+            ]
+          },
+          "tidy": true,
+          "hints": [
+            "Look inside todo.txt first. You may simply write the lines again.",
+            "In every file the first line takes a clean sheet, and the second one is added."
+          ],
+          "solution": [
+            "echo feed the cat > done.txt",
+            "echo call grandma >> done.txt",
+            "echo read a book > todo.txt",
+            "echo clean the room >> todo.txt"
+          ],
+          "finish": "Two jobs done, two to go!"
+        },
+        {
+          "id": "arrows.c.book",
+          "title": "My book (mini-project)",
+          "icon": "📖",
+          "goal": "Make a book: book.txt. Its first line is: The Dragon. Then come the three chapters from the folder draft, in their order. The last line is: The End. But look, chapter 2 is spoiled! Mend it: draft/2.txt must say: One day a girl came",
+          "start": {
+            "~/draft/1.txt": [
+              "A dragon lived in a cave"
+            ],
+            "~/draft/2.txt": [
+              "OOPS wrong page"
+            ],
+            "~/draft/3.txt": [
+              "They became friends"
+            ]
+          },
+          "end": {
+            "~/draft/2.txt": [
+              "One day a girl came"
+            ],
+            "~/book.txt": [
+              "The Dragon",
+              "A dragon lived in a cave",
+              "One day a girl came",
+              "They became friends",
+              "The End"
+            ]
+          },
+          "hints": [
+            "Mend chapter 2 first: it needs a clean sheet.",
+            "Start book.txt with its first line. Everything after that must be added.",
+            "cat can read all three chapters in one go."
+          ],
+          "solution": [
+            "echo One day a girl came > draft/2.txt",
+            "echo The Dragon > book.txt",
+            "cat draft/1.txt draft/2.txt draft/3.txt >> book.txt",
+            "echo The End >> book.txt"
+          ],
+          "finish": "A whole book, written with arrows. Read it with cat book.txt!"
+        }
+      ]
     }
   ],
   "puzzle": {
@@ -5376,6 +7483,11 @@ window.GREPPO = {
       },
       "echo": {
         "fx": "say"
+      },
+      "printf": "echo",
+      "guard": {
+        "fx": "guard",
+        "prop": "shield"
       },
       "mkdir": {
         "fx": "change",
@@ -9123,6 +11235,67 @@ window.GREPPO = {
             }
           ]
         }
+      ],
+      "challenges": [
+        {
+          "id": "nav.c.island",
+          "title": "Treasure island",
+          "icon": "🏝️",
+          "goal": "There is a chest full of gold on the island, and an empty one, too. Begin with the note island/start.txt and follow the clues. At the end, stand in the folder where the gold is.",
+          "start": {
+            "~/island/start.txt": [
+              "Go to the old tree in the forest. There is a note."
+            ],
+            "~/island/forest/oldtree/note.txt": [
+              "No gold here! Look in the cave, where it is deep."
+            ],
+            "~/island/forest/pond/frog.txt": [
+              "Ribbit!"
+            ],
+            "~/island/cave/deep/chest.txt": [
+              "GOLD GOLD GOLD"
+            ],
+            "~/island/cave/high/chest.txt": [
+              "empty"
+            ]
+          },
+          "also": [
+            {
+              "say": "you stand where the gold is",
+              "check": {
+                "cwd": "~/island/cave/deep"
+              }
+            }
+          ],
+          "hints": [
+            "cat reads a note, ls shows what is in a folder.",
+            "Go through the folders one by one, and look around with ls every time."
+          ],
+          "solution": [
+            "cat island/start.txt",
+            "cat island/forest/oldtree/note.txt",
+            "cd island/cave/deep"
+          ],
+          "tiles": [
+            "cat",
+            "cd",
+            "ls",
+            "tree",
+            "island",
+            "start.txt",
+            "island/start.txt",
+            "forest",
+            "cave",
+            "oldtree",
+            "pond",
+            "deep",
+            "high",
+            "note.txt",
+            "chest.txt",
+            ".."
+          ],
+          "finish": "GOLD! You found your way with cat and cd."
+        }
       ]
     },
     {
@@ -9165,10 +11338,13 @@ window.GREPPO = {
         },
         {
           "id": "make.write",
-          "title": "echo > — write into files",
+          "title": "echo > and >> — write into files",
           "letters": [
             1
           ],
+          "start": {
+            "~/den/": true
+          },
           "tasks": [
             {
               "id": "make.write.1",
@@ -9182,15 +11358,56 @@ window.GREPPO = {
               }
             },
             {
+              "id": "make.write.4",
+              "start": {
+                "~/den/bowl.txt": [
+                  "food"
+                ]
+              },
+              "ask": "den/bowl.txt says food. Now you type `echo fish > den/bowl.txt`. What is in it then?",
+              "choose": [
+                "only fish",
+                [
+                  "food and fish",
+                  "One arrow never adds. It wipes the file first."
+                ],
+                [
+                  "only food",
+                  "The new word is always written."
+                ]
+              ],
+              "try": [
+                "echo fish > den/bowl.txt",
+                "cat den/bowl.txt"
+              ],
+              "why": "One arrow takes a clean sheet: food is wiped, then fish is written."
+            },
+            {
               "id": "make.write.2",
-              "ask": "Add the word yummy to the end of den/bowl.txt. Use >> to keep the old text",
+              "start": {
+                "~/den/bowl.txt": [
+                  "food"
+                ]
+              },
+              "ask": "Add the word yummy to the end of den/bowl.txt. The old word food must stay. (>> adds a line)",
               "cmd": "echo yummy >> den/bowl.txt",
               "check": {
-                "fileHas": [
-                  "~/den/bowl.txt",
-                  "yummy"
+                "and": [
+                  {
+                    "fileHas": [
+                      "~/den/bowl.txt",
+                      "food"
+                    ]
+                  },
+                  {
+                    "fileHas": [
+                      "~/den/bowl.txt",
+                      "yummy"
+                    ]
+                  }
                 ]
-              }
+              },
+              "why": "Two arrows left food alone and wrote yummy under it."
             },
             {
               "id": "make.write.3",
@@ -9353,6 +11570,142 @@ window.GREPPO = {
               }
             }
           ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "make.c.swap",
+          "title": "Mixed-up names",
+          "icon": "🔀",
+          "goal": "Somebody mixed up the names! apple.txt says banana, and banana.txt says apple. Put it right: every file must say what it is called. Leave no extra files behind.",
+          "start": {
+            "~/apple.txt": [
+              "banana"
+            ],
+            "~/banana.txt": [
+              "apple"
+            ]
+          },
+          "end": {
+            "~/apple.txt": [
+              "apple"
+            ],
+            "~/banana.txt": [
+              "banana"
+            ]
+          },
+          "tidy": true,
+          "hints": [
+            "Two files cannot have the same name at the same time. A third name helps.",
+            "Rename one file to something else first. Then its old name is free."
+          ],
+          "solution": [
+            "mv apple.txt x.txt",
+            "mv banana.txt apple.txt",
+            "mv x.txt banana.txt"
+          ],
+          "finish": "Now the names are right. A third name for a moment: that is how programmers swap things!"
+        },
+        {
+          "id": "make.c.mess",
+          "title": "The big clean-up",
+          "icon": "🧹",
+          "goal": "The folder mess is a mess! Move the pictures mess/cat.jpg and mess/dog.jpg into a new folder mess/pictures. Move mess/song.mp3 into a new folder mess/music. Throw away the folder mess/junk with everything in it. Everything else stays where it is.",
+          "start": {
+            "~/mess/cat.jpg": [
+              "(a sleepy cat)"
+            ],
+            "~/mess/dog.jpg": [
+              "(a happy dog)"
+            ],
+            "~/mess/song.mp3": [
+              "la la la"
+            ],
+            "~/mess/letter.txt": [
+              "Dear grandma"
+            ],
+            "~/mess/junk/old.txt": [
+              "?"
+            ],
+            "~/mess/junk/broken.txt": [
+              "!"
+            ]
+          },
+          "end": {
+            "~/mess/pictures/cat.jpg": [
+              "(a sleepy cat)"
+            ],
+            "~/mess/pictures/dog.jpg": [
+              "(a happy dog)"
+            ],
+            "~/mess/music/song.mp3": [
+              "la la la"
+            ],
+            "~/mess/junk/": false
+          },
+          "also": [
+            {
+              "say": "no copies left behind",
+              "check": {
+                "files": {
+                  "~/mess/cat.jpg": false,
+                  "~/mess/dog.jpg": false,
+                  "~/mess/song.mp3": false
+                }
+              }
+            },
+            {
+              "say": "the letter is still there",
+              "check": {
+                "files": {
+                  "~/mess/letter.txt": [
+                    "Dear grandma"
+                  ]
+                }
+              }
+            }
+          ],
+          "hints": [
+            "Make the two new folders first. Then move the things into them.",
+            "A folder with things in it needs a flag to be deleted."
+          ],
+          "solution": [
+            "mkdir mess/pictures",
+            "mkdir mess/music",
+            "mv mess/cat.jpg mess/pictures",
+            "mv mess/dog.jpg mess/pictures",
+            "mv mess/song.mp3 mess/music",
+            "rm -r mess/junk"
+          ],
+          "finish": "So tidy! Look at it with tree mess."
+        },
+        {
+          "id": "make.c.town",
+          "title": "Build a town",
+          "icon": "🏘️",
+          "goal": "Build a folder called town with two houses in it: town/red and town/blue. In every house there is an empty file bed.txt. In the red house there is also a copy of the poem library/poem.txt, called poem.txt. And in the town itself there is a sign.txt that says: Welcome",
+          "end": {
+            "~/town/red/bed.txt": [],
+            "~/town/blue/bed.txt": [],
+            "~/town/red/poem.txt": "~/library/poem.txt",
+            "~/town/sign.txt": [
+              "Welcome"
+            ]
+          },
+          "hints": [
+            "First the town, then the houses, then the things in them.",
+            "mkdir makes folders, touch makes empty files, cp copies, and an arrow writes the sign."
+          ],
+          "solution": [
+            "mkdir town",
+            "mkdir town/red",
+            "mkdir town/blue",
+            "touch town/red/bed.txt",
+            "touch town/blue/bed.txt",
+            "cp library/poem.txt town/red/poem.txt",
+            "echo Welcome > town/sign.txt"
+          ],
+          "finish": "Welcome to your town!"
         }
       ]
     },
@@ -9741,6 +12094,132 @@ window.GREPPO = {
             }
           ]
         }
+      ],
+      "challenges": [
+        {
+          "id": "seek.c.map",
+          "title": "The lost map",
+          "icon": "🗺️",
+          "goal": "You remember only two things about your old map: its name ends with .map, and the word island is written in it. It is somewhere in the folder maps. Put a copy of it into your home folder and call it my.map",
+          "start": {
+            "~/maps/old/one.map": [
+              "a desert, nothing but sand"
+            ],
+            "~/maps/new/two.map": [
+              "a dark forest"
+            ],
+            "~/maps/new/deep/three.map": [
+              "an island full of gold"
+            ],
+            "~/maps/list.txt": [
+              "buy pencils, then draw an island"
+            ]
+          },
+          "end": {
+            "~/my.map": [
+              "an island full of gold"
+            ]
+          },
+          "hints": [
+            "One command looks for a word inside all the files.",
+            "Two files have the word. But only one of them ends with .map"
+          ],
+          "solution": [
+            "grep island",
+            "cp maps/new/deep/three.map my.map"
+          ],
+          "tiles": [
+            "grep",
+            "find",
+            "cp",
+            "cat",
+            "ls",
+            "tree",
+            "island",
+            "*.map",
+            "maps/old/one.map",
+            "maps/new/two.map",
+            "maps/new/deep/three.map",
+            "maps/list.txt",
+            "my.map"
+          ],
+          "finish": "That is the one! Two clues are better than one."
+        },
+        {
+          "id": "seek.c.needle",
+          "title": "A needle in the hay",
+          "icon": "🌾",
+          "goal": "There are nine files in the folder hay. Only one of them has the word needle in it. Find it, and give it the new name hay/needle.txt",
+          "start": {
+            "~/hay/1.txt": [
+              "hay hay hay"
+            ],
+            "~/hay/2.txt": [
+              "hay hay"
+            ],
+            "~/hay/3.txt": [
+              "hay"
+            ],
+            "~/hay/4.txt": [
+              "hay hay hay hay"
+            ],
+            "~/hay/5.txt": [
+              "hay hay"
+            ],
+            "~/hay/6.txt": [
+              "hay needle hay"
+            ],
+            "~/hay/7.txt": [
+              "hay hay hay"
+            ],
+            "~/hay/8.txt": [
+              "hay"
+            ],
+            "~/hay/9.txt": [
+              "hay hay"
+            ]
+          },
+          "end": {
+            "~/hay/needle.txt": [
+              "hay needle hay"
+            ]
+          },
+          "also": [
+            {
+              "say": "it is renamed, not copied",
+              "check": {
+                "gone": "~/hay/6.txt"
+              }
+            }
+          ],
+          "hints": [
+            "You do not have to open nine files. One command looks into all of them.",
+            "Rename it with mv."
+          ],
+          "solution": [
+            "grep needle",
+            "mv hay/6.txt hay/needle.txt"
+          ],
+          "tiles": [
+            "grep",
+            "mv",
+            "cat",
+            "ls",
+            "needle",
+            "hay",
+            "hay/1.txt",
+            "hay/2.txt",
+            "hay/3.txt",
+            "hay/4.txt",
+            "hay/5.txt",
+            "hay/6.txt",
+            "hay/7.txt",
+            "hay/8.txt",
+            "hay/9.txt",
+            "hay/needle.txt"
+          ],
+          "finish": "Found it! grep has very good eyes."
+        }
       ]
     },
     {
@@ -10028,6 +12507,110 @@ window.GREPPO = {
               }
             }
           ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "view.c.longest",
+          "title": "The longest list",
+          "icon": "📏",
+          "goal": "There are three lists in the folder logs: logs/a.txt, logs/b.txt and logs/c.txt. Which one has the most lines? Give it the new name logs/longest.txt. The other two stay as they are.",
+          "start": {
+            "~/logs/a.txt": [
+              "milk",
+              "bread"
+            ],
+            "~/logs/b.txt": [
+              "sun",
+              "moon",
+              "star",
+              "comet",
+              "planet"
+            ],
+            "~/logs/c.txt": [
+              "cat",
+              "dog",
+              "a very, very, very long fish"
+            ]
+          },
+          "end": {
+            "~/logs/longest.txt": [
+              "sun",
+              "moon",
+              "star",
+              "comet",
+              "planet"
+            ]
+          },
+          "also": [
+            {
+              "say": "it is renamed, not copied",
+              "check": {
+                "gone": "~/logs/b.txt"
+              }
+            },
+            {
+              "say": "the other two are still there",
+              "check": {
+                "and": [
+                  {
+                    "isFile": "~/logs/a.txt"
+                  },
+                  {
+                    "isFile": "~/logs/c.txt"
+                  }
+                ]
+              }
+            }
+          ],
+          "hints": [
+            "One command counts lines, words and letters.",
+            "Look at the first number: these are the lines. Long lines do not count!"
+          ],
+          "solution": [
+            "wc logs/a.txt",
+            "wc logs/b.txt",
+            "wc logs/c.txt",
+            "mv logs/b.txt logs/longest.txt"
+          ],
+          "finish": "Counted and named. You did not even read them!"
+        },
+        {
+          "id": "view.c.ends",
+          "title": "The first and the last",
+          "icon": "🎬",
+          "goal": "story.txt has twelve lines. Make ends.txt with just two lines: the first line of the story, and under it the last line.",
+          "start": {
+            "~/story.txt": [
+              "Once there was a little robot.",
+              "It lived in a big old house.",
+              "Every day it swept the floor.",
+              "Every night it looked at the stars.",
+              "One night a star fell down.",
+              "The robot picked it up.",
+              "The star was cold and sad.",
+              "The robot kept it warm.",
+              "In the morning the star could fly again.",
+              "It flew up and up.",
+              "But it always waved good night.",
+              "And the robot waved back."
+            ]
+          },
+          "end": {
+            "~/ends.txt": [
+              "Once there was a little robot.",
+              "And the robot waved back."
+            ]
+          },
+          "hints": [
+            "head and tail can show just one line: ask them with -n 1",
+            "The first line needs one arrow, the last line needs two."
+          ],
+          "solution": [
+            "head -n 1 story.txt > ends.txt",
+            "tail -n 1 story.txt >> ends.txt"
+          ],
+          "finish": "The whole story in two lines."
         }
       ]
     },
@@ -10326,6 +12909,43 @@ window.GREPPO = {
             }
           ]
         }
+      ],
+      "challenges": [
+        {
+          "id": "order.c.guests",
+          "title": "The guest list",
+          "icon": "🎈",
+          "goal": "guests.txt is a mess: the names are in no order, and some are there twice. Make list.txt with every name just once, from A to Z. Leave no other new files behind.",
+          "start": {
+            "~/guests.txt": [
+              "max",
+              "ann",
+              "lily",
+              "max",
+              "bob",
+              "ann"
+            ]
+          },
+          "end": {
+            "~/list.txt": [
+              "ann",
+              "bob",
+              "lily",
+              "max"
+            ]
+          },
+          "tidy": true,
+          "hints": [
+            "uniq only sees repeats that stand next to each other. So what has to come first?",
+            "Save the sorted names into a helper file. Then make list.txt from it, and delete the helper."
+          ],
+          "solution": [
+            "sort guests.txt > s.txt",
+            "uniq s.txt > list.txt",
+            "rm s.txt"
+          ],
+          "finish": "Everybody is on the list, and nobody is there twice."
+        }
       ]
     },
     {
@@ -10608,6 +13228,39 @@ window.GREPPO = {
               }
             }
           ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "flip.c.letter",
+          "title": "The mirror letter",
+          "icon": "🪞",
+          "goal": "A secret letter came: letter.txt. Every line is written backwards, and in CAPITALS. Make clear.txt: the same letter, but readable and in small letters. Leave no other new files behind.",
+          "start": {
+            "~/letter.txt": [
+              "NOON TA EM TEEM",
+              "HCROT A GNIRB",
+              "YDOBON LLET"
+            ]
+          },
+          "end": {
+            "~/clear.txt": [
+              "meet me at noon",
+              "bring a torch",
+              "tell nobody"
+            ]
+          },
+          "tidy": true,
+          "hints": [
+            "First flip the lines, then make the letters small.",
+            "Save the flipped letter into a helper file. Then make clear.txt from it, and delete the helper."
+          ],
+          "solution": [
+            "rev letter.txt > r.txt",
+            "tr A-Z a-z r.txt > clear.txt",
+            "rm r.txt"
+          ],
+          "finish": "Now you know the secret. Tell nobody!"
         }
       ]
     },
@@ -10899,6 +13552,45 @@ window.GREPPO = {
             }
           ]
         }
+      ],
+      "challenges": [
+        {
+          "id": "slice.c.team",
+          "title": "Names and colors",
+          "icon": "🏷️",
+          "goal": "Every line of team.txt has a name, an age and a color. Make names.txt with only the names, and colors.txt with only the colors, in the same order.",
+          "start": {
+            "~/team.txt": [
+              "ann 9 red",
+              "max 11 blue",
+              "lily 8 green",
+              "bob 10 yellow"
+            ]
+          },
+          "end": {
+            "~/names.txt": [
+              "ann",
+              "max",
+              "lily",
+              "bob"
+            ],
+            "~/colors.txt": [
+              "red",
+              "blue",
+              "green",
+              "yellow"
+            ]
+          },
+          "hints": [
+            "One command takes only one field of every line.",
+            "The name is field 1. Which field is the color?"
+          ],
+          "solution": [
+            "cut -f1 team.txt > names.txt",
+            "cut -f3 team.txt > colors.txt"
+          ],
+          "finish": "Two clean lists out of one. Snip, snip!"
+        }
       ]
     },
     {
@@ -11172,6 +13864,46 @@ window.GREPPO = {
               }
             }
           ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "pipe.c.players",
+          "title": "Who played?",
+          "icon": "🎲",
+          "goal": "Every line of games.txt is one game: who played, and how many points. Make players.txt: every player just once, from A to Z. And make lily.txt with only the games of lily. Leave no other new files behind.",
+          "start": {
+            "~/games.txt": [
+              "max 30",
+              "lily 25",
+              "ann 40",
+              "lily 35",
+              "max 10",
+              "lily 50"
+            ]
+          },
+          "end": {
+            "~/players.txt": [
+              "ann",
+              "lily",
+              "max"
+            ],
+            "~/lily.txt": [
+              "lily 25",
+              "lily 35",
+              "lily 50"
+            ]
+          },
+          "tidy": true,
+          "hints": [
+            "A pipe can end in an arrow: what comes out at the end goes into a file.",
+            "For players.txt: take the names, sort them, remove the repeats."
+          ],
+          "solution": [
+            "cut -f1 games.txt | sort | uniq > players.txt",
+            "grep lily games.txt > lily.txt"
+          ],
+          "finish": "Three commands in one pipe, and no helper files at all!"
         }
       ]
     },
@@ -11457,6 +14189,34 @@ window.GREPPO = {
             }
           ]
         }
+      ],
+      "challenges": [
+        {
+          "id": "flow.c.spy",
+          "title": "The spy's message",
+          "icon": "🕵️",
+          "goal": "The spy is clever: in code.txt every line is backwards, and he wrote 3 for e, 4 for a and 0 for o. Make text.txt with the clear message.",
+          "start": {
+            "~/code.txt": [
+              "r3w0t dl0 3ht t4 t33m",
+              "hcr0t 4 gnirb"
+            ]
+          },
+          "end": {
+            "~/text.txt": [
+              "meet at the old tower",
+              "bring a torch"
+            ]
+          },
+          "hints": [
+            "One long pipe can do it all. What flips a line, and what swaps letters?",
+            "tr swaps many letters at once: the first one for the first one, the second for the second..."
+          ],
+          "solution": [
+            "cat code.txt | rev | tr 340 eao > text.txt"
+          ],
+          "finish": "Decoded in one line!"
+        }
       ]
     },
     {
@@ -11700,6 +14460,29 @@ window.GREPPO = {
               }
             }
           ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "vars.c.card",
+          "title": "My card",
+          "icon": "🪪",
+          "goal": "Make card.txt with two lines. The first line is your user name, the second one is the date and the time. Let the computer write them: it knows both!",
+          "end": {
+            "~/card.txt": [
+              "$USER",
+              "Mon Jan  1 09:00:00 GREPPO 2099"
+            ]
+          },
+          "hints": [
+            "One command knows who you are, another one knows the date.",
+            "Every command can use arrows, not only echo."
+          ],
+          "solution": [
+            "whoami > card.txt",
+            "date >> card.txt"
+          ],
+          "finish": "The computer filled in your card for you."
         }
       ]
     },
@@ -11949,6 +14732,46 @@ window.GREPPO = {
               }
             }
           ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "guard.c.safe",
+          "title": "The locked safe",
+          "icon": "🔒",
+          "goal": "gold.txt is locked. It says: 10 coins. Add a second line: 20 coins. At the end the safe must be locked again!",
+          "start": {
+            "~/gold.txt": [
+              "10 coins"
+            ]
+          },
+          "lock": [
+            "~/gold.txt"
+          ],
+          "end": {
+            "~/gold.txt": [
+              "10 coins",
+              "20 coins"
+            ]
+          },
+          "also": [
+            {
+              "say": "the safe is locked",
+              "check": {
+                "locked": "~/gold.txt"
+              }
+            }
+          ],
+          "hints": [
+            "Nobody can write into a locked file. Not even you!",
+            "Unlock it, add the line, lock it."
+          ],
+          "solution": [
+            "chmod +w gold.txt",
+            "echo 20 coins >> gold.txt",
+            "chmod -w gold.txt"
+          ],
+          "finish": "Thirty coins, safe and sound."
         }
       ]
     },
@@ -12852,6 +15675,31 @@ window.GREPPO = {
             }
           ]
         }
+      ],
+      "challenges": [
+        {
+          "id": "radio.c.save",
+          "title": "Save the web",
+          "icon": "💾",
+          "goal": "Tomorrow there is no network! Save the page greppo.world into web.txt. Under it, add the page pet.greppo.world, so that you can read both of them later.",
+          "end": {
+            "~/web.txt": [
+              "Welcome to Greppo World!",
+              "You reached a page across the network.",
+              "Every website is really just a file on another computer.",
+              "Pet status: happy and hungry for letters!"
+            ]
+          },
+          "hints": [
+            "The command that fetches a page prints it on the screen. Where should the words go instead?",
+            "The first page may take a clean sheet. The second one must be added."
+          ],
+          "solution": [
+            "curl greppo.world > web.txt",
+            "curl pet.greppo.world >> web.txt"
+          ],
+          "finish": "Two pages in your pocket. No network needed!"
+        }
       ]
     },
     {
@@ -12882,9 +15730,19 @@ window.GREPPO = {
               "show": "Add a second line, ls, to the end of spell.sh.",
               "cmd": "echo ls >> spell.sh",
               "check": {
-                "fileHas": [
-                  "~/spell.sh",
-                  "ls"
+                "and": [
+                  {
+                    "fileHas": [
+                      "~/spell.sh",
+                      "whoami"
+                    ]
+                  },
+                  {
+                    "fileHas": [
+                      "~/spell.sh",
+                      "ls"
+                    ]
+                  }
                 ]
               }
             }
@@ -13110,6 +15968,38 @@ window.GREPPO = {
               }
             }
           ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "spell.c.zoo",
+          "title": "The zoo script",
+          "icon": "🦁",
+          "goal": "Write a script zoo.sh and run it. The script makes the folder zoo, and in it the two empty files zoo/lion.txt and zoo/owl.txt. You only write the script. The script does the work!",
+          "end": {
+            "~/zoo.sh": true,
+            "~/zoo/lion.txt": [],
+            "~/zoo/owl.txt": []
+          },
+          "also": [
+            {
+              "say": "your script did it",
+              "check": {
+                "ran": "run"
+              }
+            }
+          ],
+          "hints": [
+            "A script is a file with commands in it, one on each line. Write it with echo and arrows.",
+            "The first line of zoo.sh makes the folder. The next ones make the files. Then run it."
+          ],
+          "solution": [
+            "echo mkdir zoo > zoo.sh",
+            "echo touch zoo/lion.txt >> zoo.sh",
+            "echo touch zoo/owl.txt >> zoo.sh",
+            "run zoo.sh"
+          ],
+          "finish": "One word, and a whole zoo appears. That is the magic of scripts."
         }
       ]
     }

@@ -6,7 +6,8 @@
  * tasks and variants (every `check` uses the engine's vocabulary), a 12-region
  * roadmap whose "ready" regions point at real levels, a review question per
  * shape, sandbox projects that only use commands taught by the time they
- * unlock, a reward puzzle with exactly one piece per level, and a cave scene
+ * unlock, blocks (small courses beside the quest) and challenges with a start,
+ * an end and a solution, a reward puzzle with exactly one piece per level, and a cave scene
  * whose sprites are well-formed pixel grids with a look for every pet stage,
  * colours for every level and an action for every command of the game.
  * Exits non-zero on any problem.
@@ -55,7 +56,21 @@ const CHECK_KEYS = {
   exists: 'string', isFile: 'string', isDir: 'string', gone: 'string', fileHas: 'pair',
   out: 'pair', argHas: 'pair', typed: 'list', setVar: 'string', varHas: 'pair',
   hasDirs: 'count', hasFiles: 'count', lines: 'count', locked: 'string', procGone: 'number',
+  files: 'files', prints: 'list', guard: 'bool', used: 'list',
 };
+/* A list of files says how the world should look - at the start of a step or a challenge, and at its end:
+   {"~/a.txt": ["these", "lines"], "~/empty.txt": [], "~/copy.txt": "~/the/same/as.txt", "~/den/": true, "~/gone.txt": false} */
+function filesShape(f, label) {
+  if (!f || typeof f !== 'object' || Array.isArray(f) || !Object.keys(f).length) { fail(`${label}: needs a list of files {"~/name.txt": ["line", "line"]}`); return; }
+  Object.keys(f).forEach((p) => {
+    const v = f[p], L = `${label} "${p}"`;
+    if (!/^~\/[^/]/.test(p) || /\/\//.test(p)) fail(`${L}: a path starts with ~/`);
+    if (/\/$/.test(p) && typeof v !== 'boolean') fail(`${L}: a folder (its name ends in /) is only true (it is there) or false (it is not)`);
+    else if (Array.isArray(v)) v.forEach((l) => { if (typeof l !== 'string' || /\n/.test(l) || /\s$/.test(l)) fail(`${L}: every line is one text without a new line in it and without blanks at its end`); });
+    else if (typeof v === 'string') { if (!/^~\/./.test(v)) fail(`${L}: "the same as" needs a ~/ path`); }
+    else if (typeof v !== 'boolean') fail(`${L}: must be a list of lines, a ~/ path (the same text), true or false`);
+  });
+}
 function checkShape(c, label) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) { fail(`${label}: check must be an object`); return; }
   const keys = Object.keys(c);
@@ -74,19 +89,53 @@ function checkShape(c, label) {
   if (kind === 'pair' && !(Array.isArray(v) && v.length === 2 && v.every(isStr))) fail(`${label}: "${k}" needs [text, text]`);
   if (kind === 'count' && !(Array.isArray(v) && v.length === 2 && isStr(v[0]) && Number.isInteger(v[1]) && v[1] > 0)) fail(`${label}: "${k}" needs [path, number]`);
   if (kind === 'list' && !(Array.isArray(v) && v.length && v.every(isStr))) fail(`${label}: "${k}" needs a list of texts`);
+  if (kind === 'bool' && typeof v !== 'boolean') fail(`${label}: "${k}" is true or false`);
+  if (kind === 'files') filesShape(v, `${label}: "${k}"`);
 }
+// the commands in a typed line (cat a | sort >| b: cat and sort; "> a": none)
+const cmdWords = (line) => String(line || '').replace(/"(?:[^"\\]|\\.)*"/g, 'x').replace(/>\|/g, '>').split('|').map((x) => x.trim().split(/\s+/)[0]).filter((t) => t && !/^>/.test(t) && !/^[A-Za-z_]\w*=/.test(t));
+// a name or a word is spelled out in a text (as a whole word - the cave decides it the same way)
+const spelled = (text, x) => new RegExp('(^|[^\\w.-])' + String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])', 'i').test(text);
+const short = (text, n, label) => { if (String(text || '').length > n) fail(`${label} is too long for a child to read (${String(text).length} letters, ${n} at most)`); };
 
 // --- a task (base or variant) ---
+const TASK_KEYS = ['id', 'ask', 'show', 'cmd', 'cmds', 'check', 'alts', 'decoys', 'start', 'guard', 'type', 'why', 'hint', 'choose', 'try', 'open', 'in'];
 function checkTaskBody(t, label) {
+  Object.keys(t).forEach((k) => { if (!TASK_KEYS.includes(k)) fail(`${label}: unknown key "${k}"`); });
+  if (t.start !== undefined) filesShape(t.start, `${label}: start`);
+  if (t.guard !== undefined && typeof t.guard !== 'boolean') fail(`${label}: guard is true (noclobber is on when the step begins) or false`);
+  if (t.why !== undefined) short(t.why, 150, `${label}: why`);
+  if (t.hint !== undefined) short(t.hint, 170, `${label}: hint`);
+  if (t.choose) {          // a question with answers: the first one is the right one (the game shuffles them)
+    if (!t.ask) fail(`${label}: a question with answers needs "ask"`);
+    if (t.cmd || t.cmds || t.check) fail(`${label}: a question with answers has no cmd and no check`);
+    if (!Array.isArray(t.choose) || t.choose.length < 2 || t.choose.length > 4) { fail(`${label}: choose needs 2 to 4 answers`); return; }
+    const said = t.choose.map((x) => (Array.isArray(x) ? x[0] : x));
+    t.choose.forEach((x, i) => {
+      if (i === 0 && typeof x !== 'string') fail(`${label}: the first answer is the right one - its remark is "why"`);
+      if (i > 0 && !(typeof x === 'string' || (Array.isArray(x) && x.length === 2 && x.every((y) => typeof y === 'string' && y)))) fail(`${label}: a wrong answer is a text or [text, remark]`);
+      if (Array.isArray(x)) short(x[1], 110, `${label}: the remark on "${x[0]}"`);
+    });
+    said.forEach((x) => { short(x, 60, `${label}: the answer "${x}"`); if (/^\d+$/.test(x)) fail(`${label}: the answer "${x}" looks like the number of an answer - write it in words`); });
+    if (new Set(said.map((x) => String(x).toLowerCase())).size !== said.length) fail(`${label}: two answers are the same`);
+    if (!t.why) fail(`${label}: a question needs "why" (what is said after the right answer)`);
+    if (!(Array.isArray(t.try) && t.try.length) && !t.hint) fail(`${label}: a question needs "try" (commands that show the answer) or a "hint"`);
+    (t.try || []).forEach((c) => cmdWords(c).forEach((w) => { if (!knownCmds.has(w)) fail(`${label}: try "${c}": "${w}" is not a command in knowledge`); }));
+    return;
+  }
   if (!t.check) fail(`${label} missing check`);
   else checkShape(t.check, label);
-  if (t.ask && !t.cmd) fail(`${label} is a recall (ask) but has no cmd`);
+  if (t.cmd && t.cmds) fail(`${label}: either cmd (one command) or cmds (several), not both`);
+  if (t.cmds && !(Array.isArray(t.cmds) && t.cmds.length > 1 && t.cmds.every((c) => typeof c === 'string' && c))) fail(`${label}: cmds is a list of at least two commands`);
+  if (t.ask && !t.cmd && !t.cmds) fail(`${label} is a recall (ask) but has no cmd`);
   if (!t.ask && !t.show) fail(`${label} has neither ask nor show`);
+  if (t.type !== undefined && !(Array.isArray(t.type) && t.type.length && t.type.every((l) => typeof l === 'string') && /^cat\s*>>?\s*\S+$/.test(t.cmd || ''))) fail(`${label}: "type" (the lines typed on the keyboard) belongs to a command like "cat > file"`);
   // The text says the GOAL; the command itself belongs to the Hint button.
   // (A text that spells out its own command gets masked into "[which command?] ..." in the game.)
-  const text = String(t.ask || t.show || ''), cmd = String(t.cmd || '').trim();
-  if (cmd.split(/\s+/).length > 1 && text.includes(cmd)) fail(`${label}: the text gives away its own command "${cmd}" - describe the goal instead`);
+  const text = String(t.ask || t.show || '');
+  (t.cmds || [t.cmd || '']).forEach((c) => { const cmd = String(c).trim(); if (cmd.split(/\s+/).length > 1 && text.includes(cmd)) fail(`${label}: the text gives away its own command "${cmd}" - describe the goal instead`); });
 }
+const knownCmds = new Set((G.knowledge || []).map((k) => k.cmd));
 
 // --- levels ---
 G.levels.forEach((lv) => {
@@ -97,6 +146,7 @@ G.levels.forEach((lv) => {
   const slots = {};
   (lv.lessons || []).forEach((ls) => {
     uniqueId(ls.id, 'lesson');
+    if (ls.start !== undefined) filesShape(ls.start, `lesson ${ls.id}: start`);
     if (!Array.isArray(ls.tasks) || !ls.tasks.length) fail(`lesson ${ls.id}: no tasks`);
     (ls.letters || []).forEach((n) => {
       if (n < 0 || n >= (lv.word || '').length) fail(`lesson ${ls.id}: letter slot ${n} out of range`);
@@ -139,25 +189,110 @@ G.levels.forEach((lv, li) => lv.lessons.forEach((ls) => ls.tasks.forEach((t) => 
   const base = (v.cmd || '').trim().split(/\s+/)[0];
   if (base && !base.includes('=') && !(base in cmdLevel)) cmdLevel[base] = li;
 }))));
-const knownCmds = new Set((G.knowledge || []).map((k) => k.cmd));
+
+// --- blocks: small courses beside the quest. A block opens when the level it follows is finished ---
+const BLOCKS = Array.isArray(G.blocks) ? G.blocks : [];
+if (G.blocks !== undefined && !Array.isArray(G.blocks)) fail('blocks must be a list');
+const blockCmds = Object.create(null);          // a command that only a block teaches: the level after which it is known
+BLOCKS.forEach((b) => (b.lessons || []).forEach((ls) => (ls.tasks || []).forEach((t) => (t.cmds || [t.cmd]).forEach((c) => cmdWords(c).forEach((w) => { if (!(w in cmdLevel) && !(w in blockCmds)) blockCmds[w] = G.levels.findIndex((l) => l.id === b.after); })))));
+// may this line be typed once level `li` is finished?
+function usable(line, li, label) {
+  cmdWords(line).forEach((w) => {
+    if (!knownCmds.has(w)) fail(`${label} "${line}": "${w}" is not a command in knowledge`);
+    else if (w in cmdLevel ? cmdLevel[w] > li : (blockCmds[w] === undefined ? !['help', 'clear', 'man'].includes(w) : blockCmds[w] > li)) fail(`${label} "${line}": "${w}" is not taught yet at that point`);
+  });
+}
+let blockSteps = 0, blockLessons = 0;
+BLOCKS.forEach((b) => {
+  const B = `block ${b.id}`, li = G.levels.findIndex((l) => l.id === b.after);
+  uniqueId(b.id, 'block');
+  Object.keys(b).forEach((k) => { if (!['id', 'title', 'icon', 'after', 'order', 'blurb', 'lessons', 'challenges'].includes(k)) fail(`${B}: unknown key "${k}"`); });
+  if (!b.title || b.title.length > 14) fail(`${B}: needs a title of at most 14 letters (it is the name of a tab)`);
+  if (!b.icon) fail(`${B}: needs an icon`);
+  if (li < 0) fail(`${B}: "after" names an unknown level "${b.after}"`);
+  if (!b.blurb) fail(`${B}: needs a blurb (one line about it)`); else short(b.blurb, 130, `${B}: blurb`);
+  if (!Array.isArray(b.lessons) || !b.lessons.length) { fail(`${B}: no lessons`); return; }
+  if (!Array.isArray(b.challenges) || !b.challenges.length) fail(`${B}: a block ends with at least one challenge`);
+  b.lessons.forEach((ls) => {
+    const L = `lesson ${ls.id}`;
+    blockLessons++;
+    uniqueId(ls.id, 'lesson');
+    Object.keys(ls).forEach((k) => { if (!['id', 'title', 'start', 'tasks'].includes(k)) fail(`${L}: unknown key "${k}"`); });
+    if (!ls.title) fail(`${L}: needs a title`); else short(ls.title, 34, `${L}: title`);
+    if (ls.start !== undefined) filesShape(ls.start, `${L}: start`);
+    if (!G.articles || !G.articles[ls.id]) fail(`${L}: needs an article (the explanation comes first)`);
+    if (!Array.isArray(ls.tasks) || ls.tasks.length < 3) { fail(`${L}: needs at least three questions`); return; }
+    if (!ls.tasks.some((t) => !t.choose)) fail(`${L}: needs something to do, not only questions with answers`);
+    ls.tasks.forEach((t) => {
+      const T = `task ${t.id}`;
+      blockSteps++;
+      uniqueId(t.id, 'task');
+      if (!String(t.id).startsWith(ls.id + '.')) fail(`${T}: its id must begin with ${ls.id}.`);
+      checkTaskBody(t, T);
+      short(t.ask || t.show, 230, `${T}: the text`);
+      (t.cmds || (t.cmd ? [t.cmd] : [])).concat(t.try || []).forEach((c) => usable(c, li, T));
+    });
+  });
+});
+
+// --- challenges: one wish with a start and an end; any way that ends right counts ---
+let challengeCount = 0;
+function checkChallenge(c, li, where) {
+  const C = `challenge ${c.id}`;
+  challengeCount++;
+  uniqueId(c.id, 'challenge');
+  if (!String(c.id).startsWith(where + '.c.')) fail(`${C}: its id must begin with ${where}.c.`);
+  Object.keys(c).forEach((k) => { if (!['id', 'title', 'icon', 'goal', 'start', 'lock', 'end', 'also', 'tidy', 'hints', 'solution', 'tiles', 'finish'].includes(k)) fail(`${C}: unknown key "${k}"`); });
+  if (!c.title) fail(`${C}: needs a title`); else short(c.title, 28, `${C}: title`);
+  if (!c.icon) fail(`${C}: needs an icon`);
+  if (!c.goal) { fail(`${C}: needs a goal (the wish, in words)`); return; }
+  short(c.goal, 340, `${C}: goal`);
+  if (c.start !== undefined) filesShape(c.start, `${C}: start`);
+  if (!c.end && !(c.also && c.also.length)) fail(`${C}: needs an end (the files as they must be) or "also"`);
+  if (c.end) {
+    filesShape(c.end, `${C}: end`);
+    // the names of the end are shown as boxes to tick: the wish must have told them (a riddle belongs into "also", with its own words)
+    Object.keys(c.end).forEach((p) => { const n = p.replace(/\/$/, '').split('/').pop(); if (!spelled(c.goal, n)) fail(`${C}: the goal never says "${n}", but the end asks for it (put a riddle into "also" with a "say" of its own)`); });
+  }
+  (c.also || []).forEach((a, i) => {
+    if (!a || typeof a.say !== 'string' || !a.say) fail(`${C}: also[${i}] needs "say" (what the box to tick says)`); else short(a.say, 44, `${C}: also[${i}]`);
+    if (a && a.check) checkShape(a.check, `${C}: also[${i}]`); else fail(`${C}: also[${i}] needs a check`);
+  });
+  (c.lock || []).forEach((p) => { if (!c.start || !(p in c.start)) fail(`${C}: lock names "${p}", which is not in its start`); });
+  if (c.tidy !== undefined && c.tidy !== true) fail(`${C}: tidy can only be true (nothing extra may be left)`);
+  if (!Array.isArray(c.hints) || !c.hints.length || c.hints.length > 4) fail(`${C}: needs 1 to 4 hints`); else c.hints.forEach((h, i) => short(h, 150, `${C}: hint ${i + 1}`));
+  if (!Array.isArray(c.solution) || !c.solution.length) { fail(`${C}: needs a solution (one way to do it, one command after the other)`); return; }
+  c.solution.forEach((x) => { usable(x, li, C); if (x.trim().split(/\s+/).length > 1 && c.goal.includes(x)) fail(`${C}: the goal gives away the command "${x}"`); });
+  if (c.tiles !== undefined && !(Array.isArray(c.tiles) && c.tiles.length > 3 && c.tiles.every((x) => typeof x === 'string' && x) && new Set(c.tiles).size === c.tiles.length)) fail(`${C}: tiles (the pieces for a phone) is a list of different words`);
+  if (c.finish !== undefined) short(c.finish, 110, `${C}: finish`);
+}
+G.levels.forEach((lv, li) => (lv.challenges || []).forEach((c) => checkChallenge(c, li, lv.id)));
+BLOCKS.forEach((b) => (b.challenges || []).forEach((c) => checkChallenge(c, G.levels.findIndex((l) => l.id === b.after), b.id)));
 
 // --- articles (keyed by lesson id) ---
 const lessonLevel = new Map();
 G.levels.forEach((lv, li) => lv.lessons.forEach((ls) => lessonLevel.set(ls.id, li)));
+BLOCKS.forEach((b) => (b.lessons || []).forEach((ls) => lessonLevel.set(ls.id, G.levels.findIndex((l) => l.id === b.after))));
 const lessonIds = new Set(lessonLevel.keys());
 if (G.articles) Object.keys(G.articles).forEach((id) => {
   if (!lessonIds.has(id)) fail(`article "${id}" has no matching lesson`);
   const ar = G.articles[id];
   if (!ar.title) fail(`article "${id}" needs a title`);
-  if (!Array.isArray(ar.examples) || !ar.examples.length) fail(`article "${id}" needs at least one example`);
+  if (!(Array.isArray(ar.examples) && ar.examples.length) && !(Array.isArray(ar.pics) && ar.pics.length)) fail(`article "${id}" needs at least one example or picture`);
+  short([].concat(ar.intro || '').join(' '), 330, `article "${id}": intro`);
+  // pictures of what an arrow does: the sheets before, the command(s), the sheet after (a test runs them and compares)
+  (ar.pics || []).forEach((p, i) => {
+    const L = `article "${id}" picture ${i + 1}`;
+    if (!p || !p.file || !p.cmd || !Array.isArray(p.now)) { fail(`${L} needs file, cmd and now (the lines afterwards)`); return; }
+    if (p.have) filesShape(Object.fromEntries(Object.entries(p.have).map(([k, v]) => ['~/' + k, v])), `${L}: have`);
+    [].concat(p.cmd).forEach((c) => { usable(c, lessonLevel.get(id), L); if (!spelled(c, p.file)) fail(`${L}: "${c}" does not name ${p.file}`); });
+  });
   (ar.examples || []).forEach((e, i) => {
     if (!e.cmd) { fail(`article "${id}" example ${i} needs a cmd`); return; }
     if (!e.desc) fail(`article "${id}" example ${i} needs a desc (what the command does)`);
     // an example must be something the child can really type at that point:
     // a known command, already unlocked by the article's own level
-    String(e.cmd).split('|').forEach((stage) => {
-      const tok = stage.trim().split(/\s+/)[0];
-      if (!tok || /^[A-Za-z_]\w*=/.test(tok)) return;
+    cmdWords(e.cmd).forEach((tok) => {
       if (!knownCmds.has(tok)) fail(`article "${id}" example "${e.cmd}": "${tok}" is not a command in knowledge`);
       else if (tok in cmdLevel && cmdLevel[tok] > lessonLevel.get(id)) fail(`article "${id}" example "${e.cmd}": "${tok}" is only taught in level ${cmdLevel[tok] + 1}`);
     });
@@ -272,6 +407,7 @@ if (G.tips) {
     if (!Array.isArray(G.tips._) || !G.tips._.some((t) => t && (!t.try || !t.try.includes('{')))) fail('tips: "_" needs a tip without placeholders (the fallback)');
     // every command the quest teaches has a tip, so free play keeps teaching at every level
     Object.keys(cmdLevel).forEach((c) => { if (!G.tips[c]) fail(`tips: no tip for "${c}" (taught in level ${cmdLevel[c] + 1})`); });
+    Object.keys(blockCmds).forEach((c) => { if (!G.tips[c]) fail(`tips: no tip for "${c}" (taught in a block)`); });
   }
 }
 
@@ -549,7 +685,7 @@ else {
     // --- acts: what the cave shows for a command. The names on the right are the actions the engine has
     //     (SC_FX in index.html); "how" picks a variant of an action where it has several. ---
     const FX = { light: null, sign: null, here: null, map: null, pipe: null, search: null, scan: null, say: null, card: null, calendar: null, gauge: null, inspect: null, weigh: null, zap: null, shelf: null,
-      trail: null, bounce: null, fetch: null, wake: null, loop: null, book: null, sweep: null, dance: null, visitor: null, rainbow: null, sparkle: null, crystal: null, wave: null,
+      trail: null, bounce: null, fetch: null, wake: null, loop: null, book: null, sweep: null, dance: null, visitor: null, rainbow: null, sparkle: null, crystal: null, wave: null, guard: null,
       sheet: ['read', 'top', 'bottom', 'number', 'count', 'sort', 'uniq', 'mirror', 'swap', 'cut', 'search'], change: ['in', 'out', 'dig', 'copy'], tell: ['me', 'time', 'where', 'keep'], crew: ['list', 'busy'] };
     // the list above must be the engine's own: read the names out of index.html and compare
     const engineFx = [...new Set((html.match(/\bSC_FX\.([a-z]+)=function/g) || []).map((m) => m.slice(6, -9)))].sort();
@@ -586,4 +722,4 @@ if (errs.length) {
   errs.forEach((e) => console.error('   - ' + e));
   process.exit(1);
 }
-console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions, ${soundCount} sounds, a map of ${placeCount} places, ${glyphCount} pixel letters` : ''}`);
+console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${BLOCKS.length} ${BLOCKS.length === 1 ? 'block' : 'blocks'} (${blockLessons} lessons, ${blockSteps} steps), ${challengeCount} challenges, ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions, ${soundCount} sounds, a map of ${placeCount} places, ${glyphCount} pixel letters` : ''}`);

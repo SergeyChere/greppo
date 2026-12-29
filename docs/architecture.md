@@ -7,7 +7,10 @@ material — adding levels/lessons/tasks is editing data only.
 Authored content lives in:
 - `content/meta.json` — version, stageNames, wordPool, knowledge, roadmap,
   review, and `levelOrder`
-- `content/levels/<id>.json` — one level each
+- `content/levels/<id>.json` — one level each: its lessons and, if it has any,
+  its challenges
+- `content/blocks/<id>.json` — one block each: a small course beside the quest
+  (lessons with their explanations, and challenges at its end)
 - `content/articles.json` — mini-articles shown before a lesson (and by `man`),
   keyed by lesson id
 - `content/tips.json` — what Greppo suggests after a free-play command in the
@@ -40,8 +43,10 @@ opened from disk, on GitHub Pages and inside the artifact:
   tells what a region teaches when one of its places is chosen.
 - `review` — one canonical recall question per command (spaced repetition);
   checkpoints resurface a few of these for commands the player needed a hint on
-- `articles` — mini-articles by lesson id: `{title, intro, examples:[{cmd,
-  desc}], tip, topics?}`
+- `articles` — mini-articles by lesson id: `{title, intro, pics?,
+  examples?:[{cmd, desc}], tip, topics?}`; `intro` is a text or a list of short
+  paragraphs, `pics` are pictures of what a command does to a file. The
+  builder moves the explanations of the blocks in here, too
 - `tips` — free-play tips by command: `[{say, try?, from?}]` (`pipe`, `set`
   and `_` are the keys for any pipe, `name=value` and the fallback)
 - `projects[]` — Sandbox projects, sorted by the level that unlocks them (see
@@ -56,12 +61,23 @@ opened from disk, on GitHub Pages and inside the artifact:
   sprites, lands, art}`, the picture behind the Map button (see "The world
   map" below)
 - `font` — `{w, h, glyphs}`: capital letters, digits and signs, 5 × 7 dots each
-- `levels[]` → `lessons[]` → `tasks[]`, each with a stable `id`
+- `levels[]` → `lessons[]` → `tasks[]`, each with a stable `id`; a level may
+  also have `challenges[]`
+- `blocks[]` → `lessons[]` → `tasks[]`, and `challenges[]` (see "Blocks and
+  challenges" below)
 
 Task shapes:
 - teach  — `{id, show:"the goal, in words", cmd, check}`
 - recall — `{id, ask:"question or goal", cmd, check}`
-- either may carry `alts:[{...}, ...]` — equivalent variants (same shape). The
+- several commands — `{id, ask, cmds:[…], check}`: any way that ends right counts
+- question — `{id, ask, choose:["the right answer", ["a wrong one", "why it is
+  wrong"], …], why, try:["commands that show the answer"]}`: no command is
+  asked for, the game shuffles the answers
+- any of them may carry `start` (files put in place when the step begins),
+  `why` (said when it is done), `hint` (the first hint, in words), `guard`
+  (noclobber on or off when it begins) and `type` (the lines typed after
+  `cat > file`)
+- teach and recall may carry `alts:[{...}, ...]` — equivalent variants (same shape). The
   engine shows the base task or a random variant on each play, so repeats and
   practice feel fresh. The `id` is shared across variants.
 
@@ -81,6 +97,12 @@ Declarative `check` vocabulary (compiled by the engine). All paths may use
   make open "invent your own" steps possible)
 - `locked:path` — the file is locked (`chmod -w`); `procGone:pid` — that
   program is no longer running
+- `files:{…}` — these files are exactly like this (the same list of files that
+  a `start` and the end of a challenge use: `wrongWith`, `putFiles`)
+- `prints:[lines]` — the last command printed exactly these lines on the screen
+  (what an arrow sent into a file does not count)
+- `used:[pieces]` — one line typed during this step has all these pieces
+- `guard:true|false` — noclobber is on / off
 - `and`, `or` — combine
 
 ## index.html — the engine
@@ -100,18 +122,31 @@ Modules (functions/sections inside one file):
   player is standing in.
 - **command engine** (`exec`): `pwd ls cd cat tree mkdir touch echo cp mv rm
   find grep head tail wc sort uniq rev tr cut nl whoami date cal history chmod
-  id du df stat ps kill top env which ping curl run repeat man`, plus:
-  - wildcards (`*`), `ls -a` (hidden), `ls -l` (long listing with the lock flag)
-  - **pipes** — `cmd | cmd | …` chains sources (`cat`/`echo`/`ls`) through text
-    filters (`sort uniq head tail wc grep rev tr nl cut`)
+  id du df stat ps kill top env which ping curl run repeat man printf set`,
+  plus:
+  - **reading a line** (`shRead`) — a typed line is taken apart into words and
+    signs the way a shell does it: `"…"` and `'…'` hold words together, a
+    backslash makes the next letter an ordinary one, `$name` becomes its value
+    (not inside `'…'`), `>` `>>` `>|` and `|` are signs of their own with or
+    without blanks around them. A quote without a partner is an ordinary letter
+    (`echo it's me`)
+  - **arrows** — see "The arrows" below
+  - wildcards (`*`), `ls -a` (hidden), `ls -l` (long listing with the lock
+    flag), several files after `cat`, `head`/`tail` with `-n 2`, `-2` and
+    `tail -n +3` (five lines if nothing is said)
+  - **pipes** — `cmd | cmd | …` sends what the first command prints through text
+    filters (`sort uniq head tail wc grep rev tr nl cut`); a pipe may end in an
+    arrow
   - **variables** — `name=value` assignment and `$name` / `${name}` / `$USER`
     expansion
   - `run`/`bash FILE` runs a saved script line by line (guarded so it doesn't
     auto-advance lesson steps); `repeat N cmd` repeats a command
   - commands run only in the virtual world; there is no real shell and no `eval`
 - **content adapter** — `compileCheck`, `buildOne`/`buildTask` (compiles base +
-  `alts`), `buildLevels`, `buildReview`, `buildHelp`, `validateContent`, and
-  `CMD_LEVEL` (which level first teaches each command)
+  `alts`), `buildLevels`, `buildLesson`/`buildChallenge` (blocks and
+  challenges), `buildReview`, `buildHelp`, `validateContent`, and `CMD_LEVEL`
+  (which level first teaches each command; a command that only a block teaches,
+  like `printf`, is earned when the block opens)
 - **lessons runtime** — checklist, learn→recall, checkpoints, letters, secret
   word. Every lesson starts the player at home (`~`) so relative paths always
   work. Task text states the **goal** and highlights the data to type
@@ -125,7 +160,17 @@ Modules (functions/sections inside one file):
   file or folder name typed as a command) and only ever suggests commands the
   player has earned; `taskMiss()` answers a near miss ("Almost!" for the right
   command with the wrong name, a pointer when it was typed in the wrong folder,
-  a one-time nudge towards Hint).
+  a one-time nudge towards Hint); `arrowTalk()` explains the two mistakes that
+  everybody makes with arrows (see "The arrows" below).
+- **questions with answers** (`pickTask`, `pickAnswer`, `answersHTML`) — a step
+  may be a question. Its answers are buttons under it (tiles on a phone); the
+  number or the text of an answer may be typed as well. Everything else that is
+  typed is an ordinary command: trying it out is the best way to find the
+  answer, but only an answer finishes the step. A wrong one is crossed out, says
+  why it is wrong and which commands would show it.
+- **blocks and challenges** (`blk*`, `ch*`, `tr*` functions, `PACKS`) — small
+  courses beside the quest, and wishes that can be reached in many ways (see
+  "Blocks and challenges" below).
 - **pet/evolution**, story intro + original chiptune, Matrix transitions (a
   generic transition is used for levels beyond the hand-written story)
 - **the cave** (`sc*` functions) — a pixel-art picture of the folder the player
@@ -147,16 +192,19 @@ Modules (functions/sections inside one file):
   below).
 - **reward puzzle + certificate** — one jigsaw piece per finished level (see
   below).
-- **world map / practice** (`map*` functions) — the Map overlay shows the
+- **world map / replay** (`map*` functions) — the Map overlay shows the
   journey as a pixel-art map under fog (see "The world map" below); completed
-  levels offer a Practice run (`enterPractice`/`exitPractice`) that leaves
-  real progress untouched (saving is suspended during practice), and a "Back
-  to my quest" button returns to the real current level.
+  levels offer a replay (`enterPractice`/`exitPractice`) that leaves
+  real progress untouched (saving is suspended meanwhile, the real progress
+  waits in `practiceSnap`), and a "Back to my quest" button returns to the real
+  current level. Blocks and challenges run on the same rails.
 - **progress** — `localStorage` (`greppo_web_v4`), padded/migrated to the
   current number of levels on load (never silently reset). Newer optional
   fields get defaults on load, so older saves keep working: `proj` (`done` per
   project id: 1 = built, 2 = built without hints; `cur` = the build in
-  progress; `seen`), `pz` (most levels ever finished — the pieces won),
+  progress; `seen`), `bl` (blocks and challenges: `done` per id — a lesson: 1, a
+  challenge: 1, or 2 without a hint; `cur` = the one played last; `seen`), `pz`
+  (most levels ever finished — the pieces won),
   `pzSeen`, `pzDate`, `grad` (the quest was finished, so a returning
   graduate is not asked for the last word again) and `anim` (`false` once the
   player has switched the cave off; absent = on). The Sandbox world is a
@@ -164,6 +212,41 @@ Modules (functions/sections inside one file):
 
 The engine reads `GREPPO`, validates it, compiles checks, and runs. It does not
 contain course content.
+
+### The arrows
+An arrow is the work of the shell, not of the command, and the engine does it
+the same way (`runArrow`):
+
+1. the file is opened **before** the command starts (`arrowOpen`): `>` takes a
+   clean sheet — the old text is gone at that moment, `>>` goes to the end of
+   the file; a file that is not there is made, a folder never is;
+2. the command runs, and what it would print is caught (`cmdText` for the
+   commands whose plain text differs from the screen — `ls` writes one name on
+   a line, `grep` no file name — and `runText` for all the others);
+3. the text lands in the file (`arrowPut`). Messages about a mistake still come
+   to the screen.
+
+So everything that surprises people on a real computer happens here, too:
+`ls > list.txt` finds `list.txt` in its own list, `> a.txt` empties a file, and
+`cat a.txt b.txt > a.txt` loses `a.txt` (the trap). A line ends with a new line
+unless it was left open on purpose (`echo -n`, `printf` without `\n`:
+`node.open`), then the next words stick to it. A command that is not known, or
+not earned yet, is refused before any file is touched.
+
+- `cat > file` (`kbStart`, `kbLine`, `kbEnd`): the lines typed go into the file
+  until Ctrl+D. Meanwhile there is no prompt, as in a real terminal.
+- `set -o noclobber` (`W.guard`, one per world): `>` refuses to wipe a file that
+  is there; `>|` does it on purpose.
+- All of this was compared with a real bash while it was written: thousands of
+  random lines with arrows, quotes and pipes left the same files behind. (The
+  script is not part of the repository.) Left out on purpose: `<`, `2>`, `&&`
+  and `;` — they are not taught yet.
+
+`arrowTalk` answers the two mistakes of a step that writes into a file. One
+arrow where two were needed: it names the line that was wiped, puts it back and
+asks which arrow keeps the old lines (in a challenge nothing is put back; there
+is "Start over"). Two arrows where one was needed: it names the old line that is
+still there. It says what happened, never what to type.
 
 ## Where the page runs
 `index.html` is one complete HTML document (doctype, `<head>`, `<body>`), so
@@ -192,10 +275,16 @@ page of instructions. Always on screen:
   `stepsOpen`). Because the step is always in view, Greppo's words never
   repeat it. Finished project steps fold into one line ("[x] 3 done").
 - **the terminal** and its input.
-- **six buttons**: Hint, Map, Puzzle, Sandbox, Projects and **Menu**.
+- **six buttons**: Hint, Map, Puzzle, Sandbox, Practice and **Menu**. (During a
+  lesson of a block or a challenge the Sandbox button is the way back to the
+  quest, as it is in the Sandbox.)
 
 Everything that is needed only now and then is one click away instead:
 
+- **Practice** (`#projov`, opened by `trOpen(tab)`) — one list with three tabs:
+  the lessons of the blocks (one tab with the name of the block while there is
+  only one), all challenges, and the Sandbox projects. It opens where it was
+  closed; the first time at what is not done yet.
 - the **Menu** (`#menu`, opened by `menuOpen`) — How to play, Hot keys, Story,
   Sound, Animations, Back to start, Reset progress. It opens above its button
   and closes after a choice, on a click elsewhere and on Esc.
@@ -221,6 +310,20 @@ are offered as tiles (a step's `decoys` are added to the wrong ones), and an
 `open` step never counts an answer as wrong. In free play the pieces of
 Greppo's last suggestion are offered as tiles too. None of this renders on a
 desktop (fine pointer).
+
+What the bar holds depends on the step (`updateTap`, `tapMode`):
+
+- a command: its pieces and a few wrong ones. Words in quotes are one piece. An
+  arrow never comes alone: `>` and `>>` are both there, or the tiles would
+  answer the only question that matters (`tapArrows`).
+- several commands, or a challenge: a box with the pieces of all of them —
+  commands, signs, then names and words; the text after `echo` is one piece. The
+  box stays in the same order from one command to the next, and no try counts as
+  wrong. A challenge may name its pieces itself (`tiles`).
+- a question: its answers, one under the other. After a wrong one, or after
+  Hint, there is also a tile that runs the command that shows the answer.
+- `cat > file`: whole lines, with Enter and Ctrl+D beside them.
+- a finished lesson of a block: the ways on (Next, the list).
 
 The tap builder and the bottom buttons are never cut off: when the screen is
 short (a phone browser with its bars showing) it is the side rail that gives
@@ -260,7 +363,12 @@ A command that changes the folder is shown by the change itself:
 | `cd folder` / `cd ..` / a jump | Greppo walks through the doorway / out of the exit / teleports with sparkles |
 | `mkdir` | he digs: every swing of the pickaxe opens the doorway a little more |
 | `touch` | an empty sheet floats down from above |
-| `echo text > file` | a quill, and the words fly from Greppo into the file (`>>` adds a "+1 line" tag) |
+| `echo text > file` | the page of the file unrolls with its **old** lines; they turn red and fall off — the clean sheet — and only then the words fly from Greppo and the new line appears |
+| `echo text >> file` | the page unrolls with its old lines; they stay where they are, and the new line slides in under them ("+1 line") |
+| any other command with an arrow (`ls > list.txt`) | the same, with the lines that this command printed |
+| `cat a.txt b.txt > c.txt` | the pages hop over into the new one, one after another |
+| `> file` | the clean sheet, and nothing more |
+| `cat > file`, typing, Ctrl+D | the page stays open and every line appears on it as it is typed |
 | `cp` | a copy hops out of the original (into a doorway, if it is copied into a folder) |
 | `mv file folder` | he picks the thing up, carries it to the doorway and throws it in |
 | `mv old new` | the name tag is written again: "old → new" |
@@ -296,13 +404,15 @@ A command that changes nothing in the room still does something you can see
 | `history` | the footprints Greppo left, and the last commands by name |
 | `du` / `df` / `stat` | the thing goes on the scales / the disk is a tank, filled as far as it is used / a magnifier and the thing's label |
 | `ps` / `top` / `kill` | every program is a little creature with its number / with a bar for how busy it is / a bolt strikes one off the list |
+| `cat a.txt b.txt` | one scroll with the lines of both, one after the other |
+| `set -o noclobber` / `set +o noclobber` | every file gets a shield / the shields fly away |
 | `name=value` / `env` | the word drops into a labelled box / a shelf of all the boxes |
 | `which` | a signpost to where the command lives |
 | `ping` / `curl` | a window opens onto another computer: a ball comes back three times and it wakes up / a paper plane brings back the page |
 | `run` / `repeat` | the script is a spell book whose lines light up one by one, then the cave shows what they did / a loop spins "×3", then the command inside is shown |
 | `man`, `help` / `clear` | Greppo opens the big book / sweeps the floor with a broom |
 | `dance`, `meow`, `rainbow`… (Sandbox toys) | a dance with notes, a cat or dog visiting, a rainbow, sparkles, a crystal ball… |
-| a command that fails | `cd` into nothing is a bump against the wall; writing to a locked file rattles its padlock; anything else is a shrug (beside the thing that was meant) |
+| a command that fails | `cd` into nothing is a bump against the wall; writing to a locked file rattles its padlock; an arrow that noclobber stops bounces off a shield; anything else is a shrug (beside the thing that was meant) |
 | a locked or unknown command | a padlock or "?" bubble and a shrug |
 | a finished task, a new stage | a jump with a star; a burst of sparks and new gear |
 
@@ -321,6 +431,7 @@ describe a **state of the world** into ghosts:
 | something gone (`gone`) | a red cross over it |
 | something locked (`locked`) | a ghost padlock over it |
 | to be somewhere (`cd`, `cwd`, `cdHome`) | Greppo's shadow in the doorway that leads there (or in the way out) |
+| files that must be exactly so (`files`, the end of a challenge) | the ghosts above, for every part that is not right yet: a missing file, a missing folder, a red cross, a quill with the first line that is missing |
 | any of these, when it is in another room | a star in the doorway that leads to it (or in the way out) |
 
 Three rules keep the ghost honest, and tests hold them:
@@ -397,6 +508,10 @@ always true. On a phone the tap does not open the keyboard.
   and sweeps away what the last action left on show (`scWipe`), so the picture
   can never fall behind fast typing. More than four changes at once are shown
   without animation.
+- **an arrow** — the engine writes down what a line with an arrow did (`st.w`:
+  the file, `>` or `>>`, the text before and after, the files that `cat` read),
+  and `scWrite` shows exactly that. The file that was written always counts as
+  changed, even when the new word is as long as the old one.
 - **what `scSync` does, in order** — (1) an action marked `first` (`run`,
   `repeat`) is queued, because it comes before its own results; (2) another
   room: `scEnter`; the same room: `scDiff` queues what appeared, vanished or
@@ -487,7 +602,41 @@ practice that produces something of their own.
 Runtime (`proj*` functions): steps that are already true are skipped; the
 build survives reloads (`P.proj.cur`); finishing without the Hint button wins a
 "solo star". Commands: `projects`, `build [n|id]`, `stop`, `newworld`. The
-Projects button opens the same list as an overlay.
+Projects tab of the Practice button shows the same list.
+
+## Blocks and challenges
+The quest gives every idea a step or two. A **block** (`content/blocks/<id>.json`)
+takes one idea apart: a small course of its own, with an explanation for every
+point, then questions and practice. "Arrows" is the first one: why `>` wipes a
+file and `>>` adds to it.
+
+- a block follows a level (`after`) and opens when that level is finished. Its
+  lessons can then be done at any time and in any order; what is done is saved
+  by id (`P.bl.done`).
+- a lesson: the article first (in a block it is part of the lesson), then its
+  steps. `start` puts files in place — for the whole lesson, or for one step, so
+  that a step never depends on what happened before it.
+- a finished lesson waits: "Next", Enter or `next` goes on.
+
+A **challenge** is one wish and nothing else: a `start`, an `end`, and any way
+that leads from the one to the other. After every command the world is compared
+with the end (`filesOk`, plus the checks of `also`, plus "nothing extra is lying
+around" when it is `tidy`). The task panel shows the wish and a box to tick for
+every part of the end (`chPartsOf`); `goal` in the terminal says what is still
+wrong with each of them, "Start over" puts the start back. Solved without Hint:
+two stars, and one way to do it is shown for comparison. A block ends with
+challenges, and a level of the quest may have some of its own (`challenges` in
+`content/levels/<id>.json`), open as soon as that level is finished.
+
+Runtime: `PACKS` is the list of everything that can be played (blocks, and the
+challenges of levels), in the order of the levels. `blkEnter(pack, i)` starts
+one in a **fresh world**; it runs as a lesson of the quest does (`curLevel()` is
+the pack while `blk` is set), on the rails of a replay: the real progress waits
+in `practiceSnap`, and only `P.bl` is written (`blkSave`). Nothing in the quest
+or in the Sandbox is touched, and "Back to quest" returns to where the child
+was. The light of the cave stays on there: these lessons are not about finding
+the way. Words that steer it: `goal`, `next`, `back`, `restart`, `stop`;
+`practice`, `lessons` and `challenges` open the list from anywhere.
 
 ## The world map
 The Map button shows the journey as a picture: a pixel-art map with a

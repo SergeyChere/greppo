@@ -18,6 +18,12 @@ Every change needs a test; integration tests are required (Definition of Done).
 - New content is checked like code: a task text must not give its command
   away, an article example must be typeable, a project may only use commands
   the child already has.
+- An arrow does to a file what it does on a real computer, and a mistake with it
+  is named, explained and (in a lesson) undone.
+- Every lesson of a block can be finished by its own hints and never by
+  accident; every picture in an explanation is true. Every challenge is solved by
+  its solution, not one command of it is needless, nothing is solved before
+  the end, and other ways count, too. The quest and the Sandbox stay as they were.
 - The cave shows what the file system holds — no more, no less — after every
   command, in both worlds, with animations off, with reduced motion and on a
   phone; and the game plays the same when the cave cannot run.
@@ -47,7 +53,8 @@ Every change needs a test; integration tests are required (Definition of Done).
 
 ## The test suite
 
-Two files under `tests/`, run together by `npm test`:
+Three files under `tests/`, run together by `npm test` (`tests/helpers.mjs` holds
+what the two browser tests share):
 
 - **`tests/validate-content.mjs`** — no browser. Loads `content.js` in a sandbox
   and checks the registry: unique stable ids, 5-letter words, every letter slot
@@ -78,14 +85,48 @@ Two files under `tests/`, run together by `npm test`:
   table of sounds: 1–8 voices of the right shape, short and quiet, every sound
   the engine plays has a recipe and every recipe is played — compared with
   `index.html`; tips may only suggest commands that exist, the Sandbox's own
-  commands are read from `index.html` too). Fast; the first gate in CI.
+  commands are read from `index.html` too), lists of files, questions with
+  answers (a right answer, remarks, something to try), the pictures of the
+  articles, blocks (an explanation for every lesson, only commands that are
+  taught by then, texts that are short enough) and challenges (a wish that
+  spells out every name it asks for and no command, an end, hints, a solution).
+  Fast; the first gate in CI.
+- **`tests/practice.test.mjs`** — headless Chromium. Everything behind the
+  Practice button, and the command line under it:
+  - **arrows on the command line** — what `>`, `>>`, `>|` and `>` alone do to a
+    file, with every kind of command and with pipes; the file is opened before
+    the command starts (`ls > list.txt` finds itself, the trap of `cat a b >
+    a`); quotes, backslashes, `echo -n`, `echo -e`, `printf`; mistakes that must
+    not cost a file (a typo, a missing folder, a locked file, noclobber); lines
+    left open; everything is still there after a reload;
+  - **cat > file** — the lines go into the file until Ctrl+D, nothing is run
+    meanwhile, and leaving in the middle does no harm;
+  - **the talk about a mistake** — one arrow where two were needed (the line is
+    named and put back), two where one was needed, an empty line, the trap;
+  - **every lesson of every block** — it begins with its explanation, whose
+    pictures are tried out; no step is done by looking around; every wrong answer
+    is wrong and is talked about; a step of several commands is done only at its
+    end; the last hint finishes the step; the ghosts in the cave show nothing the
+    text does not say; nothing else in the save changes;
+  - **every challenge** — solved by its solution, not solved one command earlier
+    or with one command left out, and solved in other ways (`OTHER` in the test:
+    add a way for a new challenge); boxes, `goal`, Start over, stars, `tidy`;
+  - **the Practice button** — an old save, the notices, the tabs, locked and open
+    blocks, going on after a reload, `next` / `back` / `stop`, the way back from
+    the Sandbox and from a project, Reset;
+  - **the cave** — the page that is wiped and the page that grows, `cat a b > c`,
+    shields, an arrow into another room, nothing sticks out of the picture;
+  - **a phone** — answers, boxes of pieces and whole lines as tiles; every command
+    of every lesson and challenge is put together from the tiles that are shown;
+    both arrows are always among them; nothing is cut off;
+  - blocks and challenges that are broken are reported, and the game goes on.
 - **`tests/integration.test.mjs`** — headless Chromium via Playwright. Loads
   `index.html`, seeds `localStorage` for determinism, and drives the page like a
   child would. It covers: clean boot (no content errors), the region commands
   (`chmod` lock, pipes, variables, `ps`/`kill`, `ping`/`curl`, `run`/`repeat`),
   goal-only task text + the two-level Hint, completing a checkpoint → secret
-  word → level-up (also after wandering through lessons and the map), practice
-  mode (and that it leaves real progress untouched), random task variants,
+  word → level-up (also after wandering through lessons and the map), replaying a
+  finished level (and that it leaves real progress untouched), random task variants,
   the Hot keys panel, file-vs-folder checks, in-level lesson review,
   mini-articles and the story → article → task order, the phone tap builder,
   and:
@@ -290,14 +331,15 @@ the suite behaves the same with or without internet access.
 ```sh
 npm install                        # Playwright (dev dependency)
 npx playwright install chromium    # the browser binary
-npm test                           # build content.js, validate, then integration
+npm test                           # build content.js, validate, then the two browser tests
 ```
 
 `npm test` first runs `npm run build` (compiles `content/*.json` →
 `content.js`), so the tests always check the freshly built registry. CI also
 fails if the committed `content.js` is out of sync with the JSON.
 
-`npm run test:content` and `npm run test:integration` run them separately.
+`npm run test:content`, `npm run test:practice` and `npm run test:integration`
+run them separately.
 CI runs the same on every push/PR (`.github/workflows/ci.yml`).
 
 ## On failure

@@ -383,5 +383,38 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "seek.c.map",
+      "title": "The lost map",
+      "icon": "🗺️",
+      "goal": "You remember only two things about your old map: its name ends with .map, and the word island is written in it. It is somewhere in the folder maps. Put a copy of it into your home folder and call it my.map",
+      "start": {
+        "~/maps/old/one.map": ["a desert, nothing but sand"], "~/maps/new/two.map": ["a dark forest"], "~/maps/new/deep/three.map": ["an island full of gold"],
+        "~/maps/list.txt": ["buy pencils, then draw an island"]
+      },
+      "end": { "~/my.map": ["an island full of gold"] },
+      "hints": ["One command looks for a word inside all the files.", "Two files have the word. But only one of them ends with .map"],
+      "solution": ["grep island", "cp maps/new/deep/three.map my.map"],
+      "tiles": ["grep", "find", "cp", "cat", "ls", "tree", "island", "*.map", "maps/old/one.map", "maps/new/two.map", "maps/new/deep/three.map", "maps/list.txt", "my.map"],
+      "finish": "That is the one! Two clues are better than one."
+    },
+    {
+      "id": "seek.c.needle",
+      "title": "A needle in the hay",
+      "icon": "🌾",
+      "goal": "There are nine files in the folder hay. Only one of them has the word needle in it. Find it, and give it the new name hay/needle.txt",
+      "start": {
+        "~/hay/1.txt": ["hay hay hay"], "~/hay/2.txt": ["hay hay"], "~/hay/3.txt": ["hay"], "~/hay/4.txt": ["hay hay hay hay"], "~/hay/5.txt": ["hay hay"],
+        "~/hay/6.txt": ["hay needle hay"], "~/hay/7.txt": ["hay hay hay"], "~/hay/8.txt": ["hay"], "~/hay/9.txt": ["hay hay"]
+      },
+      "end": { "~/hay/needle.txt": ["hay needle hay"] },
+      "also": [{ "say": "it is renamed, not copied", "check": { "gone": "~/hay/6.txt" } }],
+      "hints": ["You do not have to open nine files. One command looks into all of them.", "Rename it with mv."],
+      "solution": ["grep needle", "mv hay/6.txt hay/needle.txt"],
+      "tiles": ["grep", "mv", "cat", "ls", "needle", "hay", "hay/1.txt", "hay/2.txt", "hay/3.txt", "hay/4.txt", "hay/5.txt", "hay/6.txt", "hay/7.txt", "hay/8.txt", "hay/9.txt", "hay/needle.txt"],
+      "finish": "Found it! grep has very good eyes."
+    }
   ]
 }

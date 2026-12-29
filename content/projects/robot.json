@@ -23,14 +23,14 @@
       "id": "robot.2",
       "show": "Add a second instruction with >> : the line touch {thing}/slide.txt",
       "cmd": "echo touch {thing}/slide.txt >> build.sh",
-      "check": { "fileHas": ["~/build.sh", "touch {thing}/slide.txt"] },
+      "check": { "and": [ { "fileHas": ["~/build.sh", "mkdir {thing}"] }, { "fileHas": ["~/build.sh", "touch {thing}/slide.txt"] } ] },
       "in": "~"
     },
     {
       "id": "robot.3",
       "ask": "Add a third instruction: the line touch {thing}/swing.txt",
       "cmd": "echo touch {thing}/swing.txt >> build.sh",
-      "check": { "fileHas": ["~/build.sh", "touch {thing}/swing.txt"] },
+      "check": { "and": [ { "fileHas": ["~/build.sh", "mkdir {thing}"] }, { "fileHas": ["~/build.sh", "touch {thing}/slide.txt"] }, { "fileHas": ["~/build.sh", "touch {thing}/swing.txt"] } ] },
       "in": "~"
     },
     {

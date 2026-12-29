@@ -245,5 +245,20 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "guard.c.safe",
+      "title": "The locked safe",
+      "icon": "🔒",
+      "goal": "gold.txt is locked. It says: 10 coins. Add a second line: 20 coins. At the end the safe must be locked again!",
+      "start": { "~/gold.txt": ["10 coins"] },
+      "lock": ["~/gold.txt"],
+      "end": { "~/gold.txt": ["10 coins", "20 coins"] },
+      "also": [{ "say": "the safe is locked", "check": { "locked": "~/gold.txt" } }],
+      "hints": ["Nobody can write into a locked file. Not even you!", "Unlock it, add the line, lock it."],
+      "solution": ["chmod +w gold.txt", "echo 20 coins >> gold.txt", "chmod -w gold.txt"],
+      "finish": "Thirty coins, safe and sound."
+    }
   ]
 }

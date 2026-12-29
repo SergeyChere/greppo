@@ -51,7 +51,7 @@
       "id": "vault.6",
       "ask": "Add more treasure: add the word sparkly to the end of {gem}.txt",
       "cmd": "echo sparkly >> {gem}.txt",
-      "check": { "fileHas": ["~/{gem}.txt", "sparkly"] },
+      "check": { "and": [ { "fileHas": ["~/{gem}.txt", "shiny"] }, { "fileHas": ["~/{gem}.txt", "sparkly"] } ] },
       "in": "~"
     },
     {

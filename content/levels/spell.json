@@ -26,9 +26,19 @@
           "show": "Add a second line, ls, to the end of spell.sh.",
           "cmd": "echo ls >> spell.sh",
           "check": {
-            "fileHas": [
-              "~/spell.sh",
-              "ls"
+            "and": [
+              {
+                "fileHas": [
+                  "~/spell.sh",
+                  "whoami"
+                ]
+              },
+              {
+                "fileHas": [
+                  "~/spell.sh",
+                  "ls"
+                ]
+              }
             ]
           }
         }
@@ -254,6 +264,19 @@
           }
         }
       ]
+    }
+  ],
+  "challenges": [
+    {
+      "id": "spell.c.zoo",
+      "title": "The zoo script",
+      "icon": "🦁",
+      "goal": "Write a script zoo.sh and run it. The script makes the folder zoo, and in it the two empty files zoo/lion.txt and zoo/owl.txt. You only write the script. The script does the work!",
+      "end": { "~/zoo.sh": true, "~/zoo/lion.txt": [], "~/zoo/owl.txt": [] },
+      "also": [{ "say": "your script did it", "check": { "ran": "run" } }],
+      "hints": ["A script is a file with commands in it, one on each line. Write it with echo and arrows.", "The first line of zoo.sh makes the folder. The next ones make the files. Then run it."],
+      "solution": ["echo mkdir zoo > zoo.sh", "echo touch zoo/lion.txt >> zoo.sh", "echo touch zoo/owl.txt >> zoo.sh", "run zoo.sh"],
+      "finish": "One word, and a whole zoo appears. That is the magic of scripts."
     }
   ]
 }

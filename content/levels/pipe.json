@@ -270,5 +270,19 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "pipe.c.players",
+      "title": "Who played?",
+      "icon": "🎲",
+      "goal": "Every line of games.txt is one game: who played, and how many points. Make players.txt: every player just once, from A to Z. And make lily.txt with only the games of lily. Leave no other new files behind.",
+      "start": { "~/games.txt": ["max 30", "lily 25", "ann 40", "lily 35", "max 10", "lily 50"] },
+      "end": { "~/players.txt": ["ann", "lily", "max"], "~/lily.txt": ["lily 25", "lily 35", "lily 50"] },
+      "tidy": true,
+      "hints": ["A pipe can end in an arrow: what comes out at the end goes into a file.", "For players.txt: take the names, sort them, remove the repeats."],
+      "solution": ["cut -f1 games.txt | sort | uniq > players.txt", "grep lily games.txt > lily.txt"],
+      "finish": "Three commands in one pipe, and no helper files at all!"
+    }
   ]
 }

@@ -1375,6 +1375,8 @@
     "pipe": {"fx": "pipe"},
     "find": {"fx": "search"},
     "echo": {"fx": "say"},
+    "printf": "echo",
+    "guard": {"fx": "guard", "prop": "shield"},
     "mkdir": {"fx": "change", "how": "dig"},
     "touch": {"fx": "change", "how": "in"},
     "cp": {"fx": "change", "how": "copy"},

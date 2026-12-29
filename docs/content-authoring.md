@@ -5,7 +5,9 @@ Content is authored as **JSON** under `content/`, never in the engine:
 - `content/meta.json` — `version`, `stageNames`, `wordPool`, `knowledge`,
   `roadmap`, `review`, and `levelOrder` (the level ids in play order).
 - `content/levels/<id>.json` — one level each (its `id`, `word`, `title`,
-  `lessons`).
+  `lessons`, and `challenges` if it has any).
+- `content/blocks/<id>.json` — one block each: a small course beside the quest
+  that takes one idea apart (lessons with their explanations, and challenges).
 - `content/articles.json` — the mini-articles, keyed by lesson id.
 - `content/tips.json` — Greppo's free-play tips for the Sandbox.
 - `content/projects/<id>.json` — one Sandbox project each.
@@ -46,6 +48,45 @@ Rules:
   home and clears the screen at its start, and may append a few spaced-review
   questions for commands the player previously needed a hint on.
 - teach tasks use `show`; recall tasks use `ask`. Both set `cmd` and `check`.
+
+### More kinds of steps
+Every step — in a lesson of the quest or of a block — may also have:
+
+- `"start": {files}` — files put in place when the step begins (see "Lists of
+  files" below), so that it does not depend on what happened before. A lesson
+  may have a `start` of its own.
+- `"why": "…"` — one or two short sentences said when the step is done: what has
+  just happened, and why.
+- `"hint": "…"` — the first hint in words, instead of "use the … command".
+- `"cmds": ["…", "…"]` instead of `cmd` — a step that takes several commands. Its
+  `check` looks at the end, so any other way counts, too.
+- `"type": ["line", "line"]` — the lines typed after `"cmd": "cat > file"`.
+- `"guard": true` — `set -o noclobber` is on when the step begins (`false`: off).
+
+`` `Backticks` `` in a text show something typed: "You type `` `echo hi` ``…".
+
+### Questions with answers
+A step may be a question instead of a command. Use it for what a command cannot
+ask: what is in the file *afterwards*, which of two arrows, what went wrong.
+
+```json
+{"id": "arrows.over.1", "start": {"~/pet.txt": ["cat"]},
+ "ask": "pet.txt says cat. You type `echo dog > pet.txt`. What is in the file now?",
+ "choose": ["only dog",
+            ["cat and dog", "One arrow never adds. It wipes the file first."],
+            ["only cat", "The new word is always written."]],
+ "try": ["echo dog > pet.txt", "cat pet.txt"],
+ "why": "The arrow took a clean sheet: cat was wiped, then dog was written."}
+```
+
+- the **first** answer is the right one; the game shuffles them. Two to four
+  answers, at most 60 letters each. A bare number cannot be an answer (numbers
+  choose an answer) — write "one line".
+- a wrong answer is best written as `[answer, remark]`: the remark says why it is
+  wrong, without giving the right one away.
+- `try` — the commands that show the answer. After a wrong answer the game asks
+  the child to type them and look. (Or a `hint`, if nothing can be tried.)
+- a question has no `cmd` and no `check`.
 
 ## Write the task text so the child thinks
 The text says the **goal**. The command belongs to the Hint button. The child
@@ -123,7 +164,7 @@ also use `{setVar:"pet"}` and `{varHas:["pet","dragon"]}`.
 Full `check` vocabulary: `ran`, `ranArg`, `cd`, `cdHome`, `cwd`, `cat`,
 `exists`, `isFile`, `isDir`, `gone`, `fileHas`, `out`, `argHas`, `typed`,
 `setVar`, `varHas`, `hasDirs`, `hasFiles`, `lines`, `locked`, `procGone`,
-`and`, `or`. Paths may use `~ .. .`.
+`files`, `prints`, `used`, `guard`, `and`, `or`. Paths may use `~ .. .`.
 
 | check | passes when |
 | --- | --- |
@@ -132,6 +173,32 @@ Full `check` vocabulary: `ran`, `ranArg`, `cd`, `cdHome`, `cwd`, `cat`,
 | `{"lines":["~/list.txt",3]}` | the file has at least 3 lines |
 | `{"locked":"~/vault.txt"}` | the file is locked (`chmod -w`) |
 | `{"procGone":77}` | no program with that PID is running any more |
+| `{"files":{"~/a.txt":["cat","dog"]}}` | every file in the list is exactly so (see below) |
+| `{"prints":["cat","dog"]}` | the last command printed exactly these lines on the screen — not into a file |
+| `{"used":["\"","\\n"]}` | one line typed during this step has all these pieces (for "in one command") |
+| `{"guard":true}` | noclobber is on (`false`: off) |
+
+If the old text must stay, the check has to say so: `{"fileHas":[file,"yummy"]}`
+alone is also true after `>` has wiped everything else. Ask for the old words,
+too (`and`), or for the whole file (`files`). Then the game notices the mistake,
+explains it and puts the lost lines back.
+
+### Lists of files
+`start`, the check `files` and the `end` of a challenge are written the same way:
+
+```json
+{ "~/list.txt": ["milk", "bread"],
+  "~/empty.txt": [],
+  "~/copy.txt": "~/library/poem.txt",
+  "~/den/": true,
+  "~/old.txt": false }
+```
+
+- a list of lines: the file has exactly these lines, in this order; `[]` — it is
+  there and empty; a `~/` path — the same text as that file; `true` — it is
+  there (a name that ends in `/` is a folder); `false` — it is not there.
+- `$USER` in a line is the player's own name. Blanks at the end of a line never
+  count.
 
 The `roadmap` in `meta.json` is the 12-region map. A `"status":"ready"` region
 lists its `levelIds`; `"status":"soon"` regions show as "coming soon".
@@ -164,6 +231,18 @@ Rules for articles (the validator checks them):
   every example; the only exceptions are the delete patterns (`rm old.txt`),
   listed as `shapeOnly` in `tests/integration.test.mjs`.
 - an example may also carry `"out"` (a short sample of what it prints).
+- `intro` may be a list of short paragraphs — two are plenty.
+- `pics` are pictures of what a command does to a file: the page before, the
+  command, the page after. What is wiped is crossed out, what is new is marked.
+
+  ```json
+  "pics": [{ "have": {"pet.txt": ["cat"]}, "file": "pet.txt",
+             "cmd": "echo dog >> pet.txt", "now": ["cat", "dog"] }]
+  ```
+
+  `have` — the files before (leave it out if there is none yet), `cmd` — a
+  command or a list of them, `now` — the lines of `file` afterwards. A test runs
+  every picture and compares. An article needs at least one example or picture.
 
 `man <command>` re-opens the article of the first lesson that uses that
 command. Add `"topics": ["pipe", "pipes"]` to make an article reachable by
@@ -257,6 +336,73 @@ are picked up automatically.
 
 Every project must be solvable from start to end by following its own hints —
 the integration tests play all of them.
+
+## Blocks (a small course beside the quest)
+A block takes one idea apart that the quest has only touched: every point gets
+an explanation, questions and practice. One file per block in `content/blocks/`
+(the file name must equal the `id`); new files are picked up automatically, and
+the game gets a tab, a list and the notices for it without an engine change.
+
+```json
+{ "id": "arrows", "title": "Arrows", "icon": "🏹", "after": "make",
+  "blurb": "Why does > wipe a file, and why does >> add to it?",
+  "lessons": [
+    { "id": "arrows.over", "title": "One arrow starts over",
+      "article": { "title": "One arrow takes a clean sheet", "intro": ["…"], "pics": [] },
+      "tasks": [ … ] }
+  ],
+  "challenges": [ … ] }
+```
+
+- `after` — the level it builds on. The block opens when that level is finished,
+  so its steps may use only commands taught up to there (and those the block
+  itself teaches, like `printf`; they need an entry in `knowledge`, an action in
+  `scene.json` and a tip in `tips.json`).
+- `title` — at most 14 letters: it is the name of a tab.
+- a lesson: `id` (`<block>.<name>`), `title`, `article` (written here, not in
+  `articles.json`; the builder puts it there), `tasks` — at least three, and not
+  only questions with answers. A lesson may have a `start`.
+- one lesson, one point. Explain it, ask about it (what happens? why?), then let
+  the child do it a few times with other files.
+- every lesson begins at home in a fresh world; nothing from the lesson before
+  is there. Give a step what it needs with `start`.
+- a block ends with at least one challenge.
+
+## Challenges (one wish, many ways)
+A challenge says what the world should look like in the end and leaves the way
+to the child. Challenges stand in the `challenges` list of a block or of a level
+(`content/levels/<id>.json`; they open when that level is finished).
+
+```json
+{ "id": "arrows.c.diary", "title": "Save the diary", "icon": "📔",
+  "goal": "today.txt has one new line for the diary. Put it at the end of diary.txt and lose nothing. Then make today.txt empty, but keep it.",
+  "start": { "~/diary.txt": ["day 1: rain"], "~/today.txt": ["day 2: sun"] },
+  "end":   { "~/diary.txt": ["day 1: rain", "day 2: sun"], "~/today.txt": [] },
+  "hints": ["The old days must stay. So which arrow goes to diary.txt?"],
+  "solution": ["cat today.txt >> diary.txt", "> today.txt"],
+  "finish": "The diary is safe." }
+```
+
+- `id` — `<level or block>.c.<name>`. It is saved: never rename it.
+- `goal` — the wish, at most 340 letters. It must spell out every name that
+  `end` asks for (the boxes to tick show them), and never a command.
+- `end` — the files as they must be. Whatever it does not name is free.
+- `also` — more that must be true, each with its own words for the box:
+  `[{"say": "the letter is still there", "check": {…}}]`. Put a riddle here: a
+  name in `say` is not checked against the goal.
+- `tidy: true` — nothing extra may be left lying around (helper files must go).
+- `lock` — files of `start` that are locked at the beginning.
+- `hints` — one to four thoughts, from far to near. After the last one the game
+  shows `solution`: one way to do it, one command after another. It is also
+  shown at the end, to compare.
+- `tiles` — the pieces for a phone, if those of the solution would give a riddle
+  away.
+
+A good challenge has a trap in it or more than one way, takes two to seven
+commands, and tells a small story. The tests play every one: the solution
+solves it, no command of the solution can be left out (except the ones that
+only look), nothing is solved before the end, and for many of them other ways
+are tried, too.
 
 ## The reward puzzle
 Each finished level wins one piece of a big picture. All of it is in
@@ -492,24 +638,26 @@ tools of the actions: `map`, `magnifier`, `scissors`, `lantern`, `quill`,
 `openbook2`) is the second frame of a prop that turns or flips.
 
 ## Validation
-`npm run build` fails on malformed JSON, a missing `levelOrder` entry, a level
-or project file whose `id` doesn't match its filename, a project whose `after`
-is not a level, a puzzle picture with rows of different length or a letter
-that is not in its palette, scene or map data without a palette or with a
-ragged sprite, a map whose picture or lands have the wrong size, or a pixel
-letter of the wrong size.
+`npm run build` fails on malformed JSON, a missing `levelOrder` entry, a level,
+project or block file whose `id` doesn't match its filename, a project or a
+block whose `after` is not a level, a lesson of a block without an article, a
+puzzle picture with rows of different length or a letter that is not in its
+palette, scene or map data without a palette or with a ragged sprite, a map
+whose picture or lands have the wrong size, or a pixel letter of the wrong size.
 After building, the engine's `validateContent()` runs on load and reports (in
 the terminal): duplicate ids, non-5-letter words, missing tasks/checks, recall
 tasks (and variants) without a `cmd`, uncovered letter slots, `ready` regions
-pointing at unknown levels, broken projects, a puzzle whose piece count
-does not match the levels, scene data that points at missing sprites,
-lacks a look per stage / colours per level, or whose `acts` name an action or
-a sprite that does not exist (the game then keeps the ASCII pet), a map
-without a place for every level or with a missing sprite (the Map then shows
-the list of regions), and a pixel letter of the wrong size (the certificate
-is then set in an ordinary font).
+pointing at unknown levels, broken projects, blocks and challenges, a puzzle
+whose piece count does not match the levels, scene data that points at missing
+sprites, lacks a look per stage / colours per level, or whose `acts` name an
+action or a sprite that does not exist (the game then keeps the ASCII pet), a
+map without a place for every level or with a missing sprite (the Map then
+shows the list of regions), and a pixel letter of the wrong size (the
+certificate is then set in an ordinary font).
 The same checks and many more (check shapes, give-away task texts, article
-examples, project placeholders and commands, the puzzle grid and its pixel
-picture, every scene sprite, rule, stage look and colour, an action for every
-command, every rule of the map above, and the glyphs the certificate needs)
-run headless in `tests/validate-content.mjs` — see `testing.md`.
+examples and pictures, project placeholders and commands, lists of files,
+questions with answers, the length of what a child has to read, the commands
+and names in every block and challenge, the puzzle grid and its pixel picture,
+every scene sprite, rule, stage look and colour, an action for every command,
+every rule of the map above, and the glyphs the certificate needs) run headless
+in `tests/validate-content.mjs` — see `testing.md`.

@@ -240,5 +240,17 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "vars.c.card",
+      "title": "My card",
+      "icon": "🪪",
+      "goal": "Make card.txt with two lines. The first line is your user name, the second one is the date and the time. Let the computer write them: it knows both!",
+      "end": { "~/card.txt": ["$USER", "Mon Jan  1 09:00:00 GREPPO 2099"] },
+      "hints": ["One command knows who you are, another one knows the date.", "Every command can use arrows, not only echo."],
+      "solution": ["whoami > card.txt", "date >> card.txt"],
+      "finish": "The computer filled in your card for you."
+    }
   ]
 }

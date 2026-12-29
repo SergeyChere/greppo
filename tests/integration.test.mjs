@@ -6,217 +6,12 @@
  * (requires: npm ci && npx playwright install chromium)
  */
 import { chromium } from 'playwright';
-import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const URL = 'file://' + resolve(here, '..', 'index.html');
-
-const WORDS = ['ROBOT','LINUX','PILOT','SCOUT','ORDER','MAGIC','LASER','RIVER','CLOUD','POWER','BADGE','DEPTH','MOTOR','PANEL','RADIO','SPELL'];
-
-let passed = 0;
-const failures = [];
-function ok(cond, msg) { if (cond) { passed++; } else { failures.push(msg); console.error('  ✗ ' + msg); } }
-function section(name) { console.log('\n# ' + name); }
-
-// Ignore the sandbox's font-CDN network error; fail on anything else.
-const pageErrors = [];
-
-// The page only asks the network for a web font. Tests never need it, so block
-// it: the suite then runs the same with or without internet access.
-async function hermetic(ctx) { await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort()); }
-
-/* opts.keepArticle — leave a lesson's mini-article open for the test to inspect.
-   opts.keep        — seed the save once, so progress made during the test
-                      survives a reload (by default the seed is re-applied on
-                      every navigation).
-   opts.context     — options for browser.newContext (viewport, touch, …).
-   opts.query       — text added to the URL, e.g. '?tap=1'.
-   opts.init        — a function to run in the page before its own scripts
-                      (used to hand the engine broken content). */
-async function freshPage(browser, save, opts) {
-  opts = opts || {};
-  const ctx = await browser.newContext(opts.context || {});
-  await hermetic(ctx);
-  const page = await ctx.newPage();
-  page.on('pageerror', (e) => pageErrors.push('PAGEERROR ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_FAILED|Failed to load resource/.test(m.text())) pageErrors.push('CONSOLE ' + m.text()); });
-  if (opts.init) await page.addInitScript(opts.init);
-  if (opts.keep) {
-    // Write the seed from inside the page and load again: no init script is
-    // left behind, so later reloads see exactly what the game itself saved.
-    await page.goto(URL + (opts.query || ''));
-    await page.evaluate((s) => { localStorage.clear(); if (s) localStorage.setItem('greppo_web_v4', JSON.stringify(s)); }, save || null);
-    await page.reload();
-  } else {
-    await page.addInitScript((s) => { try { if (s) localStorage.setItem('greppo_web_v4', JSON.stringify(s)); else localStorage.clear(); } catch (e) {} }, save || null);
-    await page.goto(URL + (opts.query || ''));
-  }
-  await page.waitForTimeout(400);
-  // A new-command lesson pops a mini-article over the buttons; dismiss it unless
-  // the test wants to inspect it.
-  if (!opts.keepArticle) { try { if (!(await page.evaluate(() => document.getElementById('artov').hidden))) { await page.click('#artGo'); await page.waitForTimeout(40); } } catch (e) {} }
-  return { ctx, page };
-}
-function seed(extra) {
-  const found = []; for (let i = 0; i < 16; i++) found.push([]);
-  return Object.assign({ name: 'Robert', user: 'robert', lvl: 0, lesson: 0, task: 0, found, mastery: {}, review: {}, muted: true, seenIntro: true, mode: 'quest', words: WORDS }, extra || {});
-}
-const run = (page) => async (cmd) => { await page.fill('#in', cmd); await page.press('#in', 'Enter'); await page.waitForTimeout(40); return page.evaluate(() => document.getElementById('term').innerText); };
-const term = (page) => page.evaluate(() => document.getElementById('term').innerText);
-// like run(), but returns only what THIS command printed (not the older lines above it)
-const out = (page) => async (cmd) => { const all = await run(page)(cmd); const i = all.lastIndexOf('$ ' + cmd); return i < 0 ? all : all.slice(i + 2 + cmd.length); };
-const sayText = async (page) => { await page.waitForTimeout(170); return page.evaluate(() => document.getElementById('say').innerText); };
-const checkText = (page) => page.evaluate(() => document.getElementById('check').innerText);
-const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('greppo_web_v4')));
-const hidden = (page, id) => page.evaluate((x) => document.getElementById(x).hidden, id);
-const dismissArticle = async (page) => { try { if (!(await hidden(page, 'artov'))) { await page.click('#artGo'); await page.waitForTimeout(40); } } catch (e) {} };
-// n finished levels (all 5 letters found), the rest untouched
-const doneFound = (n) => { const f = []; for (let i = 0; i < 16; i++) f.push(i < n ? [0, 1, 2, 3, 4] : []); return f; };
-/* The world map is a picture, but what it shows is readable: every place is a real button (data-state: done,
-   cur, seen or fog; aria-label: what a screen reader hears), #mapbox carries how far the journey went (data-open,
-   data-done, data-cur, data-sel; data-anim while a new land is appearing) and #mapinfo tells about the chosen place. */
-const mapOpen = async (page) => { await page.evaluate(() => document.getElementById('bMap').click()); await page.waitForTimeout(80); };
-const mapPick = async (page, i) => { await page.evaluate((k) => { const b = document.querySelector('#mappl .mpl[data-idx="' + k + '"]'); if (b) b.click(); }, i); await page.waitForTimeout(40); };
-const mapReplay = async (page, i) => { await mapOpen(page); await mapPick(page, i); await page.evaluate(() => { const b = document.querySelector('#mapinfo .pbtn'); if (b) b.click(); }); await page.waitForTimeout(150); };
-const mapData = (page) => page.evaluate(() => Object.assign({}, document.getElementById('mapbox').dataset));
-const mapSpots = (page) => page.evaluate(() => [...document.querySelectorAll('#mappl .mpl')].map((b) => ({ state: b.dataset.state, label: b.getAttribute('aria-label') || '', pressed: b.getAttribute('aria-pressed') === 'true' })));
-const mapSays = (page) => page.evaluate(() => ({ title: document.getElementById('mapTitle').textContent, hint: document.getElementById('mapHint').innerText, tag: (document.querySelector('#mappl .maptag') || {}).textContent || '', info: document.getElementById('mapinfo').innerText, replay: !!document.querySelector('#mapinfo .pbtn'), close: document.getElementById('mapClose').textContent, resume: document.getElementById('mapResume').hidden ? '' : document.getElementById('mapResume').textContent }));
-/* What the picture itself shows, read from its pixels. For every place: how much of its land is the colour of fog
-   (`fog`, 0..1), how much of its landmark can be seen (`mark`), how much of a flag stands on it (`flag`), and how
-   many pixels beside it are neither the map, nor a landmark, nor a flag, nor fog - that is Greppo standing there
-   (`hero`). `frame`: how much of the frame of the picture is as it was painted (1 = no fog on it at all). */
-function mapLookFn() {
-  const M = window.GREPPO.map, d = document.getElementById('mapcv').getContext('2d').getImageData(0, 0, M.w, M.h).data;
-  const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-  const fog = M.fog.map(hex), pal = {}; Object.keys(M.palette).forEach((k) => { pal[k] = hex(M.palette[k]); });
-  const at = (x, y) => { const q = (y * M.w + x) * 4; return [d[q], d[q + 1], d[q + 2]]; };
-  const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
-  const isFog = (x, y) => { const c = at(x, y); return fog.some((q) => same(q, c)); };
-  const ABC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', F = M.frame || 0, C = M.cell;
-  const state = [...document.querySelectorAll('#mappl .mpl')].map((b) => b.dataset.state);
-  // the picture as it would be with nobody on it: the map, the landmarks of the known places, the flags of the finished ones
-  const want = M.art.map((r) => [...r].map((ch) => pal[ch]));
-  const stamp = (name, x, y) => { const r = M.sprites[name], w = r[0].length, h = r.length, x0 = x - Math.floor(w / 2), y0 = y - h + 1; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const ch = r[j].charAt(k); if (ch !== '.' && want[y0 + j] && want[y0 + j][x0 + k]) want[y0 + j][x0 + k] = pal[ch]; } };
-  const part = (name, x, y) => { const r = M.sprites[name], w = r[0].length, h = r.length, x0 = x - Math.floor(w / 2), y0 = y - h + 1; let n = 0, m = 0; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const ch = r[j].charAt(k); if (ch === '.') continue; n++; if (y0 + j >= 0 && y0 + j < M.h && x0 + k >= 0 && x0 + k < M.w && same(pal[ch], at(x0 + k, y0 + j))) m++; } return n ? m / n : 0; };
-  M.places.forEach((p, i) => { if (state[i] && state[i] !== 'fog') stamp(p.sprite, p.x, p.y); });
-  M.places.forEach((p, i) => { if (state[i] === 'done') stamp('flag', p.x + 8, p.y - 9); });
-  let fr = 0, frOk = 0;
-  for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (Math.min(x, y, M.w - 1 - x, M.h - 1 - y) < F) { fr++; if (same(pal[M.art[y].charAt(x)], at(x, y))) frOk++; }
-  const out = M.places.map((p, i) => {
-    let n = 0, f = 0, hero = 0;
-    for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
-      if (Math.min(x, y, M.w - 1 - x, M.h - 1 - y) < F || ABC.indexOf(M.lands[Math.floor(y / C)].charAt(Math.floor(x / C))) !== i) continue;
-      n++; if (isFog(x, y)) f++;
-    }
-    for (let y = Math.max(0, p.y - 16); y <= Math.min(M.h - 1, p.y + 5); y++) for (let x = Math.max(0, p.x - 22); x <= Math.min(M.w - 1, p.x - 3); x++) if (!isFog(x, y) && !same(want[y][x], at(x, y))) hero++;
-    return { fog: n ? f / n : 0, mark: part(p.sprite, p.x, p.y), flag: part('flag', p.x + 8, p.y - 9), hero, frame: fr ? frOk / fr : 1 };
-  });
-  return out;
-}
-const mapLook = (page) => page.evaluate(mapLookFn);
-// when a level is finished the map shows the new land first: wait until it has stopped moving / press "Continue"
-const mapSettled = (page) => page.waitForFunction(() => !document.getElementById('mapbox').hasAttribute('data-anim'), null, { timeout: 15000 }).then(() => true, () => false);
-const mapGo = async (page) => { if (!(await hidden(page, 'mapov'))) { await page.evaluate(() => document.getElementById('mapClose').click()); await page.waitForTimeout(150); } };
-// Read the command for the current task / project step from the Hint ladder
-// (deterministic even when tasks are random variants) and type it.
-async function hintCommand(page) {
-  let say = '';
-  for (let i = 0; i < 2; i++) {
-    await page.click('#bHint');
-    say = await sayText(page);
-    if (/Hint 2 of 2:/.test(say) || /^Hint:/.test(say)) break;
-  }
-  const m = say.match(/type\s+(.+)$/) || say.match(/use the (\S+) command/);
-  return m ? m[1].trim() : null;
-}
-
-/* The cave is a picture, but what it shows is readable: #scene carries the room,
-   the light, the hero's stage and a busy flag as data-* attributes, and every
-   name tag is a real element (class "off" while the room is still dark). */
-const cave = (page) => page.evaluate(() => {
-  // the dotted tags of the goal's ghost (class "want") are not things: they are read by goal() below
-  const d = document.getElementById('scene').dataset, tags = [...document.querySelectorAll('#sclabs .sl:not(.want)')];
-  const real = (e) => !!e.dataset.n && e.dataset.n !== '..';
-  const on = (e) => !e.classList.contains('off');
-  const names = (f) => tags.filter(f).map((e) => e.dataset.n).sort();
-  return {
-    on: document.body.classList.contains('scn') && !document.getElementById('scwrap').hidden,
-    pet: getComputedStyle(document.getElementById('pet')).display !== 'none',
-    room: d.room, lit: d.lit === '1', stage: Number(d.stage),
-    shown: names((e) => real(e) && on(e)), dark: names((e) => real(e) && !on(e)),
-    doors: names((e) => real(e) && on(e) && e.classList.contains('d')),
-    ghosts: names((e) => real(e) && on(e) && e.classList.contains('g')),
-    more: tags.filter((e) => e.classList.contains('more') && on(e)).map((e) => e.textContent),
-    kind: Object.fromEntries(tags.filter((e) => e.dataset.k).map((e) => [e.dataset.n, e.dataset.k])),
-  };
-});
-// wait until the cave has finished playing what the last command changed
-const caveIdle = async (page) => { await page.waitForFunction(() => document.getElementById('scene').dataset.busy === '0', null, { timeout: 8000 }); await page.waitForTimeout(50); };
-const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-/* What a command made the cave do. #scene[data-act] names the action that was
-   played, and what it puts over the picture is real text: a scroll ("sheet")
-   with one row per line, small tags, the map of the tunnels. data-err would
-   count mistakes inside the cave's own code - it must never appear. */
-const act = (page) => page.evaluate(() => document.getElementById('scene').dataset.act || '');
-const caveErr = (page) => page.evaluate(() => document.getElementById('scene').dataset.err || '');
-const sheet = (page) => page.evaluate(() => {
-  const el = document.querySelector('#scov .sheet:not(.cmap)');
-  if (!el) return null;
-  const rows = [...el.querySelectorAll('.rw:not(.gone)')].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
-  return { title: el.dataset.title, cls: el.className, rows: rows.map((r) => r.querySelector('.tx').textContent.trim()), marks: [...el.querySelectorAll('.rw:not(.gone) mark')].map((m) => m.textContent),
-    nums: rows.map((r) => { const n = r.querySelector('.num'); return n ? n.textContent : ''; }).join(''), chips: [...el.querySelectorAll('.chip')].map((c) => c.textContent), foot: el.querySelector('.ft').textContent, total: el.dataset.total || '' };
-});
-const tags = (page) => page.evaluate(() => [...document.querySelectorAll('#scov .note:not(.echo)')].map((e) => e.textContent.trim()));
-const caveMap = (page) => page.evaluate(() => { const el = document.querySelector('#scov .cmap'); return el ? [...el.querySelectorAll('.rm')].map((r) => ({ name: r.querySelector('.nm').textContent, files: Number(r.dataset.f), at: r.classList.contains('at') })) : null; });
-// is everything an action put over the cave inside the picture?
-const overlayFits = (page) => page.evaluate(() => {
-  const box = document.getElementById('scene').getBoundingClientRect(), bad = [];
-  [...document.querySelectorAll('#scov > *, #scov .rm')].forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)) bad.push((e.className || e.tagName) + ' ' + Math.round(r.left - box.left) + ',' + Math.round(r.top - box.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
-  return bad.join('; ');
-});
-const lines = (t) => t.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l.length);
-/* The ghost of what the step wants. #scene[data-goal] lists the ghosts ("door:den@5 | write:bowl.txt:food":
-   kind, name, the word to write, the place it stands in); the dotted tags are real elements (class "want"). */
-const goal = (page) => page.evaluate(() => (document.getElementById('scene').dataset.goal || '').split(' | ').filter(Boolean));
-const wantTags = (page) => page.evaluate(() => [...document.querySelectorAll('#sclabs .sl.want')].map((e) => ({ n: e.dataset.n, text: e.textContent.trim(), k: e.dataset.k || '', word: e.classList.contains('wr'), left: Math.round(parseFloat(e.style.left)) })));
-// does a text spell a name out (as a whole word, the way the cave decides it)?
-const spells = (text, x) => new RegExp('(^|[^\\w.-])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])', 'i').test(text);
-// A ghost may show only what the step's own text says: every name and every word in it must be spelled there.
-// Returns what is wrong ('' when the ghost is honest).
-const dishonest = (ghosts, text) => {
-  const bad = [];
-  ghosts.forEach((tok) => {
-    const m = tok.match(/^(door|thing|write|gone|lock|go|via):(.*?)(?::(.*?))?(?:@\d+)?$/);
-    if (!m) { bad.push('unreadable ' + tok); return; }
-    if (m[1] === 'go' || m[1] === 'via') return;                      // a doorway on the way: no name is shown
-    if (m[2] !== '?' && !spells(text, m[2])) bad.push(m[1] + ' names "' + m[2] + '"');
-    if (m[1] === 'write') (m[3] || '').split(' \u00b7 ').forEach((wd) => { if (wd && wd !== '?' && !/^\+\d+ lines?$/.test(wd) && !spells(text, wd)) bad.push('the word "' + wd + '"'); });
-  });
-  return bad.join(', ');
-};
-/* A pretend sound card: it plays nothing and writes down what it was asked to play (window.__au). */
-const fakeAudio = () => {
-  window.__au = { made: 0, tones: 0, hiss: 0, loud: [], at: [] };
-  class Prm { constructor() { this.value = 0; } setValueAtTime() {} exponentialRampToValueAtTime() {} linearRampToValueAtTime(v) { window.__au.loud.push(v); } }
-  class Nd { constructor() { this.frequency = new Prm(); this.gain = new Prm(); this.Q = new Prm(); this.type = 'sine'; } connect() {} start(t) { window.__au.at.push(t); } stop() {} }
-  window.AudioContext = window.webkitAudioContext = class {
-    constructor() { window.__au.made++; this.currentTime = 0; this.sampleRate = 44100; this.state = 'running'; this.destination = {}; }
-    createOscillator() { window.__au.tones++; return new Nd(); } createGain() { return new Nd(); } createBiquadFilter() { return new Nd(); }
-    createBuffer(c, n) { return { getChannelData() { return new Float32Array(n); } }; } createBufferSource() { window.__au.hiss++; return new Nd(); } resume() { return Promise.resolve(); }
-  };
-};
-const heard = (page) => page.evaluate(() => (document.getElementById('scene').dataset.snd || '').split(' ').filter(Boolean));
-// The rarely needed buttons live in the Menu: open it, then press the button.
-const menuClick = async (page, id) => { if (await page.evaluate(() => document.getElementById('menu').hidden)) await page.click('#bMenu'); await page.click('#' + id); await page.waitForTimeout(60); };
-// The task panel shows the step to do now ...
-const nowText = (page) => page.evaluate(() => { const n = document.querySelector('#check .now'); return n ? n.innerText : ''; });
-// ... and the row of boxes above it opens the whole list of the lesson (one "[ ] text" line per step).
-const allSteps = async (page) => {
-  await page.evaluate(() => { const b = document.getElementById('stepsBtn'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); });
-  await page.waitForTimeout(30);
-  return page.evaluate(() => document.getElementById('check').innerText.split('\n').filter((l) => /^\[.\]/.test(l)));
-};
+import {
+  URL, WORDS, passed, failures, ok, section, pageErrors, hermetic, freshPage, seed, run, term, out, sayText,
+  checkText, saved, hidden, dismissArticle, doneFound, mapOpen, mapPick, mapReplay, mapData, mapSpots, mapSays,
+  mapLookFn, mapLook, mapSettled, mapGo, hintCommand, cave, caveIdle, sameList, act, caveErr, sheet, tags, caveMap,
+  overlayFits, lines, goal, wantTags, spells, dishonest, fakeAudio, heard, menuClick, nowText, allSteps
+} from './helpers.mjs';
 
 const browser = await chromium.launch();
 try {
@@ -618,9 +413,10 @@ try {
     const { ctx, page } = await freshPage(browser, seed({ lvl: 2, found: doneFound(2), seenArt: { 'seek.find': 1 } }), { keep: true });
     const o = out(page);
     ok(/New: Sandbox projects/.test(await term(page)), 'a save that already unlocked projects is told about them once');
-    ok(await page.evaluate(() => document.getElementById('bProj').classList.contains('fresh')), 'the Projects button is highlighted until it is opened');
+    ok(await page.evaluate(() => document.getElementById('bProj').classList.contains('fresh')), 'the Practice button is highlighted until it is opened');
     await page.click('#bProj'); await page.waitForTimeout(100);
-    ok(!(await hidden(page, 'projov')), 'the Projects button opens the project list');
+    await page.click('#trtabs [data-tab="projects"]'); await page.waitForTimeout(40);
+    ok(!(await hidden(page, 'projov')) && !(await hidden(page, 'projgrid')), 'the Practice button opens the list, and its last tab holds the projects');
     const pj = await page.evaluate(() => { const done = window.GREPPO.levels.slice(0, 2).map((l) => l.id), P = window.GREPPO.projects; return { open: P.filter((p) => done.includes(p.after)).map((p) => p.id), all: P.length }; });
     ok(sameList(pj.open, ['hunt', 'base', 'room']) && (await page.evaluate(() => document.querySelectorAll('#projgrid .pjbtn').length)) === pj.open.length, 'exactly the projects of finished levels can be built (' + pj.open.join(', ') + ')');
     ok((await page.evaluate(() => document.querySelectorAll('#projgrid .rbadge.soon').length)) === pj.all - pj.open.length, 'the other ' + (pj.all - pj.open.length) + ' projects show which level unlocks them');
@@ -641,6 +437,8 @@ try {
     ok(/bed\.txt/.test(await checkText(page)), 'any name of the child\'s own completes an open step');
     await o('touch dragonfort/bedroom/bed.txt'); await o('echo Welcome > dragonfort/sign.txt');
     await o('echo Secret > dragonfort/sign.txt');   // mistake: > instead of >> (must not dead-end)
+    ok(/One arrow > takes a clean sheet: Welcome was wiped\. I put it back/.test(await sayText(page)), 'one arrow where two are needed: the game says what was wiped and gives it back');
+    await o('echo Secrt >> dragonfort/sign.txt');
     ok(/Almost!/.test(await sayText(page)), 'a near miss says the command was right');
     await o('echo Secret >> dragonfort/sign.txt');
     // reload in the middle: the project and the world resume
@@ -941,7 +739,7 @@ try {
     const n = (await o('ls')).trim().split(/\s+/).length;
     ok(new RegExp('^' + n + ' ').test((await o('ls | wc')).trim()) && new RegExp('^' + (n + 1) + ' ').test((await o('ls -a | wc')).trim()), 'ls in a pipe lists what plain ls lists (hidden names only with -a)');
     ok(/box\//.test(await o('tree -a')), 'tree ignores flags instead of looking for a folder called -a');
-    const arts = await page.evaluate(() => Object.keys(window.GREPPO.articles).map((id) => ({ id, cmds: window.GREPPO.articles[id].examples.map((e) => e.cmd) })));
+    const arts = await page.evaluate(() => Object.keys(window.GREPPO.articles).map((id) => ({ id, cmds: (window.GREPPO.articles[id].examples || []).map((e) => e.cmd) })));
     const shapeOnly = new Set(['rm old.txt', 'rm -r oldfolder']);   // deleting is shown as a pattern: there is nothing to delete
     const broken = [];
     for (const a of arts) for (const c of a.cmds) {
@@ -1015,6 +813,7 @@ try {
     const tap = async (t) => { await page.evaluate((tok) => { const el = [...document.querySelectorAll('#tapbar .tapchips button[data-i]')].find((x) => x.textContent === tok && !x.classList.contains('used')); if (el) el.click(); }, t); await page.waitForTimeout(30); };
     const check = async () => { await page.evaluate(() => { [...document.querySelectorAll('#tapbar .tapchips button')].find((x) => x.getAttribute('data-act') === 'check').click(); }); await page.waitForTimeout(90); };
     await page.evaluate(() => document.getElementById('bProj').click()); await page.waitForTimeout(120);
+    await page.evaluate(() => document.querySelector('#trtabs [data-tab="projects"]').click()); await page.waitForTimeout(40);
     await page.evaluate(() => document.querySelectorAll('#projgrid .pjbtn')[1].click()); await page.waitForTimeout(150);
     const names = await tiles();
     ok(names.includes('treehouse') && names.includes('castle') && names.length <= 4, 'name ideas are offered as tiles');
@@ -1329,7 +1128,7 @@ try {
     await r('echo one > b.txt'); await r('echo two >> b.txt'); await caveIdle(page);
     ok(sameList(await tags(page), ['+1 line']), 'echo >> adds a line');
     await r('rm b.txt'); await caveIdle(page);
-    await r('echo <b>bold</b> & co > odd.txt'); t = lines(await o('cat odd.txt')); await caveIdle(page); s = await sheet(page);
+    await r('echo "<b>bold</b> & co" > odd.txt'); t = lines(await o('cat odd.txt')); await caveIdle(page); s = await sheet(page);
     ok(sameList(s.rows, ['<b>bold</b> & co']) && sameList(s.rows, t) && (await page.evaluate(() => !document.querySelector('#scov .sheet b'))), 'text that looks like markup is just text on the scroll');
     await r('rm odd.txt'); await caveIdle(page);
     // the computer says something about itself
@@ -1542,7 +1341,9 @@ try {
     ok(sameList(g, ['write:bowl.txt:food']) && w.length === 1 && w[0].word && w[0].text === 'food' && w[0].n === 'bowl.txt', 'a word that must be written into a file: a quill over the file and the word on a dotted tag');
     ok((await cave(page)).kind['bowl.txt'] === 'bowl', 'the bowl is still empty');
     await r('echo food > bowl.txt'); await settle();
-    ok((await cave(page)).kind['bowl.txt'] === 'bowl_full' && sameList(await goal(page), ['write:bowl.txt:yummy']), 'written: the bowl is full, and the ghost moves on to the next word (yummy)');
+    ok((await cave(page)).kind['bowl.txt'] === 'bowl_full' && (await goal(page)).length === 0, 'written: the bowl is full; the question that comes next has no ghost');
+    await r('only fish'); await settle();
+    ok(sameList(await goal(page), ['write:bowl.txt:yummy']), 'answered: the ghost moves on to the next word (yummy)');
     ok((await caveErr(page)) === '', 'the ghosts never trip the cave');
     await ctx.close();
   }
@@ -1935,7 +1736,7 @@ try {
     const r = run(page);
     await caveIdle(page);
     const buttons = () => page.evaluate(() => [...document.querySelectorAll('#btns > button')].filter((b) => !b.hidden && b.getBoundingClientRect().width > 0).map((b) => b.textContent.trim()));
-    ok(sameList(await buttons(), ['Hint', 'Map', 'Puzzle', 'Sandbox', 'Projects', 'Menu']) && (await hidden(page, 'menu')), 'six buttons are always there; the rest waits in the Menu');
+    ok(sameList(await buttons(), ['Hint', 'Map', 'Puzzle', 'Sandbox', 'Practice', 'Menu']) && (await hidden(page, 'menu')), 'six buttons are always there; the rest waits in the Menu');
     const t = await term(page);
     ok(/Welcome back, Robert!/.test(t) && !/safe pretend terminal/.test(t) && !/Type a command and press/.test(t), 'a returning player is greeted in three words');
     const bar = await page.evaluate(() => { const d = (id) => getComputedStyle(document.getElementById(id)).display, tx = (id) => document.getElementById(id).textContent; return { lvl: tx('barLvl'), same: tx('barLvl') === tx('lvl'), stage: tx('barStage'), railLvl: d('lvl'), railStage: d('stage'), lock: d('lock'), barLock: d('barLock'), barLvlShown: d('barLvl') !== 'none' && d('barStage') !== 'none' }; });

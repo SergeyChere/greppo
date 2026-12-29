@@ -236,5 +236,17 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "radio.c.save",
+      "title": "Save the web",
+      "icon": "💾",
+      "goal": "Tomorrow there is no network! Save the page greppo.world into web.txt. Under it, add the page pet.greppo.world, so that you can read both of them later.",
+      "end": { "~/web.txt": ["Welcome to Greppo World!", "You reached a page across the network.", "Every website is really just a file on another computer.", "Pet status: happy and hungry for letters!"] },
+      "hints": ["The command that fetches a page prints it on the screen. Where should the words go instead?", "The first page may take a clean sheet. The second one must be added."],
+      "solution": ["curl greppo.world > web.txt", "curl pet.greppo.world >> web.txt"],
+      "finish": "Two pages in your pocket. No network needed!"
+    }
   ]
 }

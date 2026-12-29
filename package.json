@@ -7,8 +7,9 @@
   "scripts": {
     "build": "node tools/build-content.mjs",
     "test:content": "node tools/build-content.mjs && node tests/validate-content.mjs",
+    "test:practice": "node tests/practice.test.mjs",
     "test:integration": "node tests/integration.test.mjs",
-    "test": "node tools/build-content.mjs && node tests/validate-content.mjs && node tests/integration.test.mjs"
+    "test": "node tools/build-content.mjs && node tests/validate-content.mjs && node tests/practice.test.mjs && node tests/integration.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.48.2"

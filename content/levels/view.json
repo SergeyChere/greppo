@@ -284,5 +284,33 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "view.c.longest",
+      "title": "The longest list",
+      "icon": "📏",
+      "goal": "There are three lists in the folder logs: logs/a.txt, logs/b.txt and logs/c.txt. Which one has the most lines? Give it the new name logs/longest.txt. The other two stay as they are.",
+      "start": { "~/logs/a.txt": ["milk", "bread"], "~/logs/b.txt": ["sun", "moon", "star", "comet", "planet"], "~/logs/c.txt": ["cat", "dog", "a very, very, very long fish"] },
+      "end": { "~/logs/longest.txt": ["sun", "moon", "star", "comet", "planet"] },
+      "also": [
+        { "say": "it is renamed, not copied", "check": { "gone": "~/logs/b.txt" } },
+        { "say": "the other two are still there", "check": { "and": [{ "isFile": "~/logs/a.txt" }, { "isFile": "~/logs/c.txt" }] } }
+      ],
+      "hints": ["One command counts lines, words and letters.", "Look at the first number: these are the lines. Long lines do not count!"],
+      "solution": ["wc logs/a.txt", "wc logs/b.txt", "wc logs/c.txt", "mv logs/b.txt logs/longest.txt"],
+      "finish": "Counted and named. You did not even read them!"
+    },
+    {
+      "id": "view.c.ends",
+      "title": "The first and the last",
+      "icon": "🎬",
+      "goal": "story.txt has twelve lines. Make ends.txt with just two lines: the first line of the story, and under it the last line.",
+      "start": { "~/story.txt": ["Once there was a little robot.", "It lived in a big old house.", "Every day it swept the floor.", "Every night it looked at the stars.", "One night a star fell down.", "The robot picked it up.", "The star was cold and sad.", "The robot kept it warm.", "In the morning the star could fly again.", "It flew up and up.", "But it always waved good night.", "And the robot waved back."] },
+      "end": { "~/ends.txt": ["Once there was a little robot.", "And the robot waved back."] },
+      "hints": ["head and tail can show just one line: ask them with -n 1", "The first line needs one arrow, the last line needs two."],
+      "solution": ["head -n 1 story.txt > ends.txt", "tail -n 1 story.txt >> ends.txt"],
+      "finish": "The whole story in two lines."
+    }
   ]
 }

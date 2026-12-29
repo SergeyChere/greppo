@@ -23,4 +23,5 @@ jobs:
       # Then the Playwright integration tests.
       - run: npm install
       - run: npx playwright install --with-deps chromium
+      - run: node tests/practice.test.mjs
       - run: node tests/integration.test.mjs

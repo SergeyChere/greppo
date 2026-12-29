@@ -10,6 +10,9 @@
  *                               in the Sandbox, keyed by command
  *   content/projects/<id>.json  one sandbox project each (every file in the
  *                               folder is picked up — no list to maintain)
+ *   content/blocks/<id>.json    one block each: a small course beside the quest
+ *                               (its lessons carry their own "article") with
+ *                               challenges at its end
  *   content/puzzle.json         the reward puzzle: title, grid, piece order, and the
  *                               big picture the pieces are cut from (pixel art:
  *                               a palette and rows of its letters)
@@ -58,6 +61,25 @@ const projects = existsSync(projDir)
   : [];
 const unlockAt = (pj) => (pj.after ? meta.levelOrder.indexOf(pj.after) : -1);
 projects.sort((a, b) => (unlockAt(a) - unlockAt(b)) || ((a.order || 0) - (b.order || 0)) || a.id.localeCompare(b.id));
+
+/* Blocks: small courses beside the quest, in the order of the level they follow ("after"). A lesson carries its
+   explanation with it ("article"); it joins the other mini-articles here, so that the game and man find it. */
+const blockDir = resolve(root, 'content/blocks');
+const blocks = existsSync(blockDir)
+  ? readdirSync(blockDir).filter((f) => f.endsWith('.json')).sort().map((f) => {
+      const b = readJSON(`content/blocks/${f}`);
+      if (b.id !== f.replace(/\.json$/, '')) die(`content/blocks/${f} has id "${b.id}"`);
+      if (!meta.levelOrder.includes(b.after)) die(`block ${b.id}: "after" must name the level it builds on (got "${b.after}")`);
+      for (const ls of b.lessons || []) {
+        if (!ls.article) die(`block ${b.id}: lesson ${ls.id} has no article (the explanation comes first)`);
+        if (articles[ls.id]) die(`block ${b.id}: lesson ${ls.id} has two articles`);
+        articles[ls.id] = ls.article;
+        delete ls.article;
+      }
+      return b;
+    })
+  : [];
+blocks.sort((a, b) => (meta.levelOrder.indexOf(a.after) - meta.levelOrder.indexOf(b.after)) || ((a.order || 0) - (b.order || 0)) || a.id.localeCompare(b.id));
 
 /* The reward puzzle: its title, its grid, the order of the pieces - and the picture. The picture is pixel art,
    written like every other picture here: rows of palette letters ("palette" + "pixels" in puzzle.json). It is
@@ -137,6 +159,7 @@ const G = {
   articles,
   tips,
   projects,
+  blocks,
   puzzle,
   scene,
   map,
@@ -150,4 +173,4 @@ const header =
   ' * `npm run build`. The game loads this as window.GREPPO with no network. */\n';
 
 writeFileSync(resolve(root, 'content.js'), header + 'window.GREPPO = ' + JSON.stringify(G, null, 2) + ';\n');
-console.log(`built content.js: ${levels.length} levels, ${projects.length} projects${tips ? ', tips' : ''}${puzzle ? ', puzzle' : ''}${scene ? ', scene' : ''}${map ? ', map' : ''}${font ? ', font' : ''} from content/`);
+console.log(`built content.js: ${levels.length} levels, ${projects.length} projects, ${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'}, ${[...levels, ...blocks].reduce((n, x) => n + (x.challenges || []).length, 0)} challenges${tips ? ', tips' : ''}${puzzle ? ', puzzle' : ''}${scene ? ', scene' : ''}${map ? ', map' : ''}${font ? ', font' : ''} from content/`);

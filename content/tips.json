@@ -34,6 +34,11 @@
       "say": "See the details: sizes and locks.",
       "try": "ls -l",
       "from": "guard"
+    },
+    {
+      "say": "Save this list into a file. Every command can use arrows!",
+      "try": "ls >> list.txt",
+      "from": "seek"
     }
   ],
   "cd": [
@@ -157,6 +162,15 @@
     {
       "say": "Some things change when you write into them. Switch a lamp on!",
       "try": "echo on >> lamp.txt"
+    }
+  ],
+  "printf": [
+    {
+      "say": "Many lines in one go! Put them into a file.",
+      "try": "printf \"red\\nblue\\n\" >> colors.txt"
+    },
+    {
+      "say": "\\n starts a new line, \\t makes a wide gap."
     }
   ],
   "cp": [

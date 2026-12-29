@@ -21,8 +21,19 @@ play the hosted version via GitHub Pages.
 
 - **16 levels across 12 regions**, from navigation and files up to pipes,
   variables, permissions, processes, networking and scripts — each kept
-  kid-friendly. Finished levels can be replayed in a **Practice** run that
-  never touches real progress.
+  kid-friendly. Finished levels can be replayed from the map; that never touches
+  real progress.
+- **Practice**: more to do beside the quest, behind one button.
+  - **Arrows**, a small course of 14 lessons about the one thing that puzzles
+    every beginner: why `>` wipes a file and `>>` adds to it. Every point has an
+    explanation (most of them with a picture), questions ("what is in the file
+    now?" — a wrong answer says why, and what to try) and practice. It opens
+    after level 2.
+  - **Challenges**: one wish, many ways. The files at the start are given, the
+    child does whatever he likes, and only the end is compared — mend a book,
+    tidy up a mess, find the right treasure map. 22 of them, opening as the levels
+    are finished; two stars for solving one without a hint.
+  - the Sandbox **projects** (see below).
 - **A map to uncover.** The **Map** is a pixel-art adventure map: every level
   is a place on it — a house, a workshop, a bridge, a tower — and every land
   lies under fog until its level is reached. Finish a level and the fog lifts
@@ -30,24 +41,29 @@ play the hosted version via GitHub Pages.
   A place under fog keeps its secret: no name, no commands, only "???".
 - Commands taught: `pwd ls cd cat tree mkdir touch echo cp mv rm find grep head
   tail wc sort uniq rev tr cut nl whoami date cal history chmod id du df stat ps
-  kill top env which ping curl run repeat`, plus wildcards, pipes (`a | b | c`)
-  and variables (`name=value`, `$name`).
+  kill top env which ping curl run repeat printf`, plus arrows with every command
+  (`>`, `>>`, `>|`, `cat > file`, the noclobber guard), quotes, wildcards, pipes
+  (`a | b | c`) and variables (`name=value`, `$name`). What an arrow does to a
+  file was compared with a real bash.
 - **Learn → recall** lessons with checkpoints and spaced review. A short
   **mini-article** with examples opens every lesson that brings something new.
   Task text says *what* to do but not *which* command, so children recall it; a
   **two-step Hint** reveals it gently. **Random variants** keep replays fresh.
 - Help that teaches: `man ls` re-opens the lesson's page, a mistyped command
-  gets "did you mean…?", and a near miss gets "Almost!" instead of silence.
+  gets "did you mean…?", and a near miss gets "Almost!" instead of silence. One
+  arrow where two were needed? The game says which line was wiped, puts it back
+  and asks which arrow would have kept it.
 - **The cave** — the terminal as a little cartoon. The folder you are in is a
   room, sub-folders are doorways, files are things on the floor and Greppo is
   the hero, and **every command has its own action that shows what it means**:
   `ls` lights the torches, `cd` walks through a doorway, `mkdir` digs a new
-  one, `cat` unrolls the file as a scroll, `sort` makes its lines walk into
-  order, `grep` runs a magnifier over them, a pipe sends the scroll through
-  one command after another, `tree` unrolls a map of the tunnels, `find`
-  sends a light into every one of them, `mv` carries a thing to a doorway,
-  `chmod` snaps a padlock shut, `ps` shows the programs as little creatures,
-  `ping` throws a ball to another computer… Each level has
+  one, `cat` unrolls the file as a scroll, `>` lets the old lines of a page
+  fall off before the new one is written and `>>` slides it in under them,
+  `sort` makes its lines walk into order, `grep` runs a magnifier over them, a
+  pipe sends the scroll through one command after another, `tree` unrolls a map
+  of the tunnels, `find` sends a light into every one of them, `mv` carries a
+  thing to a doorway, `chmod` snaps a padlock shut, `ps` shows the programs as
+  little creatures, `ping` throws a ball to another computer… Each level has
   its own cave colours and Greppo gets new gear at every one of his 17 stages.
   **Animations** in the Menu brings the classic ASCII pet back, and "reduce
   motion" is respected.

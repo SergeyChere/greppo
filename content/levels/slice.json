@@ -286,5 +286,18 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "slice.c.team",
+      "title": "Names and colors",
+      "icon": "🏷️",
+      "goal": "Every line of team.txt has a name, an age and a color. Make names.txt with only the names, and colors.txt with only the colors, in the same order.",
+      "start": { "~/team.txt": ["ann 9 red", "max 11 blue", "lily 8 green", "bob 10 yellow"] },
+      "end": { "~/names.txt": ["ann", "max", "lily", "bob"], "~/colors.txt": ["red", "blue", "green", "yellow"] },
+      "hints": ["One command takes only one field of every line.", "The name is field 1. Which field is the color?"],
+      "solution": ["cut -f1 team.txt > names.txt", "cut -f3 team.txt > colors.txt"],
+      "finish": "Two clean lists out of one. Snip, snip!"
+    }
   ]
 }

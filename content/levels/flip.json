@@ -279,5 +279,19 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "flip.c.letter",
+      "title": "The mirror letter",
+      "icon": "🪞",
+      "goal": "A secret letter came: letter.txt. Every line is written backwards, and in CAPITALS. Make clear.txt: the same letter, but readable and in small letters. Leave no other new files behind.",
+      "start": { "~/letter.txt": ["NOON TA EM TEEM", "HCROT A GNIRB", "YDOBON LLET"] },
+      "end": { "~/clear.txt": ["meet me at noon", "bring a torch", "tell nobody"] },
+      "tidy": true,
+      "hints": ["First flip the lines, then make the letters small.", "Save the flipped letter into a helper file. Then make clear.txt from it, and delete the helper."],
+      "solution": ["rev letter.txt > r.txt", "tr A-Z a-z r.txt > clear.txt", "rm r.txt"],
+      "finish": "Now you know the secret. Tell nobody!"
+    }
   ]
 }

@@ -289,5 +289,25 @@
         }
       ]
     }
+  ],
+  "challenges": [
+    {
+      "id": "nav.c.island",
+      "title": "Treasure island",
+      "icon": "🏝️",
+      "goal": "There is a chest full of gold on the island, and an empty one, too. Begin with the note island/start.txt and follow the clues. At the end, stand in the folder where the gold is.",
+      "start": {
+        "~/island/start.txt": ["Go to the old tree in the forest. There is a note."],
+        "~/island/forest/oldtree/note.txt": ["No gold here! Look in the cave, where it is deep."],
+        "~/island/forest/pond/frog.txt": ["Ribbit!"],
+        "~/island/cave/deep/chest.txt": ["GOLD GOLD GOLD"],
+        "~/island/cave/high/chest.txt": ["empty"]
+      },
+      "also": [{ "say": "you stand where the gold is", "check": { "cwd": "~/island/cave/deep" } }],
+      "hints": ["cat reads a note, ls shows what is in a folder.", "Go through the folders one by one, and look around with ls every time."],
+      "solution": ["cat island/start.txt", "cat island/forest/oldtree/note.txt", "cd island/cave/deep"],
+      "tiles": ["cat", "cd", "ls", "tree", "island", "start.txt", "island/start.txt", "forest", "cave", "oldtree", "pond", "deep", "high", "note.txt", "chest.txt", ".."],
+      "finish": "GOLD! You found your way with cat and cd."
+    }
   ]
 }
