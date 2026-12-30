@@ -48239,7 +48239,7 @@ window.GREPPO = {
  },
  "map": {
   "title": "The map of Greppo's world",
-  "caption": "Every land lies under fog until you get there. Tap a place to see what it teaches.",
+  "caption": "Every land lies under fog until you get there. Move the map, and tap a place to see what it teaches.",
   "w": 192,
   "h": 160,
   "cell": 4,

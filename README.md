@@ -45,7 +45,8 @@ the hosted version via GitHub Pages.
   is a place on it — a house, a workshop, a bridge, a tower — and every land
   lies under fog until its level is reached. Finish a level and the fog lifts
   from the next land, a flag goes up, and Greppo walks over along the trail.
-  A place under fog keeps its secret: no name, no commands, only "???".
+  A place under fog keeps its secret: no name, no commands, only "???". The map
+  fills the window: drag it, or press "Whole map" to see all of it.
 - Commands taught: `pwd ls cd cat tree mkdir touch echo cp mv rm find grep head
   tail wc sort uniq rev tr cut nl whoami date cal history chmod id du df stat ps
   kill top env which ping curl run repeat printf`, plus arrows with every command
@@ -109,6 +110,10 @@ the hosted version via GitHub Pages.
   terminal — the game fills the window and the cave is drawn as big as the
   screen allows. Level, lesson and stage sit in the window bar; the rest
   (How to play, Hot keys, Story, Sound, Animations, Reset) waits in a **Menu**.
+- **Full screen**: the button in the corner of the window bar (on a phone: in the
+  Menu) fills the whole screen, and everything grows with it — the cave, the
+  words, the map, the puzzle. (Not on an iPhone: its browser allows this only
+  for videos.)
 - Keyboard shortcuts in the **Hot keys** panel: `Enter`, `↑/↓` history, `Tab`
   completion, `Home/End`, `Ctrl+L` clear, `Ctrl+U`/`Esc` erase line.
 - Original 8-bit intro story + chiptune. Progress saved locally in the browser.

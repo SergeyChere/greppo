@@ -177,6 +177,7 @@
   .menu button:hover{border-color:#2d3f52;background:#132030;}
   .menu button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
   .menu #bHome{margin-top:6px;}
+  .menu.two{display:grid;grid-template-columns:1fr 1fr;overflow-y:auto;overscroll-behavior:contain;} .menu.two #bHome{margin-top:0;}          /* a low window (a phone held sideways) */
   .menu #bReset{color:var(--pink);}
   /* in the game the page is only the game: the title and the long explanation stay on the start screen */
   body.ingame .title,body.ingame .foot{display:none;}
@@ -187,6 +188,20 @@
     body.ingame:not(.tap) .win{flex:1 1 auto;display:flex;flex-direction:column;}
     body.ingame:not(.tap) .body{flex:1 1 auto;}
   }
+  /* Full screen: the game has the whole screen, and its words grow with it. --k (set by the script) is 1 on a laptop and more on a big screen; the cave grows by itself (scPlan). */
+  .bar .full{order:4;flex:none;display:flex;margin:-5px -4px -5px 8px;padding:6px 7px;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer;}
+  .bar .full:hover{border-color:var(--blue);color:var(--blue);} .bar .full:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+  .bar .full svg{display:block;width:calc(14px*var(--k,1));height:calc(14px*var(--k,1));fill:none;stroke:currentColor;stroke-width:2;} .bar .full .in,.full .bar .full .out{display:none;} .full .bar .full .in{display:inline;}
+  body.tap .bar .full{display:none;} @media (max-width:620px){.bar .full{display:none;}}          /* on a phone, and in a very narrow window, it is in the Menu only: the bar is full */
+  body.full.ingame .wrap{max-width:none;}
+  @media (min-width:760px){body.full.ingame:not(.tap){padding:8px 10px;} body.full.ingame:not(.tap) .wrap{min-height:calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));}}
+  body.full:not(.tap) .term,body.full:not(.tap) .app,body.full:not(.tap) #in,body.full:not(.tap) .tline{font-size:calc(14px*var(--k));} body.full:not(.tap) .inrow .ps,body.full:not(.tap) .tline .ps{font-size:calc(13px*var(--k));}
+  body.full:not(.tap) .rail{--a:13px;--b:12.5px;--c:13.5px;} body.full:not(.tap) .rail[data-s="3"]{--a:14px;--b:13.5px;--c:15px;} body.full:not(.tap) .rail[data-s="4"]{--a:15.5px;--b:14.5px;--c:16.5px;}
+  body.full:not(.tap) .rail .say{font-size:calc(var(--a)*var(--k));} body.full:not(.tap) .rail .check{font-size:calc(var(--b)*var(--k));} body.full:not(.tap) .rail .check .now{font-size:calc(var(--c)*var(--k));}
+  body.full:not(.tap) .bar .name,body.full:not(.tap) .bar .blv,body.full:not(.tap) .bar .bst,body.full:not(.tap) .lnav,body.full:not(.tap) .lnav button{font-size:calc(12px*var(--k));} body.full:not(.tap) .bar .blk{font-size:calc(20px*var(--k));}
+  body.full:not(.tap) .btns button,body.full:not(.tap) .menu button{font-size:calc(13px*var(--k));} body.full:not(.tap) .ways .go{font-size:calc(14px*var(--k));}
+  body.full:not(.tap) .confirm .card,body.full:not(.tap) .matrix>:not(canvas),body.full:not(.tap) .book>:not(canvas),body.full:not(.tap) #projov>*{zoom:var(--k);} body.full .matrix,body.full .book{position:fixed;border-radius:0;} body.full:not(.tap) .blkbox{max-width:none;}
+  body.full:not(.tap) .pzov h2{font-size:calc(20px*var(--k));} body.full:not(.tap) .pzov .pzsub,body.full:not(.tap) .pzov .pzinfo{font-size:calc(13px*var(--k));max-width:none;} body.full:not(.tap) .pzbtns button{font-size:calc(14px*var(--k));}
   .btns button{font-family:var(--mono);font-size:12.5px;color:var(--fg);background:var(--panel);border:1px solid var(--edge);border-radius:9px;padding:7px 12px;cursor:pointer;}
   .btns button:hover{border-color:#2d3f52;background:#132030;}
   .btns button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
@@ -277,15 +292,36 @@
   .mapov .mapclose{align-self:center;margin-top:16px;font-family:var(--mono);font-size:14px;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;border:none;background:#6ee787;color:#06240f;}
   .mapov .mapresume{align-self:center;margin:0 0 14px;font-family:var(--mono);font-size:14px;font-weight:700;border-radius:10px;padding:10px 22px;cursor:pointer;border:1px solid var(--amber);background:#2a1f08;color:var(--amber);}
   .mapov .mapresume:hover{background:#3a2b0c;}
-  /* The Map as a picture: a pixel-art map whose lands lie under fog until their level is reached (see "The world map" in the script) */
+  /* The Map as a picture: a pixel-art map whose lands lie under fog until their level is reached (see "The world map" in the script).
+     It fills the whole window; the words and the buttons lie over it. */
   .mapbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-self:center;margin-top:14px;}
   .mapbtns .mapclose,.mapbtns .mapresume{margin:0;}
-  #mapov.pic{align-items:center;background:#050908;}
-  #mapov.pic h2,#mapov.pic .maphint{text-align:center;}
-  #mapov.pic .maphint{max-width:720px;margin-bottom:10px;}
-  #mapov.pic .mapbtns{margin-top:2px;}
-  .mapbox{position:relative;flex:0 0 auto;line-height:0;margin:2px 0 12px;box-shadow:0 0 0 2px #1c1410,0 0 0 4px #6b4c2d,0 7px 0 rgba(0,0,0,.4);}
-  .mapbox.bleed{box-shadow:none;}
+  .mapview{display:none;}
+  #mapov.pic{display:block;position:fixed;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#07090d;}
+  #mapov.pic .mapview{display:flex;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;cursor:grab;}
+  #mapov.pic .mapview::-webkit-scrollbar{display:none;}
+  #mapov.pic .mapview.drag,#mapov.pic .mapview.drag .mpl{cursor:grabbing;}
+  #mapov.pic .maphead,#mapov.pic .mapinfo,#mapov.pic .mapzoom{background:rgba(9,12,18,.88);border:1px solid rgba(255,216,107,.28);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45);}
+  #mapov.pic .maphead{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));max-width:min(calc(430px*var(--k,1)),calc(100% - 170px),var(--side,100%));padding:9px 14px;pointer-events:none;}
+  #mapov.pic h2{font-size:calc(17px*var(--k,1));}
+  #mapov.pic .maphint{margin:0;font-size:calc(12.5px*var(--k,1));line-height:1.45;}
+  body.full:not(.tap) #mapov.pic .mapfoot>*{zoom:var(--k);}
+  #mapov.pic .mapfoot{position:absolute;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none;}
+  #mapov.pic .mapfoot>*{pointer-events:auto;}
+  #mapov.pic .mapinfo.wait{visibility:hidden;}
+  #mapov.pic .mapinfo{align-self:flex-end;margin:0;max-width:min(470px,calc(var(--side,100%)/var(--k,1)));}
+  #mapov.pic .mapbtns{flex:0 1 auto;align-self:flex-end;justify-content:flex-end;margin:0;max-width:calc(var(--side,100%)/var(--k,1));}
+  #mapov.pic .mapzoom{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));min-height:40px;padding:8px 14px;font:700 calc(13px*var(--k,1)) var(--mono);color:var(--amber);cursor:pointer;}
+  #mapov.pic .mapzoom:hover{border-color:var(--amber);}
+  @media (max-width:699px){          /* a phone: short words at the top, what is known about the place across the bottom */
+    #mapov.pic h2{font-size:12.5px;line-height:22px;margin:0;} #mapov.pic .maphead{padding:8px 11px;max-width:calc(100% - 144px);} #mapov.pic.award .maphead{max-width:calc(100% - 28px);} #mapov.pic.award h2{font-size:15px;}
+    #mapov.pic .mapzoom{padding:8px 10px;font-size:12px;}
+    #mapov.pic .mapfoot{flex-direction:column;align-items:stretch;gap:8px;} #mapov.pic .mapinfo,#mapov.pic .mapbtns{align-self:stretch;max-width:none;}
+    #mapov.pic .mapbtns{flex-wrap:nowrap;gap:8px;} #mapov.pic .mapbtns button{flex:1 1 auto;padding:10px 12px;font-size:13.5px;}
+  }
+  @media (max-width:699px),(max-height:520px){#mapov.pic:not(.award) .maphint{display:none;} #mapov.pic .mapinfo{min-height:0;padding:8px 12px;}}
+  .mapbox{position:relative;flex:0 0 auto;line-height:0;margin:auto;}
+  .mapbox::after{content:"";position:absolute;left:0;top:100%;width:1px;height:var(--mb,0px);}          /* room to move the lower edge of the map out from under the words (a margin would not count) */
   .mapbox canvas{display:block;image-rendering:crisp-edges;image-rendering:pixelated;}
   #mappl{position:absolute;left:0;top:0;right:0;bottom:0;}
   .mpl{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;margin:0;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -294,7 +330,7 @@
   .mpl.sel{box-shadow:0 0 0 2px var(--amber) inset;}
   .mpl:focus-visible{outline:2px solid #fff;outline-offset:1px;}
   .mapbox[data-anim] .mpl{pointer-events:none;box-shadow:none;}
-  .maptag{position:absolute;transform:translate(-50%,-100%);font:700 12px/16px var(--mono);padding:1px 7px;border-radius:5px;background:rgba(8,11,16,.9);color:var(--amber);white-space:nowrap;pointer-events:none;}
+  .maptag{position:absolute;transform:translate(-50%,-100%);font:700 var(--mt,12px)/1.35 var(--mono);padding:1px 7px;border-radius:5px;background:rgba(8,11,16,.9);color:var(--amber);white-space:nowrap;pointer-events:none;}
   .maptag.fog{color:#9fb0c4;}
   .mapinfo{align-self:center;box-sizing:border-box;width:100%;max-width:600px;min-height:92px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--panel2);font-size:13px;line-height:1.45;text-align:left;}
   .mapinfo .mi-t{font-size:15px;color:var(--fg);margin-bottom:3px;}
@@ -557,7 +593,7 @@
   </div>
 
   <div class="win" id="win" hidden>
-    <div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name" id="barName">greppo</span><span class="blv" id="barLvl"></span><span class="blk" id="barLock" title="the secret word of this level"></span><span class="bst" id="barStage"></span></div>
+    <div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name" id="barName">greppo</span><span class="blv" id="barLvl"></span><button class="full" id="bFull" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="out" d="M1 5.5V1h4.5M10.5 1H15v4.5M15 10.5V15h-4.5M5.5 15H1v-4.5"/><path class="in" d="M5.5 1v4.5H1M10.5 1v4.5H15M10.5 15v-4.5H15M5.5 15v-4.5H1"/></svg></button><span class="blk" id="barLock" title="the secret word of this level"></span><span class="bst" id="barStage"></span></div>
     <div class="body">
       <div class="rail">
         <div class="scwrap" id="scwrap" hidden><div class="scene" id="scene"><canvas id="scv" role="img" aria-label="Greppo's cave: a picture of the folder you are in. Sub-folders are doorways, files are things on the floor."></canvas><div id="sclabs"></div><div id="scov" aria-hidden="true"></div><span id="scagain" aria-hidden="true">↻</span></div></div>
@@ -598,6 +634,7 @@
     <button id="bStory">Story</button>
     <button id="bSound">Sound: on</button>
     <button id="bAnim" hidden>Animations: on</button>
+    <button id="bFullM" hidden>Full screen</button>
     <button id="bHome">Back to start</button>
     <button id="bReset">Reset progress</button>
   </div>
@@ -622,12 +659,14 @@
   </div>
 
   <div class="mapov" id="mapov" hidden>
-    <h2 id="mapTitle">World Map</h2>
-    <p class="maphint" id="mapHint"></p>
-    <div class="mapbox" id="mapbox" hidden><canvas id="mapcv" role="img" aria-label="The map of Greppo's world"></canvas><div id="mappl"></div></div>
-    <div class="mapinfo" id="mapinfo" hidden aria-live="polite"></div>
+    <div class="mapview" id="mapview"><div class="mapbox" id="mapbox" hidden><canvas id="mapcv" role="img" aria-label="The map of Greppo's world"></canvas><div id="mappl"></div></div></div>
+    <div class="maphead" id="maphead"><h2 id="mapTitle">World Map</h2><p class="maphint" id="mapHint"></p></div>
     <div class="mapgrid" id="mapgrid"></div>
-    <div class="mapbtns"><button class="mapresume" id="mapResume">▶ Back to my quest</button><button class="mapclose" id="mapClose">Close map</button></div>
+    <div class="mapfoot" id="mapfoot">
+      <div class="mapinfo" id="mapinfo" hidden aria-live="polite"></div>
+      <div class="mapbtns"><button class="mapresume" id="mapResume">▶ Back to my quest</button><button class="mapclose" id="mapClose">Close map</button></div>
+    </div>
+    <button class="mapzoom" id="mapZoom" hidden></button>
   </div>
 
   <div class="mapov" id="projov" hidden>
@@ -3145,7 +3184,7 @@
     document.getElementById('pzInfo').innerHTML=award&&n>0?pzInfo(n-1):(n?'Tap a piece to see which level it came from.':'Finish Level 1 to win your first piece!');
     document.getElementById('pzCert').hidden=!full;
     document.getElementById('pzClose').textContent=award?'Continue \u25b6':'Close';
-    document.getElementById('pzov').hidden=false;
+    document.getElementById('pzov').hidden=false;pzFit();
     if(P.pzSeen!==n){P.pzSeen=n;save();}
     var bp=document.getElementById('bPuzzle');if(bp)bp.classList.remove('fresh');
     if(award)sfx('letter');
@@ -3275,13 +3314,26 @@
   /* How big the certificate is shown: the whole of it in view (no scrolling), and - whenever the screen gives at least
      two of its pixels to a dot - a whole number of them, so the 8-bit edges stay crisp. (Print and "Save as picture"
      do not depend on this: they use the drawing itself.) */
+  /* how much of a window's height everything but `el` takes */
+  function restOf(ov,el){
+    var i,c,s,rest=0;
+    for(i=0;i<ov.children.length;i++){c=ov.children[i];if(c===el)continue;s=window.getComputedStyle?getComputedStyle(c):null;rest+=c.offsetHeight+(s?(parseFloat(s.marginTop)||0)+(parseFloat(s.marginBottom)||0):0);}
+    return rest;
+  }
+  /* In full screen the puzzle grows with the screen: a whole number of its pixels for every dot of the picture. */
+  function pzFit(){
+    var ov=document.getElementById('pzov'),b=document.getElementById('pzBoard'),dpr=window.devicePixelRatio||1,n;
+    b.style.maxWidth='';
+    if(!PZ||ov.hidden||!fullK||TOUCH)return;
+    n=(PZ.w+24)/(PZ.w/PZ.cols/32);          /* dots across, with the frame (see pzGeom and pzBoardSVG) */
+    b.style.maxWidth=n*Math.max(1,Math.floor(Math.min(ov.clientWidth-28,ov.clientHeight-40-restOf(ov,b))*dpr/n))/dpr+'px';
+  }
   function certFit(){
     var ov=document.getElementById('certov'),el=document.getElementById('certPaper');
     if(!el||ov.hidden||document.body.classList.contains('printcert'))return;
     var cs=window.getComputedStyle?getComputedStyle(ov):null,pad=function(k){return cs?(parseFloat(cs[k])||0):0;},dpr=window.devicePixelRatio||1,DOTS=250,RATIO=1416/1000;
-    var w=ov.clientWidth-pad('paddingLeft')-pad('paddingRight')-8,h=ov.clientHeight-pad('paddingTop')-pad('paddingBottom')-8,i,c,rest=0;
-    for(i=0;i<ov.children.length;i++){c=ov.children[i];if(c!==el)rest+=c.offsetHeight+(window.getComputedStyle?(parseFloat(getComputedStyle(c).marginTop)||0)+(parseFloat(getComputedStyle(c).marginBottom)||0):0);}
-    var fit=Math.max(160,Math.min(w,(h-rest)/RATIO,750)),per=fit*dpr/DOTS,whole=DOTS*Math.floor(per)/dpr;      /* per: screen pixels for one dot */
+    var w=ov.clientWidth-pad('paddingLeft')-pad('paddingRight')-8,h=ov.clientHeight-pad('paddingTop')-pad('paddingBottom')-8;
+    var fit=Math.max(160,Math.min(w,(h-restOf(ov,el))/RATIO,750*(fullK||1))),per=fit*dpr/DOTS,whole=DOTS*Math.floor(per)/dpr;      /* per: screen pixels for one dot */
     if(per>=2&&(whole>=fit*0.85||dpr<1.5)){el.style.width=whole+'px';el.classList.remove('soft');el.setAttribute('data-dot',String(Math.floor(per)));}      /* a whole number of pixels a dot */
     else{el.style.width=Math.floor(fit)+'px';el.classList.toggle('soft',per<2.5);el.setAttribute('data-dot',per.toFixed(2));}      /* as large as fits: on a fine screen the dots may differ by one of its pixels, on a coarse one the edges are smoothed */
   }
@@ -3500,7 +3552,7 @@
      Sprites, the look of every pet stage, the cave colours and which action
      belongs to which command are content (content/scene.json).
      "Animations: off" brings the ASCII pet back. */
-  var SCN=(window.GREPPO&&window.GREPPO.scene)||null,sc=null;
+  var SCN=(window.GREPPO&&window.GREPPO.scene)||null,sc=null,fullK=0;          /* fullK: 0, or how much bigger the words are in full screen */
   if(SCN&&CONTENT_ERRORS.some(function(e){return /^scene/.test(e);}))SCN=null;   /* broken scene data: keep the ASCII pet */
   function scOn(){return !!(sc&&P.anim!==false&&!sc.tight);}
   /* a phone screen too short to show the cave and the tasks keeps the small ASCII pet */
@@ -3553,7 +3605,8 @@
      tiles wide where there is room for it.
      - A computer, cave beside the terminal: the tiles are shown 2x, 3x or 4x,
        whichever still leaves the window room for the text under the cave and
-       for a terminal of a decent width; the side rail is made to fit.
+       for a terminal of a decent width; the side rail is made to fit. In full
+       screen on a big screen they get still bigger, 5x and more.
      - A phone: the room runs from edge to edge. A tall screen gets the full
        7 rows (two rows of things), a short one 5.
      - Anything else (a narrow window, a tablet): the rail is as wide as the
@@ -3563,6 +3616,7 @@
     if(!TOUCH&&bw>=760){
       fit=Math.min(bw*0.56,bw-420)-32;
       S=(vh>=705&&fit>=768)?4:((vh>=592&&fit>=576)?3:2);
+      if(S===4&&fullK)while(S<10&&vh>=176*(S+1)&&fit>=192*(S+1))S++;          /* a big screen, all of it: the words under the cave are bigger there, too */
       cols=Math.max(7,Math.min(12,Math.floor(fit/(16*S))));
       return {side:true,small:false,S:S,cols:cols,rows:rows,railW:cols*16*S+32,avail:0};
     }
@@ -3580,7 +3634,7 @@
      folder fills up. */
   function scLayout(){
     var P2=scPlan(),cols=P2.cols,rows=P2.rows,S=P2.S,small=P2.small,ra=small?3:4,odd=[],even=[],c,rail=sc.wrap.parentNode;
-    var fs=S>=4?15:(S>=3?13:11),lh=Math.round(fs*1.27);
+    var fs=S>4?Math.round(S*3.6):(S>=4?15:(S>=3?13:11)),lh=Math.round(fs*1.27);
     var L={W:cols,H:rows,S:S,railW:P2.railW,avail:P2.avail,fs:fs,lh:lh,doorRow:1,lane:2,floor1:small?3:5,rowA:ra,small:small,doors:[],items:[],torches:[0,cols-1]};
     for(c=1;c<=cols-2;c++)(c%2?odd:even).push(c);
     odd.concat(even).forEach(function(x){L.doors.push({x:x});});
@@ -3588,7 +3642,7 @@
     if(!small)even.forEach(function(x){L.items.push({x:x,y:5});});
     even.forEach(function(x){L.items.push({x:x,y:ra});});
     if(!small)odd.forEach(function(x){L.items.push({x:x,y:5});});
-    if(P2.side){rail.style.flex='0 0 '+P2.railW+'px';rail.style.maxWidth='none';rail.setAttribute('data-s',String(S));}else rail.removeAttribute('data-s');
+    if(P2.side){rail.style.flex='0 0 '+P2.railW+'px';rail.style.maxWidth='none';rail.setAttribute('data-s',String(Math.min(4,S)));}else rail.removeAttribute('data-s');
     sc.L=L;sc.cv.width=cols*16;sc.cv.height=rows*16;sc.el.style.width=Math.round(cols*16*S)+'px';sc.el.style.height=Math.round(rows*16*S)+'px';sc.bgKey='';
     sc.el.style.setProperty('--slf',fs+'px');sc.el.style.setProperty('--sll',lh+'px');
     if(TOUCH){rail.style.scrollPaddingTop=(Math.round(rows*16*S)+16)+'px';rail.style.minHeight=(Math.round(rows*16*S)+76)+'px';railFocus();}   /* phones: text scrolls under the cave, and the rail never gets shorter than the cave plus a step */
@@ -5588,6 +5642,8 @@
     m.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');
     if(!on)return;
     var r=b.getBoundingClientRect(),wr=w.getBoundingClientRect();
+    m.classList.remove('two');m.style.maxHeight='';
+    if(m.offsetHeight>r.top-10){m.classList.add('two');m.style.maxHeight=Math.max(120,Math.floor(r.top-10))+'px';}          /* no room for one row under the other */
     m.style.left=Math.max(4,Math.min(r.left-wr.left,wr.width-m.offsetWidth-4))+'px';
     m.style.bottom=Math.round(wr.bottom-r.top+6)+'px';
   }
@@ -5609,6 +5665,33 @@
   document.getElementById('bKeys').addEventListener('click',function(){document.getElementById('keysov').hidden=false;});
   document.getElementById('bUse').addEventListener('click',useOpen);
   document.getElementById('useov').addEventListener('click',function(e){if(e.target===this||e.target.id==='useClose'){this.hidden=true;focusInp();}});
+  /* ---- Full screen: the button in the bar (on a phone: in the Menu). Where a browser cannot do it - an iPhone, a page inside
+     another page - there is no button. The game notices F11, too: it fills the screen either way.
+     Esc wipes a line and is a key of vim, and Ctrl+W is a key of the terminal: a browser that lets us keep them for the game
+     does so (then Esc leaves the full screen only when it is held down). */
+  (function(){
+    var d=document,el=d.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,out=d.exitFullscreen||d.webkitExitFullscreen,
+        b=d.getElementById('bFull'),m=d.getElementById('bFullM'),mq=window.matchMedia?window.matchMedia('(display-mode: fullscreen)'):null,can=!!(req&&out&&(d.fullscreenEnabled||d.webkitFullscreenEnabled));
+    function mine(){return !!(d.fullscreenElement||d.webkitFullscreenElement);}
+    function size(){fullK=mine()||mq&&mq.matches?Math.max(1,Math.min(2.6,window.innerWidth/1506,window.innerHeight/700)):0;d.body.style.setProperty('--k',String(fullK||1));}
+    function look(){
+      var was=!!fullK,on;size();on=!!fullK;
+      d.body.classList.toggle('full',on);b.hidden=!can||on&&!mine();m.hidden=b.hidden;
+      m.textContent=on?'Leave full screen':'Full screen';b.title=m.textContent;b.setAttribute('aria-label',m.textContent);
+      if(was!==on)window.dispatchEvent(new Event('resize'));
+    }
+    function go(){
+      var p=null;
+      try{if(mine()){p=out.call(d);}else{p=req.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(function(){var kb2=navigator.keyboard;if(kb2&&kb2.lock)kb2.lock(['Escape','KeyW']).catch(function(){});},function(){});}}catch(e){}
+      if(p&&p.catch)p.catch(function(){});
+      focusInp();
+    }
+    b.addEventListener('click',go);m.addEventListener('click',go);
+    ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){d.addEventListener(n,look);});
+    if(mq&&mq.addEventListener)mq.addEventListener('change',look);
+    window.addEventListener('resize',function(){if(fullK)size();},true);          /* (before the cave and the map are fitted again) */
+    look();
+  })();
   document.getElementById('bAnim').addEventListener('click',function(){P.anim=(P.anim===false);if(practice&&practiceSnap)practiceSnap.anim=P.anim;save();scInit();focusInp();});
   document.getElementById('keysClose').addEventListener('click',function(){document.getElementById('keysov').hidden=true;focusInp();});
   document.getElementById('bHome').addEventListener('click',function(){if(kb)kbEnd('');cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();clearTerm();flashPet('happy');sfx('ding');pr('<span class="ok">Back at the start.</span> You are home now (~). Nothing was lost \u2014 keep going!');say('You are back home.');focusInp();});
@@ -5669,7 +5752,7 @@
     var fr=new Uint8Array(W*H),F=M.frame>0?M.frame:0;
     for(y=0;y<H;y++)for(x=0;x<W;x++)if(Math.min(x,y,W-1-x,H-1-y)<F)fr[y*W+x]=1;
     mp={cv:cv,g:g,box:document.getElementById('mapbox'),pl:document.getElementById('mappl'),info:document.getElementById('mapinfo'),
-        base:base,land:land,CW:CW,CH:CH,tex:tex,fog:fog,fr:fr,mask:new Uint8Array(W*H),cells:new Uint8Array(CW*CH),spr:{},
+        base:base,view:document.getElementById('mapview'),far:false,land:land,CW:CW,CH:CH,tex:tex,fog:fog,fr:fr,mask:new Uint8Array(W*H),cells:new Uint8Array(CW*CH),spr:{},
         sel:-1,mode:'view',pr:null,anim:null,raf:0,tick:0,bob:0,K:2,after:null,
         still:!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)};
     return true;
@@ -5825,21 +5908,58 @@
     mp.box.removeAttribute('data-anim');
     try{mapDraw(0);}catch(e){}
     mapPlaces();
+    if(mp.mode==='award')mapShowPlace(mp.sel);
   }
-  /* How big the map is drawn: a whole number of screen pixels for every pixel of the map, so that it stays crisp
-     on any screen - as large as the window allows (on a phone: its full width). */
+  /* How big the map is drawn: always a whole number of screen pixels for every pixel of the map, so that it stays crisp.
+     Near (mp.far is false): it covers the whole window, and is moved with a finger, the mouse or the wheel. Far: all of it
+     is in view, with the words beside it - or over and under it, where the window is too narrow for that. */
   function mapFit(){
-    var ov=document.getElementById('mapov'),dpr=window.devicePixelRatio||1,W=MAPD.w,H=MAPD.h,phone=document.body.classList.contains('tap')||ov.clientWidth<520;
-    var availW=ov.clientWidth-(phone?0:36),availH=phone?Math.max(160,ov.clientHeight-130):ov.clientHeight-250;      /* a phone on its side: the whole map still fits the height */
-    var k=Math.floor(Math.min(availW*dpr/W,availH*dpr/H));
-    k=Math.max(Math.ceil(dpr),Math.min(k,Math.round(4*dpr)));
+    var ov=document.getElementById('mapov'),v=mp.view,dpr=window.devicePixelRatio||1,W=MAPD.w,H=MAPD.h,vw=v.clientWidth,vh=v.clientHeight,k,a,side=0;
+    function fit(w,h){return Math.floor(Math.min(w*dpr/W,h*dpr/H)+0.001);}
+    function words(){mp.top=document.getElementById('maphead').offsetTop+document.getElementById('maphead').offsetHeight+10;mp.bot=vh-document.getElementById('mapfoot').offsetTop+10;}
+    ov.style.removeProperty('--side');words();
+    if(mp.far){
+      a=fit(vw-380*(fullK||1),vh);k=fit(vw,vh-mp.top-mp.bot);
+      if(a>=k){k=a;side=1;}
+      k=Math.max(1,k);
+      if(side){ov.style.setProperty('--side',Math.floor((vw-W*k/dpr)/2-26)+'px');mp.top=mp.bot=0;}
+    }else{
+      k=Math.ceil(Math.max(vw*dpr/W,vh*dpr/H)-0.001);
+      if(k>1&&(k-1)*W>=0.96*vw*dpr&&(k-1)*H>=0.96*vh*dpr)k--;          /* a hair's breadth of its frame may be missing at the sides */
+    }
     mp.K=k/dpr;
     mp.cv.style.width=(W*mp.K)+'px';mp.cv.style.height=(H*mp.K)+'px';
-    mp.box.style.width=(W*mp.K)+'px';
-    mp.box.classList.toggle('bleed',phone);
-    /* on a narrow screen the map may be wider than the text column: let it reach into the overlay's padding */
-    var cs=window.getComputedStyle?getComputedStyle(ov):null,inner=cs?ov.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0):ov.clientWidth,over=Math.max(0,(W*mp.K-inner)/2);
-    mp.box.style.marginLeft=mp.box.style.marginRight=over?(-over)+'px':'';
+    mp.box.style.width=(W*mp.K)+'px';mp.box.style.height=(H*mp.K)+'px';mp.box.style.margin=mp.far&&side?'auto':mp.top+'px auto '+(mp.far?mp.bot+'px':'0');          /* (its edges can be moved out from under the words) */
+    mp.box.style.setProperty('--mb',mp.far?'0px':mp.bot+'px');
+    ov.style.setProperty('--mt',Math.max(12,Math.min(20,Math.round(mp.K*2.3)))+'px');
+    document.getElementById('mapZoom').textContent=mp.far?'\ud83d\udd0d Closer':'\ud83d\udd0d Whole map';
+  }
+  /* What a place at x, y (its foot) needs to be seen: from the top of its name tag down to its foot, between the words that
+     lie over the map in its columns. Returns how far the map may be moved for that: [from, to]. */
+  function mapRoom(x,y,left){
+    var K=mp.K,vh=mp.view.clientHeight,l=mp.box.offsetLeft+(x-13)*K-left,r=l+26*K,top=0,bot=0;
+    [['maphead',1],['mapZoom',1],['mapinfo',0],['mapClose',0],['mapResume',0]].forEach(function(w){
+      var q=document.getElementById(w[0]).getBoundingClientRect();
+      if(q.width&&q.right>l&&q.left<r){if(w[1])top=Math.max(top,q.bottom+6);else bot=Math.max(bot,vh-q.top+6);}
+    });
+    return [mp.box.offsetTop+(y+4)*K-(vh-bot),mp.box.offsetTop+Math.max(0,y-27)*K-top];
+  }
+  /* bring a place into the middle - but nothing of what lies beyond the edge of the map is shown, unless the place needs it */
+  function mapMove(x,y,gently){
+    var v=mp.view,vw=v.clientWidth,vh=v.clientHeight,K=mp.K,bx=mp.box.offsetLeft,by=mp.box.offsetTop,o={},room;
+    function between(n,a,b){return Math.max(a,Math.min(Math.max(a,b),n));}
+    o.left=between(bx+x*K-vw/2,bx,bx+MAPD.w*K-vw);
+    room=mapRoom(x,y,o.left);
+    o.top=between(between(by+(y-8)*K-(mp.top+vh-mp.bot)/2,by,by+MAPD.h*K-vh),room[0],room[1]);
+    if(gently&&!mp.still&&P.anim!==false)o.behavior='smooth';
+    try{v.scrollTo(o);}catch(e){v.scrollLeft=o.left;v.scrollTop=o.top;}
+  }
+  /* a place that is off the screen, or under the words, is brought into view */
+  function mapShowPlace(i){
+    var p=MAPD.places[i],v=mp.view,x=mp.box.offsetLeft+p.x*mp.K-v.scrollLeft,half=10*mp.K,room,tg=mp.pl.querySelector('.maptag'),q=tg?tg.getBoundingClientRect():null;
+    if(!mp.far){mp.bot=v.clientHeight-document.getElementById('mapfoot').offsetTop+10;mp.box.style.setProperty('--mb',mp.bot+'px');}          /* (there is more to say about some places) */
+    room=mapRoom(p.x,p.y,v.scrollLeft);
+    if(x<half||x>v.clientWidth-half||q&&(q.left<0||q.right>v.clientWidth)||v.scrollTop<room[0]||v.scrollTop>room[1])mapMove(p.x,p.y,true);
   }
   /* Every place is a real button over the picture (keyboard, touch, screen readers), and the chosen one has a name tag. */
   function mapPlaces(){
@@ -5868,6 +5988,7 @@
   /* what is known about the chosen place: its level, what the region teaches, the letters of its word, and "Replay" */
   function mapInfo(){
     var el=mp.info,pr=mp.pr,i=mp.sel,M=MAPD,h='',li,st,reg=null,road=(window.GREPPO&&window.GREPPO.roadmap)||[],r;
+    el.classList.toggle('wait',!!mp.anim);
     if(i<0||mp.anim){el.innerHTML=mp.anim?'<span class="mi-wait">\u2026</span>':'';return;}
     li=pr.li[i];st=mapState(pr,i);
     for(r=0;r<road.length;r++)if((road[r].levelIds||[]).indexOf(M.places[i].level)>=0)reg=road[r];
@@ -5887,7 +6008,8 @@
     if(!mp||mp.anim)return;
     var a=document.activeElement,had=!!(a&&a.classList&&a.classList.contains('mpl')),b;
     mp.sel=i;mapPlaces();
-    if(had){b=mp.pl.querySelector('.mpl[data-idx="'+i+'"]');if(b&&b.focus)b.focus();}      /* the buttons were drawn anew: a keyboard keeps its place */
+    if(had){b=mp.pl.querySelector('.mpl[data-idx="'+i+'"]');if(b&&b.focus)b.focus({preventScroll:true});}      /* the buttons were drawn anew: a keyboard keeps its place */
+    mapShowPlace(i);
   }
   /* mode: 'view' (the Map button) or 'award' (a level was just finished: the new land appears, then `after` runs).
      piece: the level also won a piece of the puzzle (not so when the quest is played a second time). */
@@ -5897,7 +6019,7 @@
     pic=mapInit();
     if(award&&!pic){if(after)after();return;}          /* no picture: nothing new to show here, go on */
     document.getElementById('mapbox').hidden=!pic;document.getElementById('mapinfo').hidden=!pic;document.getElementById('mapgrid').hidden=pic;
-    document.getElementById('mapResume').hidden=award;
+    document.getElementById('mapResume').hidden=award;document.getElementById('mapZoom').hidden=!pic||award;
     ov.classList.toggle('pic',pic);ov.classList.toggle('award',award);
     if(!pic){
       document.getElementById('mapTitle').textContent='World Map';
@@ -5918,9 +6040,12 @@
     }
     document.getElementById('mapClose').textContent=award?'Continue \u25b6':'Close map';
     var rb=document.getElementById('mapResume'),cl=curLevel();
-    rb.textContent=practice?'\u25b6 Leave practice \u2014 back to my quest':(grown?'\u25b6 Back to free play':('\u25b6 Back to my quest (Level '+(P.lvl+1)+': '+(cl?cl.title:'')+')'));
+    rb.textContent=practice?'\u25b6 Leave practice \u2014 back to my quest':(grown?'\u25b6 Back to free play':('\u25b6 Back to my quest'+(window.innerWidth<700||window.innerHeight<520?'':' (Level '+(P.lvl+1)+': '+(cl?cl.title:'')+')')));
     ov.hidden=false;
-    mapFit();
+    if(award)mp.far=false;          /* the new land is seen from near */
+    mapInfo();mapFit();
+    next=MAPD.places;
+    if(A&&A.from>=0&&A.to>=0)mapMove((next[A.from].x+next[A.to].x)/2,(next[A.from].y+next[A.to].y)/2);else mapMove(next[A&&A.from>=0?A.from:mp.sel].x,next[A&&A.from>=0?A.from:mp.sel].y);
     if(mp.raf){cancelAnimationFrame(mp.raf);mp.raf=0;}
     if(A&&!mp.still&&P.anim!==false&&window.requestAnimationFrame){mp.anim=A;mp.box.setAttribute('data-anim','1');mapPlaces();try{mapDraw(0);}catch(e){}mp.raf=requestAnimationFrame(mapFrame);}
     else{mapDone();if(A)sfx('win');}
@@ -5982,9 +6107,29 @@
   function mapReplay(e){var b=e.target.closest&&e.target.closest('.pbtn');if(b&&!(mp&&mp.after)){var idx=parseInt(b.getAttribute('data-idx'),10);if(mp)mp.anim=null;enterPractice(idx);}}
   document.getElementById('mapgrid').addEventListener('click',mapReplay);
   document.getElementById('mapinfo').addEventListener('click',mapReplay);
-  document.getElementById('mappl').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mpl');if(b)mapSelect(parseInt(b.getAttribute('data-idx'),10));});
-  window.addEventListener('resize',function(){if(mp&&!document.getElementById('mapov').hidden&&!document.getElementById('mapbox').hidden){mapFit();mapPlaces();}});
-  window.addEventListener('resize',certFit);
+  document.getElementById('mappl').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mpl');if(b&&!(mp&&mp.moved))mapSelect(parseInt(b.getAttribute('data-idx'),10));});
+  document.getElementById('mappl').addEventListener('focusin',function(e){var i=parseInt(e.target.getAttribute('data-idx'),10);if(mp&&!mp.anim&&!mp.grip&&!isNaN(i))mapShowPlace(i);});
+  window.addEventListener('resize',function(){if(mp&&!document.getElementById('mapov').hidden&&!document.getElementById('mapbox').hidden){mapFit();mapPlaces();mapMove(MAPD.places[mp.sel].x,MAPD.places[mp.sel].y);}});
+  /* near or far: the button, or two fingers */
+  function mapZoom(far){if(!mp||mp.mode==='award'||mp.far===far)return;mp.far=far;mapFit();mapPlaces();mapMove(MAPD.places[mp.sel].x,MAPD.places[mp.sel].y);}
+  document.getElementById('mapZoom').addEventListener('click',function(){mapZoom(!mp.far);});
+  (function(){
+    var v=document.getElementById('mapview'),two=0;
+    function apart(e){var a=e.touches[0],b=e.touches[1];return Math.sqrt(Math.pow(a.clientX-b.clientX,2)+Math.pow(a.clientY-b.clientY,2));}
+    /* a finger scrolls the map by itself; the mouse takes hold of it here */
+    v.addEventListener('pointerdown',function(e){if(mp&&e.pointerType==='mouse'&&e.button===0)mp.grip={x:e.clientX,y:e.clientY,l:v.scrollLeft,t:v.scrollTop};});
+    window.addEventListener('pointermove',function(e){
+      var g=mp&&mp.grip;if(!g)return;
+      if(!mp.moved&&Math.abs(e.clientX-g.x)+Math.abs(e.clientY-g.y)<7)return;
+      mp.moved=true;v.classList.add('drag');v.scrollLeft=g.l-(e.clientX-g.x);v.scrollTop=g.t-(e.clientY-g.y);
+    });
+    window.addEventListener('pointerup',function(){if(!mp||!mp.grip)return;mp.grip=null;v.classList.remove('drag');setTimeout(function(){mp.moved=false;},0);});          /* (the click that follows chooses nothing) */
+    v.addEventListener('dragstart',function(e){e.preventDefault();});
+    v.addEventListener('touchstart',function(e){two=e.touches.length===2?apart(e):0;},{passive:true});
+    v.addEventListener('touchmove',function(e){var d;if(!two||e.touches.length!==2)return;e.preventDefault();d=apart(e)/two;if(d>1.25||d<0.8){two=0;mapZoom(d<1);}},{passive:false});
+    v.addEventListener('wheel',function(e){if(!e.ctrlKey)return;e.preventDefault();mapZoom(e.deltaY>0);},{passive:false});          /* two fingers on a touchpad */
+  })();
+  window.addEventListener('resize',function(){pzFit();certFit();});
 
   document.getElementById('bPuzzle').addEventListener('click',function(){pzSync();pzShow('view');});
   document.getElementById('pzClose').addEventListener('click',pzClose);

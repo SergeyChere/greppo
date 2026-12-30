@@ -337,8 +337,9 @@ The play screen is kept light on purpose: a child should see the game, not a
 page of instructions. Always on screen:
 
 - **the window bar** — the status line: the secret letters (`#barLock`), level
-  and lesson (`#barLvl`, a short form on a phone) and the pet's stage
-  (`#barStage`). The old lines `#lock`, `#lvl` and `#stage` still hold the
+  and lesson (`#barLvl`, a short form on a phone), the pet's stage
+  (`#barStage`) and, on a computer, the button for full screen (`#bFull`, see
+  below). The old lines `#lock`, `#lvl` and `#stage` still hold the
   same text (hidden), and `renderLock` / `setLvl` / `renderStage` write both.
 - **the cave**, Greppo's words (`#say`) and **the step to do now**. The task
   panel (`#check`) shows a row of boxes — one per step of the lesson, ticked
@@ -360,8 +361,10 @@ Everything that is needed only now and then is one click away instead:
   a card brings it to the top (`trPick`, `trCards`). A card that is still shut says
   what opens it. The list opens where it was closed.
 - the **Menu** (`#menu`, opened by `menuOpen`) — How to play, Hot keys, My
-  commands, Story, Sound, Animations, Back to start, Reset progress. It opens above its button
-  and closes after a choice, on a click elsewhere and on Esc.
+  commands, Story, Sound, Animations, Full screen, Back to start, Reset
+  progress. It opens above its button and closes after a choice, on a click
+  elsewhere and on Esc. In a low window (a phone held sideways) it stands in
+  two columns.
 - **How to play** (`#howov`) — the explanations that used to be printed on the
   page: what the game is, how a step is done, what the cave shows, the
   letters, the map and the puzzle, `help` and `man`.
@@ -373,6 +376,32 @@ The title and the long explanation for grown-ups are shown on the start screen
 only (`body.ingame` hides them once the game window is up). On a computer the
 game then fills the window: the terminal grows to the bottom edge and the row
 of buttons sits under it.
+
+### Full screen
+The button in the window bar (`#bFull`; on a phone `#bFullM` in the Menu) puts
+the whole page into full screen, and the game is fitted to it — the block "Full
+screen" in the script, and the one with the same name in the styles:
+
+- `body.full` is on while the screen is full, also after F11
+  (`display-mode: fullscreen`). Nothing else decides: the page may leave full
+  screen by itself (Esc, a change of tab), so `look()` listens for it.
+- **the words grow** by one number, `--k` (in the script `fullK`; 0 when the
+  screen is not full): how many times a page of 1506 × 700 fits into the screen,
+  but never less than 1 (a laptop) and at most 2.6. So the terminal keeps 76
+  letters a line and more. Texts multiply their size by it, whole windows (cards,
+  the story, the Practice list) are zoomed by it.
+- **the pictures grow** in whole steps, so that they stay crisp: the cave to 5×
+  and more (`scPlan`), the puzzle to a whole number of pixels for a dot
+  (`pzFit`), the certificate too (`certFit`); the map fills the window anyway.
+- a change of size is told to the rest of the game as an ordinary `resize`: the
+  cave, the map and the programs on the real terminal are fitted by what fits
+  them in any other window.
+- Esc wipes a line and is a key of `vim`, `Ctrl+W` wipes a word. Browsers with
+  the Keyboard Lock API leave both to the game while the screen is full (it is
+  then left by holding Esc, or with the button); in the others Esc leaves the
+  full screen.
+- Where a browser cannot do it — an iPhone (only videos may fill its screen), a
+  page inside another page that does not allow it — both buttons stay hidden.
 
 ## Mobile (touch) mode
 On touch devices (`pointer: coarse`, or `?tap=1` for testing) the engine adds
@@ -627,8 +656,9 @@ always true. On a phone the tap does not open the keyboard.
   a computer the tiles are shown 2×, 3× or 4× — the largest that still leaves
   the window room for the text under the cave and a terminal of a decent
   width — and the side rail is made to fit (so a small laptop gets 576×336
-  and a big screen 768×448). A phone stretches 8–12 columns over its full
-  width. Name tags grow with the picture (11, 13 or 15 px). The scroll is as
+  and a big screen 768×448). In full screen, where the words grow as well, a big
+  screen gets 5× and more (960×560 on 1920×1080). A phone stretches 8–12 columns over its full
+  width. Name tags grow with the picture (11, 13 or 15 px, then 3.6 px a step). The scroll is as
   wide as its longest line needs but stays off Greppo; the map folds away
   what a small cave cannot show ("+3", dots under a chamber).
 - **drawing** — tiles of 16 logical pixels on a small canvas that CSS scales
@@ -818,15 +848,25 @@ Everything on it is data (`content/map.json`); the engine only draws it:
   but whose word is not typed yet is still the place in play — no flag, no
   Replay.
 - every place is a real `<button>` over the canvas (keyboard, touch, screen
-  readers). Choosing one fills the panel under the map (`mapInfo`): the level,
+  readers). Choosing one fills the panel in the corner (`mapInfo`): the level,
   what its region teaches (`roadmap`), the letters of its word and — for a
   finished one — "Replay this level". **A place under fog gives nothing away**:
   no name, no commands, no word; only when its fog will lift.
-- the canvas has the size of the picture and is scaled by CSS to a whole
-  number of screen pixels per map pixel (`mapFit`), so it stays crisp at any
-  size and pixel density; on a phone it takes the width of the screen (held
-  sideways: as much as fits the height). The name tag of the chosen place is
-  kept inside the picture.
+- **it fills the window** (`mapFit`). The canvas has the size of the picture and
+  is scaled by CSS to a whole number of screen pixels per map pixel, so it stays
+  crisp at any size and pixel density. *Near* (how it opens) it covers the
+  window from edge to edge and is moved: by a finger, by dragging with the mouse,
+  with the wheel, with the keyboard (Tab goes from place to place). *Far*
+  (`mp.far`; the button "Whole map" / "Closer", two fingers, Ctrl + wheel) all of
+  it is in view. A new land is always shown near.
+- the title, the panel, the buttons and the name tags lie **over** the picture.
+  They must never hide what is being looked at, so `mapRoom` says how far the map
+  has to be moved for a place, its foot and its name tag to be free of them, and
+  `mapShowPlace` moves it when a place is chosen or gets the focus. For this the
+  near map can be scrolled a little beyond its upper and lower edge — as far as
+  the words reach (`mp.top`, `mp.bot`), and only when a place there needs it
+  (`mapMove`); far, the words stand beside the map, or above and below it in a
+  narrow window. The name tag of the chosen place is kept inside the picture.
 
 Like the cave, the map is only a **view**: it reads the progress (`P.found`,
 `P.lvl`; the real ones while a finished level is being replayed) and never

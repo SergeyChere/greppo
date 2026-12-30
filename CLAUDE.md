@@ -52,6 +52,9 @@ The whole file system is simulated in memory — no real shell, no real files.
   terminal and six buttons. Explanations and rarely used controls go behind
   the Menu / "How to play" (see "The screen" in `docs/architecture.md`), not
   onto the screen.
+- Full screen (`body.full`) is fitted, not stretched: words grow by `--k`,
+  pictures in whole steps. A new window or text needs its size there, too. On
+  the map (it fills the window) no word may lie over the chosen place.
 - Every change needs a test (see `docs/testing.md`). Don't weaken a test to make
   it pass; fix the cause.
 - Ask before adding unrequested features, dependencies, big refactors or

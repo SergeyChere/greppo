@@ -1748,7 +1748,7 @@ try {
     // the Menu
     await page.click('#bMenu'); await page.waitForTimeout(80);
     const m = await page.evaluate(() => { const e = document.getElementById('menu'), q = e.getBoundingClientRect(); return { open: !e.hidden, exp: document.getElementById('bMenu').getAttribute('aria-expanded'), items: [...e.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()), inside: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, above: q.bottom <= document.getElementById('bMenu').getBoundingClientRect().top + 1 }; });
-    ok(m.open && m.exp === 'true' && sameList(m.items, ['How to play', 'Hot keys', 'My commands', 'Story', 'Sound: off', 'Animations: on', 'Back to start', 'Reset progress']), 'the Menu holds everything that is rarely needed (' + m.items.join(', ') + ')');
+    ok(m.open && m.exp === 'true' && sameList(m.items, ['How to play', 'Hot keys', 'My commands', 'Story', 'Sound: off', 'Animations: on', 'Full screen', 'Back to start', 'Reset progress']), 'the Menu holds everything that is rarely needed (' + m.items.join(', ') + ')');
     ok(m.inside && m.above, 'it opens above its button, inside the window');
     await page.keyboard.press('Escape'); await page.waitForTimeout(50);
     ok((await hidden(page, 'menu')) && (await page.getAttribute('#bMenu', 'aria-expanded')) === 'false', 'Esc closes it');
@@ -1812,7 +1812,12 @@ try {
     ok(!b.caption, 'after the first level the "tap the pieces" line is no longer shown');
     await page.evaluate(() => document.getElementById('bMenu').click()); await page.waitForTimeout(80);
     const m = await page.evaluate(() => { const e = document.getElementById('menu'), q = e.getBoundingClientRect(); return { open: !e.hidden, inside: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, n: [...e.querySelectorAll('button')].filter((x) => !x.hidden).length }; });
-    ok(m.open && m.inside && m.n === 8, 'the Menu opens inside the phone screen');
+    ok(m.open && m.inside && m.n === 9, 'the Menu opens inside the phone screen');
+    // held sideways there is no room for nine rows: they stand in two columns
+    await page.evaluate(() => document.getElementById('bMenu').click()); await page.setViewportSize({ width: 780, height: 390 }); await page.waitForTimeout(120); await page.evaluate(() => document.getElementById('bMenu').click()); await page.waitForTimeout(80);
+    const wide = await page.evaluate(() => { const e = document.getElementById('menu'), q = e.getBoundingClientRect(); return !e.hidden && q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight && [...e.querySelectorAll('button')].filter((x) => !x.hidden).every((x) => { const r = x.getBoundingClientRect(); return r.top >= q.top && r.bottom <= q.bottom && r.height >= 30 && x.scrollWidth <= x.clientWidth + 1; }); });
+    ok(wide, 'and all of it is in view on a phone held sideways, too');
+    await page.evaluate(() => document.getElementById('bMenu').click()); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(120); await page.evaluate(() => document.getElementById('bMenu').click()); await page.waitForTimeout(80);
     await page.evaluate(() => document.getElementById('bHow').click()); await page.waitForTimeout(80);
     const card = await page.evaluate(() => { const q = document.querySelector('#howov .card').getBoundingClientRect(); return { top: q.top, bottom: q.bottom, vh: innerHeight, menu: document.getElementById('menu').hidden }; });
     ok(card.top >= 0 && card.bottom <= card.vh && card.menu, '"How to play" fits the phone screen');
@@ -1997,32 +2002,40 @@ try {
     await ctx.close();
   }
 
+  // where everything is on the screen. words: what lies over the map; hides: words that lie over the chosen place or over each other
+  const mapGeo = (page) => page.evaluate(() => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, $ = (id) => document.getElementById(id), M = window.GREPPO.map;
+    const cross = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1, inside = (a, b, d) => a.l >= b.l - d && a.r <= b.r + d && a.t >= b.t - d && a.b <= b.b + d;
+    const c = R($('mapcv')), win = { l: 0, t: 0, r: innerWidth, b: innerHeight }, W = ['maphead', 'mapZoom', 'mapinfo', 'mapResume', 'mapClose'].filter((x) => $(x).offsetWidth).map((x) => [x, R($(x))]), pl = [...document.querySelectorAll('#mappl .mpl')].map(R), sel = document.querySelector('#mappl .mpl.sel'), tag = document.querySelector('#mappl .maptag');
+    const bad = []; W.forEach(([x, r], n) => { if (!inside(r, win, 0.5)) bad.push(x + ' is off the screen'); W.slice(n + 1).forEach(([y, q]) => { if (cross(r, q)) bad.push(x + ' lies over ' + y); }); });
+    [['the place', sel && R(sel)], ['its name', tag && R(tag)]].forEach(([n, r]) => { if (!r) { bad.push(n + ' is missing'); return; } if (!inside(r, win, 0.5)) bad.push(n + ' is off the screen'); W.forEach(([x, q]) => { if (cross(r, q)) bad.push(x + ' lies over ' + n); }); });
+    if (tag && !inside(R(tag), c, 0.5)) bad.push('the name is outside the picture');
+    const top = Math.max(...W.slice(0, 2).map((w) => w[1].b)), bot = Math.min(...W.slice(2).map((w) => w[1].t));
+    return { bad, k: c.w * devicePixelRatio / M.w, kh: c.h * devicePixelRatio / M.h, w: Math.round(c.w), h: Math.round(c.h), fills: c.l <= innerWidth * 0.02 && c.r >= innerWidth * 0.98 && c.t <= top + 14 && c.b >= bot - 14, all: inside(c, win, 0.5), free: !W.some((w) => cross(w[1], c)),
+      page: document.documentElement.scrollWidth <= innerWidth && $('mapov').scrollWidth <= innerWidth && $('mapov').getBoundingClientRect().height === innerHeight, small: Math.min(...pl.map((r) => Math.min(r.w, r.h))), places: pl.every((r) => inside(r, c, 1)), zoom: $('mapZoom').textContent, at: [Math.round(c.l), Math.round(c.t)] };
+  });
   section('the world map: phones, big screens, broken data');
-  for (const [what, vp, dpr, q] of [['a phone', { width: 390, height: 780 }, 2, '?tap=1'], ['a small phone with a sharp screen', { width: 360, height: 740 }, 3, '?tap=1'], ['a phone held sideways', { width: 780, height: 390 }, 2, '?tap=1'], ['a desktop', { width: 1280, height: 800 }, 1, '']]) {
-    const phone = !!q, sideways = vp.width > vp.height && phone;
-    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { context: Object.assign({ viewport: vp, deviceScaleFactor: dpr }, phone ? { hasTouch: true, isMobile: true } : {}), query: q });
+  for (const [what, vp, dpr, q] of [['a phone', { width: 390, height: 780 }, 2, '?tap=1'], ['a small phone with a sharp screen', { width: 360, height: 640 }, 3, '?tap=1'], ['a phone held sideways', { width: 780, height: 390 }, 2, '?tap=1'], ['a tablet', { width: 1024, height: 768 }, 2, '?tap=1'], ['a laptop', { width: 1366, height: 650 }, 1, ''], ['a big screen', { width: 1920, height: 1080 }, 1, '']]) {
+    const phone = !!q;
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), { context: Object.assign({ viewport: vp, deviceScaleFactor: dpr, reducedMotion: 'reduce' }, phone ? { hasTouch: true, isMobile: true } : {}), query: q });
     await mapOpen(page);
-    const g = await page.evaluate(() => {
-      const ov = document.getElementById('mapov'), c = document.getElementById('mapcv').getBoundingClientRect(), M = window.GREPPO.map, b = [...document.querySelectorAll('#mappl .mpl')].map((e) => e.getBoundingClientRect()), cl = document.getElementById('mapClose').getBoundingClientRect(), o = ov.getBoundingClientRect();
-      return { vw: innerWidth, vh: innerHeight, sw: ov.scrollWidth, cw: ov.clientWidth, docW: document.documentElement.scrollWidth, left: c.left, right: c.right, w: c.width, k: c.width * devicePixelRatio / M.w, kh: c.height * devicePixelRatio / M.h, mapIn: c.top >= 0 && c.bottom <= innerHeight + 0.5,
-        small: Math.min(...b.map((r) => Math.min(r.width, r.height))), inside: b.every((r) => r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= c.bottom + 1), closeIn: cl.bottom <= Math.min(innerHeight, o.bottom) + 1 && cl.top >= 0 };
-    });
-    ok(g.sw <= g.cw + 1 && g.left >= -0.5 && g.right <= g.vw + 0.5 && g.docW <= g.vw, 'on ' + what + ' the map fits across the screen: no sideways scrolling (' + JSON.stringify(g) + ')');
-    ok(Math.abs(g.k - Math.round(g.k)) < 0.01 && Math.abs(g.k - g.kh) < 0.01 && g.k >= dpr, 'on ' + what + ' every pixel of the map is a whole number of screen pixels: it stays crisp (' + g.k + ')');
-    ok(g.inside && g.small >= (phone ? 30 : 36), 'on ' + what + ' every place is inside the picture and big enough to hit (' + g.small + ' px)');
-    if (sideways) ok(g.mapIn, 'on ' + what + ' the whole map still fits the height of the screen (' + Math.round(g.w) + ' px wide)');
-    else ok(g.closeIn && g.mapIn, 'on ' + what + ' the map and the buttons under it are in view without scrolling');
-    // every place in turn: its name tag (some names are long, some places stand at the edge) stays inside the picture
-    const tagsOut = [];
-    for (let i = 0; i < 16; i++) {
-      await mapPick(page, i);
-      const t = await page.evaluate(() => { const ov = document.getElementById('mapov'), c = document.getElementById('mapcv').getBoundingClientRect(), e = document.querySelector('#mappl .maptag'), r = e ? e.getBoundingClientRect() : null; return { wide: ov.scrollWidth > ov.clientWidth + 1, out: !r || r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.top < c.top - 0.5 || r.bottom > c.bottom + 0.5, name: e ? e.textContent : '(no tag)' }; });
-      if (t.wide || t.out) tagsOut.push((i + 1) + ' ' + t.name + (t.wide ? ' (the screen scrolls sideways)' : ''));
-    }
-    ok(tagsOut.length === 0, 'on ' + what + ' the name tag of every place stays inside the picture (' + tagsOut.join(', ') + ')');
+    const g = await mapGeo(page);
+    ok(g.fills && g.page, 'on ' + what + ' the map fills the whole window (' + JSON.stringify(g) + ')');
+    ok(Math.abs(g.k - Math.round(g.k)) < 0.01 && Math.abs(g.k - g.kh) < 0.01 && g.k >= dpr * 3, 'on ' + what + ' it is big, and every pixel of it is a whole number of screen pixels: it stays crisp (' + g.k + ')');
+    ok(g.places && g.small >= 60, 'on ' + what + ' every place is inside the picture and easy to hit (' + g.small + ' px)');
+    // every place in turn is brought into view: the place and its name tag (some names are long, some places stand at the edge), and no words over them
+    const lost = [];
+    for (let i = 0; i < 16; i++) { await mapPick(page, i); const t = await mapGeo(page); if (t.bad.length || !t.page) lost.push((i + 1) + ': ' + t.bad.join(', ')); }
+    ok(!lost.length, 'on ' + what + ' every place can be seen with its name when it is chosen (' + lost.join('; ') + ')');
+    // the whole map at once, and back
+    await page.evaluate(() => document.getElementById('mapZoom').click()); await page.waitForTimeout(60); const f = await mapGeo(page), hid = [];
+    ok(/Whole map/.test(g.zoom) && /Closer/.test(f.zoom) && f.all && f.free && f.w < g.w && Math.abs(f.k - Math.round(f.k)) < 0.01, 'on ' + what + ' the whole map fits beside the words, too (' + f.w + ' x ' + f.h + ')');
+    for (let i = 0; i < 16; i++) { await mapPick(page, i); const t = await mapGeo(page); if (t.bad.length || !t.all) hid.push((i + 1) + ': ' + t.bad.join(', ')); }
+    ok(!hid.length, 'and every name can be read there (' + hid.join('; ') + ')');
+    await page.evaluate(() => document.getElementById('mapZoom').click()); await page.waitForTimeout(60); ok((await mapGeo(page)).w === g.w, 'and near again');
     if (phone) {
-      if (!sideways) ok(g.w >= g.vw * 0.85, 'on ' + what + ' the map takes the width of the screen (' + g.w + ' of ' + g.vw + ')');
-      await page.tap('#mappl .mpl[data-idx="2"]'); await page.waitForTimeout(80);
+      await mapPick(page, 1); await page.evaluate(() => document.querySelector('#mappl .mpl[data-idx="2"]').focus()); await page.waitForTimeout(60);          // (it comes into view, and is not chosen yet)
+      ok((await mapData(page)).sel === '1', 'on ' + what + ' looking at a place does not choose it'); await page.tap('#mappl .mpl[data-idx="2"]'); await page.waitForTimeout(80);
       ok((await mapData(page)).sel === '2' && (await mapSays(page)).replay, 'on ' + what + ' a tap chooses a place');
       await page.tap('#mapinfo .pbtn'); await page.waitForTimeout(200);
       ok(/Level 3/.test(await page.evaluate(() => document.getElementById('barLvl').textContent + ' ' + document.getElementById('lvl').textContent)) && (await hidden(page, 'mapov')), 'and "Replay this level" starts it');
@@ -2030,13 +2043,22 @@ try {
     await ctx.close();
   }
   {
+    // the big map is moved with the mouse, the wheel, the keyboard and two fingers
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 9, found: doneFound(9) }), { context: { viewport: { width: 1366, height: 650 }, reducedMotion: 'reduce' } });
+    await mapOpen(page); const at = async () => (await mapGeo(page)).at, a = await at(), sel = (await mapData(page)).sel;
+    await page.mouse.move(700, 400); await page.mouse.down(); await page.mouse.move(700, 330, { steps: 4 }); await page.mouse.move(700, 250, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(60); const b = await at();
+    ok(b[1] === a[1] - 150 && (await mapData(page)).sel === sel, 'the mouse takes hold of the map and moves it, and chooses nothing by that (' + a + ' > ' + b + ')');
+    await page.mouse.wheel(0, -100); await page.waitForTimeout(120); ok((await at())[1] > b[1], 'the wheel moves it, too');
+    await page.evaluate(() => document.querySelector('#mappl .mpl[data-idx="2"]').focus()); await page.waitForTimeout(60); await page.keyboard.press('Enter'); await page.waitForTimeout(60);
+    ok((await mapData(page)).sel === '2' && !(await mapGeo(page)).bad.length && (await page.evaluate(() => document.activeElement.getAttribute('data-idx'))) === '2', 'a place that the keyboard goes to comes into view, and Enter chooses it');
+    await page.keyboard.down('Control'); await page.mouse.wheel(0, 120); await page.keyboard.up('Control'); await page.waitForTimeout(80); ok((await mapGeo(page)).all, 'two fingers on a touchpad show the whole map');
+    const pinch = (from, to) => page.evaluate(([from, to]) => { const v = document.getElementById('mapview'), T = (d) => [1, 2].map((n) => new Touch({ identifier: n, target: v, clientX: 600 + (n === 1 ? -d / 2 : d / 2), clientY: 300 })); v.dispatchEvent(new TouchEvent('touchstart', { touches: T(from), bubbles: true })); v.dispatchEvent(new TouchEvent('touchmove', { touches: T(to), bubbles: true, cancelable: true })); }, [from, to]);
+    await pinch(100, 160); await page.waitForTimeout(60); ok(!(await mapGeo(page)).all, 'two fingers that go apart bring it near'); await pinch(200, 100); await page.waitForTimeout(60); ok((await mapGeo(page)).all, 'and together: far');
     // the window changes its size: the map is fitted again
-    const { ctx, page } = await freshPage(browser, seed({ lvl: 9, found: doneFound(9) }), { context: { viewport: { width: 1280, height: 1000 } } });
-    await mapOpen(page);
-    const w0 = await page.evaluate(() => document.getElementById('mapcv').getBoundingClientRect().width);
-    await page.setViewportSize({ width: 700, height: 1000 }); await page.waitForTimeout(200);
-    const g = await page.evaluate(() => { const ov = document.getElementById('mapov'), c = document.getElementById('mapcv').getBoundingClientRect(), b = document.querySelector('#mappl .mpl[data-idx="8"]').getBoundingClientRect(), M = window.GREPPO.map, p = M.places[8]; return { w: c.width, fits: ov.scrollWidth <= ov.clientWidth + 1 && c.right <= innerWidth + 0.5, on: Math.abs((b.left + b.width / 2) - (c.left + p.x * c.width / M.w)) < 1.5 }; });
-    ok(g.w < w0 && g.fits && g.on, 'when the window gets smaller the map is fitted again, and the places stay on their landmarks (' + w0 + ' -> ' + g.w + ')');
+    await page.evaluate(() => document.getElementById('mapZoom').click()); const w0 = (await mapGeo(page)).w;
+    await page.setViewportSize({ width: 700, height: 600 }); await page.waitForTimeout(200); const g = await mapGeo(page);
+    const on = await page.evaluate(() => { const c = document.getElementById('mapcv').getBoundingClientRect(), b = document.querySelector('#mappl .mpl[data-idx="8"]').getBoundingClientRect(), M = window.GREPPO.map; return Math.abs((b.left + b.width / 2) - (c.left + M.places[8].x * c.width / M.w)) < 1.5; });
+    ok(g.w < w0 && g.fills && !g.bad.length && on, 'when the window gets smaller the map is fitted again, and the places stay on their landmarks (' + w0 + ' -> ' + JSON.stringify(g) + ')');
     await ctx.close();
   }
   {
@@ -2074,6 +2096,48 @@ try {
     ok(!(await hidden(page, 'mapbox')) && (await mapData(page)).open === '4' && look[3].fog < 0.01 && look[4].fog > 0.8, 'the map does not need the cave: it is drawn all the same');
     ok(look[3].hero >= 10 && look[3].hero < 40 && look.every((l, i) => i === 3 || l.hero === 0), 'a pin stands for Greppo then (' + look[3].hero + ' pixels)');
     await ctx.close();
+  }
+
+  section('full screen');
+  {
+    const size = (page) => page.evaluate(() => { const r = (x) => { const q = document.querySelector(x).getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); }, f = (x) => parseFloat(getComputedStyle(document.querySelector(x)).fontSize), t = document.getElementById('term'), b = document.getElementById('bFull');
+      return { full: document.body.classList.contains('full'), really: !!document.fullscreenElement, wrap: r('.wrap'), cave: r('#scene'), rail: r('.rail'), main: r('.main'), btns: r('#btns'), term: f('#term'), say: f('#say'), row: f('#in'), wide: Math.floor((t.clientWidth - 32) / (f('#term') * 0.602)), scrolls: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight, button: b.hidden ? '' : b.title, menu: document.getElementById('bFullM').hidden ? '' : document.getElementById('bFullM').textContent, focus: document.activeElement.id }; });
+    for (const [what, w, h, cave, big] of [['a laptop', 1366, 768, 576, 1], ['a big screen', 1920, 1080, 960, 1.2], ['a very big screen', 2560, 1440, 1344, 1.6], ['a wide screen', 3440, 1440, 1536, 1.6]]) {
+      const { ctx, page } = await freshPage(browser, seed({ lvl: 5, found: doneFound(5) }), { context: { viewport: { width: w, height: h } } }), o = out(page);
+      await o('ls'); await caveIdle(page); const a = await size(page); ok(!a.full && a.button === 'Full screen' && a.menu === 'Full screen', 'on ' + what + ' the button is there');
+      await page.click('#bFull'); await page.waitForTimeout(250); await caveIdle(page); const b = await size(page);
+      ok(b.full && b.really && b.button === 'Leave full screen' && b.focus === 'in', 'on ' + what + ' a click takes the whole screen, and one can type on');
+      ok(b.wrap[0] <= 12 && b.wrap[1] <= 12 && b.wrap[2] >= w - 12 && b.wrap[3] >= h - 12 && !b.scrolls && b.btns[3] <= h, 'the game fills it to the edges (' + JSON.stringify(b.wrap) + ')');
+      ok(b.cave[2] - b.cave[0] === cave && b.cave[2] - b.cave[0] >= a.cave[2] - a.cave[0] && b.term >= 14 * big && b.say >= a.say * big && b.row === b.term, 'and everything grows with it: the cave ' + (a.cave[2] - a.cave[0]) + ' > ' + (b.cave[2] - b.cave[0]) + ', the letters ' + a.term + ' > ' + b.term);
+      ok(b.wide >= 76 && b.main[0] >= b.rail[2] - 1, 'the terminal still has a line of 76 letters and more (' + b.wide + ')');
+      const out2 = []; for (const c of ['cat library/poem.txt', 'ls -l', 'tree', 'sort library/animals.txt', 'grep Greppo library/poem.txt', 'cat library/poem.txt | head -n 2']) { await o(c); const f = await overlayFits(page); if (f) out2.push(c + ': ' + f); }
+      ok(!out2.length && (await caveErr(page)) === '', 'whatever the cave shows stays inside its picture (' + out2.join('; ') + ')');
+      await page.click('#bMap'); await page.waitForTimeout(150); const m = await mapGeo(page); ok(m.fills && !m.bad.length, 'the map fills the full screen, too (' + JSON.stringify(m) + ')'); await page.click('#mapClose');
+      await page.click('#bHow').catch(() => page.evaluate(() => document.getElementById('bHow').click())); await page.waitForTimeout(80); ok(await page.evaluate(() => { const r = document.querySelector('#howov .card').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth; }), 'a window over the game fits, too'); await page.evaluate(() => document.getElementById('howClose').click());
+      await page.evaluate(() => document.getElementById('bStory').click()); await page.waitForTimeout(80); ok(await page.evaluate(() => { const b = document.getElementById('book').getBoundingClientRect(), n = document.querySelector('.booknav').getBoundingClientRect(); return b.left === 0 && b.top === 0 && b.right === innerWidth && b.bottom === innerHeight && n.bottom < innerHeight && n.height > 30; }), 'the story fills the whole screen'); await page.click('#bookSkip'); await page.waitForTimeout(80);
+      // the puzzle and the Practice list grow, too
+      const pic = () => page.evaluate(() => { const b = document.querySelector('#pzBoard svg').getBoundingClientRect(), ov = document.getElementById('pzov'), Z = window.GREPPO.puzzle; return { w: b.width, dot: b.width / ((Z.w + 24) / (Z.w / Z.cols / 32)), scrolls: ov.scrollHeight > ov.clientHeight, inside: b.top >= 0 && document.getElementById('pzClose').getBoundingClientRect().bottom <= innerHeight }; });
+      await page.click('#bPuzzle'); await page.waitForTimeout(100); const z = await pic(); ok(z.w >= 520 * big && Math.abs(z.dot - Math.round(z.dot)) < 0.01 && !z.scrolls && z.inside, 'the puzzle grows with the screen, a whole number of its pixels for a dot (' + JSON.stringify(z) + ')'); await page.click('#pzClose');
+      await page.click('#bProj'); await page.waitForTimeout(100); ok(await page.evaluate(() => { const b = document.querySelector('.blkhead').getBoundingClientRect(), o = document.getElementById('projov'); return b.right - b.left > innerWidth - 60 && b.right <= innerWidth && o.scrollWidth <= o.clientWidth; }), 'the Practice list takes the whole width'); await page.click('#projClose');
+      await page.click('#bFull'); await page.waitForTimeout(250); await caveIdle(page); const c = await size(page); ok(!c.full && !c.really && sameList([c.cave, c.wrap, c.term, c.say], [a.cave, a.wrap, a.term, a.say]), 'and another click brings back what was before');
+      await ctx.close();
+    }
+  }
+  {
+    // on the real terminal a program is told the new size; a phone has the button in its Menu
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: 1920, height: 1080 } } });
+    await page.evaluate(() => { document.getElementById('bProj').click(); document.querySelector('#trtabs [data-tab="blocks"]').click(); const c = document.querySelector('#trbox [data-p="start"]'); if (c) c.click(); document.querySelector('#trbox .lsn').click(); }); await dismissArticle(page);
+    const cols = async () => { await run(page)('stty size'); return (await term(page)).trim().split('\n').filter((l) => /^\d+ \d+$/.test(l.trim())).pop().split(' ').map(Number); }, a = await cols(); await page.click('#bFull'); await page.waitForTimeout(250); const b = await cols();
+    ok(a[1] !== b[1] && b[1] >= 76 && b[0] >= 20, 'programs hear of the new size of the terminal (' + a + ' > ' + b + ')'); await ctx.close();
+    const p = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, query: '?tap=1' });
+    ok(await p.page.evaluate(() => getComputedStyle(document.getElementById('bFull')).display === 'none'), 'on a phone the bar has no room for the button'); await p.page.tap('#bMenu'); await p.page.waitForTimeout(80);
+    ok(await p.page.evaluate(() => { const r = document.getElementById('menu').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'it is in the Menu, which still fits'); await p.page.tap('#bFullM'); await p.page.waitForTimeout(250);
+    ok(await p.page.evaluate(() => !!document.fullscreenElement && document.getElementById('bFullM').textContent === 'Leave full screen'), 'and works there'); await p.ctx.close();
+    // a browser that cannot do it (an iPhone, a page inside another page), and F11
+    const n = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { Object.defineProperty(Document.prototype, 'fullscreenEnabled', { configurable: true, get: () => false }); Object.defineProperty(Document.prototype, 'webkitFullscreenEnabled', { configurable: true, get: () => false }); } });
+    ok(await n.page.evaluate(() => document.getElementById('bFull').hidden && document.getElementById('bFullM').hidden && !document.body.classList.contains('full')), 'where the browser cannot do it there is no button'); await n.ctx.close();
+    const k = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: 1920, height: 1080 } }, init: () => { const real = window.matchMedia.bind(window); window.matchMedia = (q) => (/display-mode: fullscreen/.test(q) ? { matches: true, addEventListener() {} } : real(q)); } });
+    ok(await k.page.evaluate(() => document.body.classList.contains('full') && document.getElementById('bFull').hidden && document.querySelector('.wrap').getBoundingClientRect().width > 1890), 'after F11 the game fills the screen, too'); await k.ctx.close();
   }
 
   section('the reward: a pixel picture and an 8-bit certificate');

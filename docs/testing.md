@@ -207,14 +207,25 @@ what the browser tests share):
     second quest promises no piece and hands none out; with reduced motion and
     with "Animations: off" the land is simply there; after the last level the
     map says the journey is done;
-  - **the map on phones and with broken data** — on two phones, a phone held
-    sideways and a desktop it fits without sideways scrolling, every map pixel
-    is a whole number of screen pixels, every place is big enough to hit, the
-    name tag of every place (long names, places at the edge) stays inside the
-    picture, a tap chooses and Replay starts; a smaller window refits it; without map data the old list of
-    regions is shown and Replay works there; broken map data is reported, the
-    list is shown and a level-up goes straight to the puzzle piece; without
-    the cave's art a pin stands for Greppo;
+  - **the map on phones, on big screens and with broken data** — on two phones, a
+    phone held sideways, a tablet and two computers it fills the window from edge
+    to edge, or, far, all of it is in view; every map pixel is a whole number of
+    screen pixels; every place can be chosen, and then no word lies over it or
+    over its name (long names, places at the edge); the map is moved with the
+    mouse, the wheel and the keyboard, two fingers and Ctrl + wheel change
+    between near and far, and moving it chooses nothing; a tap chooses and Replay
+    starts; a smaller window refits it; without map data the old list of regions
+    is shown and Replay works there; broken map data is reported, the list is
+    shown and a level-up goes straight to the puzzle piece; without the cave's
+    art a pin stands for Greppo;
+  - **full screen** — on a laptop, two big screens and a wide one a click on the
+    button fills the screen to the edges with nothing to scroll; the cave and the
+    words are bigger, the terminal still has 76 letters a line and more, what the
+    actions show stays inside the cave, and the map, the puzzle, the Practice
+    list, the story and the windows over the game fit; one can type on at once;
+    another click brings back exactly what was before; programs on the real
+    terminal hear of the new size (`stty size`); on a phone the button is in the
+    Menu; without the browser's help there is no button; F11 is noticed;
   - **the pixel picture and the 8-bit certificate** — the picture is flat
     squares (drawn at two screen pixels per pixel, every 2 × 2 block is one
     colour); the pieces are cut at right angles and still fill the picture
@@ -306,7 +317,8 @@ what the browser tests share):
     into view under the pinned cave, and a very short one keeps the ASCII pet;
   - **a tidy screen** — the start screen keeps the title and the explanation
     and the game hides them; six buttons and a Menu that opens above its
-    button, closes on Esc, on a click elsewhere and after a choice; "How to
+    button, fits the window (also on a phone held sideways), closes on Esc, on a
+    click elsewhere and after a choice; "How to
     play" holds the explanations; the window bar shows the secret letters,
     level, lesson and stage; the task panel shows one step and
     opens to the whole list; Greppo does not repeat the step; the short
@@ -350,7 +362,9 @@ is the list of sounds the last command played in the cave (`data-snd`).
 The map is a canvas too, and it is read both ways. `mapOpen`, `mapPick(page,
 i)` and `mapReplay(page, i)` press what a child would press; `mapSpots(page)`
 is the state and the spoken name of every place, `mapData(page)` the numbers
-on `#mapbox`, `mapSays(page)` the heading, the tag and the panel. And
+on `#mapbox`, `mapSays(page)` the heading, the tag and the panel; `mapGeo(page)`
+(in the test itself) says whether the map fills the window and which places have
+words lying over them. And
 `mapLook(page)` reads the **pixels**: for every place, how much of its land is
 the colour of fog, how much of its landmark and of a flag can be seen, and how
 many pixels beside it are neither map nor fog (Greppo). Use it whenever the
