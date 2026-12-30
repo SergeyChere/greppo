@@ -534,7 +534,7 @@
 <body>
 
 <div class="wrap">
-  <div class="title"><h1>Greppo</h1><span class="sub" id="sub">learn the Linux terminal — 5 levels, more coming — one evolving pet</span></div>
+  <div class="title"><h1>Greppo</h1><span class="sub" id="sub">learn the Linux terminal · one evolving pet</span></div>
 
   <div class="intro" id="intro" hidden>
     <div class="card">
@@ -1813,6 +1813,7 @@
     var data=[];
     [].concat(cmd).forEach(function(cmd){
       if(!cmd)return;
+      if(rt){dataWords(cmd,text).forEach(function(w){if(data.indexOf(w)<0)data.push(w);});return;}
       var ph=/^echo\s+([^">|]+?)\s*(?:>|$)/.exec(cmd);
       if(ph&&/\s/.test(ph[1])&&text.indexOf(ph[1])>=0){if(data.indexOf(ph[1])<0)data.push(ph[1]);cmd='echo '+cmd.slice(ph[0].replace(/>$/,'').length);}      /* the words after echo are one thing: "The Dragon" */
       if(cmd.indexOf('"')>=0)cmd=shRead(cmd).map(function(w){return w.op||w.t.replace(/\\[nt]/g,' ');}).join(' ');      /* "cat\ndog" are the words cat and dog */
@@ -1826,12 +1827,43 @@
         if(data.indexOf(tk)<0)data.push(tk);
       });
     });
+    if(!data.length)return text;
     data.sort(function(a,b){return b.length-a.length;});
-    data.forEach(function(tk){
-      var re=new RegExp('(^|[^\\w/.-])('+tk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\w/-])','g');
-      text=text.replace(re,function(m,pre,g){return pre+'<span class="kw">'+g+'</span>';});
+    var re=new RegExp('(^|[^\\w/.-])('+data.map(function(tk){return esc(tk).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')(?![\\w/-])','g');
+    return text.split(/(<[^>]*>)/).map(function(s,i){return i%2?s:s.replace(re,function(m,pre,g,at){          /* (what stands inside a tag is not text; "no" and "in" are data only where the text calls them so) */
+      return rt&&SMALL.test(g)&&!(g==='no'?/(^|[\s,])(print|words?|and|or)$/i:/(^|\s)(print|words?)$/i).test(s.slice(0,at))?m:pre+'<span class="kw">'+g+'</span>';});}).join('');
+  }
+  /* On the real terminal a line is more than a command with names behind it. The names and words the player has to type
+     are picked out of loops, quotes and variables; commands, flags and the words of the language itself are left out. */
+  var SHWORD=/^(if|then|elif|else|fi|for|in|do|done|while|until|case|esac|function|select|time|EOF)$/,SMALL=/^(the|and|for|you|your|not|are|has|have|with|this|that|it|is|in|of|to|an|on|at|by|or|if|no|so|as|be|do|am|my|we|he|she)$/i;
+  function dataWords(line,text){
+    var out=[],head=true,said=null,sub=false;
+    function name(w){w=w.replace(/^[^\w~.\/*]+|[^\w~\/*%]+$/g,'');if(w.length>1&&/[A-Za-z]/.test(w)&&out.indexOf(w)<0)out.push(w);}
+    function phrase(s){          /* several words that belong together: as one thing if the text has them so, otherwise the telling ones */
+      var p=vars(s).replace(/\s+/g,' ').trim();
+      if(/\s/.test(p)&&text.indexOf(esc(p))>=0){name(p);return;}
+      p.split(/[\s;|()\[\]"'=<>]+/).forEach(function(x){if((x==='in'||!SHWORD.test(x))&&!GS.C[x]&&!GS.B[x]&&!/^[-%\\]/.test(x))name(x);});
+    }
+    function told(){if(said&&said.length)said.length>1?phrase(said.join(' ')):name(said[0]);said=null;}
+    function vars(w){return w.replace(/\$\{?[#!]?(\w+)[^\s}"']*\}?/g,function(m,v){if(/\D/.test(v))name(v);return '';});}
+    GS.wordsOf(line).forEach(function(w){
+      var bare=w.replace(/^[(`]+|[;)`&|]+$/g,''),q=/^(["'])([^]*)\1$/.exec(bare),eq=/^(\w+)\+?=([^]*)$/.exec(bare),was=head;
+      head=/[;|&(]$/.test(w)&&!/\\;$/.test(w);
+      if(/^[^\w"'$~.\/*]*$/.test(w)||/^(-|\d*[<>])/.test(w)){told();if(/[{!]$/.test(w))head=true;return;}                       /* signs, flags, arrows */
+      if(/^\w+\(\)$/.test(w)){name(w.slice(0,-2));return;}                                          /* a function gets its name */
+      if(SHWORD.test(bare)&&!said){head=/^(if|then|elif|else|do|while|until|time)$/.test(bare);return;}
+      if(eq){name(eq[1]);if(/^(["'])[^]*\s[^]*\1$/.test(eq[2]))phrase(eq[2].slice(1,-1));else vars(eq[2].replace(/["'()]/g,'')).split(/\s+/).forEach(name);head=!/^\([^)]*$/.test(eq[2]);return;}          /* pets=(cat dog: the list goes on */
+      if(/^\$\(/.test(w)||was&&!q){                                                                /* a command (or one in front of it), and apt's and systemctl's second word */
+        told();if(bare==='echo')said=[];if(/^(sudo|nohup|xargs|command)$/.test(bare))head=true;sub=/^(apt|systemctl)$/.test(bare);return;
+      }
+      if(sub){sub=false;return;}
+      if(q&&(/\s/.test(q[2])||GS.C[q[2]]||GS.B[q[2]]))phrase(q[2]);
+      else if(said&&!q)said.push(vars(bare));
+      else vars(q?q[2]:bare).split(/[|,]/).forEach(name);
+      if(head)told();
     });
-    return text;
+    told();
+    return out;
   }
   /* `words in backticks` in the texts of the content are something to type: shown as code */
   function codes(h){return h.replace(/`([^`]+)`/g,'<code>$1</code>');}

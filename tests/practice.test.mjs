@@ -541,6 +541,18 @@ try {
     await ctx.close();
   }
 
+  {
+    // names and words that have to be typed are bright in the text of a step - the words of the language and little words are not
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16 }), Object.assign({ keep: true }, still));
+    const bright = async (id) => { await start(page, id.split('.')[0], id); await dismissArticle(page); return page.evaluate(() => [...document.querySelectorAll('#check .now .kw')].map((e) => e.textContent)); };
+    for (const [id, want] of [['choices.for', ['red', 'green', 'blue']], ['choices.words', ['answer', 'ok', 'yes']], ['choices.array', ['red', 'green', 'blue', 'colors']], ['choices.case', ['yes', 'no']], ['choices.function', ['mkcd', 'cave']],
+      ['choices.if', ['bird', 'library/animals.txt', 'bird is here']], ['keeper.install', ['sl']], ['names.box', null], ['files.mkdir', null]]) {
+      const got = await bright(id); ok(want ? sameList(got, want) : got.length > 0 && got.length < 4, id + ': bright are ' + got.join(', '));
+    }
+    ok(await page.evaluate(() => [...document.querySelectorAll('#check .kw')].every((e) => !e.querySelector('*') && !/[<>]/.test(e.textContent))), 'and no tag of the page is taken for a word');
+    await ctx.close();
+  }
+
   // ---- what the cave shows ----
   section('the cave: a page that is wiped, a page that grows');
   {

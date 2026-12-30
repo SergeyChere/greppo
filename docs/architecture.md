@@ -210,7 +210,8 @@ Modules (functions/sections inside one file):
 - **lessons runtime** — checklist, learn→recall, checkpoints, letters, secret
   word. Every lesson starts the player at home (`~`) so relative paths always
   work. Task text states the **goal** and highlights the data to type
-  (`hiData`); the command itself comes from the **Hint** button in two steps
+  (`hiData`; in blocks `dataWords` picks them out of loops, quotes and variables);
+  the command itself comes from the **Hint** button in two steps
   (1: which command and what it does, 2: the full command). `maskText` is only
   a safety net for a text that still spells out its command — the validator
   rejects such texts.

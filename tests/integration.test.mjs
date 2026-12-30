@@ -19,7 +19,9 @@ try {
   section('content & boot');
   {
     const { ctx, page } = await freshPage(browser, null);
+    const sub = () => page.evaluate(() => document.getElementById('sub').textContent), first = await sub();
     await page.fill('#nameIn', 'Robert'); await page.click('#startBtn'); await page.waitForTimeout(250);
+    ok(!/\d/.test(first) && /16 levels/.test(await sub()), 'the first screen names no number that can grow old (' + first + '), the game itself counts its levels');
     const banner = await term(page);
     ok(!/Content check/.test(banner), 'no content-validation errors on load');
     ok((await page.evaluate(() => document.compatMode)) === 'CSS1Compat' && (await page.evaluate(() => !!document.doctype && document.documentElement.lang === 'en' && !!document.querySelector('head > title') && !!document.querySelector('head > meta[name="claude:search"]'))), 'the page is a complete HTML document (doctype, head, lang) and renders in standards mode');
