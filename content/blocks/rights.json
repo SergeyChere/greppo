@@ -48,7 +48,7 @@
         { "id":"rights.stat.2","ask":"There is a line Modify in the answer of `stat`. What does it show?","choose":["When the text in the file was last changed",["When the file was last read","That is the line Access."],"Who changed the file"] },
         { "id":"rights.stat.3","ask":"Print only the rights as a number and the name of the file treasure.txt.","cmd":"stat -c \"%a %n\" treasure.txt","check":{"like":"stat -c \"%a %n\" treasure.txt"},"hint":"stat -c takes a pattern: %a is the number, %n the name." },
         { "id":"rights.stat.4","show":"Print the rights as a number and the name for all the files of library at once.","cmd":"stat -c \"%a %n\" library/*","check":{"has":["644 library/poem.txt","644 library/scores.txt"]} },
-        { "id":"rights.stat.5","show":"Show only the lines with the word Modify from the card of the file welcome.txt.","cmd":"stat welcome.txt | grep Modify","check":{"and":[{"has":["Modify: 2026"]},{"lacks":["Size"]}]} }
+        { "id":"rights.stat.5","show":"Show only the lines with the word Modify from the card of the file welcome.txt.","cmd":"stat welcome.txt | grep Modify","check":{"and":[{"has":["Modify: 20"]},{"lacks":["Size"]}]} }
       ]
     },
     {

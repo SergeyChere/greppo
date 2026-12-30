@@ -6,7 +6,7 @@ material — adding levels/lessons/tasks is editing data only.
 ## content/ — the source data (JSON)
 Authored content lives in:
 - `content/meta.json` — version, stageNames, wordPool, knowledge, roadmap,
-  review, and `levelOrder`
+  review, `sandbox` (the numbers of the Sandbox clock), and `levelOrder`
 - `content/levels/<id>.json` — one level each: its lessons and, if it has any,
   its challenges
 - `content/blocks/<id>.json` — one block each: the course beside the quest, from
@@ -16,6 +16,8 @@ Authored content lives in:
   keyed by lesson id
 - `content/tips.json` — what Greppo suggests after a free-play command in the
   Sandbox, keyed by command
+- `content/quiz.json` — what Greppo asks there: questions about the commands of
+  the quest
 - `content/projects/<id>.json` — one Sandbox project each (found automatically)
 - `content/puzzle.json` — the reward picture (pixel art: a palette and rows of
   its letters) and how it is cut into pieces
@@ -52,6 +54,8 @@ opened from disk, on GitHub Pages and inside the artifact:
   and `_` are the keys for any pipe, `name=value` and the fallback)
 - `projects[]` — Sandbox projects, sorted by the level that unlocks them (see
   "Sandbox projects" below)
+- `sandbox` — `{minutes, most, earn, ask, again}`, the numbers of the Sandbox
+  clock, and `quiz[]` — its questions (see "The Sandbox clock" below)
 - `puzzle` — `{title, caption, cols, rows, cells, w, h, art}`; `art` is the
   inner SVG markup of the picture (the builder makes it from the pixel rows:
   every run of pixels is a stroke one pixel thick), `cells[i]` is the board
@@ -106,14 +110,14 @@ Declarative `check` vocabulary (compiled by the engine). All paths may use
 - `files:{…}` — these files are exactly like this (the same list of files that
   a `start` and the end of a challenge use: `wrongWith`, `putFiles`)
 - `prints:[lines]` — the last command printed exactly these lines on the screen
-  (what an arrow sent into a file does not count)
+  (what an arrow sent into a file does not count); `has:[pieces]`,
+  `lacks:[pieces]` — these pieces are / are not in it
 - `used:[pieces]` — one line typed during this step has all these pieces
 - `guard:true|false` — noclobber is on / off
 - `and`, `or` — combine
 
 Only in blocks, where the real terminal can be asked much more:
-- `has`, `lacks` — these pieces are / are not in what the last line printed;
-  `seen` — in what any line of this step printed; `like:"command"` — the screen
+- `seen` — these pieces are in what any line of this step printed; `like:"command"` — the screen
   shows what this command prints now (any way to get there counts)
 - `code:0` / `code:"bad"` — how the last command ended
 - `var:{name:value}` (`false`: there is no such variable), `mode:{path:"644"}`,
@@ -248,7 +252,11 @@ Modules (functions/sections inside one file):
   for pipes, the star and `$variables`), and `{file}` / `{dir}` / `{var}` are
   filled with what the child just typed — so the idea is about *their* file.
   A failed or still-locked command gets no tip. Every fifth command is the
-  reminder that the quest is waiting.
+  reminder that the quest is waiting, and every fourth the reminder of a command
+  that was learned but is hardly ever used (`useTip`).
+- **the Sandbox clock and Greppo's questions** (`sb*`, `ask*`, `use*`) — what
+  leads a child who would play in the Sandbox for ever back to the game (see
+  below).
 - **sandbox projects** — guided builds inside the player's own world (see
   below).
 - **reward puzzle + certificate** — one jigsaw piece per finished level (see
@@ -265,7 +273,8 @@ Modules (functions/sections inside one file):
   project id: 1 = built, 2 = built without hints; `cur` = the build in
   progress; `seen`), `bl` (blocks and challenges: `done` per id — a lesson: 1, a
   challenge: 1, or 2 without a hint; `cur` = the one played last; `seen` = how many
-  blocks the player has been told about), `pz`
+  blocks the player has been told about), `sb` (the clock of the Sandbox, its
+  questions and which commands are used there, see "The Sandbox clock"), `pz`
   (most levels ever finished — the pieces won),
   `pzSeen`, `pzDate`, `grad` (the quest was finished, so a returning
   graduate is not asked for the last word again) and `anim` (`false` once the
@@ -350,12 +359,14 @@ Everything that is needed only now and then is one click away instead:
   left to do - and under it every other block as a card, sorted by stage; a tap on
   a card brings it to the top (`trPick`, `trCards`). A card that is still shut says
   what opens it. The list opens where it was closed.
-- the **Menu** (`#menu`, opened by `menuOpen`) — How to play, Hot keys, Story,
-  Sound, Animations, Back to start, Reset progress. It opens above its button
+- the **Menu** (`#menu`, opened by `menuOpen`) — How to play, Hot keys, My
+  commands, Story, Sound, Animations, Back to start, Reset progress. It opens above its button
   and closes after a choice, on a click elsewhere and on Esc.
 - **How to play** (`#howov`) — the explanations that used to be printed on the
   page: what the game is, how a step is done, what the cave shows, the
   letters, the map and the puzzle, `help` and `man`.
+- **My commands** (`#useov`, `useOpen`) — every command that was learned, and how
+  often it is used in the Sandbox: not yet, rarely, sometimes, often.
 - the list of Sandbox games and toys — the `games` command.
 
 The title and the long explanation for grown-ups are shown on the start screen
@@ -673,6 +684,69 @@ Runtime (`proj*` functions): steps that are already true are skipped; the
 build survives reloads (`P.proj.cur`); finishing without the Hint button wins a
 "solo star". Commands: `projects`, `build [n|id]`, `stop`, `newworld`. The
 Projects tab of the Practice button shows the same list.
+
+## The Sandbox clock
+Free play is what many children like best, and some would never see the rest of the
+game. So the Sandbox has a clock, and Greppo asks something now and then. All
+numbers are content: `sandbox` in `content/meta.json`.
+
+```json
+"sandbox": { "minutes": 15, "most": 60, "earn": { "lesson": 10, "challenge": 15, "project": 15 }, "ask": [4, 6], "again": 3 }
+```
+
+**The clock** (`sbTick`, once a second). It starts with `minutes` and runs only
+while the child really plays: in the Sandbox, with the page in view and no window
+over it, and not when nothing was typed or tapped for a minute (`sbAway`). The bar
+shows what is left. Two minutes before the end Greppo says so. At zero the Sandbox
+waits for a quiet moment (`sbCalm`: nothing is being typed, the last answer could be
+read), gives a half-typed line half a minute and a text for `cat > file` three, goes
+back to the quest and shows a **card** (`sbGate`) with what can be done now: the next
+step of the quest, the next lesson, a lesson that fits what the child does (see
+below), the next challenge — and how much of the whole game is done (`gameCount`).
+"Not now" closes it; the Sandbox button, the word `sandbox` and the project buttons
+show it again. Nothing in the Sandbox is touched, and an open project goes on later.
+
+**Minutes** (`sbEarn`) come from what is done for the first time: a lesson of the
+quest or of a block, a challenge, a project. Repeats, replays and a second run
+through the quest give none, and never more than `most` are saved up. When everything
+in the game is done, there is no clock and there are no questions (`sbOn`).
+
+**The questions** (`askOpen`). After `ask` minutes of play, between two commands,
+Greppo asks something the child has learned. The Sandbox steps aside with everything
+on its screen (`sbHold`: the lines, the folder, an open project or game), the
+question is played as a tiny block (`askBuild`: one lesson with one step, see
+`blkStart`), and after the answer everything is back where it was (`askClose`). A
+wrong answer costs one more question, `again` at the most. Whoever leaves in the
+middle (the button, `quest`, a lesson) finds the question at the door of the Sandbox.
+What can be asked (`askAll`):
+
+- `content/quiz.json`: questions about the commands of the quest, on the quest's own
+  terminal, once the command has been used there;
+- the steps of every lesson that is done, on the real terminal — all questions with
+  answers, and a step to type if it can stand alone: the first one of its lesson, or
+  one with `fresh` (never one that says `here`: it only makes sense in its lesson). Whoever has used a command there types it there from now on, not
+  in the simpler form of the quest.
+
+**What the child uses** (`use*`). Every command that works in the Sandbox is counted
+(`useCount`), only in this browser; after every 200 commands the counts are halved, so
+what was used long ago fades. `useLevel` makes four words of it: not yet, rarely,
+sometimes, often. What follows:
+
+- the questions (`askPick`): what went wrong or needed a hint comes again after four
+  others; then two of three are about commands that were learned but are hardly ever
+  used, and one about the favourites. A right answer counts as practice;
+- the tips: every fourth one brings up a command that is hardly ever used, with
+  something to try on the child's own files (`try` in `knowledge`);
+- the card: by turns a lesson about a command that is hardly ever used, and about a
+  favourite — the open block with the most lessons left about it (`blkFor`; what a
+  lesson is about follows from its own steps, `lsMain`);
+- the list **My commands** in the Menu, for the child and for whoever looks over his
+  shoulder.
+
+`P.sb` in the save: `left` and `next` (seconds of play until the end, and until the
+next question), `ask` (the question that waits), `n` (asked so far), `log` (the last
+30), `miss` (come again), `want` (the clock has sent the child to do something), `told`
+(the line that explains the clock was shown), `g` (cards shown), `use` and `k` (commands used, and all of them together).
 
 ## Blocks and challenges
 The quest gives every idea a step or two. A **block** (`content/blocks/<id>.json`)

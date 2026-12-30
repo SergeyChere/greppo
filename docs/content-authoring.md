@@ -3,13 +3,15 @@
 Content is authored as **JSON** under `content/`, never in the engine:
 
 - `content/meta.json` — `version`, `stageNames`, `wordPool`, `knowledge`,
-  `roadmap`, `review`, and `levelOrder` (the level ids in play order).
+  `roadmap`, `review`, `sandbox` (the numbers of the Sandbox clock), and
+  `levelOrder` (the level ids in play order).
 - `content/levels/<id>.json` — one level each (its `id`, `word`, `title`,
   `lessons`, and `challenges` if it has any).
 - `content/blocks/<id>.json` — one block each: the course beside the quest
   (lessons with their explanations, and challenges).
 - `content/articles.json` — the mini-articles, keyed by lesson id.
 - `content/tips.json` — Greppo's free-play tips for the Sandbox.
+- `content/quiz.json` — the questions Greppo asks in the Sandbox.
 - `content/projects/<id>.json` — one Sandbox project each.
 - `content/puzzle.json` — the reward picture (pixel art) and how it is cut.
 - `content/scene.json` — the cave: sprites, what files look like, the hero's
@@ -137,11 +139,15 @@ engine shows the base task or a random variant:
 Keep every variant solvable from the files seeded in `index.html` (`seed`).
 
 ## Add a command to help
-Add `{"cmd": ..., "sum": ...}` to `knowledge` in `meta.json`. `help` and
-Tab-completion read from it. A command's first appearance across the levels (in
-`levelOrder`) also decides when it unlocks in sandbox (earlier level = sooner).
-Every command also needs an action in the cave: add it to `acts` in
-`content/scene.json` (see "The cave" below) — the validator fails without it.
+Add `{"cmd": ..., "sum": ..., "try": ...}` to `knowledge` in `meta.json`. `help`
+and Tab-completion read from it. `try` is an example for the child's own world:
+Greppo suggests it when the command was learned but is hardly ever used in the
+Sandbox (`{file}` and `{dir}` become a file and a folder that are there; nothing may
+be deleted or overwritten; without `try` it is `man` and the command). A command's
+first appearance across the levels (in `levelOrder`) also decides when it unlocks in
+sandbox (earlier level = sooner). Every command also needs an action in the cave —
+add it to `acts` in `content/scene.json` (see "The cave" below) — and a question in
+`content/quiz.json`; the validator fails without them.
 
 ## Add a level / region
 Create `content/levels/<id>.json`, add its `id` to `meta.json` `levelOrder` at
@@ -164,7 +170,8 @@ also use `{setVar:"pet"}` and `{varHas:["pet","dragon"]}`.
 Full `check` vocabulary: `ran`, `ranArg`, `cd`, `cdHome`, `cwd`, `cat`,
 `exists`, `isFile`, `isDir`, `gone`, `fileHas`, `out`, `argHas`, `typed`,
 `setVar`, `varHas`, `hasDirs`, `hasFiles`, `lines`, `locked`, `procGone`,
-`files`, `prints`, `used`, `guard`, `and`, `or`. Paths may use `~ .. .`.
+`files`, `prints`, `has`, `lacks`, `used`, `guard`, `and`, `or`. Paths may use
+`~ .. .`.
 
 | check | passes when |
 | --- | --- |
@@ -175,6 +182,7 @@ Full `check` vocabulary: `ran`, `ranArg`, `cd`, `cdHome`, `cwd`, `cat`,
 | `{"procGone":77}` | no program with that PID is running any more |
 | `{"files":{"~/a.txt":["cat","dog"]}}` | every file in the list is exactly so (see below) |
 | `{"prints":["cat","dog"]}` | the last command printed exactly these lines on the screen — not into a file |
+| `{"has":["cat"]}` / `{"lacks":["dog"]}` | these pieces are / are not in what the last command printed |
 | `{"used":["\"","\\n"]}` | one line typed during this step has all these pieces (for "in one command") |
 | `{"guard":true}` | noclobber is on (`false`: off) |
 
@@ -278,6 +286,47 @@ the command that was just typed:
 - Never suggest something that destroys the child's work: no `rm`, and `>>`
   instead of `>`. The world is saved. The validator enforces this, and that
   every command taught in the quest has at least one tip.
+
+## The clock and the questions of the Sandbox
+How they work is told in `architecture.md` ("The Sandbox clock"). What can be changed
+without touching the engine:
+
+**The numbers** — `sandbox` in `content/meta.json`:
+
+| key | what it is |
+| --- | --- |
+| `minutes` | how long one can play at first |
+| `earn` | the minutes for a new `lesson`, `challenge`, `project` |
+| `most` | how many minutes can be saved up |
+| `ask` | `[from, to]`: a question comes after so many minutes of play |
+| `again` | the most questions in a row (a mistake costs one more) |
+
+Take `sandbox` out, and the Sandbox has neither a clock nor questions.
+
+**The questions** — `content/quiz.json`, a list. Each one is about one command of the
+quest, or the sign `|` or `$` (`of`), and is asked once the child has used it there.
+Two kinds, and every command needs at least one of them:
+
+```json
+{ "id": "quiz.mkdir.1", "of": "mkdir", "ask": "Which command makes a new folder?",
+  "choose": ["mkdir", ["touch", "touch makes an empty file."], ["cd", "cd goes into a folder that is there already."]],
+  "why": "mkdir is short for \"make directory\"." },
+{ "id": "quiz.mkdir.2", "of": "mkdir", "ask": "Make a new folder den inside the folder box.",
+  "cmd": "mkdir box/den", "check": { "isDir": "~/box/den" } }
+```
+
+- They are written like the steps of a lesson ("Questions with answers" and "Checks"
+  above): three answers with the right one first, `why` after it, a remark on a wrong
+  answer; or a `check` and one way to do it (`cmd` / `cmds`), with `start` for files
+  that must be there. The text says the goal, not the command.
+- A question is played in a fresh world of the quest (`library/`, `box/`, `games/`…),
+  not in the child's own. Check what comes out, not what was typed, so that every way
+  counts.
+- `hint` is only needed where "what the command does" (from `knowledge`) is not enough.
+
+The lessons of the blocks give questions, too: their own steps are asked again, once
+the lesson is done. A step that makes no sense without its lesson ("Why does `sort`
+stand twice in this pipe?") says so with `"here": true`, and is left out.
 
 ## Sandbox projects
 A project is a guided build in the child's own saved world. One file per
@@ -389,7 +438,7 @@ and `try` or a `hint` if there is something to try; without them the Hint button
 tells the explanation once more. An example of an article may have `out`: what it
 prints. A test runs all of them and compares.
 
-Besides the checks above a step of a block may use `has`, `seen`, `lacks`, `like`,
+Besides the checks above a step of a block may use `seen`, `like`,
 `code`, `var`, `mode`, `owner`, `link`, `count`, `fileLacks`, `did`, `presses` and
 `test` (what they mean: `architecture.md`). The best check is the end itself
 (`files`, `mode`, `cwd`). For something to be shown on the screen take `like`: any
@@ -680,7 +729,8 @@ whose picture or lands have the wrong size, or a pixel letter of the wrong size.
 After building, the engine's `validateContent()` runs on load and reports (in
 the terminal): duplicate ids, non-5-letter words, missing tasks/checks, recall
 tasks (and variants) without a `cmd`, uncovered letter slots, `ready` regions
-pointing at unknown levels, broken projects, blocks and challenges, a puzzle
+pointing at unknown levels, broken projects, blocks and challenges, questions of the
+Sandbox without answers or a check, wrong numbers of its clock, a puzzle
 whose piece count does not match the levels, scene data that points at missing
 sprites, lacks a look per stage / colours per level, or whose `acts` name an
 action or a sprite that does not exist (the game then keeps the ASCII pet), a

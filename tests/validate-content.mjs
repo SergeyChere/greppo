@@ -8,7 +8,8 @@
  * shape, sandbox projects that only use commands taught by the time they
  * unlock, blocks (the course beside the quest, played on the real terminal of
  * shell/*.js: every command they name must exist there) and challenges with a
- * start, an end and a solution, a reward puzzle with exactly one piece per level, and a cave scene
+ * start, an end and a solution, the questions and the clock of the Sandbox,
+ * a reward puzzle with exactly one piece per level, and a cave scene
  * whose sprites are well-formed pixel grids with a look for every pet stage,
  * colours for every level and an action for every command of the game.
  * Exits non-zero on any problem.
@@ -67,11 +68,11 @@ const CHECK_KEYS = {
   exists: 'string', isFile: 'string', isDir: 'string', gone: 'string', fileHas: 'pair',
   out: 'pair', argHas: 'pair', typed: 'list', setVar: 'string', varHas: 'pair',
   hasDirs: 'count', hasFiles: 'count', lines: 'count', locked: 'string', procGone: 'number',
-  files: 'files', prints: 'list', guard: 'bool', used: 'list',
+  files: 'files', prints: 'list', guard: 'bool', used: 'list', has: 'list', lacks: 'list',
 };
 // only on the real terminal (blocks and their challenges)
 const REAL_KEYS = {
-  has: 'list', seen: 'list', lacks: 'list', code: 'code', var: 'names', mode: 'names', owner: 'names', link: 'names', count: 'names',
+  seen: 'list', code: 'code', var: 'names', mode: 'names', owner: 'names', link: 'names', count: 'names',
   fileLacks: 'pair', did: 'did', test: 'string', like: 'string', presses: 'number',
 };
 let realNow = false;          // is a block being looked at?
@@ -127,7 +128,7 @@ const short = (text, n, label) => { if (String(text || '').length > n) fail(`${l
 // --- a task (base or variant) ---
 const TASK_KEYS = ['id', 'ask', 'show', 'cmd', 'cmds', 'check', 'alts', 'decoys', 'start', 'guard', 'type', 'why', 'hint', 'choose', 'try', 'open', 'in'];
 // what a step of a block may have besides: keys to press, a line that already stands in the row, commands "typed before", a folder to stand in, lines that prepare the world
-const REAL_TASK_KEYS = ['keys', 'caps', 'line', 'hist', 'tiles', 'fresh', 'pre', 'at'];
+const REAL_TASK_KEYS = ['keys', 'caps', 'line', 'hist', 'tiles', 'fresh', 'pre', 'at', 'here'];
 const KEY = /^(Ctrl|Alt)\+.+$|^(Enter|Esc|Tab|Space|Up|Down|Left|Right|Home|End|PageUp|PageDown|Backspace|Delete)$/;
 const texts = (v) => Array.isArray(v) && v.length && v.every((x) => typeof x === 'string' && x);
 function checkRealKeys(t, label) {
@@ -135,6 +136,7 @@ function checkRealKeys(t, label) {
   (t.keys || []).concat(t.caps || []).forEach((k) => { if (/^(ctrl|alt|shift|enter|tab|esc)\b/i.test(k) && !KEY.test(k)) fail(`${label}: "${k}" is not how a key is written (Ctrl+A, Alt+B, Enter, Esc, Tab, Up ...)`); });
   if (t.keys && t.caps) t.keys.forEach((k) => { if (!t.caps.includes(k)) fail(`${label}: the key "${k}" is not among its tiles (caps)`); });
   if (t.line !== undefined && (typeof t.line !== 'string' || !t.line)) fail(`${label}: "line" is what already stands in the row`);
+  if (t.here !== undefined && t.here !== true) fail(`${label}: here can only be true (the step makes no sense without its lesson, so it is not asked in the Sandbox)`);
   if (t.fresh !== undefined && t.fresh !== true) fail(`${label}: fresh can only be true (a new computer before this step)`);
   if (t.pre !== undefined && !texts([].concat(t.pre))) fail(`${label}: "pre" is a line of shell, or a list of them`); else if (t.pre) parses([].concat(t.pre).join('\n'), `${label}: pre`);
   if (t.at !== undefined && !/^(-|~|~\/.+|\/.*)$/.test(t.at)) fail(`${label}: "at" is a folder (~/box, /etc) or "-" (wherever the child is)`);
@@ -419,6 +421,46 @@ if (G.projects && !Array.isArray(G.projects)) fail('projects must be a list');
 });
 const projectCount = Array.isArray(G.projects) ? G.projects.length : 0;
 
+// --- the clock of the Sandbox ("sandbox" in meta.json), and the questions that Greppo asks there (quiz.json) ---
+if (G.sandbox !== undefined) {
+  const S = G.sandbox, whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
+  Object.keys(S).forEach((k) => { if (!['minutes', 'most', 'earn', 'ask', 'again'].includes(k)) fail(`sandbox: unknown key "${k}"`); });
+  if (!whole(S.minutes, 1, 240)) fail('sandbox: minutes is how long one can play at first');
+  if (!whole(S.most, S.minutes, 600)) fail('sandbox: most is how many minutes can be saved up (not less than minutes)');
+  ['lesson', 'challenge', 'project'].forEach((k) => { if (!whole((S.earn || {})[k], 1, S.most)) fail(`sandbox: earn needs the minutes for a ${k}`); });
+  if (!(Array.isArray(S.ask) && S.ask.length === 2 && S.ask[0] >= 1 && S.ask[1] >= S.ask[0])) fail('sandbox: ask is [from, to]: a question comes after so many minutes of play');
+  if (!whole(S.again, 1, 5)) fail('sandbox: again is the most questions in a row (a mistake costs one more)');
+}
+// a question is about a command of the quest (or the sign | or $) and is played on the quest's own terminal, in a fresh quest world
+const signLevel = (ch) => G.levels.findIndex((lv) => lv.lessons.some((ls) => ls.tasks.some((t) => [t].concat(t.alts || []).some((v) => (v.cmd || '').includes(ch)))));
+const QUIZ = Array.isArray(G.quiz) ? G.quiz : [], quizOf = {};
+if (!QUIZ.length) fail('quiz: there is nothing to ask in the Sandbox');
+QUIZ.forEach((q) => {
+  const L = `question ${q.id}`, of = q.of, body = Object.assign({}, q);
+  uniqueId(q.id, 'question');
+  if (!/^quiz\.\w+\.\d+$/.test(q.id || '')) fail(`${L}: its id is written quiz.<what>.<number>`);
+  if (!(of in cmdLevel) && !['|', '$'].includes(of)) { fail(`${L}: "of" names a command that the quest teaches, or the sign | or $ (got "${of}")`); return; }
+  const li = of in cmdLevel ? cmdLevel[of] : signLevel(of);
+  (quizOf[of] = quizOf[of] || []).push(q);
+  if (!q.ask) { fail(`${L}: needs "ask"`); return; }
+  short(q.ask, 130, `${L}: the text`);
+  delete body.of; if (q.choose && !q.hint) body.hint = '-';          // (without a hint of its own the Hint button says what the command does)
+  checkTaskBody(body, L);
+  if (q.choose) { if (q.choose.length !== 3) fail(`${L}: needs three answers`); return; }
+  // whoever is asked knows this command, but not yet what comes in later levels
+  const words = (q.cmds || [q.cmd]).flatMap((c) => cmdWords(c));
+  words.forEach((w) => { if (!knownCmds.has(w)) fail(`${L}: "${w}" is not a command in knowledge`); else if (w in cmdLevel && cmdLevel[w] > li) fail(`${L}: "${w}" is only taught in level ${cmdLevel[w] + 1}`); });
+  if (!words.includes(of) && !(q.cmds || [q.cmd]).join(' ').includes(of)) fail(`${L}: its command does not use "${of}"`);
+});
+// a question with answers out of a lesson is asked again in the Sandbox, where nobody sees the lesson: one that points back at it has to say so
+BLOCKS.forEach((b) => b.lessons.forEach((ls) => ls.tasks.forEach((t) => { if (t.choose && !t.here && /\b(this|the same) (pipe|loop|line|script|command)\b|^You did it|\bno good here|\bnot help here|^In the answer there is/i.test(t.ask)) fail(`task ${t.id}: the question points back at its lesson - give it "here": true, or say what it is about`); })));
+// a year that a check wants must come from the step itself: one that comes from the clock of the computer is wrong after New Year's Eve
+BLOCKS.forEach((b) => b.lessons.flatMap((ls) => ls.tasks.map((t) => [t.id, t.check, Object.assign({}, t, { check: 0 }), ls.start])).concat((b.challenges || []).map((c) => [c.id, [c.end, c.also], Object.assign({}, c, { end: 0, also: 0 })])).forEach(([id, check, ...rest]) => {
+  (JSON.stringify(check || '').match(/20\d\d/g) || []).forEach((y) => { if (!JSON.stringify(rest).includes(y)) fail(`${id}: its check wants the year ${y}, but nothing in the step says so - next year it cannot be done`); });
+}));
+// what the quest teaches can be asked (looking things up and tidying the screen need no question)
+Object.keys(cmdLevel).concat('|', '$').filter((c) => !['man', 'clear', 'help', 'id'].includes(c)).forEach((c) => { if (!quizOf[c]) fail(`quiz: no question about "${c}"`); });
+
 // --- free-play tips for the Sandbox (what Greppo suggests after a command) ---
 const TIP_KEYS_EXTRA = new Set(['_', 'pipe', 'set']);          // fallback, any pipe, name=value
 // commands that live outside `knowledge`: the project commands and the Sandbox toys the engine has (SANDBOX_CMDS in index.html)
@@ -464,6 +506,17 @@ if (G.tips) {
     Object.keys(blockCmds).filter((c) => knownCmds.has(c) && !['help', 'clear', 'man'].includes(c)).forEach((c) => { if (!G.tips[c]) fail(`tips: no tip for "${c}" (taught in a block)`); });
   }
 }
+
+// "try" of a command: what Greppo suggests when the child hardly ever uses it. The same rules as for a tip: only this command and what comes before it, and nothing gets lost.
+(G.knowledge || []).forEach((k) => {
+  const L = `knowledge "${k.cmd}"`;
+  Object.keys(k).forEach((x) => { if (!['cmd', 'sum', 'try'].includes(x)) fail(`${L}: unknown key "${x}"`); });
+  if (k.try === undefined) return;
+  (k.try.match(/\{\w*\}/g) || []).forEach((ph) => { if (!['{file}', '{dir}'].includes(ph)) fail(`${L}: unknown placeholder ${ph} in try (use {file} or {dir})`); });
+  if (!cmdWords(k.try).includes(k.cmd)) fail(`${L}: its try does not use the command`);
+  cmdWords(k.try).forEach((w) => { if (!knownCmds.has(w)) fail(`${L}: try: "${w}" is not a command in knowledge`); });
+  if (/(^|\|)\s*rm\b/.test(k.try) || /(^|[^>])>(?!>)/.test(k.try)) fail(`${L}: try must not delete or overwrite (no rm; use >> instead of >)`);
+});
 
 // --- every command a level uses must be in the knowledge base (help, Tab and man read it) ---
 G.levels.forEach((lv) => lv.lessons.forEach((ls) => ls.tasks.forEach((t) => [t].concat(t.alts || []).forEach((v) => {

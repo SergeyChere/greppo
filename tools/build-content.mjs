@@ -2,12 +2,15 @@
  * Build content.js from the source data in content/.
  *
  *   content/meta.json           version, stageNames, wordPool, knowledge,
- *                               roadmap, review, and levelOrder (level ids, in
- *                               play order)
+ *                               roadmap, review, sandbox (its clock, see
+ *                               docs/content-authoring.md), and levelOrder
+ *                               (level ids, in play order)
  *   content/levels/<id>.json    one level object each
  *   content/articles.json       mini-articles, keyed by lesson id
  *   content/tips.json           what Greppo suggests after a free-play command
  *                               in the Sandbox, keyed by command
+ *   content/quiz.json           questions about the commands of the quest; Greppo
+ *                               asks one now and then during free play
  *   content/projects/<id>.json  one sandbox project each (every file in the
  *                               folder is picked up — no list to maintain)
  *   content/blocks/<id>.json    one block each: a small course beside the quest
@@ -40,6 +43,9 @@ const articles = existsSync(resolve(root, 'content/articles.json')) ? readJSON('
 /* Free-play tips for the Sandbox (keyed by command; "_" is the fallback). */
 const tips = existsSync(resolve(root, 'content/tips.json')) ? readJSON('content/tips.json') : null;
 if (tips && (typeof tips !== 'object' || Array.isArray(tips) || Object.keys(tips).some((k) => !Array.isArray(tips[k])))) die('content/tips.json must be an object of lists: { "command": [ { "say": ... } ] }');
+/* What Greppo asks in the Sandbox about the commands of the quest. */
+const quiz = existsSync(resolve(root, 'content/quiz.json')) ? readJSON('content/quiz.json') : [];
+if (!Array.isArray(quiz) || quiz.some((q) => !q || !q.id || !q.of || !q.ask)) die('content/quiz.json must be a list: [ { "id": ..., "of": "<command>", "ask": ... } ]');
 if (!Array.isArray(meta.levelOrder) || !meta.levelOrder.length) die('meta.json needs a non-empty levelOrder array');
 
 const levels = meta.levelOrder.map((id) => {
@@ -156,6 +162,8 @@ const G = {
   knowledge: meta.knowledge,
   roadmap: meta.roadmap,
   review: meta.review,
+  sandbox: meta.sandbox || null,
+  quiz,
   articles,
   tips,
   projects,

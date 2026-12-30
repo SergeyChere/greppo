@@ -92,6 +92,15 @@ the hosted version via GitHub Pages.
   them all), and some things change when you write into them (`echo on >>
   lamp.txt` switches the lamp on). Plus easter-eggs (`meow`, `dance`,
   `rainbow`, `fortune`, …) and mini-games: tic-tac-toe, battleship, sudoku.
+- **Play and learn in turns.** The Sandbox has a clock that runs only while the
+  child plays there. When it is over, a card offers something new — the next step
+  of the quest, a lesson, a challenge — and each of them gives more minutes; once
+  the whole game is done, the clock goes away. Now and then Greppo asks a question
+  between two commands, and after the answer the play goes on exactly where it was.
+  He notices which commands the child uses there (this stays in the browser): what
+  was learned but is hardly ever used comes up again in questions, tips and
+  lessons, and for the favourites there is more to learn. **My commands** in the
+  Menu shows it. All numbers and questions are content, not code.
 - A **reward puzzle**: every finished level wins one piece of a big pixel-art
   picture. All 16 pieces complete it and open an **8-bit certificate** with
   the child's name — set in pixel letters, with the finished picture, a medal

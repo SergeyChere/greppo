@@ -36,6 +36,10 @@ Every change needs a test; integration tests are required (Definition of Done).
   it is not a thing (`ls` does not list it), it shows only names and words
   that the step's own text spells out — on every step of every project — and
   it never does a step.
+- The clock of the Sandbox runs only while the child plays, only new things give
+  minutes, and nothing gets lost: after a question everything is where it was (the
+  screen, the folder, a project, a game). Every question can be answered. What is
+  counted is what worked, and what is hardly ever used is asked about first.
 - A name with a look gets its picture (and the "written into" picture), and
   `things` lists exactly those names.
 - Sounds: played when sound is on, silent (not even a sound card) when it is
@@ -55,7 +59,7 @@ Every change needs a test; integration tests are required (Definition of Done).
 
 ## The test suite
 
-Five files under `tests/`, run together by `npm test` (`tests/helpers.mjs` holds
+Six files under `tests/`, run together by `npm test` (`tests/helpers.mjs` holds
 what the browser tests share):
 
 - **`tests/validate-content.mjs`** — no browser. Loads `content.js` in a sandbox
@@ -143,6 +147,24 @@ what the browser tests share):
     of every lesson and challenge is put together from the tiles that are shown;
     both arrows are always among them; nothing is cut off;
   - blocks and challenges that are broken are reported, and the game goes on.
+- **`tests/sandbox.test.mjs`** — headless Chromium. The clock of the Sandbox and
+  Greppo's questions. Time is played, not waited for: the page's one-second beat is
+  caught (`beat`), and `secs(page, n, busy)` lets n seconds pass, with the child doing
+  something all the time or nothing at all.
+  - **the clock** — it runs only while the child plays (not in the quest, under a
+    window, or when nobody types), survives a reload, waits for a half-typed line and
+    for a text of `cat > file`, and stops a project without losing it; the card with
+    its ways; minutes for new things only, never more than an hour; no clock at 100%;
+  - **the questions** — asked in a quiet moment, by turns to choose and to type; after
+    the answer the screen, the folder, a game and a project are where they were; a
+    mistake costs one more question, three at the most, and comes again another day;
+    whoever leaves finds the question at the door. **Every question of `quiz.json`**,
+    and two steps out of every block, are answered the way the content says;
+  - **what is used** — what is counted and what is not, the list in the Menu, which
+    question, tip and lesson follow from it;
+  - **a phone** — the clock, the card, the answers as tiles;
+  - broken questions and numbers are reported, and without `sandbox` in the content
+    the Sandbox is as free as before.
 - **`tests/integration.test.mjs`** — headless Chromium via Playwright. Loads
   `index.html`, seeds `localStorage` for determinism, and drives the page like a
   child would. It covers: clean boot (no content errors), the region commands
@@ -361,8 +383,8 @@ npm test                           # build content.js, validate, the shell, then
 `content.js`), so the tests always check the freshly built registry. CI also
 fails if the committed `content.js` is out of sync with the JSON.
 
-`npm run test:content`, `test:shell`, `test:blocks`, `test:practice` and
-`test:integration` run them separately.
+`npm run test:content`, `test:shell`, `test:blocks`, `test:practice`, `test:sandbox`
+and `test:integration` run them separately.
 CI runs the same on every push/PR (`.github/workflows/ci.yml`).
 
 ## On failure

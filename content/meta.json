@@ -56,39 +56,48 @@
   "knowledge": [
     {
       "cmd": "pwd",
-      "sum": "print working directory — shows where you are"
+      "sum": "print working directory — shows where you are",
+      "try": "pwd"
     },
     {
       "cmd": "ls",
-      "sum": "list files here (ls -a shows hidden, ls -l shows details)"
+      "sum": "list files here (ls -a shows hidden, ls -l shows details)",
+      "try": "ls -l"
     },
     {
       "cmd": "cd",
-      "sum": "change directory: cd folder, cd .. goes up, cd ~ goes home"
+      "sum": "change directory: cd folder, cd .. goes up, cd ~ goes home",
+      "try": "cd {dir}"
     },
     {
       "cmd": "cat",
-      "sum": "show what is inside a file (or several files, one after another)"
+      "sum": "show what is inside a file (or several files, one after another)",
+      "try": "cat {file}"
     },
     {
       "cmd": "tree",
-      "sum": "show all folders as a tree"
+      "sum": "show all folders as a tree",
+      "try": "tree"
     },
     {
       "cmd": "mkdir",
-      "sum": "make a new folder"
+      "sum": "make a new folder",
+      "try": "mkdir castle"
     },
     {
       "cmd": "touch",
-      "sum": "make a new empty file"
+      "sum": "make a new empty file",
+      "try": "touch lamp.txt"
     },
     {
       "cmd": "echo",
-      "sum": "print text; echo hi > note.txt writes it into a file, >> adds a line"
+      "sum": "print text; echo hi > note.txt writes it into a file, >> adds a line",
+      "try": "echo on >> lamp.txt"
     },
     {
       "cmd": "printf",
-      "sum": "print many lines at once: \\n inside the \"quotes\" starts a new line"
+      "sum": "print many lines at once: \\n inside the \"quotes\" starts a new line",
+      "try": "printf \"red\\nblue\\n\" >> colors.txt"
     },
     {
       "cmd": "set",
@@ -96,7 +105,8 @@
     },
     {
       "cmd": "cp",
-      "sum": "copy a file: cp a b"
+      "sum": "copy a file: cp a b",
+      "try": "cp {file} copy-of-{file}"
     },
     {
       "cmd": "mv",
@@ -108,87 +118,108 @@
     },
     {
       "cmd": "find",
-      "sum": "search for a file by its name"
+      "sum": "search for a file by its name",
+      "try": "find *.txt"
     },
     {
       "cmd": "grep",
-      "sum": "search for a word inside files"
+      "sum": "search for a word inside files",
+      "try": "grep treasure"
     },
     {
       "cmd": "head",
-      "sum": "show the first lines of a file (head -n 2 shows two)"
+      "sum": "show the first lines of a file (head -n 2 shows two)",
+      "try": "head -n 2 {file}"
     },
     {
       "cmd": "tail",
-      "sum": "show the last lines of a file (tail -n 2 shows two)"
+      "sum": "show the last lines of a file (tail -n 2 shows two)",
+      "try": "tail -n 2 {file}"
     },
     {
       "cmd": "wc",
-      "sum": "count the lines, words and letters in a file"
+      "sum": "count the lines, words and letters in a file",
+      "try": "wc {file}"
     },
     {
       "cmd": "sort",
-      "sum": "show a file's lines in A-Z order"
+      "sum": "show a file's lines in A-Z order",
+      "try": "sort {file}"
     },
     {
       "cmd": "uniq",
-      "sum": "remove repeated lines that are next to each other"
+      "sum": "remove repeated lines that are next to each other",
+      "try": "sort {file} | uniq"
     },
     {
       "cmd": "rev",
-      "sum": "flip a file's text backwards"
+      "sum": "flip a file's text backwards",
+      "try": "rev {file}"
     },
     {
       "cmd": "tr",
-      "sum": "swap letters: tr a-z A-Z makes it SHOUT in capitals"
+      "sum": "swap letters: tr a-z A-Z makes it SHOUT in capitals",
+      "try": "tr a-z A-Z {file}"
     },
     {
       "cmd": "cut",
-      "sum": "take parts of each line: cut -c1-3 file"
+      "sum": "take parts of each line: cut -c1-3 file",
+      "try": "cut -c1-3 {file}"
     },
     {
       "cmd": "nl",
-      "sum": "number every line of a file"
+      "sum": "number every line of a file",
+      "try": "nl {file}"
     },
     {
       "cmd": "whoami",
-      "sum": "print your name"
+      "sum": "print your name",
+      "try": "whoami"
     },
     {
       "cmd": "date",
-      "sum": "show the date and time"
+      "sum": "show the date and time",
+      "try": "date"
     },
     {
       "cmd": "cal",
-      "sum": "show a calendar"
+      "sum": "show a calendar",
+      "try": "cal"
     },
     {
       "cmd": "history",
-      "sum": "show the commands you typed"
+      "sum": "show the commands you typed",
+      "try": "history"
     },
     {
       "cmd": "chmod",
-      "sum": "lock a file (chmod -w) or unlock it (chmod +w)"
+      "sum": "lock a file (chmod -w) or unlock it (chmod +w)",
+      "try": "chmod -w {file}"
     },
     {
       "cmd": "id",
-      "sum": "show who you are to the computer"
+      "sum": "show who you are to the computer",
+      "try": "id"
     },
     {
       "cmd": "du",
-      "sum": "how big is a file or folder"
+      "sum": "how big is a file or folder",
+      "try": "du ~"
     },
     {
       "cmd": "df",
-      "sum": "how much room is left on the disk"
+      "sum": "how much room is left on the disk",
+      "try": "df"
     },
     {
       "cmd": "stat",
-      "sum": "show full info about a file"
+      "sum": "show full info about a file",
+      "try": "stat {file}"
     },
     {
       "cmd": "ps",
-      "sum": "list the programs running now"
+      "sum": "list the programs running now",
+      "try": "ps"
     },
     {
       "cmd": "kill",
@@ -196,23 +227,28 @@
     },
     {
       "cmd": "top",
-      "sum": "watch the programs that are running"
+      "sum": "watch the programs that are running",
+      "try": "top"
     },
     {
       "cmd": "env",
-      "sum": "show the computer's settings (variables)"
+      "sum": "show the computer's settings (variables)",
+      "try": "env"
     },
     {
       "cmd": "which",
-      "sum": "show where a command lives"
+      "sum": "show where a command lives",
+      "try": "which cat"
     },
     {
       "cmd": "ping",
-      "sum": "check if another computer is awake"
+      "sum": "check if another computer is awake",
+      "try": "ping greppo.world"
     },
     {
       "cmd": "curl",
-      "sum": "fetch a page from another computer"
+      "sum": "fetch a page from another computer",
+      "try": "curl greppo.world"
     },
     {
       "cmd": "run",
@@ -220,7 +256,8 @@
     },
     {
       "cmd": "repeat",
-      "sum": "do a command many times: repeat 3 echo hi"
+      "sum": "do a command many times: repeat 3 echo hi",
+      "try": "repeat 3 echo hooray"
     },
     {
       "cmd": "man",
@@ -591,6 +628,13 @@
         "ran": "run"
       }
     }
+  },
+  "sandbox": {
+    "minutes": 15,
+    "most": 60,
+    "earn": { "lesson": 10, "challenge": 15, "project": 15 },
+    "ask": [4, 6],
+    "again": 3
   },
   "levelOrder": [
     "nav",

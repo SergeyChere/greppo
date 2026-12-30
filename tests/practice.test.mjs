@@ -302,6 +302,7 @@ try {
     ok(!bad.ghost.length, 'the ghosts in the cave are honest on every step (' + bad.ghost.join('; ') + ')');
     const after = await saved(page), ids = C.blocks.flatMap((b) => b.lessons.map((l) => l.id));
     ok(ids.every((id) => after.bl.done[id] === 1) && Object.keys(after.bl.done).length === ids.length, 'every finished lesson is saved, by its id');
+    ok(after.sb.left === 3600 && before.sb.left === 900, 'new lessons give minutes for the Sandbox, an hour at the most'); before.sb.left = after.sb.left;
     const moved = Object.keys(Object.assign({}, before, after)).filter((k) => k !== 'bl' && !sameList(before[k], after[k]));
     ok(!moved.length, 'and nothing else in the save has changed: the quest waits where it was (' + moved.map((k) => k + ': ' + JSON.stringify(before[k]) + ' > ' + JSON.stringify(after[k])).join('; ') + ')');
     ok((await caveErr(page)) === '', 'the cave had no trouble with any of it');

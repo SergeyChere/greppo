@@ -27,4 +27,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/blocks.test.mjs
       - run: node tests/practice.test.mjs
+      - run: node tests/sandbox.test.mjs
       - run: node tests/integration.test.mjs

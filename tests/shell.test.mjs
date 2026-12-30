@@ -26,7 +26,8 @@ ok(parts.length === readdirSync(resolve(root, 'shell')).filter((f) => f.endsWith
 
 /* ---- a computer with files in the home folder ({"path": text, "folder": null}); time jumps, nobody waits ---- */
 function computer(files, at) {
-  G.skew = 0; const sys = G.computer({ user: 'robert', files: {} }), own = sys.user('robert');
+  G.skew = at ? at + 864e5 - Date.now() : 0;          // the answers of bash were written down one day after its files were made: ls -l shows old files differently
+  const sys = G.computer({ user: 'robert', files: {} }), own = sys.user('robert');
   Object.keys(files).sort().forEach((p) => (files[p] === null ? sys.mkdirp('/home/robert/' + p, own) : sys.write('/home/robert/' + p, files[p], own)));
   (function old(n) { n.mt = at || G.now() - 864e5; if (n.ch) Object.values(n.ch).forEach(old); })(sys.home);
   sys.ui = { write() {}, clear() {}, page() {} }; sys.trouble = (e) => { sys.crash = String(e && e.stack || e).split('\n').slice(0, 3).join(' | '); };
@@ -108,6 +109,7 @@ section('the examples in the explanations');
 if (!only) {
   const box = { window: {} }; vm.createContext(box); vm.runInContext(read('content.js'), box); const C = box.window.GREPPO, U = 'robert', fill = (o) => JSON.parse(JSON.stringify(o).replace(/\{you\}/g, U));
   const src = html.slice(html.indexOf('  function seed(){'), html.indexOf('  /* Two worlds.')), seed = new Function('D', 'F', 'NP', 'link', 'USER', src + ';return seed();'), bad = []; let n = 0;
+  const day = (x) => tidy(x).replace(/\b\d{4}-\d\d-\d\d\b/g, 'a day');          // an archive with the date of today in its name is called differently tomorrow
   const soft = /\b(date|ps|top|uptime|free|df|history|shuf|RANDOM|ls -\w*l|stat|id|who|w|jobs|time|cal|ping|kill|sleep|journalctl|systemctl|dig|host|ip|ss|curl|cowsay|fortune|uname|du|locate|tail -f|nohup|\$!|\$\$|ssh|dmesg|last|lscpu|sha256sum|watch|env)\b|\/dev\/urandom/;
   for (const b of fill(C.blocks)) for (const l of b.lessons) {
     const a = fill(C.articles[l.id] || {}), sys = computer({}), s = seed(G.D, G.F, G.NP, (d) => d, U); G.keys(s.home).forEach((k) => G.put(sys.home, s.home.ch[k])); sys.cols = 80; sys.rows = 24; sys.near = { '192.168.1.7': G.computer({ user: U, host: 'lab', ip: '192.168.1.7', files: {} }) };
@@ -115,7 +117,7 @@ if (!only) {
     Object.entries(l.start || {}).forEach(([p, v]) => { const f = p.replace(/^~/, '/home/' + U); if (v === true) sys.mkdirp(f.replace(/\/$/, ''), sys.user(U)); else if (Array.isArray(v)) { sys.mkdirp(f.slice(0, f.lastIndexOf('/')), sys.user(U)); sys.write(f, v.length ? v.join('\n') + '\n' : '', sys.user(U)); } });
     for (const e of a.examples || []) {
       n++; text = ''; T.enter(e.cmd); drain(sys, () => T.mode === 'busy', 20000); if (T.mode === 'key') T.key('q'); if (T.mode === 'line') T.eof(); if (T.mode === 'prompt' && T.want.more) T.intr();
-      if (e.out != null && !soft.test(e.cmd) && tidy(e.out) !== tidy(text) && !(e.out.includes('…') || /\.\.\.$/.test(e.out))) bad.push(l.id + ': ' + e.cmd + ' prints ' + JSON.stringify(tidy(text)).slice(0, 160) + ', the page says ' + JSON.stringify(tidy(e.out)).slice(0, 160)); if (sys.crash) { bad.push(l.id + ': ' + sys.crash); sys.crash = null; }
+      if (e.out != null && !soft.test(e.cmd) && day(e.out) !== day(text) && !(e.out.includes('…') || /\.\.\.$/.test(e.out))) bad.push(l.id + ': ' + e.cmd + ' prints ' + JSON.stringify(tidy(text)).slice(0, 160) + ', the page says ' + JSON.stringify(tidy(e.out)).slice(0, 160)); if (sys.crash) { bad.push(l.id + ': ' + sys.crash); sys.crash = null; }
     }
   }
   ok(n > 100 && !bad.length, 'all ' + n + ' of them are true (' + bad.join('; ') + ')');

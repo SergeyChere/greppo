@@ -90,7 +90,7 @@
       "article": {"title":"What takes the room? du and sort -h","intro":["`sort -h` understands sizes like 4K, 12M and 3G. So `du -sh * | sort -h` puts folders in order by their size, and the biggest is at the bottom.","That is how people look for lost room."],"examples":[{"cmd":"du -sh * | sort -h","desc":"the biggest at the bottom","out":"4.0K\ttreasure.txt\n4.0K\twelcome.txt\n8.0K\tnotes\n8.0K\tpictures\n…"}]},
       "tasks": [
         { "id":"inside.big.1","ask":"Show only the three biggest things in this folder.","cmd":"du -sh * | sort -h | tail -n 3","check":{"or":[{"like":"du -sh * | sort -h | tail -n 3"},{"like":"du -sh * | sort -hr | head -n 3"}]} },
-        { "id":"inside.big.2","ask":"Why is `sort -n` no good here?","choose":["It looks only at the number: 900K is more than 2G for it","It sorts only names","It is too slow"] },
+        { "id":"inside.big.2","here":true,"ask":"Why is `sort -n` no good here?","choose":["It looks only at the number: 900K is more than 2G for it","It sorts only names","It is too slow"] },
         { "id":"inside.big.3","ask":"Show the same list, but with the biggest on top.","cmd":"du -sh * | sort -hr","check":{"and":[{"has":["box"]},{"used":["du"]}]} },
         { "id":"inside.big.4","show":"Which folder inside /usr is the biggest? Print only its line.","cmd":"du -sh /usr/* 2> /dev/null | sort -h | tail -n 1","check":{"or":[{"like":"du -sh /usr/* 2> /dev/null | sort -h | tail -n 1"},{"like":"du -sh /usr/* 2> /dev/null | sort -hr | head -n 1"}]} },
         { "id":"inside.big.5","show":"Find the heaviest thing in the folder data, and remove it.","pre":["mkdir data","truncate -s 30K data/a.bin","truncate -s 900K data/b.bin","truncate -s 9K data/c.bin"],"cmds":["du -sh data/* | sort -h | tail -n 1","rm data/b.bin"],"check":{"files":{"~/data/b.bin":false,"~/data/a.bin":true,"~/data/c.bin":true}} }
@@ -102,7 +102,7 @@
       "tasks": [
         { "id":"inside.memory.1","ask":"Find out how much memory the computer has, and how much is still free, in numbers for people.","cmd":"free -h","check":{"and":[{"has":["total","available"]},{"used":["free"]}]} },
         { "id":"inside.memory.2","ask":"How is the memory different from the disk?","choose":["The disk keeps files, the memory is empty after turning off","The memory is a part of the disk",["The memory is slower","It is much faster."]] },
-        { "id":"inside.memory.3","ask":"In the column free there is almost zero, but a lot in available. Is that bad?","choose":["No, Linux uses empty memory for a while and gives it back","Yes, the computer will stop soon","Yes, somebody has stolen the memory"] },
+        { "id":"inside.memory.3","here":true,"ask":"In the column free there is almost zero, but a lot in available. Is that bad?","choose":["No, Linux uses empty memory for a while and gives it back","Yes, the computer will stop soon","Yes, somebody has stolen the memory"] },
         { "id":"inside.memory.4","show":"Show only the line about the memory, Mem, without the line about Swap.","cmd":"free -h | grep Mem","check":{"and":[{"has":["Mem:"]},{"lacks":["Swap"]}]} },
         { "id":"inside.memory.5","show":"How much memory does the computer have in all? Print one number with a letter.","cmd":"free -h | awk 'NR == 2 {print $2}'","check":{"like":"free -h | awk 'NR == 2 {print $2}'"} }
       ]

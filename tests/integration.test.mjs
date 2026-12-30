@@ -1748,7 +1748,7 @@ try {
     // the Menu
     await page.click('#bMenu'); await page.waitForTimeout(80);
     const m = await page.evaluate(() => { const e = document.getElementById('menu'), q = e.getBoundingClientRect(); return { open: !e.hidden, exp: document.getElementById('bMenu').getAttribute('aria-expanded'), items: [...e.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()), inside: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, above: q.bottom <= document.getElementById('bMenu').getBoundingClientRect().top + 1 }; });
-    ok(m.open && m.exp === 'true' && sameList(m.items, ['How to play', 'Hot keys', 'Story', 'Sound: off', 'Animations: on', 'Back to start', 'Reset progress']), 'the Menu holds everything that is rarely needed (' + m.items.join(', ') + ')');
+    ok(m.open && m.exp === 'true' && sameList(m.items, ['How to play', 'Hot keys', 'My commands', 'Story', 'Sound: off', 'Animations: on', 'Back to start', 'Reset progress']), 'the Menu holds everything that is rarely needed (' + m.items.join(', ') + ')');
     ok(m.inside && m.above, 'it opens above its button, inside the window');
     await page.keyboard.press('Escape'); await page.waitForTimeout(50);
     ok((await hidden(page, 'menu')) && (await page.getAttribute('#bMenu', 'aria-expanded')) === 'false', 'Esc closes it');
@@ -1778,8 +1778,10 @@ try {
     ok(!(await sayText(page)).includes(s.now.slice(0, 20)), 'Greppo no longer repeats the step that is shown right under his words');
     // the Sandbox
     await page.click('#bMode'); await page.waitForTimeout(250);
-    const all = await term(page), intro = all.slice(all.lastIndexOf('Sandbox mode!'));
-    ok(/Sandbox mode!/.test(all) && intro.split('\n').filter(Boolean).length === 1 && /projects/.test(intro) && /games/.test(intro) && /quest/.test(intro) && !/tic-tac-toe/.test(intro), 'entering the Sandbox prints one short line');
+    const intro = async () => { const all = await term(page); return all.slice(all.lastIndexOf('Sandbox mode!')).split('\n').filter(Boolean); }, first = await intro();
+    ok(first.length === 2 && /^\u23f3 15 min to play here\. .{40,70}$/.test(first[1]), 'the first time the Sandbox explains its clock in one line (' + first[1] + ')');
+    await page.click('#bMode'); await page.waitForTimeout(100); await page.click('#bMode'); await page.waitForTimeout(150); const again = await intro();
+    ok(again.length === 1 && again[0] === first[0] && /projects/.test(again[0]) && /games/.test(again[0]) && /quest/.test(again[0]) && !/tic-tac-toe/.test(again[0]), 'entering the Sandbox prints one short line');
     const g = await out(page)('games');
     ok(/tic-tac-toe/.test(g) && /battleship/.test(g) && /sudoku/.test(g) && /meow/.test(g) && /symbols/.test(g), 'the games and toys are listed by one command: games');
     const free = await checkText(page);
@@ -1810,7 +1812,7 @@ try {
     ok(!b.caption, 'after the first level the "tap the pieces" line is no longer shown');
     await page.evaluate(() => document.getElementById('bMenu').click()); await page.waitForTimeout(80);
     const m = await page.evaluate(() => { const e = document.getElementById('menu'), q = e.getBoundingClientRect(); return { open: !e.hidden, inside: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, n: [...e.querySelectorAll('button')].filter((x) => !x.hidden).length }; });
-    ok(m.open && m.inside && m.n === 7, 'the Menu opens inside the phone screen');
+    ok(m.open && m.inside && m.n === 8, 'the Menu opens inside the phone screen');
     await page.evaluate(() => document.getElementById('bHow').click()); await page.waitForTimeout(80);
     const card = await page.evaluate(() => { const q = document.querySelector('#howov .card').getBoundingClientRect(); return { top: q.top, bottom: q.bottom, vh: innerHeight, menu: document.getElementById('menu').hidden }; });
     ok(card.top >= 0 && card.bottom <= card.vh && card.menu, '"How to play" fits the phone screen');
