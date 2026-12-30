@@ -309,6 +309,60 @@ try {
     await ctx.close();
   }
 
+  // ---- a computer: the words first ----
+  section('the words have room: the cave gives way');
+  {
+    const look = (page) => page.evaluate(() => {
+      const r = (x) => { const q = document.querySelector(x).getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); }, s = document.getElementById('scene'), low = (x) => Math.max(0, ...[...document.querySelectorAll(x)].map((e) => e.getBoundingClientRect().bottom));
+      return { over: document.documentElement.scrollHeight - innerHeight, cave: s.offsetWidth + 'x' + s.offsetHeight, main: r('.main').filter((v, i) => i !== 3), answers: document.querySelectorAll('#check .opt').length, seen: Math.max(low('#check .opt'), low('#check .now'), low('.inrow'), low('#btns button')) <= innerHeight, left: document.querySelectorAll('.ahead').length };
+    });
+    // his own window (a big one in a browser at 90 %), the same at 100 %, a small laptop, a low window; a big screen, where all of it fits
+    for (const [w, h, big, small] of [[1707, 820, '768x448', '768x336'], [1536, 738, '768x448', '768x336'], [1366, 650, '576x336', '576x240'], [1280, 620, '576x336', '576x160'], [1920, 950, '768x448', '768x448']]) {
+      const { ctx, page } = await freshPage(browser, seed({ lvl: 3, lesson: 1, lessonMax: 1, found: doneFound(3), proj: { done: {}, seen: 1 } }), { keep: true, context: { reducedMotion: 'reduce', viewport: { width: w, height: h } } });
+      const at = w + ' x ' + h + ': ', r = run(page), quest = await look(page), bad = [], sizes = new Set();
+      ok(quest.over <= 0 && quest.cave === big, at + 'in the quest the cave is as big as the window allows (' + quest.cave + ')');
+      const see = async (what) => { await caveIdle(page); await page.waitForTimeout(270); const v = await look(page); sizes.add(v.cave); if (v.over > 0 || !v.seen || v.left) bad.push(what + ' ' + JSON.stringify(v)); return v; };
+      await start(page, 'start', 0); await dismissArticle(page);
+      const first = await see('the first step'), tasks = await page.evaluate(() => window.GREPPO.blocks.find((b) => b.id === 'start').lessons[0].tasks); let questions = 0;
+      ok(sameList(first.main, quest.main) && first.cave.split('x')[0] === big.split('x')[0], at + 'in a lesson with questions it is as wide as before, and the terminal stands where it stood');
+      for (const t of tasks) {
+        if (t.choose) {
+          questions++; if ((await see('the question')).answers !== t.choose.length) bad.push('its answers are missing');
+          for (const x of t.choose.slice(1)) { await r(answer(x)); await see('after a wrong answer'); }
+          await r(answer(t.choose[0]));
+        } else { await hintAll(page); await see('a hint'); for (const c of t.cmds || [t.cmd]) await r(c); }
+      }
+      await see('the ways on');
+      ok(questions > 1 && !bad.length, at + 'every question, answer, hint and button is in view, with nothing to scroll (' + bad.join('; ') + ')');
+      ok(sizes.size === 1 && sizes.has(small), at + 'the cave keeps one size through the lesson (' + [...sizes].join(', ') + ')');
+      if (w === 1536) { await page.click('#lnext'); await page.waitForTimeout(80); await dismissArticle(page); await see('the next lesson'); await page.click('#stepsBtn'); await caveIdle(page); await page.waitForTimeout(300); ok((await look(page)).cave === small, at + 'the whole list of steps changes nothing'); }
+      await page.click('#bMode'); await caveIdle(page); await page.waitForTimeout(300);
+      ok((await look(page)).cave === big && (await caveErr(page)) === '', at + 'back in the quest it is as big as before');
+      await ctx.close();
+    }
+  }
+  {
+    // the tallest things there are: a challenge with many parts, a project with a long hint, a question in the Sandbox; and a window that changes
+    const low = (page) => page.evaluate(() => ({ over: document.documentElement.scrollHeight - innerHeight, cave: document.getElementById('scene').offsetHeight, answers: document.querySelectorAll('#check .opt').length }));
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 15, lesson: 0, found: doneFound(16), grad: true, proj: { done: {}, seen: 1 }, bl: { done: {}, seen: 24 }, sb: { left: 900, next: 9999, n: 0, log: [], miss: [], told: 1, ask: 'quiz.echo.1' } }), { keep: true, context: { reducedMotion: 'reduce', viewport: { width: 1536, height: 738 } } });
+    const settle = async () => { await caveIdle(page); await page.waitForTimeout(300); return low(page); }, r = run(page);
+    await page.click('#bMode'); const q = await settle(); ok(q.answers >= 3 && q.over <= 0, 'a question in the Sandbox is in view with all its answers (' + JSON.stringify(q) + ')');
+    await page.setViewportSize({ width: 1536, height: 640 }); const s = await settle(); await page.setViewportSize({ width: 1536, height: 1000 }); const t = await settle();
+    ok(s.over <= 0 && s.cave < q.cave && t.over <= 0 && t.cave === 448, 'a lower window makes the cave smaller, a higher one brings it back (' + [s.cave, q.cave, t.cave].join(' < ') + ')');
+    await page.setViewportSize({ width: 1707, height: 757 }); const Q = await page.evaluate(() => window.GREPPO.quiz.find((x) => x.id === 'quiz.echo.1').choose[0]); await r(answer(Q)); await settle();
+    await r('build hunt'); await r('lagoon'); for (const c of ['cd lagoon', 'ls', 'cat start.txt', 'cd beach', 'cd ~']) await r(c); await page.click('#bHint'); await sayText(page); const p = await settle();
+    ok(/Hint 1 of 2: first go/.test(await sayText(page)) && p.over <= 0, 'a project with a long hint, too (' + JSON.stringify(p) + ')');
+    const tall = [];
+    for (const [pack, i] of [['keys', 14], ['pipes', 12], ['text', 18], ['files', 16]]) { await start(page, pack, i); await dismissArticle(page); const v = await settle(); if (v.over > 0) tall.push(pack + ' ' + i + ': ' + JSON.stringify(v)); }
+    ok(!tall.length && (await caveErr(page)) === '', 'and the longest challenges (' + tall.join('; ') + ')');
+    const twice = [];
+    for (const [pack, id] of [['stars', 1], ['files', 2], ['keys', 4], ['pipes', 0]]) { const n = await page.evaluate((p) => window.GREPPO.blocks.find((b) => b.id === p).lessons.length, pack); await start(page, pack, n + id); await dismissArticle(page); await settle(); const g = (await goal(page)).map((x) => x.replace(/@.*/, '')); if (!g.length || new Set(g).size !== g.length) twice.push(pack + ': ' + g.join(' ')); }
+    ok(!twice.length, 'a folder that several parts of a challenge wish for is one ghost in the cave, not five (' + twice.join('; ') + ')'); await ctx.close();
+    // without the cave there is nothing that could give way, and nothing breaks
+    const n = await freshPage(browser, seed({ lvl: 3, found: doneFound(3), anim: false }), { context: { viewport: { width: 1366, height: 650 } } }); await start(n.page, 'start', 0); await dismissArticle(n.page); await run(n.page)('whoami');
+    ok((await n.page.evaluate(() => document.querySelectorAll('#check .opt').length)) > 1, 'with the animations off the questions are there, too'); await n.ctx.close();
+  }
+
   // ---- every challenge ----
   section('challenges: any way that ends right counts');
   const OTHER = {          // other ways than the one in the content
@@ -461,6 +515,9 @@ try {
     ok(s.lvl === 6 && s.lesson === 2 && sameList(s.found[6], [0, 1]) && sameList(s.bl.done, { 'arrows.warm': 1 }), 'the quest has not moved, the finished lesson is saved');
     await page.reload(); await page.waitForTimeout(400); await dismissArticle(page);
     ok(/Arrows is waiting for you, too: 1 of 15/.test(await term(page)) && !/New: Arrows/.test(await term(page)), 'at the next visit the game says that the block goes on');
+    for (const [what, bl, want] of [['a challenge of a level', { done: {}, seen: 24, cur: 'nav.c.island' }, /The challenge Treasure island is waiting for you, too\. Press Practice to go on/], ['a block of which only the challenges are left', { done: Object.fromEntries((await page.evaluate(() => window.GREPPO.blocks.find((b) => b.id === 'arrows').lessons.map((l) => l.id))).map((id) => [id, 1])), seen: 24, cur: 'arrows.warm' }, /The challenge [A-Z][^.]+ is waiting for you, too\. Press Practice/]]) {
+      const v = await freshPage(browser, seed({ lvl: 6, found: doneFound(6), proj: { done: {}, seen: 1 }, bl }), still), w = await term(v.page); ok(want.test(w) && !/0 of 0|lessons done/.test(w), what + ' is waiting: the game names the challenge (' + (w.match(/.*waiting for you.*/) || [''])[0] + ')'); await v.ctx.close();
+    }
     await r('practice'); await page.waitForTimeout(40);
     ok(!(await hidden(page, 'projov')) && /Go on: 2\./.test(await page.evaluate(() => document.querySelector('#trbox .go').textContent)), 'the word "practice" opens the list, too, and it goes on where it stopped');
     await page.click('#trbox .go'); await page.waitForTimeout(60); await dismissArticle(page);

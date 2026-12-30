@@ -401,7 +401,9 @@ screen" in the script, and the one with the same name in the styles:
   then left by holding Esc, or with the button); in the others Esc leaves the
   full screen.
 - Where a browser cannot do it — an iPhone (only videos may fill its screen), a
-  page inside another page that does not allow it — both buttons stay hidden.
+  page inside another page that does not allow it — both buttons stay hidden. A
+  browser that offers it and then says no (`fullscreenerror`) gets a line in the
+  terminal: try F11.
 
 ## Mobile (touch) mode
 On touch devices (`pointer: coarse`, or `?tap=1` for testing) the engine adds
@@ -657,7 +659,15 @@ always true. On a phone the tap does not open the keyboard.
   the window room for the text under the cave and a terminal of a decent
   width — and the side rail is made to fit (so a small laptop gets 576×336
   and a big screen 768×448). In full screen, where the words grow as well, a big
-  screen gets 5× and more (960×560 on 1920×1080). A phone stretches 8–12 columns over its full
+  screen gets 5× and more (960×560 on 1920×1080). **The words come first**
+  (`scRoom`): a question with its answers, a challenge with its parts or a long
+  hint can need more room than the window has left under the cave. Then they move
+  a little closer together (`.rail.tight`), and the cave gives way — as wide as
+  before, with smaller tiles, or 5 rows instead of 7 — so that nothing has to be
+  scrolled and the terminal stays where it is. A lesson or project is looked
+  through before it begins (`scAhead` puts its steps up unseen and measures them),
+  so the cave keeps one size from the first step to the last; it is big again in
+  the next lesson that leaves it the room. A phone stretches 8–12 columns over its full
   width. Name tags grow with the picture (11, 13 or 15 px, then 3.6 px a step). The scroll is as
   wide as its longest line needs but stays off Greppo; the map folds away
   what a small cave cannot show ("+3", dots under a chamber).
@@ -712,7 +722,11 @@ practice that produces something of their own.
 
 Runtime (`proj*` functions): steps that are already true are skipped; the
 build survives reloads (`P.proj.cur`); finishing without the Hint button wins a
-"solo star". Commands: `projects`, `build [n|id]`, `stop`, `newworld`. The
+"solo star". The world is the child's own, so what a project stands on may be
+moved or deleted in the middle of it. `projLost` finds out whether the folder of
+the step, or a file that its command reads, is still there. If not, the game says
+what is missing and how to begin again, right after the command that did it and
+instead of a hint; at the next visit such a project is closed. Commands: `projects`, `build [n|id]`, `stop`, `newworld`. The
 Projects tab of the Practice button shows the same list.
 
 ## The Sandbox clock

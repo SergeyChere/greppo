@@ -349,6 +349,8 @@
   .rail{flex:1 1 280px;max-width:420px;}
   /* The cave: a pixel-art picture of the current folder, in place of the ASCII pet */
   .scwrap{display:flex;justify-content:center;}
+  .rail.tight{gap:6px;padding-bottom:8px;} .rail.tight .opts{margin-top:5px;gap:4px;} .rail.tight .opt{padding-top:5px;padding-bottom:5px;}          /* a computer: the words need more room than the window has (scRoom) */
+  .ahead{position:absolute;height:0;overflow:hidden;visibility:hidden;pointer-events:none;}          /* what will stand under the cave, only to be measured (scAhead) */
   .scene{position:relative;flex:none;border-radius:10px;overflow:hidden;background:#0a0d12;box-shadow:0 0 0 1px var(--edge);}
   .scene canvas{display:block;width:100%;height:100%;image-rendering:crisp-edges;image-rendering:pixelated;}
   .sl{position:absolute;transform:translate(-50%,-50%);font:500 var(--slf,11px)/var(--sll,14px) var(--mono);padding:0 4px;border-radius:4px;background:rgba(8,11,16,.84);color:#f3e2b0;white-space:nowrap;}
@@ -1977,9 +1979,11 @@
     el.innerHTML=checklistHTML();
     updateTap();railFocus();
   }
-  /* phones: when the side rail is too short for its text, keep the current task in view */
+  /* the words beside the terminal have changed. Phones: when the side rail is too short for them, keep the current task in
+     view. A computer: the cave may have to give way (scRoom). */
   function railFocus(){
-    if(!TOUCH||!window.requestAnimationFrame)return;
+    if(!TOUCH){scMind();return;}
+    if(!window.requestAnimationFrame)return;
     requestAnimationFrame(function(){
       var rail=document.querySelector('.rail'),n=document.querySelector('#check .now');
       if(rail&&n&&n.scrollIntoView&&rail.scrollHeight>rail.clientHeight+1)n.scrollIntoView({block:'nearest'});
@@ -2132,7 +2136,7 @@
   function setLvl(full,short){document.getElementById('lvl').textContent=full;document.getElementById('barLvl').textContent=(TOUCH&&short)||full;}
   function renderMastery(){var el=document.getElementById('mastery');if(el)el.hidden=true;}
   var sayTO=null;
-  function say(t){var el=document.getElementById('say');el.style.opacity='0';clearTimeout(sayTO);sayTO=setTimeout(function(){el.innerHTML=t;el.style.opacity='1';railFocus();},120);}
+  function say(t){var el=document.getElementById('say');el.style.opacity='0';clearTimeout(sayTO);sayTO=setTimeout(function(){sayTO=0;el.innerHTML=t;el.style.opacity='1';railFocus();},120);}
 
   function startLesson(){
     if(kb){kb=null;kbShow();}
@@ -2480,9 +2484,26 @@
   }
   function projCheck(){
     if(!proj||!proj.steps)return;
-    var t=proj.steps[proj.idx];if(!t)return;
-    if(t.c(st))projAdvance();else taskMiss(t,t.open,t.inDir);
+    var t=proj.steps[proj.idx],l;if(!t)return;
+    if(t.c(st)){projAdvance();return;}
+    l=projLost(t);
+    if(l&&proj.told!==l){proj.told=l;pr('<span class="hi">Greppo:</span> oh! This project needs <b>'+esc(l)+'</b>, and it is not there any more. '+projAgain(proj.p)+' Or type <b>stop</b> to leave the project.');}
+    else if(!l){proj.told='';taskMiss(t,t.open,t.inDir);}
   }
+  /* The Sandbox is the child's own: he may move or delete what a project stands on. Then no hint can help. Says what is gone:
+     the folder of the step, or a file that its command reads ('' : all is there). */
+  function projLost(t){
+    var d=t.inDir?resolve(t.inDir):home,lost='';
+    if(!d||d.t!=='d')return t.inDir;
+    if(t.open)return '';          /* (the command of such a step is only an example) */
+    String(t.cmd||'').replace(/>>?\|?\s*\S+/g,' ').split('|').forEach(function(c){
+      var w=c.trim().split(/\s+/);
+      if(!/^(cat|cd|nl|cut|sort|uniq|wc|head|tail|grep|rev|tr|du|stat|chmod|cp|mv|rm|run)$/.test(w[0]))return;
+      w.slice(1).forEach(function(a){if(!lost&&(w[0]==='cd'||/[.\/]/.test(a))&&!/^-|[*$'"]|^\.\.?$/.test(a)&&!resolve(/^[~\/]/.test(a)?a:(t.inDir||'~')+'/'+a))lost=/^[~\/]/.test(a)?a:(t.inDir||'~')+'/'+a;});
+    });
+    return lost;
+  }
+  function projAgain(p){return 'Type <b>build '+(projSorted().indexOf(p)+1)+'</b> to start it again.';}
   function projAdvance(){
     proj.idx++;hintLevel=0;missN=0;missTold=false;
     /* a step that is already true (the thing is there, you are already in the folder) counts as done */
@@ -2521,13 +2542,17 @@
     proj={p:p,vals:vals,ask:[],steps:projSteps(p,vals),idx:0,hint:!!c.hint};
     proj.idx=Math.max(0,Math.min(c.idx||0,proj.steps.length-1));
     projSetup(p,vals,true);
+    ok=projLost(proj.steps[proj.idx]);
+    if(ok){proj=null;P.proj.cur=null;save();pr('<span class="hi">\ud83d\udd28 '+esc(projName(p))+'</span> cannot go on: <b>'+esc(ok)+'</b> is not there any more. '+projAgain(p));return;}
     pr('<span class="ok">\ud83d\udd28 Welcome back!</span> You were building <b>'+esc(projName(p))+'</b>. Carry on with the step '+whereSteps()+' (or type stop to leave it).');
     projSay();
   }
   function projHint(){
     if(!proj){say('<b>Sandbox:</b> free play \u2014 there is no task here! Type <b>projects</b> to pick something to build.');return;}
     if(!proj.steps){say('<b>Hint:</b> type one word for the name \u2014 or just press Enter and I will pick one.');return;}
-    var t=proj.steps[proj.idx],hu=hintUsed;if(!t)return;
+    var t=proj.steps[proj.idx],hu=hintUsed,l;if(!t)return;
+    l=projLost(t);
+    if(l){say('<b>Hint:</b> this step needs <b>'+esc(l)+'</b>, and it is not there any more. '+projAgain(proj.p)+' Or type <b>stop</b>.');return;}
     proj.hint=true;projSave();
     var away=t.inDir&&abspath(cwd)!==norm(t.inDir)&&t.cmd.trim().split(/\s+/)[0]!=='cd';
     hintSay(t,t.open,away?('first go to the right folder with <b>cd '+esc(t.inDir)+'</b>. Then '):'');
@@ -3565,7 +3590,7 @@
         sc={wrap:wrap,el:document.getElementById('scene'),cv:cv,g:g,labs:document.getElementById('sclabs'),ov:document.getElementById('scov'),
             els:[],fx:[],urls:{},pd:null,pk:0,hold:null,errs:0,live:0,over:0,cw:6.6,
             wants:[],goal:'',again:null,slow:1,replay:false,snds:[],sndT:-1e9,sndN:0,sndLate:'',hush:false,noise:null,
-            L:null,room:null,slot:new WeakMap(),lit:new WeakSet(),hid:new WeakSet(),known:new WeakSet(),
+            L:null,tall:0,roomKey:'',ahead:null,refit:false,room:null,slot:new WeakMap(),lit:new WeakSet(),hid:new WeakSet(),known:new WeakSet(),
             hx:1.4,px:1.4,hy:0,py:0,jy:0,face:1,walk:false,pose:'',q:[],parts:[],ghosts:[],emote:null,fade:0,flare:-1e9,cheer:false,
             cache:{},bg:null,bgKey:'',t:0,last:0,drawn:-1e9,healed:-1e9,stage:-1,blink:0,nextBlink:2500,busy:'',
             still:!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)};
@@ -3576,10 +3601,10 @@
           var t=scTight();
           if(t!==sc.tight){sc.tight=t;scApply();return;}
           if(!scOn()||!sc.L)return;
-          var p=scPlan();
-          if(p.S===sc.L.S&&p.cols===sc.L.W&&p.rows===sc.L.H&&p.railW===sc.L.railW)return;
-          scFlush();scWipe();sc.L=null;sc.room=null;sc.again=null;
+          if(sc.L.side)scRoom();
+          scRefit();
         });
+        if(document.fonts&&document.fonts.ready&&document.fonts.ready.then)document.fonts.ready.then(function(){sc.roomKey='';scMind();});          /* the letters of the web font may be wider */
         /* a tap on the cave: the last action once more, slowly (on a computer the keyboard stays in the command line) */
         sc.el.addEventListener('click',function(){scReplay();if(!TOUCH){var i=document.getElementById('in');if(i&&!i.disabled)i.focus();}});
         requestAnimationFrame(scLoop);
@@ -3591,7 +3616,7 @@
   function scApply(){
     var on=scOn(),b=document.getElementById('bAnim');
     document.body.classList.toggle('scn',on);
-    if(sc){scWipe();sc.again=null;sc.wrap.hidden=!on;if(on){if(sc.L)scFlush();sc.q=[];sc.L=null;sc.room=null;}else{var rl=sc.wrap.parentNode;rl.style.scrollPaddingTop='';rl.style.minHeight='';rl.style.flex='';rl.style.maxWidth='';rl.removeAttribute('data-s');}}
+    if(sc){scWipe();sc.again=null;sc.wrap.hidden=!on;if(on){if(sc.L)scFlush();sc.q=[];sc.L=null;sc.room=null;}else{var rl=sc.wrap.parentNode;rl.style.scrollPaddingTop='';rl.style.minHeight='';rl.style.flex='';rl.style.maxWidth='';rl.removeAttribute('data-s');rl.classList.remove('tight');sc.roomKey='';}}
     if(b){b.hidden=!sc;b.textContent='Animations: '+(P.anim===false?'off':'on');}
     railFocus();
   }
@@ -3610,15 +3635,24 @@
      - A phone: the room runs from edge to edge. A tall screen gets the full
        7 rows (two rows of things), a short one 5.
      - Anything else (a narrow window, a tablet): the rail is as wide as the
-       page, and the picture takes what it finds. */
-  function scPlan(){
-    var rail=sc.wrap.parentNode,bw=rail.parentNode.clientWidth,vh=window.innerHeight,S,cols,rows=7,raw,fit;
+       page, and the picture takes what it finds.
+     On a computer the words come first: sc.tall says how high the cave may be
+     so that they fit (scRoom). It is then as wide as before, with smaller tiles
+     or with 5 rows. free: how big it would like to be. */
+  function scPlan(free){
+    var rail=sc.wrap.parentNode,bw=rail.parentNode.clientWidth,vh=window.innerHeight,S,cols,rows=7,raw,fit,w,big,L,i;
     if(!TOUCH&&bw>=760){
       fit=Math.min(bw*0.56,bw-420)-32;
       S=(vh>=705&&fit>=768)?4:((vh>=592&&fit>=576)?3:2);
       if(S===4&&fullK)while(S<10&&vh>=176*(S+1)&&fit>=192*(S+1))S++;          /* a big screen, all of it: the words under the cave are bigger there, too */
-      cols=Math.max(7,Math.min(12,Math.floor(fit/(16*S))));
-      return {side:true,small:false,S:S,cols:cols,rows:rows,railW:cols*16*S+32,avail:0};
+      cols=Math.max(7,Math.min(12,Math.floor(fit/(16*S))));w=cols*16*S;big=S;
+      if(!free&&sc.tall&&rows*16*S>sc.tall){
+        L=[];for(i=S-1;i>2;i--)L.push([i,7]);
+        L.push([3,5],[2,7],[2,5]);L=L.filter(function(q){return q[0]<=big&&q[0]*q[1]<7*big;});
+        L=L.filter(function(q){return q[0]*q[1]*16<=sc.tall;})[0]||L[L.length-1];
+        S=L[0];rows=L[1];cols=Math.floor(w/(16*S));
+      }
+      return {side:true,small:rows===5,S:S,big:big,cols:cols,rows:rows,railW:w+32,avail:0};
     }
     rail.style.flex='';rail.style.maxWidth='';
     raw=sc.wrap.clientWidth||384;
@@ -3629,11 +3663,63 @@
     S=(raw>=620&&vh>=900)?3:2;
     return {side:false,small:false,S:S,cols:Math.max(7,Math.min(15,Math.floor(raw/(16*S)))),rows:rows,railW:0,avail:raw};
   }
+  /* A computer: how much room do the words under the cave need? A question with its answers, a challenge with its parts or
+     a long hint can be more than the window has left - then they move a little closer together (.tight) and the cave gives
+     way (sc.tall), so that nothing has to be scrolled. A lesson is looked through before it begins (scAhead): the cave
+     keeps one size from its first step to its last. */
+  function scRoom(){
+    var rail=sc.wrap.parentNode,p=scPlan(true),want=p.rows*16*p.S,have,key=[P.mode,blk?blk.id:'',(blk&&blk.ask)||'',P.lvl,P.lesson,proj?proj.p.id:'',window.innerWidth,window.innerHeight,fullK].join('|');
+    if(!p.side)return;
+    if(stepsOpen&&P.mode==='quest'&&!(blk&&(blk.ask||!curTasks[P.task]||curTasks[P.task].ch))){          /* the whole list of steps is open: it may be longer than the window */
+      if(key!==sc.roomKey){sc.roomKey='';sc.tall=0;rail.classList.remove('tight');}
+      return;
+    }
+    function room(){
+      var ck=document.getElementById('check').offsetHeight,sy=document.getElementById('say').offsetHeight,cave=sc.wrap.getBoundingClientRect().bottom,under=0,cs=getComputedStyle(rail),i,r;
+      for(i=0;i<rail.children.length;i++){r=rail.children[i].getBoundingClientRect();if(r.height)under=Math.max(under,r.bottom-cave);}
+      under+=Math.max(ck,sc.ahead.check)-ck+(sayTO?sc.ahead.say:Math.max(sy,sc.ahead.say))-sy;          /* (sayTO: what Greppo says is about to change) */
+      return Math.max(1,window.innerHeight-(document.documentElement.scrollHeight-rail.offsetHeight)-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)-under);
+    }
+    if(key!==sc.roomKey){sc.roomKey=key;sc.tall=0;rail.classList.remove('tight');sc.ahead=scAhead(p.railW-32);}
+    have=room();
+    if(have<want&&!rail.classList.contains('tight')){rail.classList.add('tight');sc.ahead=scAhead(p.railW-32);have=room();}
+    if(have<(sc.tall||want))sc.tall=have;
+  }
+  /* the tallest of what will stand there in this lesson (or project): its steps with their answers, and what Greppo says after them */
+  function scAhead(w){
+    var rail=sc.wrap.parentNode,box=document.createElement('div'),pj=proj&&proj.steps,T=pj||(P.mode==='quest'&&curTasks)||[],h='',out={check:0,say:0},i,e;
+    T.forEach(function(t){
+      if(t.ch)return;          /* (a challenge has one step, and it is there already) */
+      h+='<div class="check">'+(pj?'<span class="pjt">-</span><br><span class="ok">-</span><br>':blk&&blk.ask?'':'<button class="steps">'+new Array(T.length+3).join('[ ] ')+'</button>')
+        +'<span class="now">'+(pj?'[ ] ':'')+taskLabel(t)+'</span>'+(pj?'<br><span class="mask">-</span>':'')
+        +(t.opts?'<div class="opts">'+t.opts.map(function(o){return '<button class="opt"><b>1</b> '+rich(o)+'</button>';}).join('')+'</div>':'')+'</div>';
+      if(t.why)h+='<div class="say"><b>Right!</b> '+rich(t.why)+'</div>';
+    });
+    if(blk&&!blk.ask)h+='<div class="check"><span class="ok">-</span><div class="ways"><button class="go">-</button><button class="lnk">-</button><button class="lnk">-</button></div></div>';          /* the ways on, when it is done */
+    box.className='ahead';box.setAttribute('aria-hidden','true');box.style.width=w+'px';box.innerHTML=h+'<div class="say"></div>';rail.appendChild(box);
+    for(i=0;i<box.children.length;i++){e=box.children[i];out[e.className]=Math.max(out[e.className],e.offsetHeight);}
+    rail.removeChild(box);
+    return out;
+  }
+  function scMind(){
+    if(TOUCH||!sc||!sc.L||!sc.L.side||!scOn()||document.getElementById('win').hidden)return;
+    scRoom();sc.refit=true;if(sc.busy!=='1')scRefit();          /* (what a command does in the cave is played to its end first: scLoop) */
+  }
+  function scRefit(){
+    var p=scPlan();sc.refit=false;
+    if(p.S===sc.L.S&&p.cols===sc.L.W&&p.rows===sc.L.H&&p.railW===sc.L.railW)return;
+    scFlush();scWipe();sc.L=null;sc.room=null;sc.again=null;
+  }
   /* Where things stand. Doors and things use every other column first, so a
      small folder looks airy; the columns in between are only used when a
      folder fills up. */
   function scLayout(){
-    var P2=scPlan(),cols=P2.cols,rows=P2.rows,S=P2.S,small=P2.small,ra=small?3:4,odd=[],even=[],c,rail=sc.wrap.parentNode;
+    var P2=scPlan(),rail=sc.wrap.parentNode,fl='0 0 '+P2.railW+'px';
+    if(P2.side){
+      if(rail.style.flex!==fl||rail.getAttribute('data-s')!==String(Math.min(4,P2.big))){rail.style.flex=fl;rail.style.maxWidth='none';rail.setAttribute('data-s',String(Math.min(4,P2.big)));sc.roomKey='';}
+      scRoom();P2=scPlan();
+    }else{rail.removeAttribute('data-s');rail.classList.remove('tight');}
+    var cols=P2.cols,rows=P2.rows,S=P2.S,small=P2.small,ra=small?3:4,odd=[],even=[],c;
     var fs=S>4?Math.round(S*3.6):(S>=4?15:(S>=3?13:11)),lh=Math.round(fs*1.27);
     var L={W:cols,H:rows,S:S,railW:P2.railW,avail:P2.avail,fs:fs,lh:lh,doorRow:1,lane:2,floor1:small?3:5,rowA:ra,small:small,doors:[],items:[],torches:[0,cols-1]};
     for(c=1;c<=cols-2;c++)(c%2?odd:even).push(c);
@@ -3642,8 +3728,7 @@
     if(!small)even.forEach(function(x){L.items.push({x:x,y:5});});
     even.forEach(function(x){L.items.push({x:x,y:ra});});
     if(!small)odd.forEach(function(x){L.items.push({x:x,y:5});});
-    if(P2.side){rail.style.flex='0 0 '+P2.railW+'px';rail.style.maxWidth='none';rail.setAttribute('data-s',String(Math.min(4,S)));}else rail.removeAttribute('data-s');
-    sc.L=L;sc.cv.width=cols*16;sc.cv.height=rows*16;sc.el.style.width=Math.round(cols*16*S)+'px';sc.el.style.height=Math.round(rows*16*S)+'px';sc.bgKey='';
+    L.side=P2.side;sc.L=L;sc.cv.width=cols*16;sc.cv.height=rows*16;sc.el.style.width=Math.round(cols*16*S)+'px';sc.el.style.height=Math.round(rows*16*S)+'px';sc.bgKey='';
     sc.el.style.setProperty('--slf',fs+'px');sc.el.style.setProperty('--sll',lh+'px');
     if(TOUCH){rail.style.scrollPaddingTop=(Math.round(rows*16*S)+16)+'px';rail.style.minHeight=(Math.round(rows*16*S)+76)+'px';railFocus();}   /* phones: text scrolls under the cave, and the rail never gets shorter than the cave plus a step */
   }
@@ -4610,6 +4695,7 @@
       for(i=0;i<parts.length;i++){nx=cur.t==='d'?cur.ch[parts[i]]:null;if(!nx)break;cur=nx;}
       if(i>=parts.length||cur.t!=='d')return;
       if(cur!==r.dir){via(cur);return;}
+      if(out.some(function(w){return (w.t==='door'||w.t==='thing')&&w.name===parts[i];}))return;          /* several wishes about one new folder: one ghost */
       if(i===parts.length-1&&!isDir){slot=free(false);if(slot>=0)out.push({t:'thing',i:slot,name:parts[i],kind:scKind({name:parts[i],content:text||''})});}
       else{slot=free(true);if(slot>=0)out.push({t:'door',i:slot,name:parts[i]});}
     }
@@ -5118,6 +5204,7 @@
     /* self-healing: lessons, projects and buttons change the world without a command */
     if(!sc.q.length&&sc.t-sc.healed>240){
       sc.healed=sc.t;
+      if(sc.refit){scRefit();return;}
       if(kb&&sc.room&&sc.room.dir===cwd&&sc.room.world===W){if(sc.room.sig!==scSig(cwd)){sc.room=scBuild(cwd);scLabels();}}          /* cat is listening: the file grows, and its page stays open */
       else if(!sc.room||sc.room.dir!==cwd||sc.room.world!==W||sc.room.sig!==scSig(cwd))scSync(null,false);
       else if(scGoalSig(scWants())!==sc.goal)scLabels();          /* the step changed without a command (a new lesson, a project, the next question) */
@@ -5686,8 +5773,11 @@
       if(p&&p.catch)p.catch(function(){});
       focusInp();
     }
+    /* a browser may say no, even to a click (a school computer, a page under control of another program) */
+    function no(){if(!mine())pr('<span class="hi">The browser does not allow full screen here.</span>'+(TOUCH?'':' <span class="dim">Try</span> '+(/Mac/.test(navigator.platform||'')?'Ctrl + Cmd + F':'F11')+' <span class="dim">on your keyboard.</span>'));}
     b.addEventListener('click',go);m.addEventListener('click',go);
     ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){d.addEventListener(n,look);});
+    ['fullscreenerror','webkitfullscreenerror'].forEach(function(n){d.addEventListener(n,no);});
     if(mq&&mq.addEventListener)mq.addEventListener('change',look);
     window.addEventListener('resize',function(){if(fullK)size();},true);          /* (before the cave and the map are fitted again) */
     look();
@@ -6159,7 +6249,7 @@
     if(P.mode!=='sandbox')setMode('sandbox',!mine);     /* resume only if this is the one in progress */
     if(sbHold){sbHold.then=function(){if(!(proj&&proj.p===p))projStart(p);focusInp();};return;}     /* first a question */
     if(P.mode!=='sandbox')return;          /* the clock is over */
-    if(!(proj&&proj.p===p))projStart(p);
+    if(!(proj&&proj.p===p)||proj.steps&&projLost(proj.steps[proj.idx]))projStart(p);
     focusInp();
   }
 
@@ -6201,11 +6291,12 @@
     var openPj=PROJECTS.filter(projOpen).length;
     if(openPj&&!P.proj.seen){pr('<span class="spk">\ud83d\udd28 New: Sandbox projects!</span> Build your own things, step by step, in a world that is saved. <b>'+openPj+'</b> '+(openPj===1?'project is':'projects are')+' already open for you \u2014 press the <b>Practice</b> button.');if(bPj)bPj.classList.add('fresh');}
     /* new since the last visit: blocks and challenges; or the way back to the lesson where the player stopped */
-    var openPk=PACKS.filter(packOpen),curPk=P.bl.cur?PACKS.filter(function(p){return packOpen(p)&&p.lessons.some(function(l){return l.id===P.bl.cur;});})[0]:null;
+    var openPk=PACKS.filter(packOpen),curPk=P.bl.cur?PACKS.filter(function(p){return packOpen(p)&&p.lessons.some(function(l){return l.id===P.bl.cur;});})[0]:null,
+        nxLs=curPk?curPk.lessons.filter(function(l){return l.id===P.bl.cur&&!blkStars(l.id);})[0]||curPk.lessons[packNext(curPk)]:null;
     if(openPk.length&&(P.bl.seen||0)<Math.max(1,BLOCKS.length)){
       var bk=BLOCKS.filter(packOpen).length;
       pr('<span class="spk">\u2728 New: '+(bk?(P.bl.seen?'more lessons':'lessons')+'!</span> There are <b>'+BLOCKS.length+'</b> blocks of them, from the first step to scripts of your own, and '+(bk===1?'one is':bk===BLOCKS.length?'all of them are':bk+' are')+' open for you.'+(P.bl.seen?'':' And <b>challenges</b>: one wish, many ways to get there.'):'challenges!</span> One wish, many ways to get there.')+' Press the <b>Practice</b> button.');if(bPj)bPj.classList.add('fresh');
-    }else if(curPk&&packNext(curPk)>=0&&!willIntro)pr('<span class="dim">'+esc(curPk.title)+' is waiting for you, too: '+packDone(curPk,false)+' of '+curPk.nL+' lessons done. Press</span> Practice<span class="dim"> to go on.</span>');
+    }else if(nxLs&&!willIntro)pr('<span class="dim">'+(nxLs.ch?'The challenge '+esc(nxLs.teach)+' is waiting for you, too.':esc(curPk.title)+' is waiting for you, too: '+packDone(curPk,false)+' of '+curPk.nL+' lessons done.')+' Press</span> Practice<span class="dim"> to go on.</span>');
     if(willIntro){P.seenIntro=true;save();showBook(function(){focusInp();});}
     else focusInp();
   }

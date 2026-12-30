@@ -462,13 +462,36 @@ try {
     await ctx.close();
   }
   {
+    // the Sandbox is his own: he may move or delete what a project stands on. The game says so then, instead of leading him into a wall
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { keep: true });
+    const o = out(page), GONE = /not there any more/, cur = async () => (await saved(page)).proj.cur;
+    await o('sandbox'); await o('build hunt'); await o('SilkyCave'); await o('cd SilkyCave'); await o('ls'); await o('cat start.txt'); await o('cd beach'); await o('cd ~');
+    ok(/Read the note you find there/.test(await checkText(page)) && !GONE.test(await o('rm -r SilkyCave/swamp')), 'what the step does not need may go');
+    ok(/This project needs ~\/SilkyCave\/beach, and it is not there any more\. Type build 1 to start it again\. Or type stop to leave the project/.test(await o('mv SilkyCave box')), 'the place of the project is moved away: the game says what is missing');
+    ok(!GONE.test(await o('ls')) && !GONE.test(await o('cat note.txt')), 'once is enough');
+    await page.click('#bHint'); ok(/this step needs ~\/SilkyCave\/beach, and it is not there any more/.test(await sayText(page)) && !(await cur()).hint, 'Hint says the same (it does not send him there), and that costs no star');
+    await o('mv box/SilkyCave SilkyCave'); await page.click('#bHint'); ok(/first go to the right folder with cd ~\/SilkyCave\/beach/.test(await sayText(page)), 'put back where it was, the project goes on');
+    ok(GONE.test(await o('rm SilkyCave/beach/note.txt')) && /needs ~\/SilkyCave\/beach\/note\.txt/.test(await term(page)), 'the same for a file that the step has to read');
+    await o('rm -r SilkyCave');
+    // the next visit
+    await page.reload(); await page.waitForTimeout(400); await dismissArticle(page); await page.click('#bMode'); await page.waitForTimeout(120);
+    const t = await term(page); ok(/Treasure hunt cannot go on: ~\/SilkyCave\/beach is not there any more\. Type build 1 to start it again/.test(t) && !/You were building/.test(t), 'at the next visit the project is closed, and he is told why');
+    ok(!(await cur()) && /Projects 0 of \d+ built/.test(await checkText(page)) && !/step \d+ of/.test(await checkText(page)), 'he plays freely, no step stands in the way');
+    ok(/Where is the treasure hidden/.test(await o('build 1')), '"build 1" begins it again');
+    // the same by the list
+    await o('lagoon'); await o('cd lagoon'); await o('cd ~'); await o('rm -r lagoon'); await o('quest'); await page.evaluate(() => { document.getElementById('bProj').click(); document.querySelector('#trtabs [data-tab="projects"]').click(); });
+    await page.evaluate(() => [...document.querySelectorAll('#projgrid .pjbtn')].find((b) => /Continue/.test(b.textContent)).click()); await page.waitForTimeout(120);
+    ok(/Treasure hunt cannot go on/.test(await term(page)) && /Where is the treasure hidden/.test(await checkText(page)), '"Continue" in the list begins such a project again');
+    await ctx.close();
+  }
+  {
     // EVERY project can be finished from start to end by following its own hints
     const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true }), { keep: true });
     const o = out(page);
     await o('sandbox');
     const projects = await page.evaluate(() => window.GREPPO.projects.map((p) => ({ id: p.id, asks: Object.keys(p.vars || {}).filter((k) => !p.vars[k].auto).map((k) => p.vars[k].pick[0]) })));
     const step = async () => { const m = (await checkText(page)).match(/step (\d+) of (\d+)/); return m ? Number(m[1]) : 0; };
-    const stuck = [], gaveAway = [], ghostOf = {};
+    const stuck = [], gaveAway = [], ghostOf = {}, gone = [];
     let steps = 0, withGhost = 0;
     for (const p of projects) {
       await o('build ' + p.id);
@@ -481,7 +504,7 @@ try {
         ghostOf[p.id + '.' + before] = ghosts.map((x) => x.replace(/@\d+$/, '')).join(' | ');
         if (told) gaveAway.push(p.id + ' step ' + before + ': ' + told);
         if (!cmd) { stuck.push(p.id + ' (no hint at step ' + before + ')'); break; }
-        for (let rep = 0; rep < 6 && (await step()) === before; rep++) await o(cmd);   // open "add N lines" steps repeat the example
+        for (let rep = 0; rep < 6 && (await step()) === before; rep++) if (/not there any more/.test(await o(cmd))) gone.push(p.id + ' step ' + before);   // open "add N lines" steps repeat the example
         if ((await step()) === before) { stuck.push(p.id + ' (step ' + before + ': ' + cmd + ')'); break; }
       }
       if ((await step()) > 0) await o('stop');
@@ -489,6 +512,7 @@ try {
     const done = (await saved(page)).proj.done;
     ok(stuck.length === 0, 'every project step is solvable with its own hint (' + stuck.join('; ') + ')');
     ok(projects.every((p) => done[p.id] === 1), 'all ' + projects.length + ' projects can be completed (hints used: no solo star)');
+    ok(!gone.length && !/not there any more/.test(await term(page)), 'and nothing is missed that is there (' + gone.join(', ') + ')');
     ok(/MASTER BUILDER/.test(await term(page)), 'building them all is celebrated');
     ok(withGhost >= 25 && gaveAway.length === 0 && (await caveErr(page)) === '', 'on the way the cave showed a ghost of the goal for ' + withGhost + ' of ' + steps + ' steps, and never a name or a word that the step itself does not say (' + gaveAway.join('; ') + ')');
     ok(ghostOf['hunt.4'] === 'go:beach' && ghostOf['vault.2'] === 'lock:gold.txt' && ghostOf['vault.6'] === 'write:gold.txt:sparkly' && ghostOf['room.3'] === 'thing:bed.txt' && ghostOf['room.5'] === 'write:lamp.txt:on' && ghostOf['room.8'] === 'thing:?',
@@ -768,6 +792,8 @@ try {
     const cur = { id: 'detective', vals: { office: 'office', thief: 'dog' }, idx: 6, hint: false };
     const { ctx, page } = await freshPage(browser, seed({ lvl: 3, found: doneFound(3), seenArt: { 'view.peek': 1 }, proj: { done: {}, cur, seen: 9 } }), { context: { hasTouch: true, viewport: { width: 390, height: 844 } }, query: '?tap=1', keep: true });
     const tiles = () => page.evaluate(() => [...document.querySelectorAll('#tapbar .tapchips button[data-i]')].map((x) => x.textContent));
+    // (a project goes on only where its place is: here is the office, in the saved world)
+    await page.evaluate(() => localStorage.setItem('greppo_sandbox_v1', JSON.stringify({ v: 1, user: 'robert', root: { d: { home: { d: { robert: { d: { office: { d: { 'case.txt': { f: 'Who ate the cake?' } } } } } } } } }, vars: {} }))); await page.reload(); await page.waitForTimeout(300); await dismissArticle(page);
     await page.evaluate(() => document.getElementById('bMode').click()); await page.waitForTimeout(200);
     const t = await tiles();
     ok(/thief/.test(await checkText(page)) && ['echo', 'dog', 'solved.txt', 'cat', 'parrot'].every((x) => t.includes(x)), 'the tiles of a project step include its decoys (' + t.join(' ') + ')');
@@ -2136,6 +2162,10 @@ try {
     // a browser that cannot do it (an iPhone, a page inside another page), and F11
     const n = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { Object.defineProperty(Document.prototype, 'fullscreenEnabled', { configurable: true, get: () => false }); Object.defineProperty(Document.prototype, 'webkitFullscreenEnabled', { configurable: true, get: () => false }); } });
     ok(await n.page.evaluate(() => document.getElementById('bFull').hidden && document.getElementById('bFullM').hidden && !document.body.classList.contains('full')), 'where the browser cannot do it there is no button'); await n.ctx.close();
+    // a browser that says no to a click
+    const x = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { init: () => { Element.prototype.requestFullscreen = function () { setTimeout(() => document.dispatchEvent(new Event('fullscreenerror')), 0); return Promise.reject(new TypeError('not granted')); }; } });
+    await x.page.click('#bFull'); await x.page.waitForTimeout(80);
+    ok(/The browser does not allow full screen here\. Try F11 on your keyboard/.test(await term(x.page)) && (await x.page.evaluate(() => !document.body.classList.contains('full') && document.activeElement.id === 'in')), 'a browser that says no: the game tells him about F11 instead of doing nothing'); await x.ctx.close();
     const k = await freshPage(browser, seed({ lvl: 3, found: doneFound(3) }), { context: { viewport: { width: 1920, height: 1080 } }, init: () => { const real = window.matchMedia.bind(window); window.matchMedia = (q) => (/display-mode: fullscreen/.test(q) ? { matches: true, addEventListener() {} } : real(q)); } });
     ok(await k.page.evaluate(() => document.body.classList.contains('full') && document.getElementById('bFull').hidden && document.querySelector('.wrap').getBoundingClientRect().width > 1890), 'after F11 the game fills the screen, too'); await k.ctx.close();
   }

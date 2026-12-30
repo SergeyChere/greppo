@@ -55,7 +55,8 @@ Every change needs a test; integration tests are required (Definition of Done).
 - The certificate says what it should, in pixel letters that are — dot for dot
   — the ones in `content/font.json`, for any name.
 - The play screen stays light: what is always visible, what waits in the Menu
-  and in "How to play", and that the game fits the window at every size.
+  and in "How to play", and that the game fits the window at every size — also
+  with a question and its answers under the cave.
 
 ## The test suite
 
@@ -135,6 +136,12 @@ what the browser tests share):
     is wrong and is talked about; a step of several commands is done only at its
     end; the last hint finishes the step; the ghosts in the cave show nothing the
     text does not say; nothing else in the save changes;
+  - **the words have room** — on five windows, from a low laptop to a big screen, a
+    lesson is played with wrong answers and hints: every answer, the command line
+    and the buttons are always in view with nothing to scroll, the cave keeps one
+    size and the terminal its place, and in the quest it is as big as before; the
+    same for a question in the Sandbox, a project with a long hint, the longest
+    challenges, and a window that changes its size;
   - **every challenge** — solved by its solution, not solved one command earlier
     or with one command left out, and solved in other ways (`OTHER` in the test:
     add a way for a new challenge); boxes, `goal`, Start over, stars, `tidy`;
@@ -181,8 +188,9 @@ what the browser tests share):
     never suggest a locked command, stay silent after a failed one, every
     suggestion in the content runs as written, and phones offer it as tiles;
   - **Sandbox projects** — unlocking by level, own names, open steps, the
-    wrong-folder tip, resume after a reload, the solo star, and a run that
-    builds **all** projects by following their own hints;
+    wrong-folder tip, resume after a reload, the solo star, what happens when the
+    place of a project was moved or deleted, and a run that builds **all** projects
+    by following their own hints;
   - **the reward puzzle** — pieces for already finished levels, the award after
     a level-up (the map first, then the piece), graduation, the certificate
     (shown, saved as PNG), and that replaying the quest keeps the picture;
@@ -225,7 +233,8 @@ what the browser tests share):
     list, the story and the windows over the game fit; one can type on at once;
     another click brings back exactly what was before; programs on the real
     terminal hear of the new size (`stty size`); on a phone the button is in the
-    Menu; without the browser's help there is no button; F11 is noticed;
+    Menu; without the browser's help there is no button; if the browser says no,
+    the game says so; F11 is noticed;
   - **the pixel picture and the 8-bit certificate** — the picture is flat
     squares (drawn at two screen pixels per pixel, every 2 × 2 block is one
     colour); the pieces are cut at right angles and still fill the picture

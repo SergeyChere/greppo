@@ -51,7 +51,8 @@ The whole file system is simulated in memory — no real shell, no real files.
 - Keep the play screen light: the cave, Greppo's words, the step to do now, the
   terminal and six buttons. Explanations and rarely used controls go behind
   the Menu / "How to play" (see "The screen" in `docs/architecture.md`), not
-  onto the screen.
+  onto the screen. Nothing has to be scrolled to see the step, its answers, the
+  command line and the buttons: the cave gives way to the words (`scRoom`).
 - Full screen (`body.full`) is fitted, not stretched: words grow by `--k`,
   pictures in whole steps. A new window or text needs its size there, too. On
   the map (it fills the window) no word may lie over the chosen place.
