@@ -1,0 +1,220 @@
+{
+  "id": "text",
+  "title": "Sort, count, cut",
+  "icon": "✂️",
+  "after": "pipe",
+  "order": 2,
+  "stage": 2,
+  "blurb": "Machines for lines of text: put them in order, count them, cut out a column, change the letters.",
+  "lessons": [
+    {
+      "id": "text.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs with pipes, search and quick keys."]},
+      "tasks": [
+        { "id":"text.warm.1","show":"Show the third colour of colors.txt, and save it at once into third.txt.","cmd":"head -n 3 library/colors.txt | tail -n 1 | tee third.txt","check":{"and":[{"files":{"~/third.txt":["yellow"]}},{"prints":["yellow"]}]} },
+        { "id":"text.warm.2","show":"Number the lines of poem.txt, and show only the one with the word hidden.","cmd":"nl library/poem.txt | grep hidden","check":{"and":[{"has":["5\tLetters hidden"]},{"lacks":["Greppo"]}]} },
+        { "id":"text.warm.3","show":"How many times have you typed echo? Count it in the list of your commands.","cmds":["echo a","echo b","history | grep echo | wc -l"],"check":{"and":[{"used":["history","grep","echo"]},{"or":[{"used":["wc"]},{"used":["-c"]}]}]} },
+        { "id":"text.warm.4","show":"Add the line milk to list.txt so that you see it on the screen, too.","start":{"~/list.txt":["tea"]},"cmd":"echo milk | tee -a list.txt","check":{"and":[{"files":{"~/list.txt":["tea","milk"]}},{"prints":["milk"]}]} },
+        { "id":"text.warm.5","show":"Somewhere there is a readme, with big or small letters, nobody remembers. With one command find it and print what is inside.","start":{"~/docs/old/ReadMe.TXT":["read me first"]},"cmd":"find . -iname \"readme*\" -exec cat {} \\;","check":{"like":"find . -iname \"readme*\" -exec cat {} \\;"} },
+        { "id":"text.warm.6","show":"Print the words red, green and blue, each on its own line, with one pipe: let the command run separately for every word.","cmd":"echo red green blue | xargs -n 1 echo","check":{"like":"echo red green blue | xargs -n 1 echo"} },
+        { "id":"text.warm.7","show":"Show the five biggest programs in /usr/bin, with sizes that people can read.","cmd":"ls -lhS /usr/bin | head -n 6","check":{"like":"ls -lhS /usr/bin | head -n 6"},"hint":"The first line of a long list is only the total. So take one line more." },
+        { "id":"text.warm.8","show":"The line says `ls library | wc`, and the cursor is at its beginning. Go to the end with one press, add the flag that counts only the lines, and run it.","keys":["Ctrl+E"," -l","Enter"],"check":{"prints":["5"]},"line":"ls library | wc" },
+        { "id":"text.warm.9","show":"The line says `cat colors.txt | tac`, but the file is in the folder library. Jump back to its name word by word, add the folder, and run it.","keys":["Ctrl+Left","Ctrl+Left","Ctrl+Left","library/","Enter"],"check":{"has":["purple"]},"line":"cat colors.txt | tac" }
+      ]
+    },
+    {
+      "id": "text.sort", "title": "sort: in alphabetical order",
+      "article": {"title":"sort: in alphabetical order","intro":["`sort` puts the lines in alphabetical order. The file itself does not change: you see the order only on the screen. To keep it, send the answer into a new file."],"examples":[{"cmd":"sort library/colors.txt","desc":"from a to z","out":"blue\ngreen\norange\npurple\n…"}]},
+      "tasks": [
+        { "id":"text.sort.1","ask":"Show the animals from animals.txt in alphabetical order.","cmd":"sort library/animals.txt","check":{"like":"sort library/animals.txt"} },
+        { "id":"text.sort.2","ask":"Has the order in the file itself changed after `sort library/colors.txt` ?","choose":["No, it is only on the screen",["Yes, now it is sorted","Read the file again with cat."],"Only the first line"],"try":["sort library/colors.txt","cat library/colors.txt"] },
+        { "id":"text.sort.3","ask":"Save the colours in alphabetical order into a new file sorted.txt.","cmd":"sort library/colors.txt > sorted.txt","check":{"test":"[ \"$(head -n 1 sorted.txt)\" = blue ]"} },
+        { "id":"text.sort.4","show":"Put the names in alphabetical order in the file names.txt itself.","start":{"~/names.txt":["kim","ann","bob"]},"cmds":["sort names.txt > n.txt","mv n.txt names.txt"],"check":{"files":{"~/names.txt":["ann","bob","kim"],"~/n.txt":false}},"hint":"Sort into a helper file first, then move it over the old one." },
+        { "id":"text.sort.5","show":"Show all the animals from animals.txt and all the colours from colors.txt as one list in alphabetical order.","cmd":"sort library/animals.txt library/colors.txt","check":{"like":"sort library/animals.txt library/colors.txt"} }
+      ]
+    },
+    {
+      "id": "text.reverse", "title": "sort -r: the other way round",
+      "article": {"title":"sort -r: the other way round","intro":["-r is for \"reverse\": the order goes from Z to A. Do not mix it up with `tac`: `tac` sorts nothing, it only reads the file from the bottom up."],"examples":[{"cmd":"sort -r library/colors.txt","desc":"from z to a","out":"yellow\nred\npurple\norange\n…"}]},
+      "tasks": [
+        { "id":"text.reverse.1","ask":"Show the animals from animals.txt in the order from Z to A.","cmd":"sort -r library/animals.txt","check":{"like":"sort -r library/animals.txt"} },
+        { "id":"text.reverse.2","ask":"In a file there are the lines b, c, a. What does `tac` print, and what `sort -r` ?","start":{"~/f.txt":["b","c","a"]},"pre":["printf \"b\\nc\\na\\n\" > f"],"choose":["tac: a, c, b, and sort -r: c, b, a",["Both print c, b, a","tac does not sort, it only reads from the bottom."],"tac: c, b, a, and sort -r: a, c, b"],"try":["tac f.txt","sort -r f.txt"],"why":"`tac` reads from the bottom up. `sort -r` goes from Z to A." },
+        { "id":"text.reverse.3","ask":"Show the list of your home folder in the order from Z to A, with a pipe.","cmd":"ls | sort -r","check":{"has":["welcome.txt\ntreasure.txt"]} },
+        { "id":"text.reverse.4","show":"Print only one word: the last one in alphabetical order from colors.txt.","cmd":"sort -r library/colors.txt | head -n 1","check":{"like":"sort -r library/colors.txt | head -n 1"} },
+        { "id":"text.reverse.5","show":"Save the colours from colors.txt into the file z-a.txt, in the order from Z to A.","cmd":"sort -r library/colors.txt > z-a.txt","check":{"files":{"~/z-a.txt":["yellow","red","purple","orange","green","blue"]}} }
+      ]
+    },
+    {
+      "id": "text.numbers", "title": "sort -n: numbers",
+      "article": {"title":"sort -n: numbers","intro":["Without a flag `sort` compares numbers like words, sign by sign. So 10 comes before 9, because 1 is less than 9. The flag -n (numeric) compares them as real numbers."],"examples":[{"cmd":"printf \"10\\n9\\n100\\n\" | sort -n","desc":"9, 10, 100","out":"9\n10\n100"}]},
+      "tasks": [
+        { "id":"text.numbers.1","ask":"Put the numbers from numbers.txt in order from the smallest to the biggest.","cmd":"sort -n library/numbers.txt","check":{"like":"sort -n library/numbers.txt"} },
+        { "id":"text.numbers.2","ask":"How does `sort` without flags put the numbers 2, 10 and 9 ?","choose":["10, 2, 9",["2, 9, 10","That is what sort -n does."],"9, 10, 2"],"try":["printf \"2\\n10\\n9\\n\" | sort"],"why":"It looks at the first sign: 1, then 2, then 9." },
+        { "id":"text.numbers.3","ask":"Put the numbers from numbers.txt in order from the biggest to the smallest.","cmd":"sort -nr library/numbers.txt","check":{"like":"sort -nr library/numbers.txt"} },
+        { "id":"text.numbers.4","show":"Find the biggest number in sizes.txt, and print only it.","start":{"~/sizes.txt":["100","9","25","3"]},"cmd":"sort -n sizes.txt | tail -n 1","check":{"like":"sort -n sizes.txt | tail -n 1"} },
+        { "id":"text.numbers.5","show":"Count the lines in every file of library, and put the files in order from the smallest number to the biggest.","cmd":"wc -l library/*.txt | sort -n","check":{"has":["28 total","5 library/numbers.txt"]} }
+      ]
+    },
+    {
+      "id": "text.key", "title": "sort -k: by the column you need",
+      "article": {"title":"sort -k: by the column you need","intro":["If there are several words in a line, `sort` looks at the line from its beginning. The flag -k2 (key) says: sort by the second column. For numbers add -n.","Columns are separated by spaces. If it is another sign, name it after -t."],"examples":[{"cmd":"sort -k2 -n library/scores.txt","desc":"by points, not by names","out":"max 80\nmax 80\n{you} 90\n{you} 90\n…"}]},
+      "tasks": [
+        { "id":"text.key.1","ask":"Put the players from scores.txt in order by their points, the best result first.","cmd":"sort -k2 -nr library/scores.txt","check":{"has":["lily 95\nrobert 90"]} },
+        { "id":"text.key.2","ask":"What changes in `sort -k2 -n library/scores.txt` if you take away -k2 ?","choose":["It looks at the names, and the points are not in order","Nothing",["It sorts only two lines","-k2 means the second column."]],"try":["sort -k2 -n library/scores.txt","sort -n library/scores.txt"] },
+        { "id":"text.key.3","ask":"The lines in pets.csv look like cat,Tom,3 . Put them in order by age, the youngest first.","pre":["printf \"cat,Tom,3\\ndog,Rex,15\\nfish,Bob,1\\n\" > pets.csv"],"cmd":"sort -t , -k3 -n pets.csv","check":{"like":"sort -t , -k3 -n pets.csv"},"hint":"The columns are separated by a comma: tell sort with -t" },
+        { "id":"text.key.4","show":"There are things and prices in shop.txt. Put them in order from the most expensive to the cheapest.","start":{"~/shop.txt":["milk 3","bread 1","cake 10"]},"cmd":"sort -k2 -nr shop.txt","check":{"like":"sort -k2 -nr shop.txt"} },
+        { "id":"text.key.5","show":"Who has the fewest points in scores.txt? Print only this line.","cmd":"sort -k2 -n library/scores.txt | head -n 1","check":{"like":"sort -k2 -n library/scores.txt | head -n 1"} }
+      ]
+    },
+    {
+      "id": "text.uniq", "title": "uniq: twins that stand side by side",
+      "article": {"title":"uniq: twins that stand side by side","intro":["`uniq` compares a line only with the one before it. If the same lines do not stand side by side, it does not notice them.","So first comes `sort`: it brings the same lines together. Then `uniq` leaves one of each."],"examples":[{"cmd":"sort library/animals.txt | uniq","desc":"every animal once","out":"bird\ncat\ndog"}]},
+      "tasks": [
+        { "id":"text.uniq.1","ask":"Show the list of the animals from animals.txt, every animal only once.","cmd":"sort library/animals.txt | uniq","check":{"like":"sort library/animals.txt | uniq"} },
+        { "id":"text.uniq.2","ask":"Why did `uniq library/animals.txt` not remove anything?","choose":["The same lines do not stand side by side there","The file is protected","uniq works only with numbers"],"try":["uniq library/animals.txt"],"why":"cat, dog, cat: uniq compares only neighbours." },
+        { "id":"text.uniq.3","ask":"In a file there are the lines cat, cat, dog, cat. What does `uniq` print?","start":{"~/f.txt":["cat","cat","dog","cat"]},"choose":["cat, dog, cat",["cat, dog","The last cat has no cat beside it."],"cat, cat, dog, cat"],"try":["uniq f.txt"],"why":"The first two became one. The last cat stands alone." },
+        { "id":"text.uniq.4","show":"In beads.txt there are beads, one in every line. Make one bead out of beads of the same colour that stand side by side, and do not change the order.","start":{"~/beads.txt":["red","red","blue","red","blue","blue"]},"cmd":"uniq beads.txt","check":{"like":"uniq beads.txt"} },
+        { "id":"text.uniq.5","show":"Save all the animals from animals.txt into kinds.txt, each of them once. Do it without the flag -u.","cmd":"sort library/animals.txt | uniq > kinds.txt","check":{"files":{"~/kinds.txt":["bird","cat","dog"]}} }
+      ]
+    },
+    {
+      "id": "text.unique", "title": "sort -u: in order, and no twins",
+      "article": {"title":"sort -u: in order, and no twins","intro":["-u (unique) does in one step what `sort | uniq` does: it puts the lines in order and leaves one of each."],"examples":[{"cmd":"sort -u library/animals.txt","desc":"in order, and once","out":"bird\ncat\ndog"}]},
+      "tasks": [
+        { "id":"text.unique.1","ask":"Show the players and points from scores.txt in alphabetical order and without twins, with one command and no pipe.","cmd":"sort -u library/scores.txt","check":{"like":"sort -u library/scores.txt"} },
+        { "id":"text.unique.2","ask":"How many different animals are there in animals.txt? Print only the number.","cmd":"sort -u library/animals.txt | wc -l","check":{"like":"sort -u library/animals.txt | wc -l"} },
+        { "id":"text.unique.3","ask":"When do you need `uniq`, if there is `sort -u` ?","choose":["When you want to count the twins: uniq -c","When the file is short",["Never","sort -u cannot count."]],"why":"`sort -u` cannot count them." },
+        { "id":"text.unique.4","show":"There are two lists of guests, a.txt and b.txt, and some people are in both. Make one list all.txt without twins.","start":{"~/a.txt":["kim","ann","bob"],"~/b.txt":["bob","leo","ann"]},"cmd":"sort -u a.txt b.txt > all.txt","check":{"files":{"~/all.txt":["ann","bob","kim","leo"]}} },
+        { "id":"text.unique.5","show":"Show the numbers from numbers.txt from the smallest to the biggest, and without twins.","cmd":"sort -nu library/numbers.txt","check":{"like":"sort -nu library/numbers.txt"} }
+      ]
+    },
+    {
+      "id": "text.count", "title": "uniq -c and -d: count the twins",
+      "article": {"title":"uniq -c and -d: count the twins","intro":["-c (count) writes in front of a line how many times it was there. -d (duplicate) shows only the lines that repeat. As always, `sort` comes before `uniq`."],"examples":[{"cmd":"sort library/animals.txt | uniq -c","desc":"how many of each?","out":"      1 bird\n      3 cat\n      2 dog"}]},
+      "tasks": [
+        { "id":"text.count.1","ask":"Count how many times every line is in scores.txt.","cmd":"sort library/scores.txt | uniq -c","check":{"has":["1 lily 95","2 max 80","2 robert 90"]} },
+        { "id":"text.count.2","ask":"In the answer there is a line: 3 cat . What does it mean?","choose":["The word cat stands in three lines of the file",["cat is in line three","The number is how many, not where."],"There are three letters in cat"],"try":["sort library/animals.txt | uniq -c"] },
+        { "id":"text.count.3","ask":"Show only those animals from animals.txt that are written more than once.","cmd":"sort library/animals.txt | uniq -d","check":{"like":"sort library/animals.txt | uniq -d"} },
+        { "id":"text.count.4","show":"Count how many beads of every colour there are in beads.txt.","start":{"~/beads.txt":["red","blue","blue","red","blue","blue"]},"cmd":"sort beads.txt | uniq -c","check":{"has":["4 blue","2 red"]} },
+        { "id":"text.count.5","show":"Somebody is written in guests.txt twice. Print only these names.","start":{"~/guests.txt":["ann","bob","leo","kim","ann","leo"]},"cmd":"sort guests.txt | uniq -d","check":{"like":"sort guests.txt | uniq -d"} }
+      ]
+    },
+    {
+      "id": "text.rating", "title": "The chart: who comes most often?",
+      "article": {"title":"The chart: who comes most often?","intro":["This is one of the most useful pipes. The first `sort` brings the same lines together, `uniq -c` counts them, and `sort -nr` puts the most frequent on top.","Add `| head -n 3`, and you have the top three."],"examples":[{"cmd":"sort library/animals.txt | uniq -c | sort -nr","desc":"the most frequent on top","out":"      3 cat\n      2 dog\n      1 bird"}]},
+      "tasks": [
+        { "id":"text.rating.1","ask":"Show only the most frequent animal from animals.txt, and how many times it is there.","cmd":"sort library/animals.txt | uniq -c | sort -nr | head -n 1","check":{"and":[{"has":["3 cat"]},{"used":["sort"]},{"lacks":["dog"]}]} },
+        { "id":"text.rating.2","ask":"Why does `sort` stand twice in this pipe?","choose":["The first brings twins together, the second sorts numbers","To be sure",["One of them is not needed","Take the first away, and uniq counts wrong."]] },
+        { "id":"text.rating.3","ask":"There are votes in votes.txt: pizza, soup, pasta and so on. Make a chart of the dishes.","pre":["printf \"pizza\\nsoup\\npizza\\npasta\\npizza\\nsoup\\n\" > votes.txt"],"cmd":"sort votes.txt | uniq -c | sort -nr","check":{"has":["3 pizza\n      2 soup\n      1 pasta"]} },
+        { "id":"text.rating.4","show":"There are votes for the name of a puppy in votes.txt. Print only the winner and the number of votes.","start":{"~/votes.txt":["Rex","Max","Rex","Bim","Max","Rex"]},"cmd":"sort votes.txt | uniq -c | sort -nr | head -n 1","check":{"and":[{"has":["3 Rex"]},{"lacks":["Max"]}]} },
+        { "id":"text.rating.5","show":"Which number is in numbers.txt most often? Print it, and how many times it is there.","cmd":"sort library/numbers.txt | uniq -c | sort -nr | head -n 1","check":{"and":[{"has":["2 2"]},{"lacks":["5"]}]} }
+      ]
+    },
+    {
+      "id": "text.letters", "title": "cut -c: cut out letters",
+      "article": {"title":"cut -c: cut out letters","intro":["`cut` cuts a piece out of every line. -c1-3 are the letters one to three, -c1 only the first one, and -c3- from the third to the end."],"examples":[{"cmd":"cut -c1-3 library/colors.txt","desc":"the first three letters","out":"red\nora\nyel\ngre\n…"}]},
+      "tasks": [
+        { "id":"text.letters.1","ask":"Print only the first letter of every colour in colors.txt.","cmd":"cut -c1 library/colors.txt","check":{"like":"cut -c1 library/colors.txt"} },
+        { "id":"text.letters.2","ask":"What does `echo greppo | cut -c2-4` print?","choose":["rep",["gre","That is -c1-3."],"epp"],"try":["echo greppo | cut -c2-4"],"why":"The second, the third and the fourth letter." },
+        { "id":"text.letters.3","ask":"Print every line of animals.txt without its first letter.","cmd":"cut -c2- library/animals.txt","check":{"like":"cut -c2- library/animals.txt"} },
+        { "id":"text.letters.4","show":"The first letters of the lines in hint.txt make a word. Print only them.","start":{"~/hint.txt":["Good","Road","Even","Path"]},"cmd":"cut -c1 hint.txt","check":{"like":"cut -c1 hint.txt"} },
+        { "id":"text.letters.5","show":"Print only the time from the lines of log.txt: these are the first five signs.","start":{"~/log.txt":["09:30 door open","12:05 door closed"]},"cmd":"cut -c1-5 log.txt","check":{"like":"cut -c1-5 log.txt"} }
+      ]
+    },
+    {
+      "id": "text.columns", "title": "cut -d -f: cut out a column",
+      "article": {"title":"cut -d -f: cut out a column","intro":["If the lines look like a table, `cut` can cut out a column. -d (delimiter) says which sign stands between the columns, and -f (field) which column you want.","Without -d the command waits for a tab, so for a space write -d \" \" ."],"examples":[{"cmd":"cut -d \" \" -f 1 library/scores.txt","desc":"only the names","out":"{you}\nmax\nlily\nmax\n…"}]},
+      "tasks": [
+        { "id":"text.columns.1","ask":"Print only the points from scores.txt.","cmd":"cut -d \" \" -f 2 library/scores.txt","check":{"like":"cut -d \" \" -f 2 library/scores.txt"} },
+        { "id":"text.columns.2","ask":"What happens if you forget -d \" \" and type `cut -f 1 library/scores.txt` ?","choose":["It prints whole lines: there are no tabs to cut at",["It prints only the names","Without -d it looks for tabs."],"An error"],"try":["cut -f 1 library/scores.txt"] },
+        { "id":"text.columns.3","ask":"The lines in pets.csv look like cat,Tom,3 . Print only the names of the pets.","pre":["printf \"cat,Tom,3\\ndog,Rex,5\\n\" > pets.csv"],"cmd":"cut -d , -f 2 pets.csv","check":{"like":"cut -d , -f 2 pets.csv"} },
+        { "id":"text.columns.4","show":"Save the names of the players from scores.txt into players.txt, in alphabetical order and without twins.","cmd":"cut -d \" \" -f 1 library/scores.txt | sort -u > players.txt","check":{"files":{"~/players.txt":["lily","max","robert"]}} },
+        { "id":"text.columns.5","show":"The lines in birthdays.txt look like ann:May 5 . Print only the dates.","start":{"~/birthdays.txt":["ann:May 5","bob:June 12"]},"cmd":"cut -d : -f 2 birthdays.txt","check":{"like":"cut -d : -f 2 birthdays.txt"} }
+      ]
+    },
+    {
+      "id": "text.tr", "title": "tr: change letters",
+      "article": {"title":"tr: change letters","intro":["`tr` is for \"translate\". It changes some letters into others. It opens no files: the text comes through a pipe.","a-z are all the small letters, A-Z all the big ones."],"examples":[{"cmd":"echo hello | tr a-z A-Z","desc":"small becomes big","out":"HELLO"}]},
+      "tasks": [
+        { "id":"text.tr.1","ask":"Print the whole poem poem.txt in big letters.","cmd":"cat library/poem.txt | tr a-z A-Z","check":{"has":["GREPPO WAKES INSIDE THE SCREEN"]} },
+        { "id":"text.tr.2","ask":"Why does `tr a-z A-Z library/poem.txt` not work?","choose":["tr cannot open files. Give it the text through a pipe","The poem is too long","tr works only with numbers"],"try":["tr a-z A-Z library/poem.txt"],"why":"It takes the name for one word too many: extra operand." },
+        { "id":"text.tr.3","ask":"Print the word moon so that there is a zero in place of every letter o.","cmd":"echo moon | tr o 0","check":{"like":"echo moon | tr o 0"} },
+        { "id":"text.tr.4","show":"Save a loud version of welcome.txt, all in big letters, into the file loud.txt.","cmd":"cat welcome.txt | tr a-z A-Z > loud.txt","check":{"fileHas":["~/loud.txt","HI! READ NOTES WITH CAT"]} },
+        { "id":"text.tr.5","show":"Print the first line of poem.txt so that every word stands on its own line.","cmd":"head -n 1 library/poem.txt | tr \" \" \"\\n\"","check":{"like":"head -n 1 library/poem.txt | tr \" \" \"\\n\""},"hint":"Change every space into a new line: \"\\n\"" }
+      ]
+    },
+    {
+      "id": "text.squeeze", "title": "tr -d and -s: take away, squeeze",
+      "article": {"title":"tr -d and -s: take away, squeeze","intro":["-d (delete) takes the letters of a set out. -s (squeeze) leaves only one of several equal signs in a row. People often remove extra spaces like this."],"examples":[{"cmd":"echo h-e-l-l-o | tr -d \"-\"","desc":"no dashes","out":"hello"}]},
+      "tasks": [
+        { "id":"text.squeeze.1","ask":"Print the words I am here without spaces.","cmd":"echo I am here | tr -d \" \"","check":{"like":"echo I am here | tr -d \" \""} },
+        { "id":"text.squeeze.2","ask":"There are too many spaces in the line \"a     b\". Leave only one between the letters.","cmd":"echo \"a     b\" | tr -s \" \"","check":{"and":[{"prints":["a b"]},{"used":["tr","-s"]}]} },
+        { "id":"text.squeeze.3","ask":"What does `echo r2d2 | tr -d 0-9` print?","choose":["rd",["22, only the digits","-d takes the digits out."],"r2d2"],"try":["echo r2d2 | tr -d 0-9"],"why":"All the digits are taken out." },
+        { "id":"text.squeeze.4","show":"Print the code 12-34-56 without the dashes.","cmd":"echo 12-34-56 | tr -d \"-\"","check":{"like":"echo 12-34-56 | tr -d \"-\""} },
+        { "id":"text.squeeze.5","show":"In messy.txt there are many spaces between the words. Leave one of each in the file itself.","start":{"~/messy.txt":["too   many     spaces"]},"cmds":["cat messy.txt | tr -s \" \" > m.txt","mv m.txt messy.txt"],"check":{"files":{"~/messy.txt":["too many spaces"],"~/m.txt":false}} }
+      ]
+    },
+    {
+      "id": "text.paste", "title": "paste and column: side by side",
+      "article": {"title":"paste and column: side by side","intro":["`cat` puts files one under the other, and `paste` side by side, line by line. -d chooses the sign between them.","`column -t` makes the columns straight, so that a table is easy to read."],"examples":[{"cmd":"paste library/numbers.txt library/colors.txt","desc":"side by side","out":"3\tred\n1\torange\n2\tyellow\n2\tgreen\n…"}]},
+      "tasks": [
+        { "id":"text.paste.1","ask":"There are ann and bob in names.txt, and 9 and 11 in ages.txt. Put them side by side with a colon between them.","pre":["printf \"ann\\nbob\\n\" > names.txt; printf \"9\\n11\\n\" > ages.txt"],"cmd":"paste -d : names.txt ages.txt","check":{"like":"paste -d : names.txt ages.txt"} },
+        { "id":"text.paste.2","ask":"How is `paste a.txt b.txt` different from `cat a.txt b.txt` ?","start":{"~/a.txt":["cat"],"~/b.txt":["dog"]},"pre":["echo cat > a.txt; echo dog > b.txt"],"choose":["paste puts them side by side, cat one under the other","paste is faster",["paste makes a new file","It only prints."]],"try":["paste a.txt b.txt","cat a.txt b.txt"] },
+        { "id":"text.paste.3","ask":"Show scores.txt in straight columns.","cmd":"column -t library/scores.txt","check":{"has":["robert  90","max     80"]} },
+        { "id":"text.paste.4","show":"Put the lines of animals.txt and colors.txt side by side, and save them into pairs.txt.","cmd":"paste library/animals.txt library/colors.txt > pairs.txt","check":{"and":[{"count":{"~/pairs.txt":6}},{"fileHas":["~/pairs.txt","cat\tred"]}]} },
+        { "id":"text.paste.5","show":"Show table.txt in straight columns.","start":{"~/table.txt":["name age city","ann 9 Paris","maximilian 11 Rome"]},"cmd":"column -t table.txt","check":{"has":["ann         9    Paris"]} }
+      ]
+    },
+    {
+      "id": "text.seq", "title": "seq: numbers in a row",
+      "article": {"title":"seq: numbers in a row","intro":["`seq` is for \"sequence\". It prints numbers, each on its own line. `seq 5` is one to five, `seq 3 7` three to seven.","If there are three numbers, the one in the middle is the step: `seq 0 10 50`."],"examples":[{"cmd":"seq 5","desc":"one to five","out":"1\n2\n3\n4\n…"},{"cmd":"seq 0 10 50","desc":"in steps of ten","out":"0\n10\n20\n30\n…"}]},
+      "tasks": [
+        { "id":"text.seq.1","ask":"Print the numbers from 3 to 7.","cmd":"seq 3 7","check":{"like":"seq 3 7"} },
+        { "id":"text.seq.2","ask":"What does `seq 10 10 50` print?","choose":["10, 20, 30, 40, 50",["10, 10, 50","The number in the middle is the step."],"10 to 50, every number"],"try":["seq 10 10 50"],"why":"From ten to fifty in steps of ten." },
+        { "id":"text.seq.3","ask":"Make a file nums.txt with the numbers from 1 to 100, each on its own line.","cmd":"seq 100 > nums.txt","check":{"test":"[ \"$(wc -l < nums.txt)\" = 100 ] && [ \"$(tail -n 1 nums.txt)\" = 100 ]"} },
+        { "id":"text.seq.4","show":"Print the seven times table: 7, 14, 21 and so on up to 70, one under the other.","cmd":"seq 7 7 70","check":{"like":"seq 7 7 70"} },
+        { "id":"text.seq.5","show":"Make the folders day-1 to day-5 with one pipe, and take the numbers from seq.","cmd":"seq 5 | xargs -I {} mkdir day-{}","check":{"and":[{"files":{"~/day-1/":true,"~/day-3/":true,"~/day-5/":true,"~/day-6":false}},{"test":"[ \"$(ls -d day-* | wc -l)\" = 5 ]"}]} }
+      ]
+    },
+    {
+      "id": "text.shuf", "title": "shuf: by chance",
+      "article": {"title":"shuf: by chance","intro":["`shuf` is for \"shuffle\". It mixes the lines like cards. With -n 1 it draws one line by chance. So you can draw lots."],"examples":[{"cmd":"shuf library/colors.txt","desc":"every time another order","out":"yellow\nblue\npurple\ngreen\n…"}]},
+      "tasks": [
+        { "id":"text.shuf.1","ask":"Draw one colour from colors.txt by chance.","cmd":"shuf -n 1 library/colors.txt","check":{"and":[{"used":["shuf","colors.txt"]},{"used":["1"]}]} },
+        { "id":"text.shuf.2","ask":"You typed `shuf -n 1 library/colors.txt` twice and got different colours. Is that a mistake?","choose":["No, shuf chooses anew every time","Yes, the file is broken","Yes, sort it first"],"try":["shuf -n 1 library/colors.txt","shuf -n 1 library/colors.txt"] },
+        { "id":"text.shuf.3","ask":"Throw the dice: print a number from 1 to 6 by chance.","cmd":"seq 6 | shuf -n 1","check":{"and":[{"used":["shuf"]},{"or":[{"prints":["1"]},{"prints":["2"]},{"prints":["3"]},{"prints":["4"]},{"prints":["5"]},{"prints":["6"]}]}]} },
+        { "id":"text.shuf.4","show":"Mix the lines of colors.txt, and save them into mixed.txt.","cmd":"shuf library/colors.txt > mixed.txt","check":{"and":[{"count":{"~/mixed.txt":6}},{"test":"[ \"$(sort mixed.txt)\" = \"$(sort library/colors.txt)\" ]"}]} },
+        { "id":"text.shuf.5","show":"Choose two helpers from names.txt by chance.","start":{"~/names.txt":["ann","bob","kim","leo"]},"cmd":"shuf -n 2 names.txt","check":{"and":[{"used":["shuf","names.txt"]},{"used":["2"]}]} }
+      ]
+    },
+    {
+      "id": "text.comm", "title": "comm: what do two lists share?",
+      "article": {"title":"comm: what do two lists share?","intro":["`comm` is for \"common\". It compares two lists that are in order already, and prints three columns: only in the first, only in the second, in both.","Digits in the flag hide columns: -12 leaves what they share, -23 what the second list does not have."],"examples":[{"cmd":"comm one.txt two.txt","desc":"three columns","out":"ann\n\t\tbob\n\tkim"},{"cmd":"comm -12 one.txt two.txt","desc":"only what is in both","out":"bob"}]},
+      "start": {"~/one.txt":["ann","bob"],"~/two.txt":["bob","kim"]},
+      "tasks": [
+        { "id":"text.comm.1","ask":"In a.txt there are ann, bob, kim, and in b.txt bob, kim, sam. Print only those who are in both.","pre":["printf \"ann\\nbob\\nkim\\n\" > a.txt; printf \"bob\\nkim\\nsam\\n\" > b.txt"],"cmd":"comm -12 a.txt b.txt","check":{"like":"comm -12 a.txt b.txt"} },
+        { "id":"text.comm.2","ask":"Print those who are in a.txt, but not in b.txt.","pre":["printf \"ann\\nbob\\nkim\\n\" > a.txt; printf \"bob\\nkim\\nsam\\n\" > b.txt"],"cmd":"comm -23 a.txt b.txt","check":{"like":"comm -23 a.txt b.txt"},"hint":"Hide column two and column three." },
+        { "id":"text.comm.3","ask":"Why must the lists be sorted first?","pre":["printf \"b\\na\\n\" > a.txt; printf \"a\\nb\\n\" > b.txt"],"choose":["comm goes down both files and compares line by line","It looks nicer",["It is not needed","Without order comm makes mistakes, and warns you: not in sorted order."]],"why":"If there is no order, it makes mistakes, and warns: not in sorted order." },
+        { "id":"text.comm.4","show":"In need.txt there is a shopping list, and in have.txt what is at home already. Both are in alphabetical order. Show what you still have to buy.","start":{"~/need.txt":["bread","eggs","milk","tea"],"~/have.txt":["bread","jam","tea"]},"cmd":"comm -23 need.txt have.txt","check":{"like":"comm -23 need.txt have.txt"} },
+        { "id":"text.comm.5","show":"In a.txt and b.txt there are the friends of two children, but not in order. Find the friends they share.","start":{"~/a.txt":["leo","bob","ann"],"~/b.txt":["kim","ann","leo"]},"cmds":["sort a.txt > a1.txt","sort b.txt > b1.txt","comm -12 a1.txt b1.txt"],"check":{"prints":["ann","leo"]} }
+      ]
+    },
+    {
+      "id": "text.split", "title": "split: cut a file into pieces",
+      "article": {"title":"split: cut a file into pieces","intro":["`split` cuts a big file into pieces: -l 100 is a hundred lines each. The last word is the beginning of the names: part_ gives part_aa, part_ab and so on.","`cat part_*` glues them together again: the star puts the names in order."],"examples":[{"cmd":"split -l 2 library/poem.txt part_","desc":"three pieces, two lines each"},{"cmd":"ls part_*","desc":"here they are","out":"part_aa\npart_ab\npart_ac"}]},
+      "tasks": [
+        { "id":"text.split.1","ask":"Cut library/colors.txt into pieces of three lines. Let the names of the pieces begin with c_ .","cmd":"split -l 3 library/colors.txt c_","check":{"and":[{"files":{"~/c_ac":false}},{"count":{"~/c_aa":3}},{"count":{"~/c_ab":3}}]} },
+        { "id":"text.split.2","ask":"Glue the pieces part_aa, part_ab and part_ac together again into the file whole.txt.","pre":["split -l 2 library/poem.txt part_"],"cmd":"cat part_* > whole.txt","check":{"files":{"~/library/poem.txt":"~/whole.txt"}} },
+        { "id":"text.split.3","ask":"Is the file itself gone after `split` ?","choose":["No, split only reads it. The pieces are new files","Yes, it became the pieces","Half of it"] },
+        { "id":"text.split.4","show":"There are a hundred lines in long.txt. Cut it into pieces of twenty-five, and check that there are four of them.","pre":["seq 100 > long.txt"],"cmds":["split -l 25 long.txt part_","ls part_* | wc -l"],"check":{"and":[{"prints":["4"]},{"count":{"~/part_ad":25}}]} },
+        { "id":"text.split.5","show":"There are six cards in cards.txt. Mix them, and deal them into two piles of three: pile_aa and pile_ab.","start":{"~/cards.txt":["ace","king","queen","jack","ten","nine"]},"cmds":["shuf cards.txt > m.txt","split -l 3 m.txt pile_"],"check":{"and":[{"count":{"~/pile_aa":3}},{"count":{"~/pile_ab":3}}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"text.c.tournament","title":"The tournament","icon":"🥇","goal":"In results.txt there are six games: a name and points. Make these files. top.txt: the three best results, the best first. players.txt: the names, in order and without twins. busy.txt: one line, who played most often and how many times. day_aa and day_ab: the first three games and the last three. loud.txt: the whole list in big letters.","start":{"~/results.txt":["ann 5","bob 8","ann 7","kim 12","bob 3","ann 9"]},"end":{"~/top.txt":["kim 12","ann 9","bob 8"],"~/players.txt":["ann","bob","kim"],"~/day_aa":["ann 5","bob 8","ann 7"],"~/day_ab":["kim 12","bob 3","ann 9"],"~/loud.txt":["ANN 5","BOB 8","ANN 7","KIM 12","BOB 3","ANN 9"]},"also":[{"say":"busy.txt has 1 line","check":{"count":{"~/busy.txt":1}}},{"say":"everything fits together","check":{"test":"grep -qE '3 ann|ann 3' busy.txt"}}],"hints":["Points are in column two: sort -k2 -nr","Names are in column one: cut -d \" \" -f 1","Who played most often? sort, uniq -c, sort -nr, head"],"solution":["sort -k2 -nr results.txt | head -n 3 > top.txt","cut -d \" \" -f 1 results.txt | sort -u > players.txt","cut -d \" \" -f 1 results.txt | sort | uniq -c | sort -nr | head -n 1 > busy.txt","split -l 3 results.txt day_","cat results.txt | tr a-z A-Z > loud.txt"],"finish":"Five files from one list. You could run a real tournament!" },
+    { "id":"text.c.cipher","title":"The cipher","icon":"🕵️","goal":"The letter code.txt is in a secret code: the lines stand in the opposite order, all the letters are big, and there are dashes in place of the spaces. Decode it into the file text.txt, in small letters.","start":{"~/code.txt":["COME-AT-NIGHT","THE-KEY-IS-UNDER-THE-MAT","THE-DOOR-IS-OPEN"]},"end":{"~/text.txt":["the door is open","the key is under the mat","come at night"]},"hints":["One command for every trick: the order of the lines, the dashes, the letters."],"solution":["tac code.txt | tr \"-\" \" \" | tr A-Z a-z > text.txt"] },
+    { "id":"text.c.missing","title":"Who stays at home?","icon":"🚌","goal":"In class.txt there are the names of the whole class, and in trip.txt those who go on the trip. The lists are not in order. Write into missing.txt those who do not go, in alphabetical order. Leave no extra files behind.","start":{"~/class.txt":["leo","ann","kim","bob","sam"],"~/trip.txt":["sam","kim","ann"]},"end":{"~/missing.txt":["bob","leo"]},"tidy":true,"hints":["comm needs sorted lists. Sort them into helper files, and remove those at the end."],"solution":["sort class.txt > c.txt","sort trip.txt > t.txt","comm -23 c.txt t.txt > missing.txt","rm c.txt t.txt"] },
+    { "id":"text.c.cards","title":"Deal the cards","icon":"🃏","goal":"There are eight cards in cards.txt. Mix them, and deal them to two players: four cards in player_aa and four in player_ab. No card may be lost, and no card may be with both.","start":{"~/cards.txt":["ace","king","queen","jack","ten","nine","eight","seven"]},"also":[{"say":"player_aa has 4 lines","check":{"count":{"~/player_aa":4}}},{"say":"player_ab has 4 lines","check":{"count":{"~/player_ab":4}}},{"say":"everything fits together","check":{"test":"[ \"$(cat player_aa player_ab | sort)\" = \"$(sort cards.txt)\" ]"}}],"hints":["First mix them into a helper file. Then cut it into pieces of four lines."],"solution":["shuf cards.txt > m.txt","split -l 4 m.txt player_"] }
+  ]
+}

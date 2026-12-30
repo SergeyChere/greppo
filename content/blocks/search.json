@@ -1,0 +1,172 @@
+{
+  "id": "search",
+  "title": "Search",
+  "icon": "🔍",
+  "after": "seek",
+  "order": 2,
+  "stage": 2,
+  "blurb": "Find a file by its name, and find a word inside a hundred files.",
+  "lessons": [
+    {
+      "id": "search.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Six small jobs with stars, quotes and keys."]},
+      "tasks": [
+        { "id":"search.warm.1","show":"With one command make the files w1.txt to w9.txt. Then remove the even ones with one pattern.","cmds":["touch w{1..9}.txt","rm w[2468].txt"],"check":{"and":[{"files":{"~/w1.txt":true,"~/w2.txt":false,"~/w3.txt":true,"~/w8.txt":false,"~/w9.txt":true}},{"test":"[ \"$(ls w?.txt | xargs)\" = \"w1.txt w3.txt w5.txt w7.txt w9.txt\" ]"}]} },
+        { "id":"search.warm.2","show":"Move all the .jpg pictures into a new folder pics.","start":{"~/sun.jpg":[],"~/moon.jpg":[],"~/plan.txt":[]},"cmds":["mkdir pics","mv *.jpg pics/"],"check":{"files":{"~/pics/sun.jpg":true,"~/pics/moon.jpg":true,"~/sun.jpg":false,"~/plan.txt":true}} },
+        { "id":"search.warm.3","show":"Copy home all the files from library whose names begin with p or with s.","cmd":"cp library/[ps]* .","check":{"and":[{"files":{"~/poem.txt":"~/library/poem.txt","~/scores.txt":"~/library/scores.txt","~/colors.txt":false}},{"test":"[ \"$(ls | wc -l)\" = 9 ]"}]},"fresh":true },
+        { "id":"search.warm.4","show":"Print exactly this line: 2 + 2 > 3 & 5 * 1 = 5","cmd":"echo \"2 + 2 > 3 & 5 * 1 = 5\"","check":{"prints":["2 + 2 > 3 & 5 * 1 = 5"]} },
+        { "id":"search.warm.5","show":"The command history belongs to the terminal and can do more than you think. Find in its short help the flag that wipes the whole list.","cmd":"help history","check":{"has":["-c"]} },
+        { "id":"search.warm.6","show":"Freeze the screen, wake it up, and print ok.","keys":["Ctrl+S","Ctrl+Q","echo ok","Enter"],"check":{"and":[{"did":["key:Ctrl+S","key:Ctrl+Q"]},{"prints":["ok"]}]} }
+      ]
+    },
+    {
+      "id": "search.find", "title": "find: where is the file?",
+      "article": {"title":"find: where is the file?","intro":["`find` walks through a folder and through all the folders in it, and prints the path to everything it finds.","First you say where to look: a dot means \"from here and deeper\". Then you say what to look for: -name and a name."],"examples":[{"cmd":"find . -name ball.txt","desc":"the path to the file","out":"./box/toys/ball.txt"},{"cmd":"find box","desc":"everything inside box","out":"box\nbox/clue.txt\nbox/mystery.txt\nbox/toys\n…"}]},
+      "tasks": [
+        { "id":"search.find.1","ask":"Find the file highscore.txt. You do not know in which folder it is.","cmd":"find . -name highscore.txt","check":{"like":"find . -name highscore.txt"} },
+        { "id":"search.find.2","ask":"Why does `ls` not show ball.txt, while `find` finds it?","choose":["ls looks into one folder, find into all the folders in it","ls cannot see .txt files",["find looks on the internet","find walks through folders of this computer."]] },
+        { "id":"search.find.3","ask":"Find clue.txt, but look only in the folder box.","cmd":"find box -name clue.txt","check":{"like":"find box -name clue.txt"} },
+        { "id":"search.find.4","show":"Find out where robot-toy.txt is, and read it.","cmds":["find . -name robot-toy.txt","cat box/toys/robot-toy.txt"],"check":{"seen":["A shiny robot toy","./box/toys"]} },
+        { "id":"search.find.5","show":"Somewhere in the maze maze there is exit.txt. Find it, and go to the folder where it lies.","start":{"~/maze/a/b/c/exit.txt":["Free!"],"~/maze/a/d/wall.txt":["Wall"],"~/maze/e/wall.txt":["Wall"]},"cmds":["find maze -name exit.txt","cd maze/a/b/c"],"check":{"and":[{"cwd":"~/maze/a/b/c"},{"seen":["maze/a/b/c/exit.txt"]}]} }
+      ]
+    },
+    {
+      "id": "search.pattern", "title": "find and the star",
+      "article": {"title":"find and the star","intro":["If you remember only a part of the name, use a star, and always put the pattern in quotes: \"*toy*\".","Without quotes the terminal opens the star before `find` sees it, and the search goes wrong."],"examples":[{"cmd":"find . -name \"*toy*\"","desc":"everything with toy in its name","out":"./box/toys\n./box/toys/robot-toy.txt"}]},
+      "tasks": [
+        { "id":"search.pattern.1","ask":"Find everything that has the letters score in its name.","cmd":"find . -name \"*score*\"","check":{"has":["./library/scores.txt","highscore.txt"]} },
+        { "id":"search.pattern.2","ask":"What are the quotes for in `find . -name \"*.txt\"` ?","choose":["So that find gets the pattern, not the names of files","find only understands quotes",["They are only for beauty","Without them the terminal puts in the names of files."]] },
+        { "id":"search.pattern.3","ask":"Find all the .txt files inside the folder box.","cmd":"find box -name \"*.txt\"","check":{"has":["box/clue.txt","box/toys/ball.txt"]} },
+        { "id":"search.pattern.4","show":"Find everything that has the word secret in its name, even if it is hidden.","cmd":"find . -name \"*secret*\"","check":{"has":["./.secret","./games/secret.txt"]} },
+        { "id":"search.pattern.5","show":"Save a list of all the .txt files in the folder games, at any depth, into the file list.txt.","cmd":"find games -name \"*.txt\" > list.txt","check":{"and":[{"count":{"~/list.txt":2}},{"fileHas":["~/list.txt","games/arcade/highscore.txt"]}]} }
+      ]
+    },
+    {
+      "id": "search.type", "title": "find -type: a folder or a file",
+      "article": {"title":"find -type: a folder or a file","intro":["`find` finds both files and folders. -type d leaves only the folders (directories), -type f only the files.","You can put several marks one after the other: find . -type f -name \"*.txt\""],"examples":[{"cmd":"find . -type d","desc":"only folders","out":".\n./box\n./box/toys\n./games\n…"}]},
+      "tasks": [
+        { "id":"search.type.1","ask":"Show all the folders inside games, at any depth.","cmd":"find games -type d","check":{"like":"find games -type d"} },
+        { "id":"search.type.2","ask":"What does `find . -type d -name \"*o*\"` find?","choose":["Folders that have an o in their names",["Files with an o","d means directories: folders."],"Everything with an o"],"try":["find . -type d -name \"*o*\""] },
+        { "id":"search.type.3","ask":"Find only the files inside box, without the folders.","cmd":"find box -type f","check":{"and":[{"has":["box/clue.txt","box/toys/ball.txt"]},{"lacks":["box/toys\n"]}]} },
+        { "id":"search.type.4","show":"Show all the folders in box, and box itself, too.","cmd":"find box -type d","check":{"like":"find box -type d"} },
+        { "id":"search.type.5","show":"In the folder mix there is a folder star and a file star. Show only the file.","start":{"~/mix/a/star/":true,"~/mix/b/star":["I am a file"]},"cmd":"find mix -type f -name star","check":{"like":"find mix -type f -name star"} }
+      ]
+    },
+    {
+      "id": "search.marks", "title": "find: other marks",
+      "article": {"title":"find: other marks","intro":["-iname looks for a name and does not care about big and small letters. -empty finds what is empty. -size +1M means bigger than one megabyte, and -mtime -1 means changed during the last day.","A plus means \"more\", a minus means \"less\"."],"examples":[{"cmd":"find . -iname \"WELCOME*\"","desc":"big or small, it does not matter","out":"./welcome.txt"}]},
+      "tasks": [
+        { "id":"search.marks.1","ask":"Find the file readme. You do not remember if it is written with big or small letters.","pre":["touch box/README.txt"],"cmd":"find . -iname \"readme*\"","check":{"like":"find . -iname \"readme*\""} },
+        { "id":"search.marks.2","ask":"Find all the empty files.","pre":["touch box/nothing.txt"],"cmd":"find . -type f -empty","check":{"like":"find . -type f -empty"} },
+        { "id":"search.marks.3","ask":"There is no room left on the disk. What does `find . -size +100M` give you?","pre":["truncate -s 200M big.bin"],"choose":["A list of files bigger than a hundred megabytes","The size of the disk",["Files smaller than a hundred megabytes","Plus means more."]],"try":["find . -size +100M"],"why":"Most likely they are the ones that took the room." },
+        { "id":"search.marks.4","show":"In the folder pics find all the photos jpg. Some are written with big letters, some with small ones.","start":{"~/pics/Cat.JPG":[],"~/pics/dog.jpg":[],"~/pics/sun.png":[]},"cmd":"find pics -iname \"*.jpg\"","check":{"and":[{"has":["Cat.JPG","dog.jpg"]},{"lacks":["sun.png"]}]} },
+        { "id":"search.marks.5","show":"In the folder work find everything that is empty: files and folders.","start":{"~/work/a.txt":[],"~/work/b.txt":["text"],"~/work/box/":true},"cmd":"find work -empty","check":{"and":[{"has":["work/a.txt","work/box"]},{"lacks":["b.txt"]}]} }
+      ]
+    },
+    {
+      "id": "search.exec", "title": "find: do something with what it found",
+      "article": {"title":"find: do something with what it found","intro":["After -exec you write a command that runs for everything that is found. In place of {} comes the name of the file, and \\; ends the command. -delete removes what was found.","Always run the search without an action first, and look at the list."],"examples":[{"cmd":"find library -name \"c*.txt\" -exec head -n 1 {} \\;","desc":"the first line of every one","out":"red"}],"tip":"Look first, then act."},
+      "tasks": [
+        { "id":"search.exec.1","ask":"Remove the .tmp files in all the folders at once. First look what is found.","pre":["touch a.tmp box/b.tmp"],"cmds":["find . -name \"*.tmp\"","find . -name \"*.tmp\" -delete"],"check":{"and":[{"files":{"~/a.tmp":false,"~/box/b.tmp":false}},{"seen":["./a.tmp","./box/b.tmp"]}]} },
+        { "id":"search.exec.2","ask":"What comes in place of {} in `find . -name \"*.txt\" -exec wc -l {} \\;` ?","choose":["The name of the file that was found","The number of files",["Nothing, it is an empty place","wc runs once for every file, with its name there."]],"why":"`wc` runs once for every file that was found." },
+        { "id":"search.exec.3","ask":"Use find to print what is inside every .txt file in the folder box/toys.","cmd":"find box/toys -name \"*.txt\" -exec cat {} \\;","check":{"has":["A bouncy ball","A shiny robot toy"]} },
+        { "id":"search.exec.4","show":"In the folder work remove all the empty files, at any depth. Do not touch the others.","start":{"~/work/a.txt":[],"~/work/b.txt":["text"],"~/work/in/c.txt":[]},"cmds":["find work -type f -empty","find work -type f -empty -delete"],"check":{"files":{"~/work/a.txt":false,"~/work/in/c.txt":false,"~/work/b.txt":["text"]}} },
+        { "id":"search.exec.5","show":"Copy into a new folder best all the .png pictures that lie in photos, at any depth.","start":{"~/photos/sun.png":[],"~/photos/cat.jpg":[],"~/photos/may/moon.png":[]},"cmds":["mkdir best","find photos -name \"*.png\" -exec cp {} best/ \\;"],"check":{"files":{"~/best/sun.png":true,"~/best/moon.png":true,"~/photos/may/moon.png":true,"~/best/cat.jpg":false}} }
+      ]
+    },
+    {
+      "id": "search.grep", "title": "grep: a word inside a file",
+      "article": {"title":"grep: a word inside a file","intro":["`grep` prints the lines that have the letters you look for, and leaves out the others. First comes what to look for, then the file.","If nothing is found, `grep` is silent."],"examples":[{"cmd":"grep word library/poem.txt","desc":"the line with this word","out":"Type a word and watch it glow"}]},
+      "tasks": [
+        { "id":"search.grep.1","ask":"Find the line in poem.txt that has the word data.","cmd":"grep data library/poem.txt","check":{"like":"grep data library/poem.txt"} },
+        { "id":"search.grep.2","ask":"You typed `grep fox library/animals.txt`, and nothing appeared. What does it mean?","choose":["There is no line with fox in the file","The file is broken",["You have to wait","It is an answer: \"I found nothing\"."]],"try":["grep fox library/animals.txt"],"why":"This is not an error. It is the answer \"I found nothing\"." },
+        { "id":"search.grep.3","ask":"Find all the lines about robert in the file scores.txt.","cmd":"grep robert library/scores.txt","check":{"like":"grep robert library/scores.txt"} },
+        { "id":"search.grep.4","show":"There are phone numbers in phones.txt. Find the number of grandma.","start":{"~/phones.txt":["mom 111","dad 222","grandma 333"]},"cmd":"grep grandma phones.txt","check":{"like":"grep grandma phones.txt"} },
+        { "id":"search.grep.5","show":"Find the line in poem.txt that has the word tunnels, and save it into the file line.txt.","cmd":"grep tunnels library/poem.txt > line.txt","check":{"files":{"~/line.txt":["Folders deep and tunnels green"]}} }
+      ]
+    },
+    {
+      "id": "search.case", "title": "grep -i: big or small, all the same",
+      "article": {"title":"grep -i: big or small, all the same","intro":["For `grep` Greppo and greppo are different words. The flag -i means \"ignore case\": big and small letters are the same."],"examples":[{"cmd":"grep -i greppo library/poem.txt","desc":"finds Greppo, too","out":"Greppo wakes inside the screen\nGreppo grows with every sound"}]},
+      "tasks": [
+        { "id":"search.case.1","ask":"Find greppo in poem.txt, even if it is written with a big letter.","cmd":"grep -i greppo library/poem.txt","check":{"has":["Greppo wakes","Greppo grows"]} },
+        { "id":"search.case.2","ask":"You typed `grep greppo library/poem.txt` and got no answer, but the name Greppo is in the poem. Why?","choose":["It has a big letter there, and grep sees the difference","grep reads only the first line","The name is too short"],"try":["grep greppo library/poem.txt","grep -i greppo library/poem.txt"] },
+        { "id":"search.case.3","ask":"Find the word treasure in treasure.txt, where it is written in big letters.","cmd":"grep -i treasure treasure.txt","check":{"has":["TREASURE FOUND"]} },
+        { "id":"search.case.4","show":"Show all the errors in log.txt, however the word error is written.","start":{"~/log.txt":["Error: disk","all ok","ERROR: fan","error: net"]},"cmd":"grep -i error log.txt","check":{"like":"grep -i error log.txt"} },
+        { "id":"search.case.5","show":"With one command find the word robert or Robert in all the files of library.","cmd":"grep -i robert library/*.txt","check":{"has":["library/scores.txt:robert 90"]} }
+      ]
+    },
+    {
+      "id": "search.count", "title": "grep -n and -c: where, and how many",
+      "article": {"title":"grep -n and -c: where, and how many","intro":["-n puts the number of the line in front, so that you find the place in the file quickly. -c counts the lines and does not print them.","Lines are counted, not words: if a word stands in a line twice, it is still one line."],"examples":[{"cmd":"grep -n data library/poem.txt","desc":"which line is it?","out":"4:Through the data winds we go"},{"cmd":"grep -c cat library/animals.txt","desc":"how many lines?","out":"3"}]},
+      "tasks": [
+        { "id":"search.count.1","ask":"Find out in which line of poem.txt the word data stands.","cmd":"grep -n data library/poem.txt","check":{"like":"grep -n data library/poem.txt"} },
+        { "id":"search.count.2","ask":"Find out how many lines of animals.txt have cat in them.","cmd":"grep -c cat library/animals.txt","check":{"like":"grep -c cat library/animals.txt"} },
+        { "id":"search.count.3","ask":"There is one line in a file: cat cat cat . What does `grep -c cat` answer?","start":{"~/f.txt":["cat cat cat"]},"pre":["echo cat cat cat > f"],"choose":["One",["Three","It counts lines, not words."],"Nothing"],"try":["grep -c cat f.txt"],"why":"It counts lines, not words." },
+        { "id":"search.count.4","show":"Find out how many lines about robert there are in scores.txt, and write the number into answer.txt.","cmd":"grep -c robert library/scores.txt > answer.txt","check":{"files":{"~/answer.txt":["2"]}} },
+        { "id":"search.count.5","show":"In which lines of animals.txt does dog stand?","cmd":"grep -n dog library/animals.txt","check":{"like":"grep -n dog library/animals.txt"} }
+      ]
+    },
+    {
+      "id": "search.not", "title": "grep -v: everything but this",
+      "article": {"title":"grep -v: everything but this","intro":["-v turns the search around: `grep` shows the lines that do NOT have the word. This is good for throwing things out, for example the notes in a file of settings."],"examples":[{"cmd":"grep -v max library/scores.txt","desc":"everybody but max","out":"{you} 90\nlily 95\n{you} 90"}]},
+      "tasks": [
+        { "id":"search.not.1","ask":"Show all the lines of scores.txt but the ones about max.","cmd":"grep -v max library/scores.txt","check":{"like":"grep -v max library/scores.txt"} },
+        { "id":"search.not.2","ask":"What does `grep -v cat library/animals.txt` print?","choose":["dog, bird, dog",["cat, cat, cat","That is grep without -v."],"Nothing"],"try":["grep -v cat library/animals.txt"],"why":"All the lines that have no cat in them." },
+        { "id":"search.not.3","ask":"Show the file settings.txt without the lines that have the sign # in them.","pre":["printf \"# size of the pet\\nsize=5\\n# name\\nname=greppo\\n\" > settings.txt"],"cmd":"grep -v \"#\" settings.txt","check":{"like":"grep -v \"#\" settings.txt"} },
+        { "id":"search.not.4","show":"Make a file nocats.txt: everything from animals.txt but the lines with cat.","cmd":"grep -v cat library/animals.txt > nocats.txt","check":{"files":{"~/nocats.txt":["dog","bird","dog"]}} },
+        { "id":"search.not.5","show":"Bob has left the team. Take his line out of team.txt itself.","start":{"~/team.txt":["Ann","Bob","Kim"]},"cmds":["grep -v Bob team.txt > t.txt","mv t.txt team.txt"],"check":{"files":{"~/team.txt":["Ann","Kim"],"~/t.txt":false}},"hint":"grep cannot write into the file it reads. Use a helper file, and move it over." }
+      ]
+    },
+    {
+      "id": "search.folders", "title": "grep -r and -l: in all folders",
+      "article": {"title":"grep -r and -l: in all folders","intro":["-r (recursive) looks for the word in all the files of a folder and deeper, and says in which file it is. -l (list) prints only the names of the files.","This is how you search when you remember a word, but not the file."],"examples":[{"cmd":"grep -r treasure .","desc":"from here and deeper","out":"./box/clue.txt:Clue: the treasure is at ~/treasure.txt"},{"cmd":"grep -rl robot .","desc":"only the names","out":"./box/toys/robot-toy.txt"}]},
+      "tasks": [
+        { "id":"search.folders.1","ask":"In which file is the word pet? Look from here and in all the folders.","cmd":"grep -r pet .","check":{"has":["./notes/diary.txt:"]} },
+        { "id":"search.folders.2","ask":"Print only the names of the files that have the word robot in them.","cmd":"grep -rl robot .","check":{"like":"grep -rl robot ."} },
+        { "id":"search.folders.3","ask":"What does the dot at the end of `grep -r pet .` mean?","choose":["Where to look: in this folder and in all that are in it","The end of the sentence",["Any letter","Here the dot is a folder: the one you stand in."]] },
+        { "id":"search.folders.4","show":"Show only the names of the files in your whole home that have the word Clue in them.","cmd":"grep -rl Clue .","check":{"and":[{"has":["box/clue.txt","games/secret.txt"]},{"lacks":["visit"]}]} },
+        { "id":"search.folders.5","show":"In the diary diary there is a file for every day. Find out on which day there was ice cream.","start":{"~/diary/mon.txt":["rain"],"~/diary/tue.txt":["sun and ice cream"],"~/diary/wed.txt":["snow"]},"cmd":"grep -r \"ice cream\" diary","check":{"has":["diary/tue.txt"]} }
+      ]
+    },
+    {
+      "id": "search.word", "title": "grep: a whole word, a whole phrase",
+      "article": {"title":"grep: a whole word, a whole phrase","intro":["`grep` looks for letters, not for words: `grep cat` finds cat and catfish. The flag -w asks for a separate word.","Put a phrase with a space in quotes, or `grep` takes the second word for the name of a file."],"examples":[{"cmd":"grep \"hidden letters\" welcome.txt","desc":"two words, one phrase","out":"Peek in folders, find the hidden letters"}]},
+      "tasks": [
+        { "id":"search.word.1","ask":"There are cat, catfish and wildcat in pets.txt. Show only the line where cat is a separate word.","pre":["printf \"catfish\\ncat\\nwildcat\\n\" > pets.txt"],"cmd":"grep -w cat pets.txt","check":{"like":"grep -w cat pets.txt"} },
+        { "id":"search.word.2","ask":"What happens if you forget the quotes: `grep hidden letters welcome.txt` ?","choose":["It looks for hidden in two files: letters and welcome.txt",["The same","letters becomes the name of a file."],"It looks for both words"],"try":["grep hidden letters welcome.txt"],"why":"There is no file letters, so you also get an error." },
+        { "id":"search.word.3","ask":"Find the phrase we go in poem.txt.","cmd":"grep \"we go\" library/poem.txt","check":{"like":"grep \"we go\" library/poem.txt"} },
+        { "id":"search.word.4","show":"Show the lines of words.txt where art is a separate word.","start":{"~/words.txt":["art","cart","start","art class"]},"cmd":"grep -w art words.txt","check":{"like":"grep -w art words.txt"} },
+        { "id":"search.word.5","show":"Find the phrase Read notes in welcome.txt.","cmd":"grep \"Read notes\" welcome.txt","check":{"has":["Read notes with cat"]} }
+      ]
+    },
+    {
+      "id": "search.around", "title": "grep -A, -B, -C: the lines around",
+      "article": {"title":"grep -A, -B, -C: the lines around","intro":["Sometimes one line is not enough, and you want to see what is around it. -A 1 (after) adds one line after the find, -B 1 (before) one line before it, and -C 1 (context) one on each side."],"examples":[{"cmd":"grep -C 1 data library/poem.txt","desc":"with its neighbours","out":"Type a word and watch it glow\nThrough the data winds we go\nLetters hidden letters found"}]},
+      "tasks": [
+        { "id":"search.around.1","ask":"Find the word word in poem.txt, and show one more line after it.","cmd":"grep -A 1 word library/poem.txt","check":{"like":"grep -A 1 word library/poem.txt"} },
+        { "id":"search.around.2","ask":"You need the two lines that stand before the word error in a log. Which flag do you take?","start":{"~/log.txt":["start","open door","turn key","error","end"]},"pre":["printf \"start\\nopen door\\nturn key\\nerror\\nend\\n\" > log"],"choose":["-B 2",["-A 2","A is for after."],["-C 2","C gives you both sides."]],"try":["grep -B 2 error log.txt"],"why":"B is for before." },
+        { "id":"search.around.3","ask":"Show the line with the word hidden from poem.txt together with its neighbours, above and below.","cmd":"grep -C 1 hidden library/poem.txt","check":{"like":"grep -C 1 hidden library/poem.txt"} },
+        { "id":"search.around.4","show":"Show from recipes.txt the line Cake and the three lines after it.","start":{"~/recipes.txt":["Cake","flour","eggs","milk","Soup","water","salt"]},"cmd":"grep -A 3 Cake recipes.txt","check":{"like":"grep -A 3 Cake recipes.txt"} },
+        { "id":"search.around.5","show":"Show from log.txt the line with error and the two lines before it.","start":{"~/log.txt":["start","load map","open door","error: no key","stop"]},"cmd":"grep -B 2 error log.txt","check":{"like":"grep -B 2 error log.txt"} }
+      ]
+    },
+    {
+      "id": "search.which", "title": "find or grep?",
+      "article": {"title":"find or grep?","intro":["Both search, and it is easy to mix them up. If you know the name of the file, take `find`: it reads the label on the box. If you know a word inside the file, take `grep`: it opens the box and looks what is in it."],"examples":[{"cmd":"find . -name \"*clue*\"","desc":"the name","out":"./box/clue.txt"},{"cmd":"grep -ri clue .","desc":"what is inside","out":"./box/clue.txt:Clue: the treasure is at ~/treasure.txt\n./games/secret.txt:You read a note! Clue: visit the box folder"}]},
+      "tasks": [
+        { "id":"search.which.1","ask":"You remember that the word sunny was in a file, but not what the file is called. Find it.","cmd":"grep -r sunny .","check":{"like":"grep -r sunny ."} },
+        { "id":"search.which.2","ask":"You remember that the word diary was in the name of a file, but not where it lies. Find it.","cmd":"find . -name \"*diary*\"","check":{"like":"find . -name \"*diary*\""} },
+        { "id":"search.which.3","ask":"Why does `find . -name \"*bouncy*\"` find nothing, although the word bouncy is in ball.txt?","choose":["find looks only at names, not inside the files","The word is too long",["ball.txt is hidden","It is not. But find does not open files."]],"try":["find . -name \"*bouncy*\"","grep -r bouncy ."],"why":"`grep -r bouncy .` looks inside and finds it." },
+        { "id":"search.which.4","show":"In the folder castle there is a file with boss in its name, and another file that has boss written inside. Find both, with two commands.","start":{"~/castle/boss.txt":["a sleeping dragon"],"~/castle/notes/day3.txt":["the boss is weak to water"],"~/castle/gate.txt":["closed"]},"cmds":["find castle -name \"*boss*\"","grep -r boss castle"],"check":{"seen":["castle/boss.txt","castle/notes/day3.txt"]} },
+        { "id":"search.which.5","show":"In one of the cards in the folder cards the word jackpot is written. Find it, and move this card home.","start":{"~/cards/1.txt":["nothing"],"~/cards/2.txt":["jackpot"],"~/cards/3.txt":["nothing"]},"cmds":["grep -rl jackpot cards","mv cards/2.txt ."],"check":{"files":{"~/2.txt":["jackpot"],"~/cards/2.txt":false,"~/cards/1.txt":true}} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"search.c.dragon","title":"The dragon hunt","icon":"🐉","goal":"A dragon hides in the folder world. In one of the files there is a line that begins with the words dragon name. Make a file found.txt with two lines: the path to this file, and the line itself. Then remove all the empty files in world: they are false tracks.","start":{"~/world/north/cave/note.txt":["it is dark here","dragon name: Smoky"],"~/world/north/trace1.txt":[],"~/world/south/trace2.txt":[],"~/world/south/lake.txt":["a dragon was here long ago"]},"also":[{"say":"the false tracks are gone","check":{"files":{"~/world/north/trace1.txt":false,"~/world/south/trace2.txt":false}}},{"say":"nothing else is lost","check":{"files":{"~/world/south/lake.txt":true,"~/world/north/cave/note.txt":true}}},{"say":"found.txt has 2 lines","check":{"count":{"~/found.txt":2}}},{"say":"found.txt has dragon name: Smoky in it","check":{"fileHas":["~/found.txt","dragon name: Smoky"]}},{"say":"everything fits together","check":{"test":"[ -z \"$(find world -type f -empty)\" ] && head -n 1 found.txt | grep -qxE '([.]/)?world/north/cave/note.txt'"}}],"hints":["grep -rl prints only the names of the files.","find can look for what is empty, and it can remove it."],"solution":["grep -rl \"dragon name\" world > found.txt","grep \"dragon name\" world/north/cave/note.txt >> found.txt","find world -type f -empty","find world -type f -empty -delete"],"finish":"The dragon is called Smoky. Do not tell anybody!" },
+    { "id":"search.c.map","title":"The very map","icon":"🗺️","goal":"You remember only two things about a map: its name ends in .map, and the word island is inside. Find it in the folder maps, and put a copy of it at home called my.map.","start":{"~/maps/old/a.map":["a desert"],"~/maps/new/b.map":["a forest"],"~/maps/new/deep/c.map":["an island of gold"],"~/maps/notes.txt":["draw an island later"]},"end":{"~/my.map":["an island of gold"]},"also":[{"say":"nothing else is lost","check":{"files":{"~/maps/new/deep/c.map":true}}}],"hints":["One command searches the names, another one looks inside."],"solution":["find maps -name \"*.map\"","grep -r island maps","cp maps/new/deep/c.map my.map"] },
+    { "id":"search.c.errors","title":"Only the errors","icon":"🚨","goal":"Leave only the lines with errors in log.txt: the word error, with big or small letters. And write into count.txt how many there are. Leave no extra files behind.","start":{"~/log.txt":["start","Error: disk","all ok","ERROR: fan","error: net","stop"]},"end":{"~/log.txt":["Error: disk","ERROR: fan","error: net"],"~/count.txt":["3"]},"tidy":true,"hints":["You cannot read and write the same file at once. Use a helper file."],"solution":["grep -i error log.txt > e.txt","mv e.txt log.txt","grep -ic error log.txt > count.txt"] },
+    { "id":"search.c.needle","title":"The needle in the haystack","icon":"🪡","goal":"There are a hundred files in the folder hay. The word needle is inside one of them. Find it, and give this file the name needle.txt.","end":{"~/hay/needle.txt":["a needle is here"]},"also":[{"say":"its old name is gone","check":{"files":{"~/hay/73.txt":false}}},{"say":"the others are still there","check":{"files":{"~/hay/72.txt":true,"~/hay/100.txt":true}}}],"pre":["mkdir hay; for i in {1..100}; do echo hay > hay/$i.txt; done; echo a needle is here > hay/73.txt"],"hints":["Do not open a hundred files. Ask one command to look into all of them."],"solution":["grep -r needle hay","mv hay/73.txt hay/needle.txt"] }
+  ]
+}

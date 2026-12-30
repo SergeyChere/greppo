@@ -1,0 +1,182 @@
+{
+  "id": "start",
+  "title": "Meet the terminal",
+  "icon": "👋",
+  "after": "nav",
+  "stage": 1,
+  "blurb": "What a command is, and how to type it, fix it, repeat it and stop it.",
+  "lessons": [
+    {
+      "id": "start.prompt", "title": "Where do I type?",
+      "article": {"title":"Where do I type?","intro":["The words `{you}@greppo:~$` say: the computer is ready and waits for you. People call this line the prompt.","Before the @ stands your name. After it comes the name of the computer, and then the folder where you are now. The sign ~ means your home folder. You type after the $. The $ itself is already there."],"examples":[{"cmd":"whoami","desc":"asks: who am I?","out":"{you}"}],"tip":"Is the prompt back? Then the computer has finished its work."},
+      "tasks": [
+        { "id":"start.prompt.1","ask":"Type the command that asks \"who am I?\" and press Enter.","cmd":"whoami","check":{"like":"whoami"} },
+        { "id":"start.prompt.2","ask":"The prompt says `{you}@greppo:~/games$`. Which folder are you in?","choose":["In the folder games. It is in your home",["At home","Home is only ~ . Here more words come after it."],["In the folder {you}","That is your name, not a folder."]],"try":["cd games"],"why":"~/games means: the folder games in your home." },
+        { "id":"start.prompt.3","ask":"A friend shows you `max@school:~$`. What does it say?","choose":["The person is max, the computer is called school",["The person is school, the computer is max","The person stands before the @."],["The folder is called school","The folder comes after the colon."]] },
+        { "id":"start.prompt.4","show":"You sit down at a computer you have never seen. Find out which name it knows you by.","cmd":"whoami","check":{"like":"whoami"} },
+        { "id":"start.prompt.5","show":"Type `whoam` on purpose and read the answer. Then type the command the right way.","cmds":["whoam","whoami"],"check":{"and":[{"used":["whoam"]},{"has":["{you}"]}]},"why":"\"command not found\" only means: there is a typing mistake. Nothing is broken." }
+      ]
+    },
+    {
+      "id": "start.shell", "title": "The window and the listener",
+      "article": {"title":"The window and the listener","intro":["A terminal is only a window. A program inside it reads your commands. This program is called a shell.","The best-known shell is bash. On a Mac you will meet zsh, which is very much like it. We just say \"the terminal\" for both, the window and the listener."],"examples":[{"cmd":"bash --version","desc":"which bash is it?","out":"GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\n…"}],"tip":"Almost every program tells its version with --version."},
+      "tasks": [
+        { "id":"start.shell.1","ask":"Find out the version of bash.","cmd":"bash --version","check":{"has":["GNU bash"]},"hint":"Write bash, and after it the word --version with two dashes." },
+        { "id":"start.shell.2","ask":"Your friend has a black terminal, yours is white. Are the commands different, too?","choose":["No. The colour is only the window",["Yes, every colour has its own commands","Commands are read by the shell inside, not by the window."]] },
+        { "id":"start.shell.3","ask":"`ls` works on a Mac, too. So is a Mac the same as Linux?","choose":["No, but they are relatives. Many commands are the same",["Yes, exactly the same","They are two different systems with a common grandfather, Unix."]] },
+        { "id":"start.shell.4","show":"`ls` has a version, too. Ask for it.","cmd":"ls --version","check":{"has":["coreutils"]} },
+        { "id":"start.shell.5","show":"Now ask for the version of `cat`.","cmd":"cat --version","check":{"has":["coreutils"]} }
+      ]
+    },
+    {
+      "id": "start.enter", "title": "A command and Enter",
+      "article": {"title":"A command and Enter","intro":["A command is a word the computer can carry out. Nothing happens until you press Enter. Before that you can rub out and correct.","After Enter the computer works and then waits again. If it says nothing, that is good news: silence means \"done\"."],"examples":[{"cmd":"date","desc":"the day and the time","out":"Tue Dec 29 18:31:44 PST 2026"},{"cmd":"mkdir den","desc":"no answer: the folder den is there"}],"tip":"No news is good news."},
+      "tasks": [
+        { "id":"start.enter.1","ask":"Ask the computer for the date and the time.","cmd":"date","check":{"and":[{"has":["20"]},{"used":["date"]}]} },
+        { "id":"start.enter.2","ask":"You typed `mkdir den` and pressed Enter. Nothing appeared on the screen. Did it work?","choose":["Yes. When all is well, mkdir says nothing",["No, it has to say \"done\"","Most commands only speak up when something goes wrong."],"You have to press Enter again"],"try":["mkdir den","ls"] },
+        { "id":"start.enter.3","ask":"Ask what this computer is called. The command is `hostname`.","cmd":"hostname","check":{"like":"hostname"} },
+        { "id":"start.enter.4","show":"Ask three things, one after the other: the date, the name of the computer and your own name.","cmds":["date","hostname","whoami"],"check":{"and":[{"used":["date"]},{"used":["hostname"]},{"used":["whoami"]}]} },
+        { "id":"start.enter.5","show":"Make a folder called quiet. The computer will say nothing. Then list what is here, to be sure.","cmds":["mkdir quiet","ls"],"check":{"and":[{"files":{"~/quiet/":true}},{"seen":["quiet"]}]} }
+      ]
+    },
+    {
+      "id": "start.words", "title": "A command and its words",
+      "article": {"title":"A command and its words","intro":["The first word of a line is the command: what to do. The words after it say what to do it with. They are called arguments.","`cat welcome.txt` means: read the file welcome.txt. `mkdir den` means: make a folder called den. There must be a space between the words. Without it the computer sees one long word that it does not know."],"examples":[{"cmd":"cat welcome.txt","desc":"read this file","out":"Hi! Read notes with cat\nPeek in folders, find the hidden letters"},{"cmd":"mkdir red blue","desc":"one command, two folders"}]},
+      "tasks": [
+        { "id":"start.words.1","ask":"Read the file welcome.txt.","cmd":"cat welcome.txt","check":{"has":["Hi! Read notes"]} },
+        { "id":"start.words.2","ask":"What does the computer say if you forget the space: `catwelcome.txt`?","choose":["command not found",["It reads the file anyway","It looks for a command with this long name, and there is none."],"It makes a new file"],"try":["catwelcome.txt"],"why":"Without the space it is one long word, and no command has this name." },
+        { "id":"start.words.3","ask":"Make two folders, red and blue, with one line.","cmd":"mkdir red blue","check":{"files":{"~/red/":true,"~/blue/":true}} },
+        { "id":"start.words.4","show":"Make four folders with one line: north, south, east and west.","cmd":"mkdir north south east west","check":{"files":{"~/north/":true,"~/south/":true,"~/east/":true,"~/west/":true}} },
+        { "id":"start.words.5","show":"Read two files with one line: welcome.txt and treasure.txt.","cmd":"cat welcome.txt treasure.txt","check":{"has":["Hi!","TREASURE"]} }
+      ]
+    },
+    {
+      "id": "start.flags", "title": "Flags: how to do it",
+      "article": {"title":"Flags: how to do it","intro":["A word with a dash in front is called a flag. It does not say what to work with. It changes how the command works.","`ls` shows names. `ls -l` tells you a lot about each of them. Short flags can be glued together: `-l -a` and `-la` are the same."],"examples":[{"cmd":"ls -l box","desc":"a long list of the folder box","out":"total 12\n-rw-r--r-- 1 {you} {you}   40 Dec 28 18:31 clue.txt\n-rw-r--r-- 1 {you} {you}  104 Dec 28 18:31 mystery.txt\ndrwxr-xr-x 2 {you} {you} 4096 Dec 28 18:31 toys"}],"tip":"l is for long, a is for all."},
+      "tasks": [
+        { "id":"start.flags.1","ask":"Show the list of files here with all the details.","cmd":"ls -l","check":{"has":["welcome.txt","robert"]} },
+        { "id":"start.flags.2","ask":"What is the difference between `ls -l -a` and `ls -la`?","choose":["None. They are the same two flags","The first one runs ls twice",["-la is a flag of its own","-la is just -l and -a glued together."]],"try":["ls -l -a","ls -la"] },
+        { "id":"start.flags.3","ask":"Show the long list of the folder library, without going into it.","cmd":"ls -l library","check":{"has":["poem.txt"]} },
+        { "id":"start.flags.4","show":"Show the folder games with details.","cmd":"ls -l games","check":{"has":["arcade","robert"]} },
+        { "id":"start.flags.5","show":"Show two folders with details in one line: box and notes.","cmd":"ls -l box notes","check":{"has":["clue.txt","diary.txt"]} }
+      ]
+    },
+    {
+      "id": "start.case", "title": "Big and small letters",
+      "article": {"title":"Big and small letters","intro":["For Linux a big letter and a small letter are two different letters. There is a command `ls`, but there is no `LS`.","It is the same with names. The command `touch` makes empty files, and `touch pet.txt Pet.txt` makes two of them."],"examples":[{"cmd":"touch pet.txt Pet.txt","desc":"two different files"},{"cmd":"ls","desc":"here they are, side by side","out":"Pet.txt\nbox\ngames\nlibrary\n…"}]},
+      "tasks": [
+        { "id":"start.case.1","ask":"What happens if you type `LS` with big letters?","choose":["command not found",["The same as ls","LS is another word, and there is no such command."],"A very long list"],"try":["LS"],"why":"Big and small letters are different letters for a computer." },
+        { "id":"start.case.2","ask":"There is a file Notes.txt. Will `cat notes.txt` open it?","start":{"~/Notes.txt":["hi"]},"pre":["mkdir n; cd n; echo hi > Notes.txt"],"choose":["No. The name has to be written exactly as it is",["Yes, the letters are the same","N and n are two different letters here."]],"try":["cat notes.txt","cat Notes.txt"] },
+        { "id":"start.case.3","ask":"Make two empty files: cat.txt and Cat.txt.","cmd":"touch cat.txt Cat.txt","check":{"test":"[ -f cat.txt ] && [ -f Cat.txt ] && [ \"$(ls | grep -ic \"^cat.txt$\")\" = 2 ]"} },
+        { "id":"start.case.4","show":"Make three folders: red, Red and RED. Then look: there are really three of them.","cmds":["mkdir red Red RED","ls"],"check":{"and":[{"files":{"~/red/":true,"~/Red/":true,"~/RED/":true}},{"seen":["RED"]}]} },
+        { "id":"start.case.5","show":"There is a file Readme.TXT here. Read it.","start":{"~/Readme.TXT":["Well done!"]},"cmd":"cat Readme.TXT","check":{"like":"cat Readme.TXT"} }
+      ]
+    },
+    {
+      "id": "start.mistakes", "title": "A mistake is a hint",
+      "article": {"title":"A mistake is a hint","intro":["An error message breaks nothing. It tells you who complains, about what, and why.","`command not found`: there is no such command, so look for a typing mistake. `No such file or directory`: there is no such file or folder, so check the name, and check where you are."],"examples":[{"cmd":"cat welcom.txt","desc":"cat could not find this file","out":"cat: welcom.txt: No such file or directory"}],"tip":"Read the end of the message first. The reason stands there."},
+      "tasks": [
+        { "id":"start.mistakes.1","ask":"Type `dgo`. What does the computer say?","choose":["dgo: command not found",["dog","The computer does not guess. It says that there is no such command."],"Nothing at all"],"try":["dgo"] },
+        { "id":"start.mistakes.2","ask":"The computer says: `cat: plan.txt: No such file or directory`. What happened?","choose":["cat works, but there is no file plan.txt here",["There is no command cat","Then it would say \"command not found\"."],"The file is empty"],"try":["cat plan.txt"] },
+        { "id":"start.mistakes.3","ask":"Correct this command and run it: `cta welcome.txt`","cmd":"cat welcome.txt","check":{"and":[{"has":["Hi!"]},{"used":["cat"]}]} },
+        { "id":"start.mistakes.4","show":"There are two mistakes in `Cat welcom.txt`. Correct both and read the file.","cmd":"cat welcome.txt","check":{"has":["Hi!"]} },
+        { "id":"start.mistakes.5","show":"A friend typed `mkdirden` and it did not work. Do it right: the folder den has to appear.","cmd":"mkdir den","check":{"files":{"~/den/":true}} }
+      ]
+    },
+    {
+      "id": "start.echo", "title": "echo prints your words",
+      "article": {"title":"echo prints your words","intro":["An echo says your words back to you. The command `echo` prints everything you write after it.","It does not open files and it saves nothing. Soon we will use it to write into files."],"examples":[{"cmd":"echo hello","desc":"says hello","out":"hello"},{"cmd":"echo I like cats","desc":"as many words as you want","out":"I like cats"}]},
+      "tasks": [
+        { "id":"start.echo.1","ask":"Make the terminal say: I am here","cmd":"echo I am here","check":{"like":"echo I am here"} },
+        { "id":"start.echo.2","ask":"What does `echo welcome.txt` print?","choose":["Only the words welcome.txt",["What is written in the file","echo never opens a file. cat does."],"An error"],"try":["echo welcome.txt"] },
+        { "id":"start.echo.3","ask":"Print an empty line.","cmd":"echo","check":{"and":[{"ran":"echo"},{"prints":[]}]},"hint":"echo with nothing after it." },
+        { "id":"start.echo.4","show":"Print this: My name is {you}","cmd":"echo My name is robert","check":{"prints":["My name is {you}"]} },
+        { "id":"start.echo.5","show":"Print three words, each on a line of its own: ready, then set, then go.","cmds":["echo ready","echo set","echo go"],"check":{"and":[{"used":["ready"]},{"used":["set"]},{"has":["go"]}]} }
+      ]
+    },
+    {
+      "id": "start.clear", "title": "A clean screen",
+      "article": {"title":"A clean screen","intro":["`clear` takes the old text off the screen. It deletes nothing and undoes nothing. Think of wiping a blackboard: your notebook stays as it is.","The keys Ctrl+L do the same. Hold down Ctrl and press L."],"examples":[{"cmd":"clear","desc":"wipes the screen"}]},
+      "tasks": [
+        { "id":"start.clear.1","ask":"Clean the screen with a command.","cmd":"clear","check":{"ran":"clear"} },
+        { "id":"start.clear.2","ask":"You made the folder den and then typed `clear`. Is the folder gone?","choose":["No, only the text on the screen is gone",["Yes, it was wiped away","clear never touches files or folders. Look with ls."]],"try":["mkdir den","clear","ls"] },
+        { "id":"start.clear.3","ask":"Clean the screen with two keys, without typing a word.","keys":["Ctrl+L"],"check":{"did":"key:Ctrl+L"},"hint":"Hold down Ctrl and press L." },
+        { "id":"start.clear.4","show":"Print hello, then clean the screen, then print bye.","cmds":["echo hello","clear","echo bye"],"check":{"and":[{"used":["hello"]},{"used":["clear"]},{"prints":["bye"]}]} },
+        { "id":"start.clear.5","show":"Make a folder ship, clean the screen, and check that the folder is still there.","cmds":["mkdir ship","clear","ls"],"check":{"and":[{"files":{"~/ship/":true}},{"seen":["ship"]}]} }
+      ]
+    },
+    {
+      "id": "start.again", "title": "Do it again: arrow up and history",
+      "article": {"title":"Do it again: arrow up and history","intro":["The terminal remembers what you typed. The key ↑ brings back the last command, ↓ goes forward again. So you can correct a long command and not type it all once more.","`history` shows the whole list with numbers. `!!` runs the last command again, and `!12` runs number 12."],"examples":[{"cmd":"history","desc":"what have I typed so far?","out":"    1  history"}],"tip":"Two exclamation marks: once again!"},
+      "tasks": [
+        { "id":"start.again.1","ask":"Show the list of commands you have typed.","cmd":"history","check":{"ran":"history"},"hist":["pwd","ls -l","cat welcome.txt"] },
+        { "id":"start.again.2","ask":"You typed a long command, and one letter is wrong. How do you fix it quickly?","choose":["Press ↑, correct the letter, press Enter",["Type everything again","That works, but there is an easier way."],"Press Enter once more"] },
+        { "id":"start.again.3","ask":"Run the last command again. Type only two signs.","cmd":"!!","check":{"used":["!!"]},"hint":"The sign is on the key 1. You need it twice.","hist":["echo hooray"] },
+        { "id":"start.again.4","show":"Make a folder one. Then bring this command back and change it, so that the folder two appears.","keys":["mkdir one","Enter","Up","Backspace","Backspace","Backspace","two","Enter"],"caps":["mkdir one","Up","Backspace","two","Enter"],"check":{"files":{"~/one/":true,"~/two/":true}},"hint":"Press ↑, rub out the word one, write two and press Enter." },
+        { "id":"start.again.5","show":"Print the word go. Then do it once more in the shortest way.","cmds":["echo go","!!"],"check":{"and":[{"used":["echo go"]},{"used":["!!"]}]} }
+      ]
+    },
+    {
+      "id": "start.tab", "title": "Tab finishes the word for you",
+      "article": {"title":"Tab finishes the word for you","intro":["Type the first letters of a name and press the key Tab. The terminal writes the rest. For example, `cd` means \"go into a folder\": type `cd ga`, press Tab, and you see `cd games/`.","If several names fit, the terminal cannot choose. Press Tab a second time and it shows them all."],"examples":[{"cmd":"cat wel","desc":"press Tab now, and it becomes cat welcome.txt","out":"cat: wel: No such file or directory"}],"tip":"Tab makes no typing mistakes."},
+      "tasks": [
+        { "id":"start.tab.1","ask":"Open treasure.txt. Type only `cat tr`, and let Tab do the rest.","keys":["cat tr","Tab","Enter"],"check":{"and":[{"did":"key:Tab"},{"cat":"~/treasure.txt"}]},"hint":"Type cat tr, press Tab, then Enter." },
+        { "id":"start.tab.2","ask":"You press Tab and nothing is written. Why?","pre":["touch cat1.txt cat2.txt"],"choose":["No name fits, or several names fit","Tab is broken",["The file is empty","Tab only looks at names, not into files."]],"why":"Press Tab once more, and you see all the names that fit." },
+        { "id":"start.tab.3","ask":"Go into the folder pictures. Type only `cd pi`, then Tab.","keys":["cd pi","Tab","Enter"],"check":{"and":[{"did":"key:Tab"},{"cwd":"~/pictures"}]} },
+        { "id":"start.tab.4","show":"Read welcome.txt with as few keys as you can.","at":"~","keys":["cat w","Tab","Enter"],"check":{"and":[{"did":"key:Tab"},{"cat":"~/welcome.txt"}]} },
+        { "id":"start.tab.5","show":"Go into the folder library. Type only four signs, and let Tab write the rest.","keys":["cd l","Tab","Enter"],"check":{"and":[{"did":"key:Tab"},{"cwd":"~/library"}]} }
+      ]
+    },
+    {
+      "id": "start.stop", "title": "Stop! Ctrl+C",
+      "article": {"title":"Stop! Ctrl+C","intro":["Sometimes a command works too long, or it waits for something. Press Ctrl+C. The command stops, and the prompt comes back.","You can try it with `sleep 100`: this command sleeps for a hundred seconds. Remember: in a terminal Ctrl+C does not copy. It stops."],"examples":[{"cmd":"sleep 2","desc":"sleeps for two seconds"}],"tip":"The terminal is silent and nothing works? Press Ctrl+C."},
+      "tasks": [
+        { "id":"start.stop.1","ask":"Run the command that sleeps for a hundred seconds. Then stop it.","cmd":"sleep 100","keys":["Ctrl+C"],"check":{"and":[{"used":["sleep"]},{"did":"key:Ctrl+C"}]} },
+        { "id":"start.stop.2","ask":"You typed `cat` without a file name, and the terminal went silent. Is it broken?","choose":["No. cat waits for words from your keyboard",["Yes, start it again","It only waits. Ctrl+C brings the prompt back."],"cat is reading all your files"],"why":"Press Ctrl+C, and the prompt is back." },
+        { "id":"start.stop.3","ask":"You have typed half a command, and now you do not want it. Drop the line. Do not rub it out letter by letter.","keys":["Ctrl+C"],"check":{"did":"key:Ctrl+C"},"why":"Ctrl+C drops the line. Nothing was removed.","line":"rm welcome" },
+        { "id":"start.stop.4","show":"Run a command that sleeps for five hundred seconds and stop it. Then print the word free.","keys":["sleep 500","Enter","Ctrl+C","echo free","Enter"],"check":{"and":[{"used":["sleep 500"]},{"did":"key:Ctrl+C"},{"prints":["free"]}]} },
+        { "id":"start.stop.5","show":"The line says `rm treasure.txt`, and that would remove the treasure! Do not press Enter. Drop the line, then look: is the file still there?","keys":["Ctrl+C","ls","Enter"],"check":{"and":[{"did":"key:Ctrl+C"},{"has":["treasure.txt"]},{"ran":"ls"}]},"line":"rm treasure.txt" }
+      ]
+    },
+    {
+      "id": "start.help", "title": "Help: man and --help",
+      "article": {"title":"Help: man and --help","intro":["Nobody knows all the flags by heart. `man ls` opens the manual of ls. You turn the pages with the arrow keys and leave it with the key q.","`ls --help` prints a short help on the screen. For commands that are part of the terminal itself there is `help`, for example `help cd`."],"examples":[{"cmd":"mkdir --help","desc":"a short help","out":"Usage: mkdir [OPTION]... DIRECTORY...\nCreate the DIRECTORY(ies), if they do not already exist.\n\n  -m, --mode=MODE           set file mode (as in chmod), not a=rwx - umask\n…"},{"cmd":"help cd","desc":"cd is part of the terminal","out":"cd: cd [-L|[-P [-e]] [-@]] [dir]\n    Change the shell working directory.\n\n    Options:\n…"}],"tip":"man is short for manual. q is short for quit."},
+      "tasks": [
+        { "id":"start.help.1","ask":"Open the manual of mkdir and leave it again.","cmd":"man mkdir","keys":["q"],"check":{"did":["less:open:Manual page mkdir(1)","less:quit"]} },
+        { "id":"start.help.2","ask":"You opened a manual, and the prompt is gone. How do you get back?","choose":["Press q",["Type exit","The manual waits for one key: q."],"Close the window"],"why":"q is short for quit." },
+        { "id":"start.help.3","ask":"Which flag makes `ls` show hidden files? Look it up in its short help.","choose":["-a",["-l","-l is for the long list."],["-r","-r turns the order around."]],"try":["ls --help"],"why":"a is for all: `ls -a` shows all the names, the hidden ones, too." },
+        { "id":"start.help.4","show":"Which flag makes `mkdir` create all the folders of a path at once? Open its short help and find the line.","cmd":"mkdir --help","check":{"used":["mkdir --help"]},"why":"It is -p, or --parents." },
+        { "id":"start.help.5","show":"Read the help about the command `cd`. It is part of the terminal itself.","cmd":"help cd","check":{"has":["Change the shell working directory"]} },
+        { "id":"start.help.6","show":"Open the manual of `cat`, search in it for the words number all, and leave it.","cmd":"man cat","keys":["/number all","Enter","q"],"check":{"did":["less:found:number all","less:quit"]},"hint":"In the manual the sign / starts a search. Then type the words and press Enter." }
+      ]
+    },
+    {
+      "id": "start.signs", "title": "How to read the help",
+      "article": {"title":"How to read the help","intro":["The help writes a command like this: `cp [OPTION]... SOURCE DEST`. What stands in [ ] may be left out. Three dots mean: there may be several.","Words in BIG letters stand for your own words. SOURCE is what you copy, DEST is where it goes. You never type the brackets or the dots."],"examples":[{"cmd":"mkdir --help","desc":"the first line shows how to write the command","out":"Usage: mkdir [OPTION]... DIRECTORY...\nCreate the DIRECTORY(ies), if they do not already exist.\n\n  -m, --mode=MODE           set file mode (as in chmod), not a=rwx - umask\n…"}]},
+      "tasks": [
+        { "id":"start.signs.1","ask":"Find the line that begins with Usage in the help of `mkdir`.","cmd":"mkdir --help","check":{"used":["mkdir --help"]} },
+        { "id":"start.signs.2","ask":"The help says `touch [OPTION]... FILE...` . How many files can you name in one command?","choose":["As many as you like",["Only one","Three dots after FILE mean: there may be several."],["Three","The dots are not a number."]] },
+        { "id":"start.signs.3","ask":"The help says `cat [OPTION]... [FILE]...` . Do you have to name a file?","choose":["No, FILE stands in brackets",["Yes, always","What stands in [ ] may be left out."]],"why":"Without a file cat waits for your keyboard." },
+        { "id":"start.signs.4","show":"Look into the help of `cp`: which two things does it want, and in which order?","cmd":"cp --help","check":{"has":["SOURCE DEST"]},"why":"First SOURCE, what you copy. Then DEST, where it goes." },
+        { "id":"start.signs.5","show":"Look into the help of `touch`. Find the flag that makes no new files.","cmd":"touch --help","check":{"has":["--no-create"]},"why":"It is -c, or --no-create." }
+      ]
+    },
+    {
+      "id": "start.forgot", "title": "I forgot the name of the command",
+      "article": {"title":"I forgot the name of the command","intro":["You know what you want to do, but not what the command is called? `man -k` and a word searches the descriptions of all the manuals. `man -k calendar` finds cal. The command `apropos` does the same.","And `whatis ls` tells you in one line what ls is for."],"examples":[{"cmd":"whatis ls","desc":"one line about ls","out":"ls (1)               - list directory contents"},{"cmd":"man -k calendar","desc":"which command shows a calendar?","out":"cal (1)              - displays a calendar and the date of Easter"}],"tip":"k is for keyword."},
+      "tasks": [
+        { "id":"start.forgot.1","ask":"You forgot which command shows a calendar. Find it by the word calendar.","cmd":"man -k calendar","check":{"and":[{"has":["cal"]},{"used":["man"]}]} },
+        { "id":"start.forgot.2","ask":"Find out in one line what `mkdir` does.","cmd":"whatis mkdir","check":{"has":["make directories"]} },
+        { "id":"start.forgot.3","ask":"What is the difference between `whatis` and `man`?","choose":["whatis gives one line, man opens the whole manual","whatis is for beginners, man is for grown-ups","There is none"],"try":["whatis cat"] },
+        { "id":"start.forgot.4","show":"One command turns lines around. Find it by the word reverse.","cmd":"man -k reverse","check":{"has":["rev"]} },
+        { "id":"start.forgot.5","show":"Find out in one line about three commands at once: ls, cat and touch.","cmd":"whatis ls cat touch","check":{"has":["list directory contents"]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"start.c.base","title":"Headquarters","icon":"🏰","goal":"Build a headquarters. It has three folders: map, food and tools. And it has four empty files: plan.txt, Plan.txt, team.txt and radio.txt.","end":{"~/map/":true,"~/food/":true,"~/tools/":true,"~/plan.txt":[],"~/Plan.txt":[],"~/team.txt":[],"~/radio.txt":[]},"hints":["One command makes several folders at once. Another one makes several empty files.","mkdir makes folders, touch makes empty files."],"solution":["mkdir map food tools","touch plan.txt Plan.txt team.txt radio.txt"],"finish":"Seven things with two commands. That is how the terminal saves work." },
+    { "id":"start.c.fix","title":"Fix it for a friend","icon":"🔧","goal":"A friend typed `mkdr castle`, `Mkdir tower` and `touch King.txt queen.TXT`. Half of it did not work, and the names of the files are wrong. Do what he wanted: the folders castle and tower, and two empty files with small letters, king.txt and queen.txt.","end":{"~/castle/":true,"~/tower/":true,"~/king.txt":[],"~/queen.txt":[]},"hints":["Read every word letter by letter. Big letters matter, too."],"solution":["mkdir castle tower","touch king.txt queen.txt"] },
+    { "id":"start.c.two","title":"Only two commands","icon":"✌️","goal":"Make the folders alpha, beta and gamma and the empty files a.txt, b.txt and c.txt. You need only two commands.","end":{"~/alpha/":true,"~/beta/":true,"~/gamma/":true,"~/a.txt":[],"~/b.txt":[],"~/c.txt":[]},"hints":["One command for all the folders, one for all the files."],"solution":["mkdir alpha beta gamma","touch a.txt b.txt c.txt"] },
+    { "id":"start.c.teach","title":"Teach yourself","icon":"🎓","goal":"The line in secret.txt is written backwards. Linux has a command that turns it around, but you do not know it yet. Find it yourself by the word reverse, look into its help, and read the secret.","start":{"~/secret.txt":["!eert dlo eht rednu kooL"]},"also":[{"say":"the right words are on the screen","check":{"seen":["Look under the old tree!"]}}],"hints":["man -k searches all manuals for a word.","Its name is short for reverse."],"solution":["man -k reverse","rev --help","rev secret.txt"],"finish":"You learned a command nobody showed you. That is the most useful trick of all." }
+  ]
+}

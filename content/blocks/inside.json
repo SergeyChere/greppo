@@ -1,0 +1,173 @@
+{
+  "id": "inside",
+  "title": "Inside the computer",
+  "icon": "🖥️",
+  "after": "panel",
+  "order": 1,
+  "stage": 3,
+  "blurb": "Folders of the system, the disk, the memory, the clock: ask the computer about itself.",
+  "lessons": [
+    {
+      "id": "inside.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs about programs at work."]},
+      "tasks": [
+        { "id":"inside.warm.1","show":"Start sleep 90, let it wait, let it go on in the background, bring it back to the foreground, and stop it.","keys":["sleep 90","Enter","Ctrl+Z","bg","Enter","fg","Enter","Ctrl+C"],"check":{"and":[{"did":["key:Ctrl+Z","key:Ctrl+C"]},{"used":["bg"]},{"used":["fg"]},{"test":"! pgrep sleep"}]} },
+        { "id":"inside.warm.2","show":"Measure how long it takes to look for the word treasure in all your files.","cmd":"time grep -r treasure .","check":{"and":[{"used":["time","grep","treasure"]},{"has":["real"]}]} },
+        { "id":"inside.warm.3","show":"Show the time every second, watch how the clock runs, and stop it.","cmd":"watch -n 1 date","keys":["Ctrl+C"],"check":{"and":[{"used":["watch","1","date"]},{"did":"watch:quit"}]} },
+        { "id":"inside.warm.4","show":"Open tmux, print hello in it, and close it completely.","fresh":true,"keys":["tmux","Enter","echo hello","Enter","exit","Enter"],"check":{"and":[{"did":"tmux:attach"},{"used":["echo hello"]},{"used":["exit"]}]} },
+        { "id":"inside.warm.5","show":"Start two commands sleep 70 in the background, both with the politeness 5. Then stop both with one command that names the program with its whole name.","fresh":true,"cmds":["nice -n 5 sleep 70 &","nice -n 5 sleep 70 &","killall sleep"],"check":{"and":[{"used":["nice","5","sleep"]},{"used":["killall","sleep"]},{"test":"! pgrep sleep"}]} },
+        { "id":"inside.warm.6","show":"The folder attic and everything in it belongs to root for some reason. Take all of it back.","start":{"~/attic/a.txt":[],"~/attic/in/b.txt":[]},"pre":["sudo chown -R root attic"],"cmd":"sudo chown -R robert attic","check":{"and":[{"files":{"~/attic/in/b.txt":true}},{"test":"[ -z \"$(find attic ! -user robert)\" ]"}]} }
+      ]
+    },
+    {
+      "id": "inside.folders", "title": "The main folders of the system",
+      "article": {"title":"The main folders of the system","intro":["In the root / every folder has its own job. /home: the homes of the users. /etc: settings. /usr/bin: commands. /tmp: things for a short time. /var/log: logs. /dev: devices. /root: the home of the main user."],"examples":[{"cmd":"ls /","desc":"the ground floor of the whole computer","out":"bin\nboot\ndev\netc\n…"}]},
+      "tasks": [
+        { "id":"inside.folders.1","ask":"Find out how many commands and programs there are in the folder /usr/bin.","cmd":"ls /usr/bin | wc -l","check":{"like":"ls /usr/bin | wc -l"} },
+        { "id":"inside.folders.2","ask":"Where do you look for the settings of programs, and where for their logs?","choose":["Settings in /etc, logs in /var/log","Both in /home",["Settings in /tmp, logs in /dev","/tmp is only for a short time."]] },
+        { "id":"inside.folders.3","ask":"Why should you not keep an important file in /tmp ?","choose":["It is for a short time: after a restart the files are gone","It is too small","Nobody can read there"] },
+        { "id":"inside.folders.4","show":"Find out how many files with settings, on .conf, lie right in /etc. Print the number.","cmd":"ls /etc/*.conf | wc -l","check":{"like":"ls /etc/*.conf | wc -l"} },
+        { "id":"inside.folders.5","show":"Find out which users have a home on this computer.","cmd":"ls /home","check":{"has":["robert"]} }
+      ]
+    },
+    {
+      "id": "inside.more", "title": "Other folders of the system",
+      "article": {"title":"Other folders of the system","intro":["/boot: what the computer starts from. /lib: parts that programs share. /sbin: commands for root. /media and /mnt: memory sticks and disks that are plugged in. /sys: facts about the machine. /usr/share/doc: descriptions of programs.","You may look at everything, but change nothing that you do not understand."],"examples":[{"cmd":"ls -d /boot /lib /sbin /media /mnt /sys","desc":"they are all there","out":"/boot\n/lib\n/media\n/mnt\n…"}]},
+      "tasks": [
+        { "id":"inside.more.1","ask":"Find out for how many programs there are descriptions in /usr/share/doc.","cmd":"ls /usr/share/doc | wc -l","check":{"like":"ls /usr/share/doc | wc -l"} },
+        { "id":"inside.more.2","ask":"You plugged in a memory stick. In which folder do you look for its files?","choose":["Usually in /media, inside a folder with your name","In /tmp",["In /boot","That is what the computer starts from."]] },
+        { "id":"inside.more.3","ask":"The disk is nearly full, and somebody says: remove /boot. Why must you not do that?","choose":["The computer starts from it: without /boot it does not start","It is empty anyway","It belongs to somebody else"] },
+        { "id":"inside.more.4","show":"Is there a description of the program bash in /usr/share/doc? Show the names that have this word in them.","cmd":"ls /usr/share/doc | grep bash","check":{"has":["bash"]} },
+        { "id":"inside.more.5","show":"Look at the rights of the folder /mnt itself: could you make a file in it?","cmd":"ls -ld /mnt","check":{"has":["root root","rwxr-xr-x"]} }
+      ]
+    },
+    {
+      "id": "inside.files", "title": "In Linux almost everything is a file",
+      "article": {"title":"In Linux almost everything is a file","intro":["Even devices look like files: /dev/sda is a disk, /dev/null the black hole, /dev/zero gives zeros without end.","And in /proc the system tells about itself: /proc/cpuinfo is the processor, /proc/meminfo the memory. These files are not on the disk: the system makes them up at the moment when you read them."],"examples":[{"cmd":"head -n 1 /proc/meminfo","desc":"how much memory is there?","out":"MemTotal:        8029464 kB"}]},
+      "tasks": [
+        { "id":"inside.files.1","ask":"Find out how much memory there is in the computer: read the first line of the file /proc/meminfo.","cmd":"head -n 1 /proc/meminfo","check":{"has":["MemTotal"]} },
+        { "id":"inside.files.2","ask":"`ls -l` says that the size of /proc/meminfo is 0, but `cat` prints many lines. How can that be?","choose":["The system writes its text only when somebody reads it","ls is wrong","The file is written in very small letters"],"try":["ls -l /proc/meminfo","head -n 3 /proc/meminfo"],"why":"The file is not on the disk at all." },
+        { "id":"inside.files.3","ask":"Find out which processor is in this computer. One line is enough.","cmd":"grep \"model name\" /proc/cpuinfo | head -n 1","check":{"has":["model name"]} },
+        { "id":"inside.files.4","show":"How many cores does the processor have? Count the lines that begin with the word processor in the right file of /proc.","cmd":"grep -c '^processor' /proc/cpuinfo","check":{"like":"grep -c '^processor' /proc/cpuinfo"} },
+        { "id":"inside.files.5","show":"Find out how much memory is available right now: there is a line MemAvailable in /proc/meminfo.","cmd":"grep MemAvailable /proc/meminfo","check":{"has":["MemAvailable","kB"]} }
+      ]
+    },
+    {
+      "id": "inside.random", "title": "A password from random bytes",
+      "article": {"title":"A password from random bytes","intro":["/dev/urandom gives random bytes without end, and most of them are rubbish. `tr -dc a-z0-9` throws out everything but the signs you name: d is delete, c is \"all but\".","`head -c 12` takes the first twelve signs and closes the pipe. If the rubbish has driven your screen mad, type `reset`."],"examples":[{"cmd":"tr -dc a-z0-9 < /dev/urandom | head -c 12","desc":"every time another one","out":"oxh1js9lfssj"}]},
+      "tasks": [
+        { "id":"inside.random.1","ask":"Make up a random password of twelve small letters and digits.","cmd":"tr -dc a-z0-9 < /dev/urandom | head -c 12","check":{"and":[{"used":["/dev/urandom","12"]},{"used":["a-z"]}]} },
+        { "id":"inside.random.2","ask":"Why should you not just type `cat /dev/urandom` ?","choose":["It never ends, and rubbish pours onto the screen","It is forbidden","It empties the disk"],"why":"Ctrl+C stops it, and reset mends the screen." },
+        { "id":"inside.random.3","ask":"Make up a random code of four digits.","cmd":"tr -dc 0-9 < /dev/urandom | head -c 4","check":{"and":[{"used":["/dev/urandom","4"]},{"used":["0-9"]}]} },
+        { "id":"inside.random.4","show":"Save into pass.txt a random password of twenty small letters and digits, and make it so that only you can open the file.","cmds":["tr -dc a-z0-9 < /dev/urandom | head -c 20 > pass.txt","chmod 600 pass.txt"],"check":{"and":[{"mode":{"~/pass.txt":"600"}},{"test":"grep -qE '^[a-z0-9]{20}$' pass.txt"}]} },
+        { "id":"inside.random.5","show":"The screen is spoiled by random bytes. Put it in order, and print ok.","cmds":["reset","echo ok"],"check":{"and":[{"used":["reset"]},{"prints":["ok"]}]} }
+      ]
+    },
+    {
+      "id": "inside.df", "title": "df -h: how much room is on the disk?",
+      "article": {"title":"df -h: how much room is on the disk?","intro":["`df` is for \"disk free\". It shows how much room on every disk is taken, and how much is left. -h prints gigabytes in place of long numbers.","The main disk is in the line where the last column is / ."],"examples":[{"cmd":"df -h /","desc":"the main disk","out":"Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        98G   41G   53G  44% /"}]},
+      "tasks": [
+        { "id":"inside.df.1","ask":"Find out how much room is left on all the disks, in numbers that people can read.","cmd":"df -h","check":{"and":[{"has":["Avail"]},{"used":["df"]}]} },
+        { "id":"inside.df.2","ask":"In the column Use% there is 100%. What does it mean?","choose":["The disk is full, and programs cannot save files any more","Everything is well",["The disk is new","Use means how much is taken."]] },
+        { "id":"inside.df.3","ask":"Find out on which disk your home folder is, and how much room there is.","cmd":"df -h ~","check":{"or":[{"like":"df -h ~"},{"like":"df -h /home"}]} },
+        { "id":"inside.df.4","show":"How full is the main disk? Print only this number with the sign % .","cmd":"df -h / | tail -n 1 | awk '{print $5}'","check":{"like":"df -h / | tail -n 1 | awk '{print $5}'"} },
+        { "id":"inside.df.5","show":"Save the facts about all the disks into disks.txt, in numbers that people can read.","cmd":"df -h > disks.txt","check":{"fileHas":["~/disks.txt","Use%"]} }
+      ]
+    },
+    {
+      "id": "inside.du", "title": "du -sh: how much does a folder take?",
+      "article": {"title":"du -sh: how much does a folder take?","intro":["`du` is for \"disk usage\". It counts the size of a folder together with everything in it. -s (summary) prints only the sum, -h numbers for people.","`df` asks about the disk, `du` about a folder."],"examples":[{"cmd":"du -sh library","desc":"the whole folder","out":"24K\tlibrary"}]},
+      "tasks": [
+        { "id":"inside.du.1","ask":"Find out how much room your whole home folder takes.","cmd":"du -sh ~","check":{"like":"du -sh ~"} },
+        { "id":"inside.du.2","ask":"How is `du` different from `df` ?","choose":["du counts a folder, df shows what is left on the disk","They are the same","du is for texts, df for pictures"] },
+        { "id":"inside.du.3","ask":"Show the size of every thing in your home folder, one by one.","cmd":"du -sh *","check":{"like":"du -sh *"} },
+        { "id":"inside.du.4","show":"Write into sizes.txt how much room the folders box, games and library take, each on a line of its own.","cmd":"du -sh box games library > sizes.txt","check":{"and":[{"count":{"~/sizes.txt":3}},{"fileHas":["~/sizes.txt","library"]}]} },
+        { "id":"inside.du.5","show":"How much does the folder /usr/share/doc take? Print one line with a number for people.","cmd":"du -sh /usr/share/doc 2> /dev/null","check":{"has":["/usr/share/doc"]} }
+      ]
+    },
+    {
+      "id": "inside.big", "title": "What takes the room? du and sort -h",
+      "article": {"title":"What takes the room? du and sort -h","intro":["`sort -h` understands sizes like 4K, 12M and 3G. So `du -sh * | sort -h` puts folders in order by their size, and the biggest is at the bottom.","That is how people look for lost room."],"examples":[{"cmd":"du -sh * | sort -h","desc":"the biggest at the bottom","out":"4.0K\ttreasure.txt\n4.0K\twelcome.txt\n8.0K\tnotes\n8.0K\tpictures\n…"}]},
+      "tasks": [
+        { "id":"inside.big.1","ask":"Show only the three biggest things in this folder.","cmd":"du -sh * | sort -h | tail -n 3","check":{"or":[{"like":"du -sh * | sort -h | tail -n 3"},{"like":"du -sh * | sort -hr | head -n 3"}]} },
+        { "id":"inside.big.2","ask":"Why is `sort -n` no good here?","choose":["It looks only at the number: 900K is more than 2G for it","It sorts only names","It is too slow"] },
+        { "id":"inside.big.3","ask":"Show the same list, but with the biggest on top.","cmd":"du -sh * | sort -hr","check":{"and":[{"has":["box"]},{"used":["du"]}]} },
+        { "id":"inside.big.4","show":"Which folder inside /usr is the biggest? Print only its line.","cmd":"du -sh /usr/* 2> /dev/null | sort -h | tail -n 1","check":{"or":[{"like":"du -sh /usr/* 2> /dev/null | sort -h | tail -n 1"},{"like":"du -sh /usr/* 2> /dev/null | sort -hr | head -n 1"}]} },
+        { "id":"inside.big.5","show":"Find the heaviest thing in the folder data, and remove it.","pre":["mkdir data","truncate -s 30K data/a.bin","truncate -s 900K data/b.bin","truncate -s 9K data/c.bin"],"cmds":["du -sh data/* | sort -h | tail -n 1","rm data/b.bin"],"check":{"files":{"~/data/b.bin":false,"~/data/a.bin":true,"~/data/c.bin":true}} }
+      ]
+    },
+    {
+      "id": "inside.memory", "title": "free -h: how much memory?",
+      "article": {"title":"free -h: how much memory?","intro":["`free` shows the memory of the computer: total is all of it, used is taken, and available is what programs can still get.","Memory is not a disk: programs keep there what they work with now, and it is empty after you turn the computer off."],"examples":[{"cmd":"free -h","desc":"look at the line Mem","out":"               total        used        free      shared  buff/cache   available\nMem:           7.7Gi       1.8Gi       3.4Gi        96Mi       2.5Gi       5.6Gi\nSwap:          2.0Gi          0B       2.0Gi"}]},
+      "tasks": [
+        { "id":"inside.memory.1","ask":"Find out how much memory the computer has, and how much is still free, in numbers for people.","cmd":"free -h","check":{"and":[{"has":["total","available"]},{"used":["free"]}]} },
+        { "id":"inside.memory.2","ask":"How is the memory different from the disk?","choose":["The disk keeps files, the memory is empty after turning off","The memory is a part of the disk",["The memory is slower","It is much faster."]] },
+        { "id":"inside.memory.3","ask":"In the column free there is almost zero, but a lot in available. Is that bad?","choose":["No, Linux uses empty memory for a while and gives it back","Yes, the computer will stop soon","Yes, somebody has stolen the memory"] },
+        { "id":"inside.memory.4","show":"Show only the line about the memory, Mem, without the line about Swap.","cmd":"free -h | grep Mem","check":{"and":[{"has":["Mem:"]},{"lacks":["Swap"]}]} },
+        { "id":"inside.memory.5","show":"How much memory does the computer have in all? Print one number with a letter.","cmd":"free -h | awk 'NR == 2 {print $2}'","check":{"like":"free -h | awk 'NR == 2 {print $2}'"} }
+      ]
+    },
+    {
+      "id": "inside.system", "title": "uname: what system is this?",
+      "article": {"title":"uname: what system is this?","intro":["`uname -a` tells about the kernel, the main part of the system: its name, its version and the kind of processor. Which Linux you have, Ubuntu, Debian or another one, is written in the file /etc/os-release."],"examples":[{"cmd":"uname -a","desc":"everything about the kernel","out":"Linux greppo 6.8.0-31-generic #31-Ubuntu SMP PREEMPT_DYNAMIC Sat Apr 20 00:40:06 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux"}]},
+      "tasks": [
+        { "id":"inside.system.1","ask":"Find out what your Linux is called, and which version it is.","cmd":"cat /etc/os-release","check":{"has":["Ubuntu","VERSION"]} },
+        { "id":"inside.system.2","ask":"Find out only the version of the kernel.","cmd":"uname -r","check":{"and":[{"has":["."]},{"used":["uname"]}]} },
+        { "id":"inside.system.3","ask":"What is it good for to know which system you have?","choose":["Different systems install programs in different ways","Only for fun","Without it the computer does not start"],"why":"And when you ask for help, this is the first thing people want to know." },
+        { "id":"inside.system.4","show":"Make system.txt out of two lines: the name of your Linux, which is the line PRETTY_NAME, and the version of the kernel.","cmds":["grep PRETTY_NAME /etc/os-release > system.txt","uname -r >> system.txt"],"check":{"and":[{"count":{"~/system.txt":2}},{"fileHas":["~/system.txt","PRETTY_NAME"]},{"test":"[ \"$(tail -n 1 system.txt)\" = \"$(uname -r)\" ]"}]} },
+        { "id":"inside.system.5","show":"Print everything the system knows about its kernel, in one line.","cmd":"uname -a","check":{"has":["Linux"]} }
+      ]
+    },
+    {
+      "id": "inside.people", "title": "uptime, who, w, last",
+      "article": {"title":"uptime, who, w, last","intro":["`uptime` tells how long the computer has been on, and how busy it is. `who` shows who is logged in now, `w` also what they are doing, and `last` who was here before."],"examples":[{"cmd":"uptime","desc":"on since when?","out":" 18:31:47 up  3:25,  1 user,  load average: 0.08, 0.03, 0.01"}]},
+      "tasks": [
+        { "id":"inside.people.1","ask":"Find out for how long the computer has been on.","cmd":"uptime","check":{"has":["up","load average"]} },
+        { "id":"inside.people.2","ask":"How is `who` different from `whoami` ?","choose":["whoami is only about you, who lists all who are logged in","They are the same","who shows only root"] },
+        { "id":"inside.people.3","ask":"Find out who is working at the computer now, and what they are doing.","cmd":"w","check":{"has":["USER","WHAT"]} },
+        { "id":"inside.people.4","show":"Find out who is logged in now.","cmd":"who","check":{"or":[{"like":"who"},{"has":["LOGIN@"]}]} },
+        { "id":"inside.people.5","show":"Show the last five logins.","cmd":"last | head -n 5","check":{"like":"last | head -n 5"} },
+        { "id":"inside.people.6","show":"Save into up.txt for how long the computer has been on.","cmd":"uptime > up.txt","check":{"fileHas":["~/up.txt","up"]} }
+      ]
+    },
+    {
+      "id": "inside.date", "title": "date: the date the way you want it",
+      "article": {"title":"date: the date the way you want it","intro":["After the sign + you can say how to print the date: %Y is the year, %m the month, %d the day, %H the hours, %M the minutes. %F is short for year-month-day.","That is good for names of files."],"examples":[{"cmd":"date +%Y-%m-%d","desc":"today","out":"2026-12-29"}]},
+      "tasks": [
+        { "id":"inside.date.1","ask":"Print only the time: hours and minutes with a colon between them.","cmd":"date +%H:%M","check":{"or":[{"like":"date +%H:%M"},{"like":"date +%R"}]} },
+        { "id":"inside.date.2","ask":"Make a folder whose name is the date of today, like 2026-12-28.","cmd":"mkdir $(date +%Y-%m-%d)","check":{"test":"[ -d \"$(date +%F)\" ]"} },
+        { "id":"inside.date.3","ask":"Why is it better to write first the year, then the month and the day in names of files?","pre":["mkdir w; cd w; touch 2026-02-01 2025-12-30 2026-01-15"],"choose":["Then a plain ls puts the files in the order of time","It is shorter","Other names are not allowed"] },
+        { "id":"inside.date.4","show":"Make an empty file with the date of today in its name, like log-2026-12-28.txt. Let the computer put in the date.","cmd":"touch log-$(date +%F).txt","check":{"test":"[ -f ~/log-$(date +%F).txt ]"} },
+        { "id":"inside.date.5","show":"Print the date of today like this: 28.12.2026","cmd":"date +%d.%m.%Y","check":{"like":"date +%d.%m.%Y"} }
+      ]
+    },
+    {
+      "id": "inside.cal", "title": "cal: the calendar",
+      "article": {"title":"cal: the calendar","intro":["`cal` draws the calendar of this month. `cal 2027` shows the whole year, and `cal 12 2026` one month: first the number of the month, then the year."],"examples":[{"cmd":"cal 12 2026","desc":"one month","out":"   December 2026      \nSu Mo Tu We Th Fr Sa  \n       1  2  3  4  5  \n 6  7  8  9 10 11 12  \n…"}]},
+      "tasks": [
+        { "id":"inside.cal.1","ask":"Show the calendar of the whole year 2027.","cmd":"cal 2027","check":{"and":[{"has":["2027","January","December"]},{"used":["cal"]}]} },
+        { "id":"inside.cal.2","ask":"What does `cal 5` show, the fifth month or the year five?","choose":["The year five: one number alone is a year",["May of this year","For a month write the year, too: cal 5 2027."],"The fifth of this month"],"try":["cal 5","cal 5 2027"] },
+        { "id":"inside.cal.3","ask":"Find out which day of the week the first of September 2027 is.","cmd":"cal 9 2027","check":{"or":[{"has":["September 2027"]},{"has":["September","2027"]}]} },
+        { "id":"inside.cal.4","show":"Which day of the week is the ninth of May 2027? Show only this month.","cmd":"cal 5 2027","check":{"has":["May 2027"]} },
+        { "id":"inside.cal.5","show":"Save the calendar of the year 2028 into the file year.txt.","cmd":"cal 2028 > year.txt","check":{"and":[{"fileHas":["~/year.txt","2028"]},{"fileHas":["~/year.txt","December"]}]} }
+      ]
+    },
+    {
+      "id": "inside.disks", "title": "lsblk and mount: disks and memory sticks",
+      "article": {"title":"lsblk and mount: disks and memory sticks","intro":["`lsblk` draws the disks and their parts. To see the files of a memory stick, it is joined to a folder: this is called \"to mount\". Usually the desktop does it by itself.","Before you pull the stick out, it is taken off again: `umount`."],"examples":[{"cmd":"lsblk","desc":"disks and their parts","out":"NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nsda      8:0    0  100G  0 disk \n└─sda1   8:1    0  100G  0 part /\nsdb      8:16   1 14.6G  0 disk \n…"}]},
+      "tasks": [
+        { "id":"inside.disks.1","ask":"Look which disks are plugged into the computer.","cmd":"lsblk","check":{"like":"lsblk"} },
+        { "id":"inside.disks.2","ask":"Why should you take a memory stick off before you pull it out?","choose":["Some data may not be written yet, and umount waits for it","So that it does not get cold",["It is only good manners","A file that is half written is broken."]] },
+        { "id":"inside.disks.3","ask":"You plugged in a stick, but there is no folder for it. What do you check?","choose":["lsblk: if it is in the list, it only has to be mounted","I turn the computer off","I buy a new stick"] },
+        { "id":"inside.disks.4","show":"Show only the line that says which disk is joined to the root.","cmd":"mount | grep \" / \"","check":{"has":[" on / type"]} },
+        { "id":"inside.disks.5","show":"The memory stick is joined to the folder /mnt. Take it off before you pull it out.","pre":["sudo mount -t tmpfs tmpfs /mnt"],"cmd":"sudo umount /mnt","check":{"and":[{"test":"! mount | grep -q ' on /mnt '"},{"used":["umount"]}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"inside.c.passport","title":"The passport of the computer","icon":"🪪","goal":"Make passport.txt out of exactly five lines. The name of the computer. The version of the kernel. How many cores the processor has. How full the main disk is, with the sign %. The date of today, like 2026-12-28.","also":[{"say":"passport.txt has 5 lines","check":{"count":{"~/passport.txt":5}}},{"say":"every line is what the computer says","check":{"test":"diff ~/passport.txt <(hostname; uname -r; nproc; df -h / | awk 'NR == 2 {print $5}'; date +%F)"}}],"hints":["hostname prints the name of the computer.","nproc or /proc/cpuinfo knows the cores."],"solution":["hostname > passport.txt","uname -r >> passport.txt","grep -c '^processor' /proc/cpuinfo >> passport.txt","df -h / | awk 'NR == 2 {print $5}' >> passport.txt","date +%F >> passport.txt"],"finish":"Now you know your computer better than most people know theirs." },
+    { "id":"inside.c.attic","title":"The attic","icon":"🕸️","goal":"In the folder attic there are five things. Remove the three heaviest ones, and leave the two light ones. Find out the sizes yourself.","also":[{"say":"the two light ones are still there","check":{"files":{"~/attic/hat.bin":true,"~/attic/key.bin":true}}},{"say":"the three heavy ones are gone","check":{"files":{"~/attic/boat":false,"~/attic/piano.bin":false,"~/attic/safe.bin":false}}}],"pre":["mkdir -p attic/boat","truncate -s 400K attic/boat/hull.bin","truncate -s 800K attic/piano.bin","truncate -s 300K attic/safe.bin","truncate -s 5K attic/key.bin","truncate -s 9K attic/hat.bin"],"hints":["du -sh and sort -h show who is heavy."],"solution":["du -sh attic/* | sort -h","rm -r attic/boat attic/piano.bin attic/safe.bin"] },
+    { "id":"inside.c.safe","title":"The safe","icon":"🔒","goal":"Make a folder safe that only you can go into. In it there is a file codes.txt: three different random codes, each of exactly eight digits and on a line of its own.","also":[{"say":"safe has the rights 700","check":{"mode":{"~/safe":"700"}}},{"say":"three different codes of eight digits","check":{"test":"[ \"$(grep -cE '^[0-9]{8}$' ~/safe/codes.txt)\" = 3 ] && [ \"$(sort -u ~/safe/codes.txt | wc -l)\" = 3 ]"}}],"hints":["tr -dc 0-9 < /dev/urandom | head -c 8 makes one code. And echo ends the line."],"solution":["mkdir safe","chmod 700 safe","(tr -dc 0-9 < /dev/urandom | head -c 8; echo) >> safe/codes.txt","(tr -dc 0-9 < /dev/urandom | head -c 8; echo) >> safe/codes.txt","(tr -dc 0-9 < /dev/urandom | head -c 8; echo) >> safe/codes.txt"] },
+    { "id":"inside.c.holidays","title":"Holidays","icon":"🏖️","goal":"Make holidays.txt: the calendars of June, July and August of the year 2027, one under the other.","also":[{"say":"holidays.txt has June 2027 in it","check":{"fileHas":["~/holidays.txt","June 2027"]}},{"say":"holidays.txt has July 2027 in it","check":{"fileHas":["~/holidays.txt","July 2027"]}},{"say":"holidays.txt has August 2027 in it","check":{"fileHas":["~/holidays.txt","August 2027"]}}],"hints":["First the number of the month, then the year."],"solution":["cal 6 2027 > holidays.txt","cal 7 2027 >> holidays.txt","cal 8 2027 >> holidays.txt"] }
+  ]
+}

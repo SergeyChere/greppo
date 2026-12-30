@@ -739,7 +739,8 @@ try {
     const n = (await o('ls')).trim().split(/\s+/).length;
     ok(new RegExp('^' + n + ' ').test((await o('ls | wc')).trim()) && new RegExp('^' + (n + 1) + ' ').test((await o('ls -a | wc')).trim()), 'ls in a pipe lists what plain ls lists (hidden names only with -a)');
     ok(/box\//.test(await o('tree -a')), 'tree ignores flags instead of looking for a folder called -a');
-    const arts = await page.evaluate(() => Object.keys(window.GREPPO.articles).map((id) => ({ id, cmds: (window.GREPPO.articles[id].examples || []).map((e) => e.cmd) })));
+    // (the pages of the blocks are played on the real terminal: tests/shell.test.mjs tries their examples)
+    const arts = await page.evaluate(() => Object.keys(window.GREPPO.articles).filter((id) => !window.GREPPO.blocks.some((b) => b.lessons.some((l) => l.id === id))).map((id) => ({ id, cmds: (window.GREPPO.articles[id].examples || []).map((e) => e.cmd) })));
     const shapeOnly = new Set(['rm old.txt', 'rm -r oldfolder']);   // deleting is shown as a pattern: there is nothing to delete
     const broken = [];
     for (const a of arts) for (const c of a.cmds) {

@@ -1,0 +1,152 @@
+{
+  "id": "pipes",
+  "title": "Pipes",
+  "icon": "🪈",
+  "after": "pipe",
+  "order": 1,
+  "stage": 2,
+  "blurb": "Join small commands into one long machine: what one of them prints, the next one eats.",
+  "lessons": [
+    {
+      "id": "pipes.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Eight small jobs: search, look, and use the quick keys."]},
+      "tasks": [
+        { "id":"pipes.warm.1","show":"Find out where the file with clue in its name lies, and read it.","cmds":["find . -name \"*clue*\"","cat box/clue.txt"],"check":{"seen":["./box/clue.txt","the treasure is at"]} },
+        { "id":"pipes.warm.2","show":"In which file is the word sunny written? Show only its name.","cmd":"grep -rl sunny .","check":{"like":"grep -rl sunny ."} },
+        { "id":"pipes.warm.3","show":"Remove all the empty files from the folder work, at any depth.","start":{"~/work/a.txt":[],"~/work/in/b.txt":[],"~/work/c.txt":["text"]},"cmd":"find work -type f -empty -delete","check":{"files":{"~/work/a.txt":false,"~/work/in/b.txt":false,"~/work/c.txt":["text"]}} },
+        { "id":"pipes.warm.4","show":"Make a file dry.txt out of diary.txt: everything but the lines with the word rain.","start":{"~/diary.txt":["mon: sun","tue: rain","wed: snow","thu: rain"]},"cmd":"grep -v rain diary.txt > dry.txt","check":{"files":{"~/dry.txt":["mon: sun","wed: snow"]}} },
+        { "id":"pipes.warm.5","show":"Find everything in the folder data that is bigger than one megabyte.","pre":["mkdir data; head -c 3000000 /dev/zero > data/film.bin; head -c 5000 /dev/zero > data/photo.bin"],"cmd":"find data -size +1M","check":{"like":"find data -size +1M"} },
+        { "id":"pipes.warm.6","show":"Which files in the folder work were changed during the last day?","pre":["mkdir work; touch work/new.txt; touch -d \"10 days ago\" work/old.txt"],"cmd":"find work -type f -mtime -1","check":{"like":"find work -type f -mtime -1"} },
+        { "id":"pipes.warm.7","show":"The line says `poem.txt`, but everything that should stand in front is missing. Jump to the beginning, and complete the line so that it reads this file from library.","keys":["Ctrl+A","cat library/","Enter"],"check":{"has":["Greppo wakes"]},"line":"poem.txt" },
+        { "id":"pipes.warm.8","show":"The line says `echo still here`, but the screen is full of old text. Clear it with keys, do not lose the line, and run the command.","keys":["Ctrl+L","Enter"],"check":{"and":[{"did":"key:Ctrl+L"},{"prints":["still here"]}]},"line":"echo still here" }
+      ]
+    },
+    {
+      "id": "pipes.pipe", "title": "| — a pipe between commands",
+      "article": {"title":"| — a pipe between commands","intro":["The sign | is called a pipe. It takes what the left command prints, and gives it to the right command. Only what comes out of the last one gets onto the screen.","Nothing is written into files."],"examples":[{"cmd":"cat library/poem.txt | head -n 2","desc":"the text goes through head","out":"Greppo wakes inside the screen\nFolders deep and tunnels green"},{"cmd":"echo greppo | rev","desc":"rev gets the word from echo","out":"opperg"}]},
+      "tasks": [
+        { "id":"pipes.pipe.1","ask":"Send the text of library/colors.txt through a pipe to the command `tac`.","cmd":"cat library/colors.txt | tac","check":{"and":[{"like":"tac library/colors.txt"},{"used":["|","tac"]}]} },
+        { "id":"pipes.pipe.2","ask":"You typed `cat library/poem.txt | head -n 2`. Why are there two lines on the screen, although `cat` reads the whole file?","choose":["head let only the first two lines through",["cat got tired","cat gave the whole text into the pipe."],"The file has only two lines"],"why":"`cat` gave the whole text into the pipe, and `head` let only two lines out." },
+        { "id":"pipes.pipe.3","ask":"Print the word greppo backwards.","cmd":"echo greppo | rev","check":{"like":"echo greppo | rev"} },
+        { "id":"pipes.pipe.4","show":"Show the first three lines of poem.txt, but the other way round: the third, the second, the first.","cmd":"head -n 3 library/poem.txt | tac","check":{"like":"head -n 3 library/poem.txt | tac"} },
+        { "id":"pipes.pipe.5","show":"Print the last colour of colors.txt backwards.","cmd":"tail -n 1 library/colors.txt | rev","check":{"like":"tail -n 1 library/colors.txt | rev"} }
+      ]
+    },
+    {
+      "id": "pipes.or", "title": "> or |: a file or a command",
+      "article": {"title":"> or |: a file or a command","intro":["Both signs mean \"send it on\", but to different places. To the right of > stands a file, to the right of | stands a command.","`ls | wc` gives the list to the command wc, and `ls > wc` makes a file called wc."],"examples":[{"cmd":"ls library | wc -l","desc":"how many names?","out":"5"}]},
+      "tasks": [
+        { "id":"pipes.or.1","ask":"What appears in the folder after `ls > sort` ?","choose":["A file called sort, with the list in it",["A sorted list on the screen","To the right of > there is always a file."],"Nothing"],"try":["ls > sort","cat sort"],"why":"The command sort does not run at all." },
+        { "id":"pipes.or.2","ask":"Count how many files there are in the folder library.","cmd":"ls library | wc -l","check":{"like":"ls library | wc -l"} },
+        { "id":"pipes.or.3","ask":"You want to save a list into a file, and then to count it. Which sign goes where?","choose":["ls > list.txt saves it, ls",["ls","list.txt saves it, ls > wc counts it | It is the other way round."],"Both take >"],"why":"To the right of > there is a file, to the right of | a command." },
+        { "id":"pipes.or.4","show":"Find out in one line how many names there are in the folder box.","cmd":"ls box | wc -l","check":{"like":"ls box | wc -l"} },
+        { "id":"pipes.or.5","show":"Save the list of the folder box into a file box.list, and then find out how many lines it has.","cmds":["ls box > box.list","wc -l box.list"],"check":{"and":[{"files":{"~/box.list":["clue.txt","mystery.txt","toys"]}},{"prints":["3 box.list"]}]} }
+      ]
+    },
+    {
+      "id": "pipes.count", "title": "| wc -l: count anything",
+      "article": {"title":"| wc -l: count anything","intro":["Almost everything that commands print is made of lines. Put `wc -l` at the end of the pipe, and you know how many there are: files, finds, matches."],"examples":[{"cmd":"find . -name \"*.txt\" | wc -l","desc":"how many .txt files are there?","out":"15"}]},
+      "tasks": [
+        { "id":"pipes.count.1","ask":"Find out how many folders there are inside your home folder. The home folder itself is counted, too.","cmd":"find . -type d | wc -l","check":{"like":"find . -type d | wc -l"} },
+        { "id":"pipes.count.2","ask":"With a pipe find out how many lines in animals.txt have the word dog.","cmd":"grep dog library/animals.txt | wc -l","check":{"like":"grep dog library/animals.txt | wc -l"} },
+        { "id":"pipes.count.3","ask":"Why does `wc -l` in a pipe print only a number, and no name of a file?","choose":["It saw no file: it counted what came through the pipe","It forgot the name","The name was too long"] },
+        { "id":"pipes.count.4","show":"Find out how many files there are in the folder games, at any depth, and write the number into answer.txt.","cmd":"find games -type f | wc -l > answer.txt","check":{"files":{"~/answer.txt":["2"]}} },
+        { "id":"pipes.count.5","show":"Find out, as one number, how many commands the terminal remembers.","cmd":"history | wc -l","check":{"and":[{"used":["history","|","wc"]},{"used":["-l"]}]} }
+      ]
+    },
+    {
+      "id": "pipes.sieve", "title": "| grep: a sieve",
+      "article": {"title":"| grep: a sieve","intro":["In a pipe `grep` works like a sieve: it lets through only the lines with the word. So you keep what matters from a long answer of any command."],"examples":[{"cmd":"ls | grep note","desc":"only the names with note","out":"notes"}]},
+      "tasks": [
+        { "id":"pipes.sieve.1","ask":"From the list of your home folder show only the names that have txt in them.","cmd":"ls | grep txt","check":{"like":"ls | grep txt"} },
+        { "id":"pipes.sieve.2","ask":"How do `grep max library/scores.txt` and `cat library/scores.txt | grep max` differ?","choose":["The answer is the same, only the way is different","The first one is wrong","The second one counts the lines"],"try":["grep max library/scores.txt","cat library/scores.txt | grep max"],"why":"In the first, grep opens the file itself. In the second it gets the text through a pipe." },
+        { "id":"pipes.sieve.3","ask":"Among all the commands you have typed find those that had the word poem in them.","cmds":["cat library/poem.txt","history | grep poem"],"check":{"and":[{"used":["history","grep","poem"]},{"has":["library/poem.txt"]}]} },
+        { "id":"pipes.sieve.4","show":"From the list of the folder library show only the names that have the letter o in them.","cmd":"ls library | grep o","check":{"like":"ls library | grep o"} },
+        { "id":"pipes.sieve.5","show":"The help `ls --help` is long. Show only its lines with the word starting.","cmd":"ls --help | grep starting","check":{"has":["starting with ."]} }
+      ]
+    },
+    {
+      "id": "pipes.slice", "title": "| head and | tail: a piece of the answer",
+      "article": {"title":"| head and | tail: a piece of the answer","intro":["In a pipe `head` keeps the beginning of an answer, and `tail` its end. Together they get a line out of the middle: `head -n 4` takes the first four lines, and `tail -n 1` leaves the last of them, which is the fourth."],"examples":[{"cmd":"cat library/poem.txt | head -n 4 | tail -n 1","desc":"only line four","out":"Through the data winds we go"}]},
+      "tasks": [
+        { "id":"pipes.slice.1","ask":"Show only the first three names from the list of your home folder.","cmd":"ls | head -n 3","check":{"like":"ls | head -n 3"} },
+        { "id":"pipes.slice.2","ask":"What does `head -n 5 library/colors.txt | tail -n 2` print?","choose":["Lines four and five: green and blue",["The first two lines","head takes five lines, then tail leaves the last two of them."],"The last two lines of the file"],"try":["head -n 5 library/colors.txt | tail -n 2"] },
+        { "id":"pipes.slice.3","ask":"Show only the third line of poem.txt.","cmd":"head -n 3 library/poem.txt | tail -n 1","check":{"like":"head -n 3 library/poem.txt | tail -n 1"} },
+        { "id":"pipes.slice.4","show":"Show only the second line of scores.txt.","cmd":"head -n 2 library/scores.txt | tail -n 1","check":{"like":"head -n 2 library/scores.txt | tail -n 1"} },
+        { "id":"pipes.slice.5","show":"Show the name of the biggest file in the folder library, and nothing else.","cmd":"ls -S library | head -n 1","check":{"like":"ls -S library | head -n 1"} }
+      ]
+    },
+    {
+      "id": "pipes.pages", "title": "| less: a long answer, page by page",
+      "article": {"title":"| less: a long answer, page by page","intro":["If an answer does not fit on the screen, its beginning runs away. Add `| less` and you can leaf through it: Space goes forward, b back, q leaves.","This works with the answer of any command."],"examples":[{"cmd":"ls /etc | head -n 3","desc":"or take only the beginning","out":"adduser.conf\napt\nbash.bashrc"}],"tip":"ls /etc | less opens the whole list as a book."},
+      "tasks": [
+        { "id":"pipes.pages.1","ask":"Show the list of the folder /etc so that you can leaf through it. Then leave.","cmd":"ls /etc | less","keys":["q"],"check":{"did":["less:open","less:quit"]} },
+        { "id":"pipes.pages.2","ask":"The answer of a command is longer than the screen, and you cannot see its beginning any more. What do you add to the command?","choose":["| less",["> less","That would make a file called less."],["| wc -l","That gives you only a number."]],"why":"With | less you can leaf through it. And | head shows only the beginning." },
+        { "id":"pipes.pages.3","ask":"Open the help `ls --help` so that you can leaf through it, and leave it.","cmd":"ls --help | less","keys":["q"],"check":{"did":["less:open","less:quit"]} },
+        { "id":"pipes.pages.4","show":"Open the list of the folder /usr/bin page by page, find grep in it, and leave.","cmd":"ls /usr/bin | less","keys":["/grep","Enter","q"],"check":{"did":["less:found:grep","less:quit"]} },
+        { "id":"pipes.pages.5","show":"Open the tree of the folder /etc page by page, jump to its end with the key G, and leave.","cmd":"tree /etc | less","keys":["G","q"],"check":{"did":["less:end","less:quit"]} }
+      ]
+    },
+    {
+      "id": "pipes.steps", "title": "A long pipe: build it step by step",
+      "article": {"title":"A long pipe: build it step by step","intro":["There can be as many pipes as you like, and the text runs from left to right. Do not write a long command at once: run the first part and look at the answer. Then bring it back with ↑ and add one more step.","So you see a mistake at once."],"examples":[{"cmd":"cat library/poem.txt | grep the | head -n 1","desc":"three commands in a row","out":"Greppo wakes inside the screen"}]},
+      "tasks": [
+        { "id":"pipes.steps.1","ask":"How many words are there in the lines of poem.txt that have the word letters? Big letters do not matter.","cmd":"grep -i letters library/poem.txt | wc -w","check":{"like":"grep -i letters library/poem.txt | wc -w"} },
+        { "id":"pipes.steps.2","ask":"A long pipe gives a wrong answer. How do you find the part that is guilty?","choose":["Run only the first part, then add one part after the other","Type everything again","Read the manuals of all commands"],"why":"Look at the answer after every step: where does it go wrong?" },
+        { "id":"pipes.steps.3","ask":"Show the last two colours of colors.txt, written backwards.","cmd":"tail -n 2 library/colors.txt | rev","check":{"like":"tail -n 2 library/colors.txt | rev"} },
+        { "id":"pipes.steps.4","show":"Print the third line of poem.txt backwards.","cmd":"head -n 3 library/poem.txt | tail -n 1 | rev","check":{"like":"head -n 3 library/poem.txt | tail -n 1 | rev"} },
+        { "id":"pipes.steps.5","show":"Find out how many words there are in the last two lines of poem.txt.","cmd":"tail -n 2 library/poem.txt | wc -w","check":{"like":"tail -n 2 library/poem.txt | wc -w"} }
+      ]
+    },
+    {
+      "id": "pipes.end", "title": "A pipe with a file at its end",
+      "article": {"title":"A pipe with a file at its end","intro":["Pipes and arrows are friends: first the text runs through the pipe, and at the very end > puts the result into a file.","The arrow comes last. If you put it in the middle, the text goes into the file, and the next command gets nothing."],"examples":[{"cmd":"cat library/animals.txt | grep cat > cats.txt","desc":"the result goes into a file"}]},
+      "tasks": [
+        { "id":"pipes.end.1","ask":"Save into the file list.txt only the names from your home folder that have txt in them.","cmd":"ls | grep txt > list.txt","check":{"test":"[ \"$(grep -c txt list.txt)\" -ge 2 ] && ! grep -q box list.txt"} },
+        { "id":"pipes.end.2","ask":"What does `ls > list.txt | wc -l` print, and why?","choose":["Zero: the list went into the file, and nothing into the pipe",["The number of names","The arrow took everything before the pipe."],"An error"],"try":["ls > list.txt | wc -l"] },
+        { "id":"pipes.end.3","ask":"Add the last line of the poem poem.txt to the end of notes/diary.txt.","cmd":"tail -n 1 library/poem.txt >> notes/diary.txt","check":{"and":[{"fileHas":["~/notes/diary.txt","every sound"]},{"fileHas":["~/notes/diary.txt","Dear"]}]} },
+        { "id":"pipes.end.4","show":"Save the third and the fourth line of poem.txt into middle.txt.","cmd":"head -n 4 library/poem.txt | tail -n 2 > middle.txt","check":{"files":{"~/middle.txt":["Type a word and watch it glow","Through the data winds we go"]}} },
+        { "id":"pipes.end.5","show":"Add to the end of report.txt how many files there are in the folder library.","start":{"~/report.txt":["Files:"]},"cmd":"ls library | wc -l >> report.txt","check":{"files":{"~/report.txt":["Files:","5"]}} }
+      ]
+    },
+    {
+      "id": "pipes.tee", "title": "tee: to the screen and into a file",
+      "article": {"title":"tee: to the screen and into a file","intro":["`tee` has its name from a pipe that looks like the letter T: the stream is split in two. It writes the text into a file, and at the same time lets it through.","`tee` replaces the file, like > . And `tee -a` adds to it, like >> ."],"examples":[{"cmd":"ls library | tee list.txt","desc":"you see it, and it is saved","out":"animals.txt\ncolors.txt\nnumbers.txt\npoem.txt\n…"}]},
+      "tasks": [
+        { "id":"pipes.tee.1","ask":"Show the list of the folder games on the screen, and save it into the file g.txt at once.","cmd":"ls games | tee g.txt","check":{"and":[{"files":{"~/g.txt":["arcade","secret.txt"]}},{"prints":["arcade","secret.txt"]}]} },
+        { "id":"pipes.tee.2","ask":"How is `ls | tee list.txt` different from `ls > list.txt` ?","choose":["With tee you also see the list on the screen",["tee does not write a file","It does both."],"There is no difference"],"why":"With > the list is only in the file." },
+        { "id":"pipes.tee.3","ask":"Add the word milk to the end of list.txt so that you see it on the screen, too.","pre":["echo bread > list.txt"],"cmd":"echo milk | tee -a list.txt","check":{"and":[{"files":{"~/list.txt":["bread","milk"]}},{"prints":["milk"]}]} },
+        { "id":"pipes.tee.4","show":"Count the lines of poem.txt so that the number is on the screen and in the file lines.txt.","cmd":"cat library/poem.txt | wc -l | tee lines.txt","check":{"and":[{"files":{"~/lines.txt":["6"]}},{"prints":["6"]}]} },
+        { "id":"pipes.tee.5","show":"With one pipe save the lines about max from scores.txt into the file max.txt, and count them at once.","cmd":"grep max library/scores.txt | tee max.txt | wc -l","check":{"and":[{"files":{"~/max.txt":["max 80","max 80"]}},{"prints":["2"]}]} }
+      ]
+    },
+    {
+      "id": "pipes.xargs", "title": "xargs: text becomes words of a command",
+      "article": {"title":"xargs: text becomes words of a command","intro":["`rm`, `mkdir` and `touch` do not read text from a pipe. They need the names in the line itself.","`xargs` takes the words that come through the pipe, and puts them at the end of the command, as if you had typed them."],"examples":[{"cmd":"echo red blue | xargs mkdir","desc":"becomes mkdir red blue"}]},
+      "tasks": [
+        { "id":"pipes.xargs.1","ask":"There are names in names.txt, ann, bob and kim, each in its own line. Make a folder for everyone.","pre":["printf \"ann\\nbob\\nkim\\n\" > names.txt"],"cmd":"cat names.txt | xargs mkdir","check":{"files":{"~/ann/":true,"~/bob/":true,"~/kim/":true}} },
+        { "id":"pipes.xargs.2","ask":"Why does `echo welcome.txt | rm` remove nothing?","choose":["rm does not read the pipe, it needs the name in the line","welcome.txt is protected","The pipe is too short"],"why":"`echo welcome.txt | xargs rm` would do it." },
+        { "id":"pipes.xargs.3","ask":"Find all the .txt files in the folder box, and count the lines of each of them, with one pipe.","cmd":"find box -name \"*.txt\" | xargs wc -l","check":{"and":[{"has":["box/clue.txt","total"]},{"used":["find"]}]} },
+        { "id":"pipes.xargs.4","show":"The names of files that nobody needs are written in old.txt. Remove them all with one pipe.","start":{"~/old.txt":["a.tmp","b.tmp"],"~/a.tmp":[],"~/b.tmp":[],"~/c.txt":[]},"cmd":"cat old.txt | xargs rm","check":{"files":{"~/a.tmp":false,"~/b.tmp":false,"~/c.txt":true,"~/old.txt":true}} },
+        { "id":"pipes.xargs.5","show":"In names.txt there are ann, bob and kim. With one pipe make an empty file for every name.","start":{"~/names.txt":["ann","bob","kim"]},"cmd":"cat names.txt | xargs touch","check":{"files":{"~/ann":true,"~/bob":true,"~/kim":true}},"fresh":true }
+      ]
+    },
+    {
+      "id": "pipes.places", "title": "xargs -n, -I and -0",
+      "article": {"title":"xargs -n, -I and -0","intro":["-n 1 runs the command separately for every word. -I {} puts the word where {} stands, even in the middle.","If there may be spaces in the names, take the pair `find -print0` and `xargs -0`: then no name falls apart."],"examples":[{"cmd":"echo a b c | xargs -n 1 echo","desc":"three times echo","out":"a\nb\nc"},{"cmd":"ls *.txt | xargs -I {} echo copy of {}","desc":"the word goes into its place","out":"copy of treasure.txt\ncopy of welcome.txt"}]},
+      "tasks": [
+        { "id":"pipes.places.1","ask":"With one pipe make a copy of every .txt file in this folder, with .bak added to its name.","cmd":"ls *.txt | xargs -I {} cp {} {}.bak","check":{"files":{"~/welcome.txt.bak":"~/welcome.txt","~/treasure.txt.bak":"~/treasure.txt"}} },
+        { "id":"pipes.places.2","ask":"What does `echo a b c | xargs -n 1 echo` print?","choose":["a, b and c on three lines",["a b c on one line","-n 1 runs echo once for every word."],"Only a"],"try":["echo a b c | xargs -n 1 echo"],"why":"`echo` runs three times, once for every word." },
+        { "id":"pipes.places.3","ask":"Remove the .tmp files in all the folders, even if there are spaces in their names. With one pipe.","pre":["touch \"my old.tmp\" box/a.tmp"],"cmd":"find . -name \"*.tmp\" -print0 | xargs -0 rm","check":{"test":"[ -z \"$(find . -name \"*.tmp\")\" ]"},"hint":"find has -print0 for this, and xargs has -0." },
+        { "id":"pipes.places.4","show":"Move all the .png pictures from photos, at any depth, into a new folder best. Move them with one pipe.","start":{"~/photos/sun.png":[],"~/photos/cat.jpg":[],"~/photos/may/moon.png":[]},"cmds":["mkdir best","find photos -name \"*.png\" | xargs -I {} mv {} best/"],"check":{"files":{"~/best/sun.png":true,"~/best/moon.png":true,"~/photos/may/moon.png":false,"~/photos/cat.jpg":true}} },
+        { "id":"pipes.places.5","show":"Say hello to everyone in names.txt. It should look like this: Hello, ann and so on.","start":{"~/names.txt":["ann","bob","kim"]},"cmd":"cat names.txt | xargs -I {} echo Hello, {}","check":{"like":"cat names.txt | xargs -I {} echo Hello, {}"} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"pipes.c.census","title":"The census of the city","icon":"🏘️","goal":"Write a report report.txt about the folder city, four lines with numbers: how many files there are in it, at any depth; how many folders, the city itself included; how many lines all the .txt files have together; how many lines have the word cat in them. And into cats.txt go the paths of all the files with the word cat.","start":{"~/city/park/trees.txt":["oak","a cat on a tree"],"~/city/park/pond.txt":["fish"],"~/city/shop/list.txt":["milk","cat food","bread"],"~/city/house/cat.log":["a cat slept here"],"~/city/house/door.txt":["blue"]},"end":{"~/report.txt":["5","4","7","3"]},"also":[{"say":"cats.txt has 3 lines","check":{"count":{"~/cats.txt":3}}},{"say":"cats.txt has city/house/cat.log in it","check":{"fileHas":["~/cats.txt","city/house/cat.log"]}},{"say":"cats.txt has city/park/trees.txt in it","check":{"fileHas":["~/cats.txt","city/park/trees.txt"]}},{"say":"cats.txt has city/shop/list.txt in it","check":{"fileHas":["~/cats.txt","city/shop/list.txt"]}}],"hints":["One line after the other: the first with > , the others with >> .","find finds, xargs gives the names to cat, wc -l counts."],"solution":["find city -type f | wc -l > report.txt","find city -type d | wc -l >> report.txt","find city -name \"*.txt\" | xargs cat | wc -l >> report.txt","grep -r cat city | wc -l >> report.txt","grep -rl cat city > cats.txt"],"finish":"The city is counted. Even the cats!" },
+    { "id":"pipes.c.third","title":"The third from the end","icon":"🥉","goal":"Make a file answer.txt that has only one line in it: the third line from the end of the file long.txt.","end":{"~/answer.txt":["step 48"]},"pre":["for i in {1..50}; do echo step $i; done > long.txt"],"hints":["tail takes three, head leaves the first of them."],"solution":["tail -n 3 long.txt | head -n 1 > answer.txt"] },
+    { "id":"pipes.c.cards","title":"A card for everyone","icon":"💌","goal":"In names.txt there are the names of the guests. For each of them make a copy of the card card.txt: ann.txt, bob.txt, kim.txt and leo.txt. With one pipe.","start":{"~/names.txt":["ann","bob","kim","leo"],"~/card.txt":["Come to my party!"]},"end":{"~/ann.txt":"~/card.txt","~/bob.txt":"~/card.txt","~/kim.txt":"~/card.txt","~/leo.txt":"~/card.txt"},"hints":["The name has to go into the middle of the command. -I {} can do that."],"solution":["cat names.txt | xargs -I {} cp card.txt {}.txt"] },
+    { "id":"pipes.c.station","title":"The sorting station","icon":"🚉","goal":"In the folder inbox and in all the folders inside it there are .jpg and .txt files, all mixed up. Move all the .jpg files into a new folder photos, and all the .txt files into a new folder texts.","start":{"~/inbox/a.jpg":[],"~/inbox/x/b.jpg":[],"~/inbox/x/y/c.jpg":[],"~/inbox/one.txt":["1"],"~/inbox/x/y/two.txt":["2"]},"also":[{"say":"the pictures are in photos","check":{"files":{"~/photos/a.jpg":true,"~/photos/b.jpg":true,"~/photos/c.jpg":true,"~/inbox/a.jpg":false,"~/inbox/x/b.jpg":false,"~/inbox/x/y/c.jpg":false}}},{"say":"the texts are in texts","check":{"files":{"~/texts/one.txt":true,"~/texts/two.txt":true,"~/inbox/one.txt":false,"~/inbox/x/y/two.txt":false}}}],"hints":["Find the names, and give them to mv with a pipe."],"solution":["mkdir photos texts","find inbox -name \"*.jpg\" | xargs -I {} mv {} photos/","find inbox -name \"*.txt\" | xargs -I {} mv {} texts/"] }
+  ]
+}

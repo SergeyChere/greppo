@@ -9,8 +9,9 @@ Authored content lives in:
   review, and `levelOrder`
 - `content/levels/<id>.json` — one level each: its lessons and, if it has any,
   its challenges
-- `content/blocks/<id>.json` — one block each: a small course beside the quest
-  (lessons with their explanations, and challenges at its end)
+- `content/blocks/<id>.json` — one block each: the course beside the quest, from
+  the first step to scripts (lessons with their explanations, and challenges at
+  the end of every block)
 - `content/articles.json` — mini-articles shown before a lesson (and by `man`),
   keyed by lesson id
 - `content/tips.json` — what Greppo suggests after a free-play command in the
@@ -80,6 +81,11 @@ Task shapes:
 - teach and recall may carry `alts:[{...}, ...]` — equivalent variants (same shape). The
   engine shows the base task or a random variant on each play, so repeats and
   practice feel fresh. The `id` is shared across variants.
+- a step of a **block** may also carry `keys` (what to press, like `Ctrl+R`),
+  `caps` (the keys shown as tiles), `line` (what already stands in the row),
+  `hist` (commands "typed before"), `pre` (lines the shell runs unseen when the
+  step begins), `at` (the folder to stand in), `fresh` (a new computer first) and
+  `tiles`; `{you}` in any text is the player's name
 
 A lesson with `letters:[]` teaches but awards no secret-word letter (an
 interlude, e.g. the absolute-vs-relative-path lesson).
@@ -104,6 +110,60 @@ Declarative `check` vocabulary (compiled by the engine). All paths may use
 - `used:[pieces]` — one line typed during this step has all these pieces
 - `guard:true|false` — noclobber is on / off
 - `and`, `or` — combine
+
+Only in blocks, where the real terminal can be asked much more:
+- `has`, `lacks` — these pieces are / are not in what the last line printed;
+  `seen` — in what any line of this step printed; `like:"command"` — the screen
+  shows what this command prints now (any way to get there counts)
+- `code:0` / `code:"bad"` — how the last command ended
+- `var:{name:value}` (`false`: there is no such variable), `mode:{path:"644"}`,
+  `owner:{path:"user:group"}`, `link:{path:target}`, `count:{path:lines}`,
+  `fileLacks:[path,text]`
+- `did` — what happened inside a program or with the keys, in this order:
+  `"less:end"`, `"nano:wrote:story.txt"`, `"key:Ctrl+C"`
+- `presses:n` — no more than n key presses since the start (a tile counts as one)
+- `test:"line of shell"` — must come out true; for what cannot be said otherwise. It
+  runs on a copy of the whole disk (`G.apart`) and leaves nothing behind, so it may
+  try the player's own script out: `[ "$(bash sum.sh 3 4)" = 7 ]`
+- a path may begin with `/`, and with `lab:` for the other computer
+
+## shell/ — the real terminal (`window.GSH`)
+The quest teaches with a few friendly commands that live in `index.html`. The
+blocks go further than any handful of imitations could, so they play on a whole
+little Linux: words, files, rights, programs, pipes and scripts behave there as in
+bash on Ubuntu. It is written in plain JavaScript, knows nothing about the page,
+and runs the same in Node (that is how it is tested against real bash).
+
+- `core.js` — the disk: nodes (`D`, `F`, links, devices, inodes, rights, owners,
+  times), `walk`, users, and `G.install`: every program is a file in `/usr/bin`
+- `parse.js` — a line becomes a tree: quotes, `$…`, `{a,b}`, redirections,
+  `<<EOF`, `if`, `for`, `while`, `case`, functions, arithmetic
+- `run.js` — tasks, pipes, signals, jobs, the shell itself with its own commands
+  (`cd`, `read`, `set`, `trap` …), and `Term`, the window that hands lines and keys
+  to whoever is waiting for them
+- `files.js`, `text.js`, `lang.js` — `ls cp find tar …`, `grep sort cut tr …`,
+  `sed`, `awk`, `bc`, and the patterns they share
+- `system.js`, `net.js` — users and `sudo`, `ps` and `kill`, `date`, `man` and
+  `help`, packages, services, and a pretend network with a second computer, `lab`
+- `apps.js` — the programs that fill the screen: `less`, `nano`, `vim`, `top`,
+  `watch`, `tmux`; they give lines to draw and take keys, and say which keys make
+  sense now (the tiles of a phone). While one of them is open on a phone, the cave
+  steps aside (`body.inapp`): the program needs the room
+- `line.js` — what the keys do while a line is typed: `Ctrl+A`, `Ctrl+R`, Tab …
+
+Every command is a generator: it stops wherever it waits (for a line, a key, a
+clock, a pipe) and after a few milliseconds of work, so `while true` never holds up
+the page and `Ctrl+C` always works. Nothing outside the virtual disk can be reached:
+there is no `eval`, no network and no storage in `shell/`, and a test looks for them.
+
+`index.html` joins it to the game (the `rt*` functions, "The real terminal"):
+`rtStart` opens a terminal on a new computer that has the files of the quest in its
+home folder, `rtWrite` and `rtScreen` draw what programs print, `rtEnter`/`rtKey` hand
+over what is typed, and after every line `rtDone` writes down what happened in the
+same form as the old commands do (`st`), so that the steps, the talk about a mistake
+and the cave work as in the quest. `rt` is null in the quest, its challenges and the
+Sandbox: nothing has changed there. A command that only the real terminal has says so
+there and points to Practice.
 
 ## index.html — the engine
 Modules (functions/sections inside one file):
@@ -203,7 +263,8 @@ Modules (functions/sections inside one file):
   fields get defaults on load, so older saves keep working: `proj` (`done` per
   project id: 1 = built, 2 = built without hints; `cur` = the build in
   progress; `seen`), `bl` (blocks and challenges: `done` per id — a lesson: 1, a
-  challenge: 1, or 2 without a hint; `cur` = the one played last; `seen`), `pz`
+  challenge: 1, or 2 without a hint; `cur` = the one played last; `seen` = how many
+  blocks the player has been told about), `pz`
   (most levels ever finished — the pieces won),
   `pzSeen`, `pzDate`, `grad` (the quest was finished, so a returning
   graduate is not asked for the last word again) and `anim` (`false` once the
@@ -258,7 +319,8 @@ and inside a claude.ai artifact. Three things follow from the hosts:
   and downloads, so the certificate hides its Print / Save buttons there
   (`FRAMED`, or `?framed=1` for testing) and suggests a screenshot;
 - the only outside request is the web font (linked at the end of `<body>` so
-  that an offline start is never held up); everything else is in the two files.
+  that an offline start is never held up); everything else is in `index.html`,
+  `content.js` and `shell/*.js`.
 
 ## The screen
 The play screen is kept light on purpose: a child should see the game, not a
@@ -282,9 +344,11 @@ page of instructions. Always on screen:
 Everything that is needed only now and then is one click away instead:
 
 - **Practice** (`#projov`, opened by `trOpen(tab)`) — one list with three tabs:
-  the lessons of the blocks (one tab with the name of the block while there is
-  only one), all challenges, and the Sandbox projects. It opens where it was
-  closed; the first time at what is not done yet.
+  the lessons of the blocks, all challenges, and the Sandbox projects. The first
+  two show one block on top - the one being played, or the first with something
+  left to do - and under it every other block as a card, sorted by stage; a tap on
+  a card brings it to the top (`trPick`, `trCards`). A card that is still shut says
+  what opens it. The list opens where it was closed.
 - the **Menu** (`#menu`, opened by `menuOpen`) — How to play, Hot keys, Story,
   Sound, Animations, Back to start, Reset progress. It opens above its button
   and closes after a choice, on a click elsewhere and on Esc.
@@ -323,6 +387,11 @@ What the bar holds depends on the step (`updateTap`, `tapMode`):
 - a question: its answers, one under the other. After a wrong one, or after
   Hint, there is also a tile that runs the command that shows the answer.
 - `cat > file`: whole lines, with Enter and Ctrl+D beside them.
+- a step about keys (`keys`): the keys themselves, and above them the line with its
+  cursor (`rtTap`, `#tline`). These tiles are shown on a computer, too, because a
+  browser keeps some keys for itself: `Ctrl+W` closes the page.
+- a program that fills the screen, or one that is still running: its keys, each with
+  a word about what it does.
 - a finished lesson of a block: the ways on (Next, the list).
 
 The tap builder and the bottom buttons are never cut off: when the screen is
@@ -606,17 +675,22 @@ Projects tab of the Practice button shows the same list.
 
 ## Blocks and challenges
 The quest gives every idea a step or two. A **block** (`content/blocks/<id>.json`)
-takes one idea apart: a small course of its own, with an explanation for every
-point, then questions and practice. "Arrows" is the first one: why `>` wipes a
-file and `>>` adds to it.
+takes one subject apart, with an explanation for every point, then three questions
+and some practice. Together the blocks are a full course, from "where do I type?" to
+scripts, in three stages (`stage`: Beginner, Confident, Skilled).
 
-- a block follows a level (`after`) and opens when that level is finished. Its
-  lessons can then be done at any time and in any order; what is done is saved
-  by id (`P.bl.done`).
+- a block opens when the level it follows (`after`) is finished — or when every
+  lesson of the block before it is done, so whoever learns in Practice need not wait
+  for the quest (`packOpen`, `blkAfter`). Its lessons can be done at any time and in
+  any order; what is done is saved by id (`P.bl.done`).
+- it plays on the real terminal (see "shell/" above); no command is locked there.
 - a lesson: the article first (in a block it is part of the lesson), then its
-  steps. `start` puts files in place — for the whole lesson, or for one step, so
-  that a step never depends on what happened before it.
-- a finished lesson waits: "Next", Enter or `next` goes on.
+  steps. `start` and `pre` put things in place — for the whole lesson, or for one step
+  — so that a step never depends on what happened before it.
+- a finished lesson waits: "Next", Enter or `next` goes on; after the last challenge
+  the way on leads to the next block.
+- when there are more blocks than the player has heard of (`P.bl.seen`), the game
+  says so once at the start.
 
 A **challenge** is one wish and nothing else: a `start`, an `end`, and any way
 that leads from the one to the other. After every command the world is compared

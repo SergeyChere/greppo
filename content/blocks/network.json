@@ -1,0 +1,153 @@
+{
+  "id": "network",
+  "title": "The network",
+  "icon": "🌐",
+  "after": "radio",
+  "order": 1,
+  "stage": 3,
+  "blurb": "Talk to other computers: ask them, take their pages, log in, and send files over.",
+  "lessons": [
+    {
+      "id": "network.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs about archives and disks."]},
+      "tasks": [
+        { "id":"network.warm.1","show":"Squeeze library/poem.txt, read it without unpacking it, and then bring it back to what it was.","cmds":["gzip library/poem.txt","zcat library/poem.txt.gz","gunzip library/poem.txt.gz"],"check":{"and":[{"files":{"~/library/poem.txt":true,"~/library/poem.txt.gz":false}},{"used":["gzip"]},{"seen":["Greppo wakes"]}]} },
+        { "id":"network.warm.2","show":"Make a copy of treasure.txt called t.txt, squeeze the copy with the program bzip2, and compare the sizes in the long list.","cmds":["cp treasure.txt t.txt","bzip2 t.txt","ls -l t.txt.bz2 treasure.txt"],"check":{"and":[{"files":{"~/t.txt.bz2":true,"~/t.txt":false,"~/treasure.txt":true}},{"seen":["t.txt.bz2"]}]} },
+        { "id":"network.warm.3","show":"Pack the folder box into box.zip, remove the folder itself, and bring it back from the archive.","cmds":["zip -r box.zip box","rm -r box","unzip box.zip"],"check":{"and":[{"files":{"~/box.zip":true,"~/box/toys/ball.txt":true}},{"used":["rm"]},{"used":["unzip"]}]} },
+        { "id":"network.warm.4","show":"Save the short fingerprints of all the files of library into sums.txt.","cmd":"md5sum library/* > sums.txt","check":{"and":[{"count":{"~/sums.txt":5}},{"fileHas":["~/sums.txt","library/poem.txt"]}]},"hint":"The short ones come from md5sum." },
+        { "id":"network.warm.5","show":"How many people are at the computer now? Print the number.","cmd":"who | wc -l","check":{"like":"who | wc -l"} },
+        { "id":"network.warm.6","show":"Which disks does the computer see, and what is joined to which folder? With two commands.","cmds":["lsblk","mount"],"check":{"and":[{"used":["lsblk"]},{"or":[{"used":["mount"]},{"used":["df"]}]}]} },
+        { "id":"network.warm.7","show":"There may be an old archive lib.tar.gz, or not. Remove it without questions and complaints, and then pack library anew.","cmds":["rm -f lib.tar.gz","tar -czf lib.tar.gz library"],"check":{"and":[{"files":{"~/lib.tar.gz":true}},{"prints":[]},{"test":"tar -tzf lib.tar.gz | grep -q poem"}]} },
+        { "id":"network.warm.8","show":"Remove everything from the folder old that has not been changed for more than thirty days.","pre":["mkdir -p old/in; touch old/new.txt; touch -d \"90 days ago\" old/a.txt old/in/b.txt"],"cmd":"find old -type f -mtime +30 -delete","check":{"files":{"~/old/new.txt":true,"~/old/a.txt":false,"~/old/in/b.txt":false}} }
+      ]
+    },
+    {
+      "id": "network.ping", "title": "ping -c: are you there?",
+      "article": {"title":"ping -c: are you there?","intro":["`ping` asks another computer \"are you there?\", and measures how many milliseconds the answer takes. On Linux it asks without end until you press Ctrl+C. The flag -c 3 (count) means exactly three times."],"examples":[{"cmd":"ping -c 3 example.com","desc":"three questions, three answers","out":"PING example.com (93.184.215.14) 56(84) bytes of data.\n64 bytes from example.com (93.184.215.14): icmp_seq=1 ttl=56 time=11.7 ms\n64 bytes from example.com (93.184.215.14): icmp_seq=2 ttl=56 time=11.5 ms\n64 bytes from example.com (93.184.215.14): icmp_seq=3 ttl=56 time=10.5 ms\n…"}]},
+      "tasks": [
+        { "id":"network.ping.1","ask":"Check the line to example.com with exactly four questions.","cmd":"ping -c 4 example.com","check":{"has":["4 packets transmitted, 4 received"]} },
+        { "id":"network.ping.2","ask":"You typed `ping example.com`, and the lines come and come. How do you stop it?","choose":["With Ctrl+C",["With q","That is for less and top."],"You have to wait"],"why":"At the bottom you see how many questions were answered." },
+        { "id":"network.ping.3","ask":"Nobody answers your `ping` . Does it mean that the website is broken?","choose":["Not always: some computers are silent on purpose","Yes, always","Your own computer is broken"],"why":"Check with curl or in a browser, too." },
+        { "id":"network.ping.4","show":"Check with two questions if your own computer answers.","cmd":"ping -c 2 localhost","check":{"has":["2 packets transmitted, 2 received"]} },
+        { "id":"network.ping.5","show":"Print online if example.com answers one question, and offline if it is silent. The answers themselves must not be on the screen.","cmd":"ping -c 1 example.com > /dev/null && echo online || echo offline","check":{"prints":["online"]} }
+      ]
+    },
+    {
+      "id": "network.address", "title": "IP address and localhost",
+      "article": {"title":"IP address and localhost","intro":["Every computer in a network has a number, its IP address. A short one like 192.168.1.5 is IPv4, a long one with colons is IPv6. `ip a` (address) shows your addresses, `hostname -I` prints only the numbers.","127.0.0.1, or localhost, is always you yourself."],"examples":[{"cmd":"hostname -I","desc":"only the number","out":"192.168.1.42 "}]},
+      "tasks": [
+        { "id":"network.address.1","ask":"Find out the IP address of your computer.","cmd":"hostname -I","check":{"has":["192.168.1.42"]} },
+        { "id":"network.address.2","ask":"Where do you get if you call localhost?","choose":["To yourself, to this very computer","To the router","To the nearest website"],"why":"Nothing goes out into the network." },
+        { "id":"network.address.3","ask":"Your address is 192.168.1.5, and your friend at his home has 192.168.1.5, too. How can that be?","choose":["These are home addresses, every home has its own","One of you made a mistake","You share one computer"],"why":"On the internet both of you use the address of your router." },
+        { "id":"network.address.4","show":"Save the address of your computer into the file ip.txt, only the numbers.","cmd":"hostname -I > ip.txt","check":{"and":[{"files":{"~/ip.txt":true}},{"test":"[ \"$(cat ip.txt)\" = \"$(hostname -I)\" ]"}]} },
+        { "id":"network.address.5","show":"From the long story about the network show only the lines with addresses: they have the word inet in them.","cmd":"ip a | grep inet","check":{"and":[{"has":["127.0.0.1"]},{"lacks":["link/"]}]} }
+      ]
+    },
+    {
+      "id": "network.router", "title": "ip route: the way through the router",
+      "article": {"title":"ip route: the way through the router","intro":["At home all the devices go to the internet through a router. `ip route` shows the way: in the line \"default via 192.168.1.1\" is its address.","The router usually gives everybody their numbers. This is called DHCP."],"examples":[{"cmd":"ip route","desc":"look for default","out":"default via 192.168.1.1 dev wlan0 proto dhcp metric 600 \n192.168.1.0/24 dev wlan0 proto kernel scope link src 192.168.1.42 metric 600 "}]},
+      "tasks": [
+        { "id":"network.router.1","ask":"Find out the address of your router.","cmd":"ip route | grep default","check":{"has":["192.168.1.1"]} },
+        { "id":"network.router.2","ask":"The router answers your `ping`, but the websites do not. Where is the trouble?","choose":["Behind the router: the internet is gone","In your computer","In your keyboard"],"why":"Your computer and your home network are fine." },
+        { "id":"network.router.3","ask":"Even the router does not answer. What do you check first?","choose":["Yourself: is the Wi-Fi on, do you have an address?","The websites","The electricity in the next town"] },
+        { "id":"network.router.4","show":"Print only the address of the router, without the other words. It is the third word in the line default.","cmd":"ip route | grep default | awk '{print $3}'","check":{"prints":["192.168.1.1"]} },
+        { "id":"network.router.5","show":"The router lives at the address 192.168.1.1. Ask it once if it is there.","cmd":"ping -c 1 192.168.1.1","check":{"has":["1 received"]} }
+      ]
+    },
+    {
+      "id": "network.dns", "title": "DNS: a name becomes a number",
+      "article": {"title":"DNS: a name becomes a number","intro":["People remember names, but computers go by numbers. A service called DNS turns names into numbers, like a phone book. `host example.com` asks it for the number.","The file /etc/hosts is your own little phone book, and the computer looks there first."],"examples":[{"cmd":"host example.com","desc":"the number behind the name","out":"example.com has address 93.184.215.14"}]},
+      "tasks": [
+        { "id":"network.dns.1","ask":"Find out the IP address of the website example.com by its name.","cmd":"host example.com","check":{"and":[{"has":["example.com"]},{"or":[{"used":["host"]},{"used":["dig"]},{"used":["nslookup"]},{"used":["resolvectl"]}]}]} },
+        { "id":"network.dns.2","ask":"A website does not open by its name, but `ping 8.8.8.8` answers. Where do you look for the trouble?","choose":["In DNS: names do not become numbers","In the cable","In the browser"],"why":"The line works, but the phone book does not." },
+        { "id":"network.dns.3","ask":"Look which names are written in your own phone book.","cmd":"cat /etc/hosts","check":{"has":["localhost"]} },
+        { "id":"network.dns.4","show":"Find the line about localhost in your own phone book.","cmd":"grep localhost /etc/hosts","check":{"has":["127.0.0.1"]} },
+        { "id":"network.dns.5","show":"Whom does your computer ask for the addresses of websites? Show the lines nameserver from the file /etc/resolv.conf.","cmd":"grep nameserver /etc/resolv.conf","check":{"has":["nameserver"]} },
+        { "id":"network.dns.6","show":"Find out which DNS service answers you right now.","cmd":"resolvectl status","check":{"and":[{"used":["resolvectl"]},{"has":["DNS"]}]} }
+      ]
+    },
+    {
+      "id": "network.curl", "title": "curl: take a page",
+      "article": {"title":"curl: take a page","intro":["`curl` takes a page from another computer and prints it in the terminal. You do not see pictures, but HTML: the text from which a browser draws the page.","-s (silent) takes away extra messages, and -L follows if the page has moved."],"examples":[{"cmd":"curl https://example.com","desc":"a page as text","out":"<!doctype html>\n<html>\n<head>\n<title>Example Domain</title>\n…"}]},
+      "tasks": [
+        { "id":"network.curl.1","ask":"Print the page https://example.com right in the terminal.","cmd":"curl https://example.com","check":{"has":["<h1>Example Domain</h1>"]} },
+        { "id":"network.curl.2","ask":"Why do you see a text with the signs < and > in place of a beautiful page?","choose":["This is HTML, and curl shows it as it is","The page is broken","curl has lost the pictures"],"why":"A browser draws the page from it." },
+        { "id":"network.curl.3","ask":"Find out how many lines there are in the page https://example.com, without extra messages.","cmd":"curl -s https://example.com | wc -l","check":{"like":"curl -s https://example.com | wc -l"} },
+        { "id":"network.curl.4","show":"Show only the line with title from the page https://example.com.","cmd":"curl -s https://example.com | grep title","check":{"has":["<title>Example"]} },
+        { "id":"network.curl.5","show":"How many times is the word Example in the page https://example.com? Print the number.","cmd":"curl -s https://example.com | grep -o Example | wc -l","check":{"like":"curl -s https://example.com | grep -o Example | wc -l"},"hint":"grep -o puts every find on a line of its own." }
+      ]
+    },
+    {
+      "id": "network.download", "title": "Save it: curl -o and wget",
+      "article": {"title":"Save it: curl -o and wget","intro":["-o page.html saves the answer into a file with your name, and -O with the name it has on the website. `wget` saves into a file at once, without flags, and with -c it goes on if the line broke.","Take only what you trust."],"examples":[{"cmd":"curl -o page.html https://example.com","desc":"your own name for it","out":"  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n100   163  100   163    0     0  10240      0 --:--:-- --:--:-- --:--:-- 10240"}]},
+      "tasks": [
+        { "id":"network.download.1","ask":"Save the page https://example.com into the file page.html.","cmd":"curl -o page.html https://example.com","check":{"fileHas":["~/page.html","Example Domain"]} },
+        { "id":"network.download.2","ask":"How is `curl address > page.html` different from `curl -o page.html address` ?","choose":["The result is the same: the page is in the file","The first one is wrong","The second one is only for pictures"],"why":"In the first the terminal writes the file, in the second curl itself." },
+        { "id":"network.download.3","ask":"Get the file https://example.com/cat.txt with the command wget.","cmd":"wget https://example.com/cat.txt","check":{"and":[{"files":{"~/cat.txt":["meow"]}},{"used":["wget"]}]} },
+        { "id":"network.download.4","show":"Save the page https://example.com into the file home.html without extra messages, and find the line with h1 in it.","cmds":["curl -s -o home.html https://example.com","grep h1 home.html"],"check":{"and":[{"fileHas":["~/home.html","Example Domain"]},{"seen":["<h1>"]}]} },
+        { "id":"network.download.5","show":"Get the page https://example.com with the command wget into a new folder downloads.","cmds":["mkdir downloads","cd downloads","wget https://example.com"],"check":{"fileHas":["~/downloads/index.html","Example Domain"]} }
+      ]
+    },
+    {
+      "id": "network.codes", "title": "Codes of the answer: 200 and 404",
+      "article": {"title":"Codes of the answer: 200 and 404","intro":["Every answer of a website begins with a number. 200: all is well. 301: the page has moved. 404: there is no such page. 500: the website itself is broken.","`curl -I` shows only this part of the answer, without the page."],"examples":[{"cmd":"curl -I https://example.com","desc":"look at the first line","out":"HTTP/2 200 \ndate: Wed, 30 Dec 2026 02:31:54 GMT\ncontent-type: text/html; charset=utf-8\ncontent-length: 163\n…"}]},
+      "tasks": [
+        { "id":"network.codes.1","ask":"Find out what the website https://example.com answers, and do not take the page.","cmd":"curl -I https://example.com","check":{"and":[{"has":["HTTP/"," 200"]},{"lacks":["<html"]}]} },
+        { "id":"network.codes.2","ask":"A website answered 404. Is it broken?","choose":["No, the website works, only this page is not there","Yes",["Your computer is broken","500 would mean that the website is broken."]],"why":"Check the address." },
+        { "id":"network.codes.3","ask":"Show only the first line of this part of the answer of https://example.com.","cmd":"curl -sI https://example.com | head -n 1","check":{"and":[{"has":["200"]},{"used":["curl"]}]} },
+        { "id":"network.codes.4","show":"What does the website answer if you ask it for the page https://example.com/nothing? Show only the first line.","cmd":"curl -sI https://example.com/nothing | head -n 1","check":{"has":["404"]} },
+        { "id":"network.codes.5","show":"Print up if https://example.com answers with the code 200, and down if not.","cmd":"curl -sI https://example.com | head -n 1 | grep -q 200 && echo up || echo down","check":{"like":"curl -sI https://example.com | head -n 1 | grep -q 200 && echo up || echo down"} }
+      ]
+    },
+    {
+      "id": "network.ssh", "title": "ssh: the terminal of another computer",
+      "article": {"title":"ssh: the terminal of another computer","intro":["`ssh` (secure shell) opens a terminal on another computer, and nobody on the way can read along. You write the name and the address: ssh {you}@192.168.1.7 .","After that all the commands run there, and not here. The prompt tells you where you are. `exit` brings you back."],"examples":[{"cmd":"ssh {you}@192.168.1.7 hostname","desc":"one command there, and back again","out":"lab"}],"tip":"In this game there is one more computer in the network. It is called lab."},
+      "tasks": [
+        { "id":"network.ssh.1","ask":"Log in to the computer 192.168.1.7 under the name {you}, and come back.","cmds":["ssh {you}@192.168.1.7","exit"],"check":{"and":[{"used":["ssh","192.168.1.7"]},{"used":["exit"]}]} },
+        { "id":"network.ssh.2","ask":"You logged in with ssh and typed `rm list.txt` . On which computer is the file gone?","choose":["On the one you logged in to",["On yours","Look at the prompt: where are you?"],"On both"],"why":"Look at the name in the prompt before a dangerous command." },
+        { "id":"network.ssh.3","ask":"Find out the name of the computer 192.168.1.7 without staying there: send it one command.","cmd":"ssh {you}@192.168.1.7 hostname","check":{"prints":["lab"]} },
+        { "id":"network.ssh.4","show":"Find out how much room is left on the disks of the computer 192.168.1.7, without staying there. There you are {you}, too.","cmd":"ssh {you}@192.168.1.7 df -h","check":{"and":[{"used":["ssh","192.168.1.7","df"]},{"has":["Use%"]}]} },
+        { "id":"network.ssh.5","show":"Make a folder from-me on the computer 192.168.1.7, with one command from here.","cmd":"ssh {you}@192.168.1.7 mkdir from-me","check":{"files":{"lab:~/from-me/":true}} }
+      ]
+    },
+    {
+      "id": "network.keys", "title": "ssh-keygen: a key in place of a password",
+      "article": {"title":"ssh-keygen: a key in place of a password","intro":["You can log in with a key in place of a password. `ssh-keygen` makes a pair of files: the secret key stays with you, and the public one, with .pub at its end, goes to the other computer with `ssh-copy-id`.","Show the secret one to nobody: whoever has it can log in as you."],"examples":[{"cmd":"ls ~/.ssh","desc":"here the keys will live","out":"ls: cannot access '/home/{you}/.ssh': No such file or directory"}]},
+      "tasks": [
+        { "id":"network.keys.1","ask":"Make yourself a pair of keys for logging in to other computers.","fresh":true,"cmd":"ssh-keygen -t ed25519","keys":["Enter","Enter","Enter"],"check":{"files":{"~/.ssh/id_ed25519":true,"~/.ssh/id_ed25519.pub":true}},"hint":"Press Enter for every question: the answers in brackets are fine." },
+        { "id":"network.keys.2","ask":"Which file may you give to a friend: id_ed25519 or id_ed25519.pub ?","choose":["id_ed25519.pub",["id_ed25519","This is the secret one!"],"Both"],"why":"The one with .pub is the public key." },
+        { "id":"network.keys.3","ask":"Where does `ssh-copy-id` put your key on the other computer?","choose":["Into the file ~/.ssh/authorized_keys","Onto the desktop","Into /etc/passwd"],"why":"Everybody who may come in without a password is written there." },
+        { "id":"network.keys.4","show":"Let the computer 192.168.1.7 know you without a password: make keys, and send the public one there.","fresh":true,"keys":["ssh-keygen -t ed25519","Enter","Enter","Enter","Enter","ssh-copy-id {you}@192.168.1.7","Enter"],"check":{"files":{"lab:~/.ssh/authorized_keys":true,"~/.ssh/id_ed25519.pub":true}} },
+        { "id":"network.keys.5","show":"Print your public key, to show it to a friend. Do not mix it up with the secret one.","pre":["mkdir -m 700 ~/.ssh","ssh-keygen -q -t ed25519 -N \"\" -f ~/.ssh/id_ed25519"],"fresh":true,"cmd":"cat ~/.ssh/id_ed25519.pub","check":{"and":[{"has":["ssh-ed25519"]},{"lacks":["PRIVATE"]}]} }
+      ]
+    },
+    {
+      "id": "network.copy", "title": "scp and rsync: send files over",
+      "article": {"title":"scp and rsync: send files over","intro":["`scp` copies between computers, like cp. To a path on the other computer you add the name, the address and a colon: {you}@192.168.1.7:folder . A folder needs -r.","`rsync -av` sends only what has changed, so it is good for big folders."],"examples":[{"cmd":"scp welcome.txt {you}@192.168.1.7:","desc":"the colon means: over there","out":"welcome.txt                                100%    65    2.3KB/s   00:00    "}]},
+      "tasks": [
+        { "id":"network.copy.1","ask":"Send library/poem.txt into the home folder of {you} on the computer 192.168.1.7.","cmd":"scp library/poem.txt {you}@192.168.1.7:","check":{"files":{"lab:~/poem.txt":"~/library/poem.txt"}} },
+        { "id":"network.copy.2","ask":"What happens if you forget the colon at the end?","choose":["It goes nowhere: a copy with a strange name is made here",["It is sent anyway","Without the colon it is only a name of a file."],"An error"],"why":"The copy is called {you}@192.168.1.7 ." },
+        { "id":"network.copy.3","ask":"Take the folder data from the computer 192.168.1.7, and put it here under the name copy.","cmd":"scp -r {you}@192.168.1.7:data copy","check":{"files":{"~/copy/moon.txt":"lab:~/data/moon.txt"}} },
+        { "id":"network.copy.4","show":"Send the whole folder pictures to 192.168.1.7. There it must be called photos.","cmd":"scp -r pictures {you}@192.168.1.7:photos","check":{"files":{"lab:~/photos/beach.txt":"~/pictures/beach.txt"}} },
+        { "id":"network.copy.5","show":"Send library into the folder mirror on 192.168.1.7 so that next time only the changes are sent.","cmd":"rsync -av library {you}@192.168.1.7:mirror","check":{"and":[{"files":{"lab:~/mirror/library/poem.txt":"~/library/poem.txt"}},{"used":["rsync"]}]} }
+      ]
+    },
+    {
+      "id": "network.ports", "title": "Ports: many doors at one address",
+      "article": {"title":"Ports: many doors at one address","intro":["A computer has one address, but many doors, and they are called ports. Every service has its own: websites 80 and 443, ssh 22. `ss -tln` shows which doors are open.","A port is written after a colon: localhost:8000"],"examples":[{"cmd":"ss -tln","desc":"which doors are open here?","out":"State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process\nLISTEN 0      128            0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096        127.0.0.53:53         0.0.0.0:*\nLISTEN 0      128         127.0.0.1:631         0.0.0.0:*"}]},
+      "tasks": [
+        { "id":"network.ports.1","ask":"Look which ports are open on your computer.","cmd":"ss -tln","check":{"and":[{"has":["LISTEN"]},{"used":["ss"]}]} },
+        { "id":"network.ports.2","ask":"Open your folder as a website on the port 8000, and look at it with curl.","fresh":true,"cmds":["python3 -m http.server 8000 &","curl localhost:8000"],"check":{"and":[{"used":["8000","&"]},{"used":["curl","localhost:8000"]},{"seen":["Directory listing"]}]} },
+        { "id":"network.ports.3","ask":"A program does not start and writes \"Address already in use\". What does it mean?","choose":["Another program has this port already","The address is wrong","The network is down"],"why":"sudo ss -tlnp shows which one it is. Close it, or take another number." },
+        { "id":"network.ports.4","show":"Go into library, open it as a website on the port 8000, get poem.txt from it into your home under the name copy.txt, and stop the website.","fresh":true,"cmds":["cd library","python3 -m http.server 8000 &","curl -s -o ~/copy.txt localhost:8000/poem.txt","kill %1"],"check":{"and":[{"files":{"~/copy.txt":"~/library/poem.txt"}},{"used":["8000","&"]},{"used":["curl"]},{"test":"! ss -tln | grep -q ':8000 '"}]} },
+        { "id":"network.ports.5","show":"Is the port 8080 open on your computer? Print open or closed.","cmd":"ss -tln | grep -q \":8080 \" && echo open || echo closed","check":{"and":[{"used":["ss","8080"]},{"or":[{"prints":["closed"]},{"prints":["open"]}]}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"network.c.site","title":"My own website","icon":"🏠","goal":"Make a website of one page: a folder site, and in it index.html with the line <h1>Hello from {you}</h1> . Open it on the port 8000, and get its main page into the file check.html in your home. Then stop the website: the port must be free again.","end":{"~/site/index.html":["<h1>Hello from {you}</h1>"],"~/check.html":["<h1>Hello from {you}</h1>"]},"also":[{"say":"the port 8000 is free again","check":{"test":"! ss -tln | grep -q ':8000 '"}},{"say":"the page came through the network","check":{"used":["8000"]}}],"hints":["< and > are special signs, so the line needs quotes.","The website is the folder you stand in: python3 -m http.server 8000 &"],"solution":["mkdir site","echo '<h1>Hello from {you}</h1>' > site/index.html","cd site","python3 -m http.server 8000 &","curl -s -o ~/check.html localhost:8000","kill %1"],"finish":"You have built and run a website yourself!" },
+    { "id":"network.c.alive","title":"Alive and dead","icon":"💓","goal":"There is a page https://example.com, and there is none at https://example.com/nothing . Save the first line of what the website answers about the first one into ok.txt, and about the second one into lost.txt.","also":[{"say":"ok.txt has 200 in it","check":{"fileHas":["~/ok.txt","200"]}},{"say":"lost.txt has 404 in it","check":{"fileHas":["~/lost.txt","404"]}},{"say":"ok.txt has 1 line","check":{"count":{"~/ok.txt":1}}},{"say":"lost.txt has 1 line","check":{"count":{"~/lost.txt":1}}}],"hints":["curl -sI takes only the head of the answer."],"solution":["curl -sI https://example.com | head -n 1 > ok.txt","curl -sI https://example.com/nothing | head -n 1 > lost.txt"] },
+    { "id":"network.c.parcel","title":"A parcel to another computer","icon":"🚚","goal":"Bring library to the computer 192.168.1.7 as one archive. There must be a folder backup with library and all its files in it. The archive itself must not stay in this folder.","also":[{"say":"library with its files is in backup there","check":{"files":{"lab:~/backup/library/poem.txt":"~/library/poem.txt","lab:~/backup/library/scores.txt":"~/library/scores.txt"}}},{"say":"the archive did not stay in backup","check":{"test":"! ssh {you}@192.168.1.7 ls backup | grep -q tar"}}],"hints":["Pack here, send it over, unpack there. ssh can run commands over there."],"solution":["tar -czf lib.tar.gz library","ssh {you}@192.168.1.7 mkdir backup","scp lib.tar.gz {you}@192.168.1.7:backup/","ssh {you}@192.168.1.7 \"cd backup && tar -xzf lib.tar.gz && rm lib.tar.gz\""] },
+    { "id":"network.c.card","title":"The network card","icon":"🪪","goal":"Make net.txt out of three lines: the address of your computer, the address of the router without other words, and the first line nameserver from /etc/resolv.conf.","also":[{"say":"net.txt has 3 lines","check":{"count":{"~/net.txt":3}}},{"say":"every line is what the computer says","check":{"test":"diff <(sed 's/ *$//' ~/net.txt) <(hostname -I | sed 's/ *$//'; ip route | awk '/default/ {print $3}'; grep nameserver /etc/resolv.conf | head -n 1)"}}],"hints":["Three commands you know: hostname -I, ip route, grep."],"solution":["hostname -I > net.txt","ip route | grep default | awk '{print $3}' >> net.txt","grep nameserver /etc/resolv.conf | head -n 1 >> net.txt"] }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "editors",
+  "title": "nano and vim",
+  "icon": "📝",
+  "after": "radio",
+  "order": 3,
+  "stage": 3,
+  "blurb": "Write and change files right in the terminal, with two famous editors: the friendly one and the strange one.",
+  "lessons": [
+    {
+      "id": "editors.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs from the blocks before."]},
+      "tasks": [
+        { "id":"editors.warm.1","show":"Make a user kim and a group chess, add kim to it, look at all the groups of this user, and then remove the user.","cmds":["sudo adduser kim","sudo groupadd chess","sudo usermod -aG chess kim","groups kim","sudo deluser kim"],"check":{"and":[{"seen":["chess"]},{"used":["adduser","kim"]},{"test":"! id kim"}]} },
+        { "id":"editors.warm.2","show":"Save the last twenty messages of the kernel into kernel.txt.","cmd":"sudo dmesg | tail -n 20 > kernel.txt","check":{"and":[{"used":["dmesg"]},{"test":"[ $(wc -l < ~/kernel.txt) = 20 ]"}]} },
+        { "id":"editors.warm.3","show":"Look at your timetable, and then wipe it completely.","pre":["echo \"0 8 * * * echo hi\" | crontab -"],"cmds":["crontab -l","crontab -r"],"check":{"and":[{"seen":["0 8 * * * echo hi"]},{"test":"! crontab -l"}]} },
+        { "id":"editors.warm.4","show":"Show the last five lines of the common diary of the system.","cmd":"journalctl -n 5","check":{"used":["journalctl","5"]} },
+        { "id":"editors.warm.5","show":"Set the computer to turn off at eleven in the evening, 23:00, and then call it off.","cmds":["sudo shutdown 23:00","sudo shutdown -c"],"check":{"and":[{"used":["shutdown","23:00"]},{"used":["shutdown -c"]}]} },
+        { "id":"editors.warm.6","show":"Find out if the service cron is running, and start it anew.","cmds":["systemctl status cron","sudo systemctl restart cron"],"check":{"and":[{"used":["systemctl","status","cron"]},{"used":["restart"]},{"used":["sudo","cron"]}]} },
+        { "id":"editors.warm.7","show":"Squeeze a.txt with bzip2, and b.txt with gzip. Read b.txt without unpacking it, and bring it back to what it was.","start":{"~/a.txt":["first"],"~/b.txt":["second"]},"cmds":["bzip2 a.txt","gzip b.txt","zcat b.txt.gz","gunzip b.txt.gz"],"check":{"and":[{"files":{"~/a.txt.bz2":true,"~/b.txt":["second"],"~/b.txt.gz":false}},{"used":["gzip"]},{"seen":["second"]}]} },
+        { "id":"editors.warm.8","show":"You have new keys already. Put the public one on 192.168.1.7, and ask from here how long that computer has been on, without staying there.","pre":["mkdir -p -m 700 ~/.ssh","ssh-keygen -q -t ed25519 -N \"\" -f ~/.ssh/id_ed25519"],"fresh":true,"cmds":["ssh-copy-id {you}@192.168.1.7","ssh {you}@192.168.1.7 uptime"],"check":{"and":[{"files":{"lab:~/.ssh/authorized_keys":true}},{"seen":["load average"]},{"used":["ssh","192.168.1.7","uptime"]}]} },
+        { "id":"editors.warm.9","show":"Give the programs a variable level with the word hard, find it in the common list of variables, and then take it away.","cmds":["export level=hard","env | grep level","unset level"],"check":{"and":[{"seen":["level=hard"]},{"used":["unset","level"]},{"var":{"level":false}}]} }
+      ]
+    },
+    {
+      "id": "editors.nano", "title": "nano: open and write",
+      "article": {"title":"nano: open and write","intro":["`nano` is the easiest editor in the terminal. `nano story.txt` opens the file, and if there is none, it begins a new one. Type as usual, and the arrow keys move the cursor.","The help is at the bottom: ^ is the key Ctrl, and M- is Alt."],"examples":[{"cmd":"nano story.txt","desc":"press Ctrl+X to get out"}]},
+      "tasks": [
+        { "id":"editors.nano.1","ask":"Open the file welcome.txt in the editor nano, and then close it.","cmd":"nano welcome.txt","keys":["Ctrl+X"],"check":{"did":["nano:open:welcome.txt","nano:quit"]} },
+        { "id":"editors.nano.2","ask":"At the bottom of nano it says `^X Exit` . What do you press?","choose":["Ctrl+X","First ^ and then X","Shift+X"],"why":"The sign ^ in the help of nano means the key Ctrl." },
+        { "id":"editors.nano.3","ask":"You added a line in nano, and pressed nothing else. Has the file changed?","choose":["Not yet: nano keeps the new text until you save it","Yes, at once","Only if the file is short"] },
+        { "id":"editors.nano.4","show":"Open the poem library/poem.txt in nano, look at it, and close it without a change.","cmd":"nano library/poem.txt","keys":["Ctrl+X"],"check":{"did":["nano:open:library/poem.txt","nano:quit"]} },
+        { "id":"editors.nano.5","show":"Open a new file idea.txt in nano, write hello in it, and at the exit refuse to save it. The file must not appear.","cmd":"nano idea.txt","keys":["hello","Ctrl+X","N"],"check":{"and":[{"did":["nano:open:idea.txt","nano:quit:no"]},{"files":{"~/idea.txt":false}}]} }
+      ]
+    },
+    {
+      "id": "editors.save", "title": "nano: save and leave",
+      "article": {"title":"nano: save and leave","intro":["Ctrl+O (write Out) and Enter save the file. Ctrl+X closes nano.","If you changed something and did not save it, nano asks: Y saves, N throws the changes away, and Ctrl+C means \"stay here\"."],"examples":[{"cmd":"nano story.txt","desc":"type, Ctrl+O, Enter, Ctrl+X"}]},
+      "tasks": [
+        { "id":"editors.save.1","ask":"Make the file story.txt with the word hello in nano, and save it.","cmd":"nano story.txt","keys":["hello","Ctrl+O","Enter","Ctrl+X"],"check":{"and":[{"files":{"~/story.txt":["hello"]}},{"did":["nano:open","nano:quit"]}]} },
+        { "id":"editors.save.2","ask":"You spoiled the text by mistake and pressed Ctrl+X, and nano asks: Save modified buffer? What do you answer, so that the old file stays as it was?","choose":["N",["Y","Y saves the spoiled text!"],"Nothing, I turn the computer off"],"why":"The changes are thrown away, and the file stays as it was." },
+        { "id":"editors.save.3","ask":"Why does nano save with Ctrl+O, and not with Ctrl+S like other programs?","choose":["In a terminal Ctrl+S has long meant \"freeze\"","The key O is bigger","Ctrl+S closes nano"],"why":"New versions of nano know Ctrl+S, too, but Ctrl+O works everywhere." },
+        { "id":"editors.save.4","show":"Write the file shop.txt in nano, with three lines: milk, bread and tea.","cmd":"nano shop.txt","keys":["milk","Enter","bread","Enter","tea","Ctrl+O","Enter","Ctrl+X"],"check":{"and":[{"files":{"~/shop.txt":["milk","bread","tea"]}},{"did":["nano:open","nano:quit"]}]} },
+        { "id":"editors.save.5","show":"Add a last line to welcome.txt in nano: Bye.","fresh":true,"cmd":"nano welcome.txt","keys":["Down","Down","Bye","Ctrl+O","Enter","Ctrl+X"],"check":{"and":[{"test":"[ \"$(tail -n 1 ~/welcome.txt)\" = Bye ] && [ $(wc -l < ~/welcome.txt) = 3 ]"},{"did":["nano:open","nano:quit"]}]},"hint":"Go down with the arrow keys first." }
+      ]
+    },
+    {
+      "id": "editors.cut", "title": "nano: cut, paste, find",
+      "article": {"title":"nano: cut, paste, find","intro":["Ctrl+K cuts a whole line out, and Ctrl+U pastes it where the cursor is. Press Ctrl+K three times in a row, and three lines are cut, and one Ctrl+U brings all of them back.","Ctrl+W finds a word. Alt+U takes the last change back."],"examples":[{"cmd":"nano library/colors.txt","desc":"Ctrl+K, then Ctrl+U"}]},
+      "tasks": [
+        { "id":"editors.cut.1","ask":"Open library/colors.txt in nano, move the first line below the second one, and save.","cmd":"nano library/colors.txt","keys":["Ctrl+K","Down","Ctrl+U","Ctrl+O","Enter","Ctrl+X"],"check":{"and":[{"files":{"~/library/colors.txt":["orange","red","yellow","green","blue","purple"]}},{"did":["nano:open","nano:quit"]}]},"hint":"Cut the line, go one line down, and paste it." },
+        { "id":"editors.cut.2","ask":"Open library/poem.txt in nano, and find the word glow with the search. Then close nano.","cmd":"nano library/poem.txt","keys":["Ctrl+W","glow","Enter","Ctrl+X"],"check":{"did":["nano:open:library/poem.txt","nano:found:glow","nano:quit"]} },
+        { "id":"editors.cut.3","ask":"You pressed Ctrl+K three times in a row, and then Ctrl+U once. How many lines come back?","choose":["All three of them","One, the last one","None"],"why":"Lines that you cut one after another stay together in one piece." },
+        { "id":"editors.cut.4","show":"Open library/colors.txt in nano, remove the third line, and save.","fresh":true,"cmd":"nano library/colors.txt","keys":["Down","Down","Ctrl+K","Ctrl+O","Enter","Ctrl+X"],"check":{"and":[{"files":{"~/library/colors.txt":["red","orange","green","blue","purple"]}},{"did":["nano:open","nano:quit"]}]} },
+        { "id":"editors.cut.5","show":"Open library/poem.txt in nano, find the word data with the search, put snow in its place, and save.","fresh":true,"cmd":"nano library/poem.txt","keys":["Ctrl+W","data","Enter","Delete","Delete","Delete","Delete","snow","Ctrl+O","Enter","Ctrl+X"],"check":{"and":[{"test":"grep -q 'Through the snow winds' ~/library/poem.txt && [ $(wc -l < ~/library/poem.txt) = 6 ]"},{"did":["nano:open","nano:quit"]}]},"hint":"The cursor jumps to the word. Remove it with Delete, and type the new one." }
+      ]
+    },
+    {
+      "id": "editors.warm2", "title": "Warm-up: a little more",
+      "article": {"title":"Warm-up: a little more","intro":["Nine more small jobs, for a rest between the two editors."]},
+      "tasks": [
+        { "id":"editors.warm2.1","show":"For three days it was 7, 9 and 12 degrees. Count the average temperature, with the part after the point.","cmd":"echo \"(7 + 9 + 12) / 3\" | bc -l","check":{"has":["9.33"]} },
+        { "id":"editors.warm2.2","show":"The group that owns the folder songs must be called band. Make the group, and give the folder to it.","start":{"~/songs/":true},"cmds":["sudo groupadd band","sudo chgrp band songs"],"check":{"test":"[ \"$(stat -c %G ~/songs)\" = band ]"} },
+        { "id":"editors.warm2.3","show":"Which service turns the names of websites into numbers for you now? Ask the system, and then find out the number of example.com with it.","cmds":["resolvectl status","host example.com"],"check":{"and":[{"used":["resolvectl"]},{"seen":["93.184.215.14"]}]} },
+        { "id":"editors.warm2.4","show":"The port 8080 is taken. Find out by which program, even if somebody else started it.","pre":["python3 -m http.server 8080 &"],"fresh":true,"cmd":"sudo ss -tlnp | grep 8080","check":{"and":[{"has":["python3","8080"]},{"or":[{"used":["ss"]},{"used":["lsof"]}]}]} },
+        { "id":"editors.warm2.5","show":"Read the description of the program cowsay, and find out if it is installed: print yes or no.","cmds":["apt show cowsay","apt list --installed 2> /dev/null | grep -q cowsay && echo yes || echo no"],"check":{"and":[{"seen":["Package: cowsay"]},{"prints":["no"]}]} },
+        { "id":"editors.warm2.6","show":"How many programs are installed on the computer? Print the number.","cmd":"apt list --installed 2> /dev/null | wc -l","check":{"or":[{"used":["apt list","--installed","|","wc"]},{"used":["dpkg","|","wc"]}]} },
+        { "id":"editors.warm2.7","show":"Remove the program sl together with its settings, and then take away the helpers that nobody needs any more.","pre":["sudo apt install -y sl"],"fresh":true,"cmds":["sudo apt purge -y sl","sudo apt autoremove"],"check":{"and":[{"test":"! which sl"},{"used":["autoremove"]}]} },
+        { "id":"editors.warm2.8","show":"Make it so that the service cron starts by itself together with the computer.","pre":["sudo systemctl disable cron"],"cmd":"sudo systemctl enable cron","check":{"test":"[ \"$(systemctl is-enabled cron)\" = enabled ]"} },
+        { "id":"editors.warm2.9","show":"Which codes does http://wikipedia.org answer on the way to the real page? Show only the lines that begin with HTTP.","cmd":"curl -sIL http://wikipedia.org | grep '^HTTP'","check":{"and":[{"has":["301","200"]},{"lacks":["ocation:"]},{"used":["curl"]}]} }
+      ]
+    },
+    {
+      "id": "editors.vim", "title": "vim: how to get out of it",
+      "article": {"title":"vim: how to get out of it","intro":["The editor `vim` sometimes opens by itself, and beginners cannot get out of it. Remember: Esc, then :q! and Enter. That means: leave, and save nothing.","Esc is needed so that vim knows: now comes a command, and not a text."],"examples":[{"cmd":"vim welcome.txt","desc":"Esc, :q!, Enter"}]},
+      "tasks": [
+        { "id":"editors.vim.1","ask":"Open welcome.txt in vim, and get out again without a change.","cmd":"vim welcome.txt","keys":["Esc",":q!","Enter"],"check":{"did":["vim:open:welcome.txt","vim:quit"]} },
+        { "id":"editors.vim.2","ask":"You typed `:q` , and vim answers: No write since last change. What does it mean?","choose":["You changed the text and did not save it","vim is broken","The file is too old"],"why":"`:wq` saves and leaves, and `:q!` leaves and throws everything away." },
+        { "id":"editors.vim.3","ask":"Why does Ctrl+C not close vim?","choose":["vim catches these keys, and only tells how to leave","You pressed them too fast","Ctrl+C works only on the internet"] },
+        { "id":"editors.vim.4","show":"Open library/poem.txt in vim, spoil it as you like, and leave so that the file stays as it was.","fresh":true,"cmd":"vim library/poem.txt","keys":["i","abc","Esc",":q!","Enter"],"check":{"and":[{"did":["vim:open:library/poem.txt","vim:insert","vim:quit:no"]},{"test":"grep -q '^Greppo wakes' ~/library/poem.txt && [ $(wc -l < ~/library/poem.txt) = 6 ]"}]},"hint":"The letter i lets you type. Then Esc, :q! and Enter." },
+        { "id":"editors.vim.5","show":"Open vim without any file at all, and close it.","cmd":"vim","keys":[":q","Enter"],"check":{"did":["vim:open","vim:quit"]} }
+      ]
+    },
+    {
+      "id": "editors.modes", "title": "vim: two modes",
+      "article": {"title":"vim: two modes","intro":["In vim the letters do not type at first, they give commands: this is the normal mode. The letter i (insert) turns the insert mode on, and now you can write. Esc brings you back.","Look at the bottom: -- INSERT -- means that you are writing text now."],"examples":[{"cmd":"vim note.txt","desc":"i, a text, Esc, :wq, Enter"}]},
+      "tasks": [
+        { "id":"editors.modes.1","ask":"You opened a file in vim and type a word, but the cursor jumps and lines disappear. Why?","choose":["You are in the normal mode: every letter is a command","The keyboard is broken","The file is locked"],"why":"Press u to take it back, then i, and type." },
+        { "id":"editors.modes.2","ask":"How do you see that vim waits for a text now, and not for a command?","choose":["At the bottom it says -- INSERT --","The cursor is gone","vim beeps"] },
+        { "id":"editors.modes.3","ask":"Open a new file note.txt in vim, write hello in it, save it and leave.","cmd":"vim note.txt","keys":["i","hello","Esc",":wq","Enter"],"check":{"and":[{"files":{"~/note.txt":["hello"]}},{"did":["vim:open","vim:quit"]}]},"hint":"First the letter i, then the text, then Esc, :wq and Enter." },
+        { "id":"editors.modes.4","show":"Write the file list.txt in vim, with two lines: one and two.","cmd":"vim list.txt","keys":["i","one","Enter","two","Esc",":wq","Enter"],"check":{"and":[{"files":{"~/list.txt":["one","two"]}},{"did":["vim:open","vim:quit"]}]} },
+        { "id":"editors.modes.5","show":"Put a new line TOP at the very beginning of welcome.txt. Do it in vim.","fresh":true,"cmd":"vim welcome.txt","keys":["i","TOP","Enter","Esc",":wq","Enter"],"check":{"and":[{"test":"[ \"$(head -n 1 ~/welcome.txt)\" = TOP ] && [ $(wc -l < ~/welcome.txt) = 3 ]"},{"did":["vim:open","vim:quit"]}]} }
+      ]
+    },
+    {
+      "id": "editors.colon", "title": "vim: `:w`, `:wq`, `:q!`",
+      "article": {"title":"vim: `:w`, `:wq`, `:q!`","intro":["You can see the commands with a colon at the very bottom of the screen. `:w` (write) saves, `:q` (quit) leaves, and `:wq` does both.","The sign ! means \"do not argue with me\": `:q!` leaves even if changes are lost."],"examples":[{"cmd":"vim welcome.txt","desc":":q is enough if nothing has changed"}]},
+      "tasks": [
+        { "id":"editors.colon.1","ask":"Write hi into a new file note.txt in vim. Save it and stay in vim, and only then leave.","fresh":true,"cmd":"vim note.txt","keys":["i","hi","Esc",":w","Enter",":q","Enter"],"check":{"and":[{"files":{"~/note.txt":["hi"]}},{"did":["vim:open:note.txt","vim:wrote:note.txt","vim:quit"]}]} },
+        { "id":"editors.colon.2","ask":"How is `:wq` different from `:q!` ?","choose":[":wq saves the changes, :q! throws them away","They are the same",":q! is only for root"] },
+        { "id":"editors.colon.3","ask":"You opened vim to look at a file, and changed nothing. Is `:q` enough, without the exclamation mark?","choose":["Yes, ! is only for changes that are not saved","No, ! is always needed","No, only Ctrl+C works"] },
+        { "id":"editors.colon.4","show":"Put the word Oh and a space before the first word of welcome.txt in vim. First save without leaving, and leave with another command.","fresh":true,"cmd":"vim welcome.txt","keys":["i","Oh ","Esc",":w","Enter",":q","Enter"],"check":{"and":[{"test":"head -n 1 ~/welcome.txt | grep -q '^Oh Hi!'"},{"did":["vim:open","vim:wrote","vim:quit"]}]} },
+        { "id":"editors.colon.5","show":"There is a mistake in a.txt: helloo. Take away the extra letter in vim, save and leave.","start":{"~/a.txt":["helloo"]},"cmd":"vim a.txt","keys":["Right","Right","Right","Right","Right","i","Backspace","Esc",":wq","Enter"],"check":{"and":[{"files":{"~/a.txt":["hello"]}},{"did":["vim:open","vim:quit"]}]},"hint":"Go to the end with the arrow keys, press i, and then Backspace." }
+      ]
+    },
+    {
+      "id": "editors.fast", "title": "vim: fast commands",
+      "article": {"title":"vim: fast commands","intro":["In the normal mode `dd` removes a line, `u` takes the last change back, `yy` copies a line, and `p` puts it below.","/ and a word finds it, n jumps to the next one, gg goes to the beginning of the file, and G to its end."],"examples":[{"cmd":"vim library/colors.txt","desc":"try dd, then u"}]},
+      "tasks": [
+        { "id":"editors.fast.1","ask":"Open library/colors.txt in vim, remove the first line, save and leave.","fresh":true,"cmd":"vim library/colors.txt","keys":["dd",":wq","Enter"],"check":{"and":[{"files":{"~/library/colors.txt":["orange","yellow","green","blue","purple"]}},{"did":["vim:open","vim:quit"]}]} },
+        { "id":"editors.fast.2","ask":"You pressed `dd` , and you are sorry about it. What do you press?","choose":["u","Delete","Ctrl+C"],"why":"u is for undo. The line comes back." },
+        { "id":"editors.fast.3","ask":"Copy the first line of library/colors.txt in vim, and put the copy right below it. Save and leave.","fresh":true,"cmd":"vim library/colors.txt","keys":["yy","p",":wq","Enter"],"check":{"and":[{"files":{"~/library/colors.txt":["red","red","orange","yellow","green","blue","purple"]}},{"did":["vim:open","vim:quit"]}]} },
+        { "id":"editors.fast.4","show":"Open library/poem.txt in vim, find the word glow, and remove the whole line with it. Save and leave.","fresh":true,"cmd":"vim library/poem.txt","keys":["/glow","Enter","dd",":wq","Enter"],"check":{"and":[{"test":"! grep -q glow ~/library/poem.txt && [ $(wc -l < ~/library/poem.txt) = 5 ]"},{"did":["vim:open","vim:quit"]}]} },
+        { "id":"editors.fast.5","show":"Move the last line of library/colors.txt below the first one, in vim. Save and leave.","fresh":true,"cmd":"vim library/colors.txt","keys":["G","dd","gg","p",":wq","Enter"],"check":{"and":[{"files":{"~/library/colors.txt":["red","purple","orange","yellow","green","blue"]}},{"did":["vim:open","vim:quit"]}]},"hint":"G, then dd, then gg, then p." }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"editors.c.paper","title":"The newspaper","icon":"📰","goal":"Put news.txt in order without leaving the editor, nano or vim. The line with the soap must go. The word dgo must be dog everywhere. And at the very end add the line The End","start":{"~/news.txt":["Big news","Buy our soap!","A dgo found a bone","The dgo is happy"]},"end":{"~/news.txt":["Big news","A dog found a bone","The dog is happy","The End"]},"also":[{"say":"you did it in an editor","check":{"or":[{"did":"nano:open"},{"did":"vim:open"}]}}],"hints":["In nano Ctrl+K removes a line, and Ctrl+W finds a word.","In vim dd removes a line, and i lets you type."],"solution":["nano news.txt"],"keys":["Down","Ctrl+K","Ctrl+W","dgo","Enter","Right","Right","Right","Backspace","Backspace","Backspace","dog","Ctrl+W","dgo","Enter","Right","Right","Right","Backspace","Backspace","Backspace","dog","Down","The End","Ctrl+O","Enter","Ctrl+X"],"finish":"You are a real editor now!" },
+    { "id":"editors.c.swap","title":"Change places","icon":"🔀","goal":"The first two lines of library/colors.txt must change places. Only in an editor, and with as few keys as you can: in vim three letters are enough.","end":{"~/library/colors.txt":["orange","red","yellow","green","blue","purple"]},"also":[{"say":"you did it in an editor","check":{"or":[{"did":"nano:open"},{"did":"vim:open"}]}}],"hints":["In vim: remove the line, and put it below the next one."],"solution":["vim library/colors.txt"],"keys":["ddp",":wq","Enter"] },
+    { "id":"editors.c.letter","title":"A letter to Mom","icon":"💌","goal":"Write letter.txt of four lines in any editor. First Dear Mom, then I am learning Linux. Then comes an empty line, and at the end your name: {you}","end":{"~/letter.txt":["Dear Mom,","I am learning Linux.","","{you}"]},"hints":["The first line ends with a comma, and the second one with a point.","For an empty line press Enter twice."],"solution":["nano letter.txt"],"keys":["Dear Mom,","Enter","I am learning Linux.","Enter","Enter","{you}","Ctrl+O","Enter","Ctrl+X"] },
+    { "id":"editors.c.program","title":"A program from the editor","icon":"🛠️","goal":"Write a file hi.sh of two lines in vim: #!/bin/bash and echo Hi . Make it so that it runs with ./hi.sh , and run it.","end":{"~/hi.sh":["#!/bin/bash","echo Hi"]},"also":[{"say":"it has the right to run","check":{"test":"[ -x ~/hi.sh ]"}},{"say":"it has said Hi","check":{"seen":["Hi"]}},{"say":"you wrote it in vim","check":{"did":"vim:wrote"}}],"hints":["i, two lines, Esc, :wq . And who may run it?"],"solution":["vim hi.sh"],"keys":["i","#!/bin/bash","Enter","echo Hi","Esc",":wq","Enter","chmod +x hi.sh","Enter","./hi.sh","Enter"] }
+  ]
+}

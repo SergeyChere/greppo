@@ -20,8 +20,11 @@ jobs:
       - run: git diff --exit-code content.js || (echo "content.js is stale — run 'npm run build' and commit"; exit 1)
       # Fast, browserless content validation.
       - run: node tests/validate-content.mjs
+      # The little computer of shell/*.js against the answers of real bash.
+      - run: node tests/shell.test.mjs
       # Then the Playwright integration tests.
       - run: npm install
       - run: npx playwright install --with-deps chromium
+      - run: node tests/blocks.test.mjs
       - run: node tests/practice.test.mjs
       - run: node tests/integration.test.mjs

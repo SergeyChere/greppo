@@ -14,8 +14,8 @@ memory. There is no real shell and no `eval`.
 
 ## Play
 
-It's a single self-contained `index.html`. Open it in any modern browser, or
-play the hosted version via GitHub Pages.
+Static files, nothing to install: open `index.html` in any modern browser, or play
+the hosted version via GitHub Pages.
 
 ## Features
 
@@ -24,15 +24,22 @@ play the hosted version via GitHub Pages.
   kid-friendly. Finished levels can be replayed from the map; that never touches
   real progress.
 - **Practice**: more to do beside the quest, behind one button.
-  - **Arrows**, a small course of 14 lessons about the one thing that puzzles
-    every beginner: why `>` wipes a file and `>>` adds to it. Every point has an
-    explanation (most of them with a picture), questions ("what is in the file
-    now?" — a wrong answer says why, and what to try) and practice. It opens
-    after level 2.
+  - **Lessons**: the terminal from the first step on, taken apart point by point.
+    Every lesson explains one thing, asks three questions about it ("what is in the
+    file now?" — a wrong answer says why, and what to try) and lets the child do it
+    a few times. The lessons come in 24 blocks — folders and paths, reading files,
+    arrows, quick keys, search, pipes, patterns, sed and awk, errors, rights, programs at
+    work, archives, the network, editors, scripts, loops — in three stages: Beginner,
+    Confident, Skilled. Together they are a whole course: more than 300 lessons and 1600
+    steps. A block opens with a level of the quest, or when the block before it is done.
+  - they are played on a **real terminal**: a little Linux written for this game, with
+    about 170 commands, `less`, `nano`, `vim` and `top`, quotes, loops and scripts. It
+    was compared with real bash on more than a thousand lines — and like everything
+    here it lives in memory only.
   - **Challenges**: one wish, many ways. The files at the start are given, the
     child does whatever he likes, and only the end is compared — mend a book,
-    tidy up a mess, find the right treasure map. 22 of them, opening as the levels
-    are finished; two stars for solving one without a hint.
+    tidy up a mess, find the right treasure map, pass the exam. Two stars for
+    solving one without a hint.
   - the Sandbox **projects** (see below).
 - **A map to uncover.** The **Map** is a pixel-art adventure map: every level
   is a place on it — a house, a workshop, a bridge, a tower — and every land
@@ -99,9 +106,10 @@ play the hosted version via GitHub Pages.
 
 ## Tests
 
-`npm install && npx playwright install chromium && npm test` runs a browserless
-content validator plus headless integration tests (also on every push via
-GitHub Actions). See `docs/testing.md`.
+`npm install && npx playwright install chromium && npm test` runs a content
+validator, compares the terminal with the answers of real bash, and plays the whole
+game in a headless browser, every step of every block included (also on every push
+via GitHub Actions). See `docs/testing.md`.
 
 ## License
 

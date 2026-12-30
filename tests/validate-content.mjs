@@ -6,8 +6,9 @@
  * tasks and variants (every `check` uses the engine's vocabulary), a 12-region
  * roadmap whose "ready" regions point at real levels, a review question per
  * shape, sandbox projects that only use commands taught by the time they
- * unlock, blocks (small courses beside the quest) and challenges with a start,
- * an end and a solution, a reward puzzle with exactly one piece per level, and a cave scene
+ * unlock, blocks (the course beside the quest, played on the real terminal of
+ * shell/*.js: every command they name must exist there) and challenges with a
+ * start, an end and a solution, a reward puzzle with exactly one piece per level, and a cave scene
  * whose sprites are well-formed pixel grids with a look for every pet stage,
  * colours for every level and an action for every command of the game.
  * Exits non-zero on any problem.
@@ -20,6 +21,14 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 
+/* the little computer the blocks are played on: its programs (C) and the commands of its shell (B) */
+function loadShell() {
+  const sandbox = { window: {}, console, setTimeout, clearTimeout };
+  vm.createContext(sandbox);
+  const page = readFileSync(resolve(root, 'index.html'), 'utf8');
+  [...page.matchAll(/<script src="(shell\/[\w-]+\.js)">/g)].forEach((m) => vm.runInContext(readFileSync(resolve(root, m[1]), 'utf8'), sandbox, { filename: m[1] }));
+  return sandbox.window.GSH;
+}
 function loadGreppo() {
   const src = readFileSync(resolve(root, 'content.js'), 'utf8');
   const sandbox = { window: {} };
@@ -33,6 +42,8 @@ const fail = (m) => errs.push(m);
 
 const G = loadGreppo();
 if (!G) { console.error('FAIL: window.GREPPO was not defined by content.js'); process.exit(1); }
+const SH = loadShell();
+if (!SH || !SH.C || !SH.B) { console.error('FAIL: the real terminal (shell/*.js, named in index.html) did not load'); process.exit(1); }
 
 const ids = Object.create(null);
 function uniqueId(id, kind) {
@@ -58,16 +69,22 @@ const CHECK_KEYS = {
   hasDirs: 'count', hasFiles: 'count', lines: 'count', locked: 'string', procGone: 'number',
   files: 'files', prints: 'list', guard: 'bool', used: 'list',
 };
+// only on the real terminal (blocks and their challenges)
+const REAL_KEYS = {
+  has: 'list', seen: 'list', lacks: 'list', code: 'code', var: 'names', mode: 'names', owner: 'names', link: 'names', count: 'names',
+  fileLacks: 'pair', did: 'did', test: 'string', like: 'string', presses: 'number',
+};
+let realNow = false;          // is a block being looked at?
 /* A list of files says how the world should look - at the start of a step or a challenge, and at its end:
    {"~/a.txt": ["these", "lines"], "~/empty.txt": [], "~/copy.txt": "~/the/same/as.txt", "~/den/": true, "~/gone.txt": false} */
 function filesShape(f, label) {
   if (!f || typeof f !== 'object' || Array.isArray(f) || !Object.keys(f).length) { fail(`${label}: needs a list of files {"~/name.txt": ["line", "line"]}`); return; }
   Object.keys(f).forEach((p) => {
     const v = f[p], L = `${label} "${p}"`;
-    if (!/^~\/[^/]/.test(p) || /\/\//.test(p)) fail(`${L}: a path starts with ~/`);
+    if (!(realNow ? /^(lab:)?(~\/|\/)[^/]/ : /^~\/[^/]/).test(p) || /\/\//.test(p)) fail(`${L}: a path starts with ~/${realNow ? ' or / (on the other computer: lab:~/)' : ''}`);
     if (/\/$/.test(p) && typeof v !== 'boolean') fail(`${L}: a folder (its name ends in /) is only true (it is there) or false (it is not)`);
-    else if (Array.isArray(v)) v.forEach((l) => { if (typeof l !== 'string' || /\n/.test(l) || /\s$/.test(l)) fail(`${L}: every line is one text without a new line in it and without blanks at its end`); });
-    else if (typeof v === 'string') { if (!/^~\/./.test(v)) fail(`${L}: "the same as" needs a ~/ path`); }
+    else if (Array.isArray(v)) v.forEach((l) => { if (typeof l !== 'string' || /\n/.test(l) || !realNow && /\s$/.test(l)) fail(`${L}: every line is one text without a new line in it and without blanks at its end`); });
+    else if (typeof v === 'string') { if (!(realNow ? /^(lab:)?(~\/|\/)./ : /^~\/./).test(v)) fail(`${L}: "the same as" needs a ~/ path`); }
     else if (typeof v !== 'boolean') fail(`${L}: must be a list of lines, a ~/ path (the same text), true or false`);
   });
 }
@@ -81,16 +98,25 @@ function checkShape(c, label) {
     else v.forEach((x, i) => checkShape(x, `${label}.${k}[${i}]`));
     return;
   }
-  const kind = CHECK_KEYS[k];
+  const kind = CHECK_KEYS[k] || (realNow ? REAL_KEYS[k] : undefined);
   if (!kind) { fail(`${label}: unknown check "${k}" (the engine would never pass it)`); return; }
   const isStr = (x) => typeof x === 'string' && x.length > 0;
   if (kind === 'string' && !isStr(v)) fail(`${label}: "${k}" needs a string`);
   if (kind === 'number' && typeof v !== 'number') fail(`${label}: "${k}" needs a number`);
   if (kind === 'pair' && !(Array.isArray(v) && v.length === 2 && v.every(isStr))) fail(`${label}: "${k}" needs [text, text]`);
   if (kind === 'count' && !(Array.isArray(v) && v.length === 2 && isStr(v[0]) && Number.isInteger(v[1]) && v[1] > 0)) fail(`${label}: "${k}" needs [path, number]`);
-  if (kind === 'list' && !(Array.isArray(v) && v.length && v.every(isStr))) fail(`${label}: "${k}" needs a list of texts`);
+  if (kind === 'list' && !(Array.isArray(v) && (v.length || realNow && k === 'prints') && v.every(isStr))) fail(`${label}: "${k}" needs a list of texts`);
   if (kind === 'bool' && typeof v !== 'boolean') fail(`${label}: "${k}" is true or false`);
   if (kind === 'files') filesShape(v, `${label}: "${k}"`);
+  if (kind === 'code' && !(v === 'bad' || Number.isInteger(v) && v >= 0 && v < 256)) fail(`${label}: "code" is how the command must end: a number, or "bad"`);
+  if (kind === 'names' && !(v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length)) fail(`${label}: "${k}" needs {name: value}`);
+  if (kind === 'did' && !(isStr(v) || Array.isArray(v) && v.length && v.every(isStr))) fail(`${label}: "did" needs what must have happened, like "less:quit" or "key:Ctrl+C" (or a list of these, in order)`);
+  if (k === 'mode' && Object.values(v || {}).some((x) => !/^[0-7]{1,4}$/.test(x))) fail(`${label}: "mode" is written like chmod: "644"`);
+  if ((k === 'test' || k === 'like') && isStr(v)) parses(v, label);
+}
+// a line of the real terminal must be one the shell can read
+function parses(line, label, open) {          // open: the line may stop in the middle (the terminal waits for more)
+  try { SH.parse(String(line).replace(/\{you\}/g, 'robert'), { script: true }); } catch (e) { if (!(open && e && e.message === 'more')) fail(`${label}: the shell cannot read "${line}" (${e && e.message || e})`); }
 }
 // the commands in a typed line (cat a | sort >| b: cat and sort; "> a": none)
 const cmdWords = (line) => String(line || '').replace(/"(?:[^"\\]|\\.)*"/g, 'x').replace(/>\|/g, '>').split('|').map((x) => x.trim().split(/\s+/)[0]).filter((t) => t && !/^>/.test(t) && !/^[A-Za-z_]\w*=/.test(t));
@@ -100,8 +126,22 @@ const short = (text, n, label) => { if (String(text || '').length > n) fail(`${l
 
 // --- a task (base or variant) ---
 const TASK_KEYS = ['id', 'ask', 'show', 'cmd', 'cmds', 'check', 'alts', 'decoys', 'start', 'guard', 'type', 'why', 'hint', 'choose', 'try', 'open', 'in'];
+// what a step of a block may have besides: keys to press, a line that already stands in the row, commands "typed before", a folder to stand in, lines that prepare the world
+const REAL_TASK_KEYS = ['keys', 'caps', 'line', 'hist', 'tiles', 'fresh', 'pre', 'at'];
+const KEY = /^(Ctrl|Alt)\+.+$|^(Enter|Esc|Tab|Space|Up|Down|Left|Right|Home|End|PageUp|PageDown|Backspace|Delete)$/;
+const texts = (v) => Array.isArray(v) && v.length && v.every((x) => typeof x === 'string' && x);
+function checkRealKeys(t, label) {
+  ['keys', 'caps', 'hist', 'tiles'].forEach((k) => { if (t[k] !== undefined && !texts(t[k])) fail(`${label}: "${k}" is a list of texts`); });
+  (t.keys || []).concat(t.caps || []).forEach((k) => { if (/^(ctrl|alt|shift|enter|tab|esc)\b/i.test(k) && !KEY.test(k)) fail(`${label}: "${k}" is not how a key is written (Ctrl+A, Alt+B, Enter, Esc, Tab, Up ...)`); });
+  if (t.keys && t.caps) t.keys.forEach((k) => { if (!t.caps.includes(k)) fail(`${label}: the key "${k}" is not among its tiles (caps)`); });
+  if (t.line !== undefined && (typeof t.line !== 'string' || !t.line)) fail(`${label}: "line" is what already stands in the row`);
+  if (t.fresh !== undefined && t.fresh !== true) fail(`${label}: fresh can only be true (a new computer before this step)`);
+  if (t.pre !== undefined && !texts([].concat(t.pre))) fail(`${label}: "pre" is a line of shell, or a list of them`); else if (t.pre) parses([].concat(t.pre).join('\n'), `${label}: pre`);
+  if (t.at !== undefined && !/^(-|~|~\/.+|\/.*)$/.test(t.at)) fail(`${label}: "at" is a folder (~/box, /etc) or "-" (wherever the child is)`);
+}
 function checkTaskBody(t, label) {
-  Object.keys(t).forEach((k) => { if (!TASK_KEYS.includes(k)) fail(`${label}: unknown key "${k}"`); });
+  Object.keys(t).forEach((k) => { if (!TASK_KEYS.includes(k) && !(realNow && REAL_TASK_KEYS.includes(k))) fail(`${label}: unknown key "${k}"`); });
+  if (realNow) checkRealKeys(t, label);
   if (t.start !== undefined) filesShape(t.start, `${label}: start`);
   if (t.guard !== undefined && typeof t.guard !== 'boolean') fail(`${label}: guard is true (noclobber is on when the step begins) or false`);
   if (t.why !== undefined) short(t.why, 150, `${label}: why`);
@@ -118,22 +158,25 @@ function checkTaskBody(t, label) {
     });
     said.forEach((x) => { short(x, 60, `${label}: the answer "${x}"`); if (/^\d+$/.test(x)) fail(`${label}: the answer "${x}" looks like the number of an answer - write it in words`); });
     if (new Set(said.map((x) => String(x).toLowerCase())).size !== said.length) fail(`${label}: two answers are the same`);
-    if (!t.why) fail(`${label}: a question needs "why" (what is said after the right answer)`);
-    if (!(Array.isArray(t.try) && t.try.length) && !t.hint) fail(`${label}: a question needs "try" (commands that show the answer) or a "hint"`);
-    (t.try || []).forEach((c) => cmdWords(c).forEach((w) => { if (!knownCmds.has(w)) fail(`${label}: try "${c}": "${w}" is not a command in knowledge`); }));
+    if (!t.why && !(realNow && said[0].split(/\s+/).length > 3)) fail(`${label}: a question needs "why" (what is said after the right answer), or a right answer that explains itself`);
+    if (!(Array.isArray(t.try) && t.try.length) && !t.hint && !realNow) fail(`${label}: a question needs "try" (commands that show the answer) or a "hint"`);          // (in a block the hint is the explanation once more)
+    if (realNow) (t.try || []).forEach((c) => parses(c, `${label}: try`));
+    else (t.try || []).forEach((c) => cmdWords(c).forEach((w) => { if (!knownCmds.has(w)) fail(`${label}: try "${c}": "${w}" is not a command in knowledge`); }));
     return;
   }
   if (!t.check) fail(`${label} missing check`);
   else checkShape(t.check, label);
   if (t.cmd && t.cmds) fail(`${label}: either cmd (one command) or cmds (several), not both`);
   if (t.cmds && !(Array.isArray(t.cmds) && t.cmds.length > 1 && t.cmds.every((c) => typeof c === 'string' && c))) fail(`${label}: cmds is a list of at least two commands`);
-  if (t.ask && !t.cmd && !t.cmds) fail(`${label} is a recall (ask) but has no cmd`);
+  if (t.ask && !t.cmd && !t.cmds && !(realNow && t.keys)) fail(`${label} is a recall (ask) but has no cmd`);
+  if (realNow && (t.cmd || t.cmds)) parses((t.cmds || [t.cmd]).join('\n'), label);
   if (!t.ask && !t.show) fail(`${label} has neither ask nor show`);
-  if (t.type !== undefined && !(Array.isArray(t.type) && t.type.length && t.type.every((l) => typeof l === 'string') && /^cat\s*>>?\s*\S+$/.test(t.cmd || ''))) fail(`${label}: "type" (the lines typed on the keyboard) belongs to a command like "cat > file"`);
+  if (t.type !== undefined && !(Array.isArray(t.type) && t.type.length && t.type.every((l) => typeof l === 'string') && (realNow || /^cat\s*>>?\s*\S+$/.test(t.cmd || '')))) fail(`${label}: "type" (the lines typed on the keyboard) belongs to a command like "cat > file"`);
   // The text says the GOAL; the command itself belongs to the Hint button.
   // (A text that spells out its own command gets masked into "[which command?] ..." in the game.)
   const text = String(t.ask || t.show || '');
-  (t.cmds || [t.cmd || '']).forEach((c) => { const cmd = String(c).trim(); if (cmd.split(/\s+/).length > 1 && text.includes(cmd)) fail(`${label}: the text gives away its own command "${cmd}" - describe the goal instead`); });
+  const typed = realNow && t.cmds && /<</.test(t.cmds[0]) ? t.cmds.slice(0, 1) : t.cmds || [t.cmd || ''];          // (the lines after << EOF are the text itself: the step has to say them)
+  typed.forEach((c) => { const cmd = String(c).trim(); if (cmd.split(/\s+/).length > 1 && text.includes(cmd)) fail(`${label}: the text gives away its own command "${cmd}" - describe the goal instead`); });
 }
 const knownCmds = new Set((G.knowledge || []).map((k) => k.cmd));
 
@@ -195,19 +238,22 @@ const BLOCKS = Array.isArray(G.blocks) ? G.blocks : [];
 if (G.blocks !== undefined && !Array.isArray(G.blocks)) fail('blocks must be a list');
 const blockCmds = Object.create(null);          // a command that only a block teaches: the level after which it is known
 BLOCKS.forEach((b) => (b.lessons || []).forEach((ls) => (ls.tasks || []).forEach((t) => (t.cmds || [t.cmd]).forEach((c) => cmdWords(c).forEach((w) => { if (!(w in cmdLevel) && !(w in blockCmds)) blockCmds[w] = G.levels.findIndex((l) => l.id === b.after); })))));
-// may this line be typed once level `li` is finished?
+// may this line be typed once level `li` is finished? (in a block every command of the computer may be used: it only has to be a line the shell can read)
 function usable(line, li, label) {
+  if (realNow) return;
   cmdWords(line).forEach((w) => {
     if (!knownCmds.has(w)) fail(`${label} "${line}": "${w}" is not a command in knowledge`);
     else if (w in cmdLevel ? cmdLevel[w] > li : (blockCmds[w] === undefined ? !['help', 'clear', 'man'].includes(w) : blockCmds[w] > li)) fail(`${label} "${line}": "${w}" is not taught yet at that point`);
   });
 }
 let blockSteps = 0, blockLessons = 0;
+realNow = true;
 BLOCKS.forEach((b) => {
   const B = `block ${b.id}`, li = G.levels.findIndex((l) => l.id === b.after);
   uniqueId(b.id, 'block');
-  Object.keys(b).forEach((k) => { if (!['id', 'title', 'icon', 'after', 'order', 'blurb', 'lessons', 'challenges'].includes(k)) fail(`${B}: unknown key "${k}"`); });
-  if (!b.title || b.title.length > 14) fail(`${B}: needs a title of at most 14 letters (it is the name of a tab)`);
+  Object.keys(b).forEach((k) => { if (!['id', 'title', 'icon', 'after', 'order', 'stage', 'blurb', 'lessons', 'challenges'].includes(k)) fail(`${B}: unknown key "${k}"`); });
+  if (!b.title || b.title.length > 20) fail(`${B}: needs a title of at most 20 letters (it is the name on a card)`);
+  if (![1, 2, 3].includes(b.stage)) fail(`${B}: stage is 1 (Beginner), 2 (Confident) or 3 (Skilled)`);
   if (!b.icon) fail(`${B}: needs an icon`);
   if (li < 0) fail(`${B}: "after" names an unknown level "${b.after}"`);
   if (!b.blurb) fail(`${B}: needs a blurb (one line about it)`); else short(b.blurb, 130, `${B}: blurb`);
@@ -218,7 +264,7 @@ BLOCKS.forEach((b) => {
     blockLessons++;
     uniqueId(ls.id, 'lesson');
     Object.keys(ls).forEach((k) => { if (!['id', 'title', 'start', 'tasks'].includes(k)) fail(`${L}: unknown key "${k}"`); });
-    if (!ls.title) fail(`${L}: needs a title`); else short(ls.title, 34, `${L}: title`);
+    if (!ls.title) fail(`${L}: needs a title`); else short(ls.title, 48, `${L}: title`);
     if (ls.start !== undefined) filesShape(ls.start, `${L}: start`);
     if (!G.articles || !G.articles[ls.id]) fail(`${L}: needs an article (the explanation comes first)`);
     if (!Array.isArray(ls.tasks) || ls.tasks.length < 3) { fail(`${L}: needs at least three questions`); return; }
@@ -235,6 +281,8 @@ BLOCKS.forEach((b) => {
   });
 });
 
+realNow = false;
+
 // --- challenges: one wish with a start and an end; any way that ends right counts ---
 let challengeCount = 0;
 function checkChallenge(c, li, where) {
@@ -242,7 +290,8 @@ function checkChallenge(c, li, where) {
   challengeCount++;
   uniqueId(c.id, 'challenge');
   if (!String(c.id).startsWith(where + '.c.')) fail(`${C}: its id must begin with ${where}.c.`);
-  Object.keys(c).forEach((k) => { if (!['id', 'title', 'icon', 'goal', 'start', 'lock', 'end', 'also', 'tidy', 'hints', 'solution', 'tiles', 'finish'].includes(k)) fail(`${C}: unknown key "${k}"`); });
+  Object.keys(c).forEach((k) => { if (!['id', 'title', 'icon', 'goal', 'start', 'lock', 'end', 'also', 'tidy', 'hints', 'solution', 'tiles', 'finish'].concat(realNow ? ['pre', 'at', 'hist', 'keys'] : []).includes(k)) fail(`${C}: unknown key "${k}"`); });
+  if (realNow) { checkRealKeys(c, C); if (Array.isArray(c.solution)) parses(c.solution.join('\n'), C); }
   if (!c.title) fail(`${C}: needs a title`); else short(c.title, 28, `${C}: title`);
   if (!c.icon) fail(`${C}: needs an icon`);
   if (!c.goal) { fail(`${C}: needs a goal (the wish, in words)`); return; }
@@ -267,19 +316,22 @@ function checkChallenge(c, li, where) {
   if (c.finish !== undefined) short(c.finish, 110, `${C}: finish`);
 }
 G.levels.forEach((lv, li) => (lv.challenges || []).forEach((c) => checkChallenge(c, li, lv.id)));
+realNow = true;
 BLOCKS.forEach((b) => (b.challenges || []).forEach((c) => checkChallenge(c, G.levels.findIndex((l) => l.id === b.after), b.id)));
+realNow = false;
 
 // --- articles (keyed by lesson id) ---
 const lessonLevel = new Map();
 G.levels.forEach((lv, li) => lv.lessons.forEach((ls) => lessonLevel.set(ls.id, li)));
 BLOCKS.forEach((b) => (b.lessons || []).forEach((ls) => lessonLevel.set(ls.id, G.levels.findIndex((l) => l.id === b.after))));
-const lessonIds = new Set(lessonLevel.keys());
+const lessonIds = new Set(lessonLevel.keys()), blockLessonIds = new Set(BLOCKS.flatMap((b) => (b.lessons || []).map((ls) => ls.id)));
 if (G.articles) Object.keys(G.articles).forEach((id) => {
   if (!lessonIds.has(id)) fail(`article "${id}" has no matching lesson`);
   const ar = G.articles[id];
+  realNow = blockLessonIds.has(id);
   if (!ar.title) fail(`article "${id}" needs a title`);
-  if (!(Array.isArray(ar.examples) && ar.examples.length) && !(Array.isArray(ar.pics) && ar.pics.length)) fail(`article "${id}" needs at least one example or picture`);
-  short([].concat(ar.intro || '').join(' '), 330, `article "${id}": intro`);
+  if (!(Array.isArray(ar.examples) && ar.examples.length) && !(Array.isArray(ar.pics) && ar.pics.length) && !(realNow && /\.warm\d*$/.test(id))) fail(`article "${id}" needs at least one example or picture`);          // (a warm-up repeats what is known: nothing new to show)
+  short([].concat(ar.intro || '').join(' '), realNow ? 420 : 330, `article "${id}": intro`);
   // pictures of what an arrow does: the sheets before, the command(s), the sheet after (a test runs them and compares)
   (ar.pics || []).forEach((p, i) => {
     const L = `article "${id}" picture ${i + 1}`;
@@ -290,6 +342,7 @@ if (G.articles) Object.keys(G.articles).forEach((id) => {
   (ar.examples || []).forEach((e, i) => {
     if (!e.cmd) { fail(`article "${id}" example ${i} needs a cmd`); return; }
     if (!e.desc) fail(`article "${id}" example ${i} needs a desc (what the command does)`);
+    if (realNow) { parses(e.cmd, `article "${id}" example ${i}`, true); return; }
     // an example must be something the child can really type at that point:
     // a known command, already unlocked by the article's own level
     cmdWords(e.cmd).forEach((tok) => {
@@ -299,6 +352,7 @@ if (G.articles) Object.keys(G.articles).forEach((id) => {
   });
   if (ar.topics && !(Array.isArray(ar.topics) && ar.topics.every((t) => typeof t === 'string' && t.length))) fail(`article "${id}": topics must be a list of words`);
 });
+realNow = false;
 const articleCount = G.articles ? Object.keys(G.articles).length : 0;
 
 // --- sandbox projects ---
@@ -407,7 +461,7 @@ if (G.tips) {
     if (!Array.isArray(G.tips._) || !G.tips._.some((t) => t && (!t.try || !t.try.includes('{')))) fail('tips: "_" needs a tip without placeholders (the fallback)');
     // every command the quest teaches has a tip, so free play keeps teaching at every level
     Object.keys(cmdLevel).forEach((c) => { if (!G.tips[c]) fail(`tips: no tip for "${c}" (taught in level ${cmdLevel[c] + 1})`); });
-    Object.keys(blockCmds).forEach((c) => { if (!G.tips[c]) fail(`tips: no tip for "${c}" (taught in a block)`); });
+    Object.keys(blockCmds).filter((c) => knownCmds.has(c) && !['help', 'clear', 'man'].includes(c)).forEach((c) => { if (!G.tips[c]) fail(`tips: no tip for "${c}" (taught in a block)`); });
   }
 }
 
@@ -685,8 +739,8 @@ else {
     // --- acts: what the cave shows for a command. The names on the right are the actions the engine has
     //     (SC_FX in index.html); "how" picks a variant of an action where it has several. ---
     const FX = { light: null, sign: null, here: null, map: null, pipe: null, search: null, scan: null, say: null, card: null, calendar: null, gauge: null, inspect: null, weigh: null, zap: null, shelf: null,
-      trail: null, bounce: null, fetch: null, wake: null, loop: null, book: null, sweep: null, dance: null, visitor: null, rainbow: null, sparkle: null, crystal: null, wave: null, guard: null,
-      sheet: ['read', 'top', 'bottom', 'number', 'count', 'sort', 'uniq', 'mirror', 'swap', 'cut', 'search'], change: ['in', 'out', 'dig', 'copy'], tell: ['me', 'time', 'where', 'keep'], crew: ['list', 'busy'] };
+      trail: null, bounce: null, fetch: null, wake: null, loop: null, book: null, sweep: null, dance: null, visitor: null, rainbow: null, sparkle: null, crystal: null, wave: null, guard: null, board: null, verdict: null, nap: null,
+      sheet: ['read', 'top', 'bottom', 'number', 'count', 'sort', 'uniq', 'mirror', 'swap', 'cut', 'search', 'plain'], change: ['in', 'out', 'dig', 'copy'], tell: ['me', 'time', 'where', 'keep'], crew: ['list', 'busy'] };
     // the list above must be the engine's own: read the names out of index.html and compare
     const engineFx = [...new Set((html.match(/\bSC_FX\.([a-z]+)=function/g) || []).map((m) => m.slice(6, -9)))].sort();
     if (engineFx.join(' ') !== Object.keys(FX).sort().join(' ')) fail(`scene: the validator's list of cave actions is out of step with index.html (engine: ${engineFx.join(' ')})`);
@@ -698,17 +752,21 @@ else {
         const where = `scene: acts.${cmd}`, a = A[cmd];
         if (typeof a === 'string') { if (!A[a] || typeof A[a] !== 'object') fail(`${where} says "same as ${a}", but ${a} has no action of its own`); return; }
         if (!a || typeof a !== 'object' || Array.isArray(a)) { fail(`${where} must be an action {"fx": ...} or the name of another command`); return; }
-        Object.keys(a).forEach((k) => { if (!['fx', 'how', 'prop', 'file', 'toy'].includes(k)) fail(`${where}: unknown key "${k}" (known: fx, how, prop, file, toy)`); });
+        Object.keys(a).forEach((k) => { if (!['fx', 'how', 'prop', 'file', 'toy', 'title'].includes(k)) fail(`${where}: unknown key "${k}" (known: fx, how, prop, file, toy, title)`); });
         if (!Object.prototype.hasOwnProperty.call(FX, a.fx)) { fail(`${where}: "${a.fx}" is not an action the cave has (${Object.keys(FX).join(', ')})`); return; }
         const hows = FX[a.fx];
         if (hows && !hows.includes(a.how)) fail(`${where}: the ${a.fx} action needs "how" to be one of ${hows.join(', ')} (got "${a.how}")`);
         if (!hows && a.how !== undefined) fail(`${where}: the ${a.fx} action has no variants, so "how" means nothing here`);
         if (a.prop !== undefined && !size(a.prop)) fail(`${where}: prop "${a.prop}" is not a sprite`);
         if (a.file !== undefined && (!Number.isInteger(a.file) || a.fx !== 'sheet')) fail(`${where}: "file" (which word of the command is the file) is a whole number and only for the sheet action`);
+        if (a.title !== undefined && (typeof a.title !== 'string' || !a.title || a.title.length > 24)) fail(`${where}: "title" (what stands over the board) is a short text`);
         if (a.toy !== undefined && a.toy !== true) fail(`${where}: "toy" can only be true (a Sandbox toy)`);
       });
       // every command the game teaches must do something in the cave; so must a pipe and name=value
       G.knowledge.map((k) => k.cmd).concat(['pipe', 'set']).forEach((cmd) => { if (!Object.prototype.hasOwnProperty.call(A, cmd)) fail(`scene: acts has nothing for "${cmd}" — every command needs an action in the cave`); });
+      // ... and so must every program and every command of the real terminal
+      const mute = Object.keys(SH.C).concat(Object.keys(SH.B)).filter((cmd) => !Object.prototype.hasOwnProperty.call(A, cmd));
+      if (mute.length) fail(`scene: acts has nothing for these commands of the real terminal: ${mute.join(' ')}`);
     }
   }
 }

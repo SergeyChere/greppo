@@ -6,8 +6,8 @@ Content is authored as **JSON** under `content/`, never in the engine:
   `roadmap`, `review`, and `levelOrder` (the level ids in play order).
 - `content/levels/<id>.json` — one level each (its `id`, `word`, `title`,
   `lessons`, and `challenges` if it has any).
-- `content/blocks/<id>.json` — one block each: a small course beside the quest
-  that takes one idea apart (lessons with their explanations, and challenges).
+- `content/blocks/<id>.json` — one block each: the course beside the quest
+  (lessons with their explanations, and challenges).
 - `content/articles.json` — the mini-articles, keyed by lesson id.
 - `content/tips.json` — Greppo's free-play tips for the Sandbox.
 - `content/projects/<id>.json` — one Sandbox project each.
@@ -337,36 +337,65 @@ are picked up automatically.
 Every project must be solvable from start to end by following its own hints —
 the integration tests play all of them.
 
-## Blocks (a small course beside the quest)
-A block takes one idea apart that the quest has only touched: every point gets
-an explanation, questions and practice. One file per block in `content/blocks/`
-(the file name must equal the `id`); new files are picked up automatically, and
-the game gets a tab, a list and the notices for it without an engine change.
+## Blocks (the course beside the quest)
+A block takes one subject apart: every point gets an explanation, questions and
+practice. One file per block in `content/blocks/` (the file name must equal the
+`id`); new files are picked up automatically, and the game gets a card, a list and
+the notices for it without an engine change.
 
 ```json
-{ "id": "arrows", "title": "Arrows", "icon": "🏹", "after": "make",
-  "blurb": "Why does > wipe a file, and why does >> add to it?",
+{ "id": "keys", "title": "Quick keys", "icon": "⌨️", "after": "make", "order": 3, "stage": 1,
+  "blurb": "Edit a line, find an old command, and never type the same thing twice.",
   "lessons": [
-    { "id": "arrows.over", "title": "One arrow starts over",
-      "article": { "title": "One arrow takes a clean sheet", "intro": ["…"], "pics": [] },
+    { "id": "keys.cut", "title": "Rub out in big bites: Ctrl+W, Ctrl+U, Ctrl+K",
+      "article": { "title": "…", "intro": ["…"], "examples": [ … ], "tip": "…" },
       "tasks": [ … ] }
   ],
   "challenges": [ … ] }
 ```
 
-- `after` — the level it builds on. The block opens when that level is finished,
-  so its steps may use only commands taught up to there (and those the block
-  itself teaches, like `printf`; they need an entry in `knowledge`, an action in
-  `scene.json` and a tip in `tips.json`).
-- `title` — at most 14 letters: it is the name of a tab.
+- `after` — the level it builds on, `order` — its place among the blocks after the
+  same level, `stage` — 1 Beginner, 2 Confident, 3 Skilled (the headings of the list).
+- `title` — at most 20 letters: it is the name on a card. A lesson's title: 48.
 - a lesson: `id` (`<block>.<name>`), `title`, `article` (written here, not in
   `articles.json`; the builder puts it there), `tasks` — at least three, and not
-  only questions with answers. A lesson may have a `start`.
+  only questions with answers. A lesson may have a `start`. A lesson called
+  `<block>.warm` (and `<block>.warm2`, if there is a second one) repeats what the
+  blocks before have taught and needs no example.
 - one lesson, one point. Explain it, ask about it (what happens? why?), then let
   the child do it a few times with other files.
-- every lesson begins at home in a fresh world; nothing from the lesson before
-  is there. Give a step what it needs with `start`.
+- every lesson begins at home on a new computer; nothing from the lesson before
+  is there. Give a step what it needs with `start` or `pre`.
 - a block ends with at least one challenge.
+
+A block plays on the **real terminal** (`shell/`): anything that works in bash may
+be used, nothing is locked, and no entry in `knowledge` is needed. A step there may
+have more keys than a step of the quest:
+
+| key | what it does |
+| --- | --- |
+| `"keys": ["Ctrl+W", "world", "Enter"]` | the solution in keys: names (`Ctrl+X`, `Alt+B`, `Enter`, `Esc`, `Tab`, `Up` …) or words typed letter by letter. With a `cmd` before it: the keys for the program the command opens |
+| `"caps": ["Alt+B", "Alt+F"]` | the tiles for these keys (left out: the keys themselves); add a wrong one to make the child think |
+| `"line": "echo hello wrold"` | already stands in the row when the step begins |
+| `"hist": ["date"]` | commands that were "typed before", for `↑` and `Ctrl+R` |
+| `"pre": ["touch -d 2026-12-01 old.txt"]` | lines the shell runs unseen when the step begins; variables stay |
+| `"at": "~/box"` | the folder to stand in (a step begins at home if nothing is said; `"-"`: wherever the child is) |
+| `"fresh": true` | a new computer before this step |
+| `"type": ["yes"]` | the lines to type when the command asks for something |
+
+`{you}` in any text, command or path is the player's name (`/home/{you}/box`).
+A question needs `why` unless its right answer explains itself (four words or more),
+and `try` or a `hint` if there is something to try; without them the Hint button
+tells the explanation once more. An example of an article may have `out`: what it
+prints. A test runs all of them and compares.
+
+Besides the checks above a step of a block may use `has`, `seen`, `lacks`, `like`,
+`code`, `var`, `mode`, `owner`, `link`, `count`, `fileLacks`, `did`, `presses` and
+`test` (what they mean: `architecture.md`). The best check is the end itself
+(`files`, `mode`, `cwd`). For something to be shown on the screen take `like`: any
+command that prints the same counts. For a script or a function that the child
+writes take `test`, and try it with other words than those in the text:
+`{"test": "[ \"$(bash sum.sh 3 4)\" = 7 ]"}`. It works on a copy of the disk.
 
 ## Challenges (one wish, many ways)
 A challenge says what the world should look like in the end and leaves the way
@@ -386,7 +415,9 @@ to the child. Challenges stand in the `challenges` list of a block or of a level
 - `id` — `<level or block>.c.<name>`. It is saved: never rename it.
 - `goal` — the wish, at most 340 letters. It must spell out every name that
   `end` asks for (the boxes to tick show them), and never a command.
-- `end` — the files as they must be. Whatever it does not name is free.
+- `end` — the files as they must be. Whatever it does not name is free. What the
+  child has to find out (which of the copies is the fake?) does not belong here,
+  because the box would tell its name: put it into `also`.
 - `also` — more that must be true, each with its own words for the box:
   `[{"say": "the letter is still there", "check": {…}}]`. Put a riddle here: a
   name in `say` is not checked against the goal.
@@ -397,6 +428,8 @@ to the child. Challenges stand in the `challenges` list of a block or of a level
   shown at the end, to compare.
 - `tiles` — the pieces for a phone, if those of the solution would give a riddle
   away.
+- in a block also `pre`, `at`, `hist` as in a step, and `keys`: a way to do it in
+  keys, for a challenge with a limit (`presses`).
 
 A good challenge has a trap in it or more than one way, takes two to seven
 commands, and tells a small story. The tests play every one: the solution

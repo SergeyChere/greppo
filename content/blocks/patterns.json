@@ -1,0 +1,131 @@
+{
+  "id": "patterns",
+  "title": "Patterns",
+  "icon": "🧬",
+  "after": "flow",
+  "order": 1,
+  "stage": 2,
+  "blurb": "Teach grep to look for a shape: a line that begins with G, any number, a date.",
+  "lessons": [
+    {
+      "id": "patterns.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs from the block about lines and columns."]},
+      "tasks": [
+        { "id":"patterns.warm.1","show":"Put names.txt and ages.txt side by side, and show them in straight columns.","start":{"~/names.txt":["ann","maximilian"],"~/ages.txt":["9","11"]},"cmd":"paste names.txt ages.txt | column -t","check":{"like":"paste names.txt ages.txt | column -t"} },
+        { "id":"patterns.warm.2","show":"Cut poem.txt into pieces of three lines. Let the names of the pieces begin with p_ .","cmd":"split -l 3 library/poem.txt p_","check":{"and":[{"count":{"~/p_aa":3}},{"count":{"~/p_ab":3}}]} },
+        { "id":"patterns.warm.3","show":"Print the names from scores.txt in big letters, in alphabetical order and without twins.","cmd":"cut -d \" \" -f 1 library/scores.txt | sort -u | tr a-z A-Z","check":{"like":"cut -d \" \" -f 1 library/scores.txt | sort -u | tr a-z A-Z"} },
+        { "id":"patterns.warm.4","show":"Make both.txt out of two columns: the numbers from 1 to 6, and the colours from colors.txt.","cmds":["seq 6 > n.txt","paste n.txt library/colors.txt > both.txt"],"check":{"and":[{"count":{"~/both.txt":6}},{"fileHas":["~/both.txt","6\tpurple"]}]} },
+        { "id":"patterns.warm.5","show":"Read the help about the command split, and find the flag that cuts by the number of lines.","cmd":"split --help | grep lines","check":{"has":["--lines"]} },
+        { "id":"patterns.warm.6","show":"Count the lines in all the .txt files of the folder texts with one pipe. There are spaces in the names.","start":{"~/texts/my day.txt":["a","b"],"~/texts/in/old notes.txt":["c"]},"cmd":"find texts -name \"*.txt\" -print0 | xargs -0 wc -l","check":{"has":["2 texts/my day.txt","3 total"]} },
+        { "id":"patterns.warm.7","show":"Put the numbers 3, 1 and 2 in order, and do not make a file for it.","cmd":"echo -e \"3\\n1\\n2\" | sort -n","check":{"like":"echo -e \"3\\n1\\n2\" | sort -n"} },
+        { "id":"patterns.warm.8","show":"Add the date to log.txt so that you see it on the screen, too.","start":{"~/log.txt":["start"]},"cmd":"date | tee -a log.txt","check":{"and":[{"count":{"~/log.txt":2}},{"fileHas":["~/log.txt","start"]},{"has":["20"]}]} },
+        { "id":"patterns.warm.9","show":"The lines in pets.csv look like cat,Tom,3 . Put them in the alphabetical order of the pets' names.","start":{"~/pets.csv":["cat,Tom,3","dog,Bim,5","cat,Rex,1"]},"cmd":"sort -t , -k2 pets.csv","check":{"like":"sort -t , -k2 pets.csv"} }
+      ]
+    },
+    {
+      "id": "patterns.begin", "title": "^ — the beginning of a line",
+      "article": {"title":"^ — the beginning of a line","intro":["`grep` can look not only for words, but also for patterns. They are called regular expressions. The sign ^ means \"the line begins here\": ^cat fits catfish, but not wildcat.","Put a pattern in single quotes: inside them the terminal does not change any sign."],"examples":[{"cmd":"grep '^robert' library/scores.txt","desc":"lines that begin with robert","out":"{you} 90\n{you} 90"}]},
+      "tasks": [
+        { "id":"patterns.begin.1","ask":"Find the lines in poem.txt that begin with a big letter G.","cmd":"grep '^G' library/poem.txt","check":{"like":"grep '^G' library/poem.txt"} },
+        { "id":"patterns.begin.2","ask":"Does the line `my cat` fit the pattern ^cat ?","choose":["No: cat is there, but not at the beginning of the line","Yes, the word is there","Only with -i"],"try":["echo my cat | grep '^cat'"] },
+        { "id":"patterns.begin.3","ask":"The notes in settings.txt begin with the sign #. Show only them.","pre":["printf \"# pet\\nname=greppo # my pet\\n# size\\nsize=5\\n\" > settings.txt"],"cmd":"grep '^#' settings.txt","check":{"like":"grep '^#' settings.txt"} },
+        { "id":"patterns.begin.4","show":"Save into t.txt the lines of poem.txt that begin with a big letter T.","cmd":"grep '^T' library/poem.txt > t.txt","check":{"files":{"~/t.txt":["Type a word and watch it glow","Through the data winds we go"]}} },
+        { "id":"patterns.begin.5","show":"The long list of your home folder has many lines. Show only the folders from it: their lines begin with the letter d.","cmd":"ls -l | grep '^d'","check":{"and":[{"has":["games"]},{"lacks":["welcome.txt"]}]} }
+      ]
+    },
+    {
+      "id": "patterns.end", "title": "$ — the end of a line",
+      "article": {"title":"$ — the end of a line","intro":["The sign $ at the end of a pattern means \"the line ends here\". found$ fits \"letters found\", but not \"found it\".","The pattern ^$ is a beginning and at once an end: an empty line."],"examples":[{"cmd":"grep '0$' library/scores.txt","desc":"lines that end in 0","out":"{you} 90\nmax 80\nmax 80\n{you} 90"}]},
+      "tasks": [
+        { "id":"patterns.end.1","ask":"Find the line in poem.txt that ends with the word found.","cmd":"grep 'found$' library/poem.txt","check":{"like":"grep 'found$' library/poem.txt"} },
+        { "id":"patterns.end.2","ask":"What does the pattern ^$ find?","start":{"~/f.txt":["a","","b"]},"pre":["printf \"a\\n\\nb\\n\\n\" > f"],"choose":["Empty lines",["All the lines","Between the beginning and the end there is nothing here."],"The sign $"],"try":["grep -c '^$' f.txt"],"why":"A beginning, and at once an end: nothing in between." },
+        { "id":"patterns.end.3","ask":"Show the file list.txt without its empty lines.","pre":["printf \"milk\\n\\nbread\\n\\neggs\\n\" > list.txt"],"cmd":"grep -v '^$' list.txt","check":{"like":"grep -v '^$' list.txt"} },
+        { "id":"patterns.end.4","show":"list.txt is full of empty lines. Take them out of the file itself.","start":{"~/list.txt":["milk","","bread","","tea",""]},"cmds":["grep -v '^$' list.txt > l.txt","mv l.txt list.txt"],"check":{"files":{"~/list.txt":["milk","bread","tea"],"~/l.txt":false}},"hint":"Write the answer into a helper file, then move it over the old one." },
+        { "id":"patterns.end.5","show":"Find out how many lines in poem.txt end with the letter d.","cmd":"grep -c 'd$' library/poem.txt","check":{"like":"grep -c 'd$' library/poem.txt"} }
+      ]
+    },
+    {
+      "id": "patterns.dot", "title": ". — any sign",
+      "article": {"title":". — any sign","intro":["In a pattern a dot stands for one sign, whatever it is, like ? in the names of files. c.t fits cat, cut and c9t.","If you need a real dot, put a backslash before it: \\."],"examples":[{"cmd":"grep 'b.r' library/animals.txt","desc":"b, any sign, r","out":"bird"}]},
+      "tasks": [
+        { "id":"patterns.dot.1","ask":"There are cat, cut and cart in words.txt. Find the words with exactly one letter between c and t.","pre":["printf \"cat\\ncut\\ncart\\n\" > words.txt"],"cmd":"grep 'c.t' words.txt","check":{"like":"grep 'c.t' words.txt"} },
+        { "id":"patterns.dot.2","ask":"Why does `grep '1.5'` find both 1.5 and 125 ?","start":{"~/n.txt":["1.5","125","15"]},"choose":["A dot in a pattern is any sign, so 2 fits, too","It is a mistake in grep","grep rounds numbers"],"try":["grep '1.5' n.txt","grep '1\\.5' n.txt"],"why":"To find a real dot write 1\\.5" },
+        { "id":"patterns.dot.3","ask":"There are names of files in files.txt. Find those that end in .txt.","pre":["printf \"a.txt\\nmytxt\\nb.txt.bak\\n\" > files.txt"],"cmd":"grep '\\.txt$' files.txt","check":{"like":"grep '\\.txt$' files.txt"},"hint":"You need a real dot, and the end of the line." },
+        { "id":"patterns.dot.4","show":"Find in words.txt the words of three letters that begin with b and end with t.","start":{"~/words.txt":["bat","boat","bit","bt","but","butter"]},"cmd":"grep '^b.t$' words.txt","check":{"like":"grep '^b.t$' words.txt"} },
+        { "id":"patterns.dot.5","show":"Show only the lines of prices.txt that have a dot in them.","start":{"~/prices.txt":["1.5","15","175","21.5"]},"cmd":"grep '\\.' prices.txt","check":{"like":"grep '\\.' prices.txt"} }
+      ]
+    },
+    {
+      "id": "patterns.set", "title": "[ ] — a sign from a set",
+      "article": {"title":"[ ] — a sign from a set","intro":["Square brackets work in a pattern almost as in names of files: [bd] is b or d, [0-9] is any digit.","And [^0-9] is any sign but a digit: here \"not\" is written with ^ inside the brackets."],"examples":[{"cmd":"grep '^[bd]' library/animals.txt","desc":"begins with b or with d","out":"dog\nbird\ndog"}]},
+      "tasks": [
+        { "id":"patterns.set.1","ask":"There are the lines room 5, kitchen and room 12 in rooms.txt. Show those that have a digit.","pre":["printf \"room 5\\nkitchen\\nroom 12\\n\" > rooms.txt"],"cmd":"grep '[0-9]' rooms.txt","check":{"like":"grep '[0-9]' rooms.txt"} },
+        { "id":"patterns.set.2","ask":"How is ^[abc] different from [^abc] ?","choose":["Before [ ] it is the beginning, inside it means \"not\"","They are the same","The first one is a mistake"] },
+        { "id":"patterns.set.3","ask":"Find the colours in colors.txt that begin with a letter from a to g.","cmd":"grep '^[a-g]' library/colors.txt","check":{"like":"grep '^[a-g]' library/colors.txt"} },
+        { "id":"patterns.set.4","show":"Show the words from words.txt that have no digit in them at all.","start":{"~/words.txt":["cat","r2d2","dog","c3po"]},"cmd":"grep -v '[0-9]' words.txt","check":{"like":"grep -v '[0-9]' words.txt"} },
+        { "id":"patterns.set.5","show":"Show the colours from colors.txt that do not begin with a, e, i, o or u.","cmd":"grep '^[^aeiou]' library/colors.txt","check":{"like":"grep '^[^aeiou]' library/colors.txt"},"hint":"A sign that is not one of these, right at the beginning: ^[^aeiou]" }
+      ]
+    },
+    {
+      "id": "patterns.repeat", "title": "* in a pattern repeats",
+      "article": {"title":"* in a pattern repeats","intro":["Here the star does not work as in the names of files. It means \"the sign before it, any number of times, or not at all\". go*d fits gd, god and good.","And \"anything at all\" is written with a dot and a star: .*"],"examples":[{"cmd":"grep '^T.*glow$' library/poem.txt","desc":"begins with T, ends with glow","out":"Type a word and watch it glow"}]},
+      "tasks": [
+        { "id":"patterns.repeat.1","ask":"Find the line in poem.txt that begins with L and ends with found.","cmd":"grep '^L.*found$' library/poem.txt","check":{"like":"grep '^L.*found$' library/poem.txt"} },
+        { "id":"patterns.repeat.2","ask":"Does gd fit the pattern go*d ?","choose":["Yes, the star allows no o at all",["No, there must be an o","The star means \"any number of times\", and zero is a number, too."],"Only with -i"],"try":["echo gd | grep 'go*d'"] },
+        { "id":"patterns.repeat.3","ask":"How do you say \"anything at all\" in the name of a file, and how in a pattern of grep?","choose":["In a name *, in a pattern .*",["In both cases *","In a pattern a star repeats the sign before it."],"In a name .*, in a pattern *"],"why":"In a pattern the dot is \"any sign\", and the star repeats it." },
+        { "id":"patterns.repeat.4","show":"Find the line in poem.txt where first comes hidden, and somewhere after it found.","cmd":"grep 'hidden.*found' library/poem.txt","check":{"like":"grep 'hidden.*found' library/poem.txt"} },
+        { "id":"patterns.repeat.5","show":"Show the lines of log.txt that begin with 12 and end with the word open.","start":{"~/log.txt":["09:30 door open","12:05 door open","12:40 door closed"]},"cmd":"grep '^12.*open$' log.txt","check":{"like":"grep '^12.*open$' log.txt"} }
+      ]
+    },
+    {
+      "id": "patterns.more", "title": "grep -E: + and ?",
+      "article": {"title":"grep -E: + and ?","intro":["With the flag -E (extended) `grep` understands more signs. + means \"once or more often\", ? means \"once or not at all\".","Without -E they are a plain plus and a plain question mark."],"examples":[{"cmd":"echo colour | grep -E 'colou?r'","desc":"with u or without it","out":"colour"}]},
+      "tasks": [
+        { "id":"patterns.more.1","ask":"There are color and colour in words.txt. Find both words with one pattern.","pre":["printf \"color\\ncolour\\ncold\\n\" > words.txt"],"cmd":"grep -E 'colou?r' words.txt","check":{"like":"grep -E 'colou?r' words.txt"} },
+        { "id":"patterns.more.2","ask":"How is o+ different from o* ?","choose":["o+ needs at least one o, o* is happy without any","They are the same","o+ is for numbers"] },
+        { "id":"patterns.more.3","ask":"Find the lines in rooms.txt where after the word room and a space there is a number, with any number of digits.","pre":["printf \"room 5\\nroom one\\nroom 128\\n\" > rooms.txt"],"cmd":"grep -E 'room [0-9]+' rooms.txt","check":{"like":"grep -E 'room [0-9]+' rooms.txt"} },
+        { "id":"patterns.more.4","show":"Find the lines in laugh.txt where after h there are any number of letters a, at least one, and nothing else.","start":{"~/laugh.txt":["ha","haaa","hi","haa","hah"]},"cmd":"grep -E '^ha+$' laugh.txt","check":{"like":"grep -E '^ha+$' laugh.txt"} },
+        { "id":"patterns.more.5","show":"Find the lines in pets.txt that end in cat or in cats, with one pattern and without the sign | .","start":{"~/pets.txt":["one cat","two cats","a cart"]},"cmd":"grep -E 'cats?$' pets.txt","check":{"like":"grep -E 'cats?$' pets.txt"} }
+      ]
+    },
+    {
+      "id": "patterns.or", "title": "| and ( ) — one or the other",
+      "article": {"title":"| and ( ) — one or the other","intro":["Inside a pattern with -E the sign | means \"or\", it is not a pipe. The terminal does not touch it, because the pattern stands in quotes.","Round brackets hold a piece of the pattern together: \\.(jpg|png)$"],"examples":[{"cmd":"grep -E 'cat|bird' library/animals.txt","desc":"cat or bird","out":"cat\ncat\nbird\ncat"}]},
+      "tasks": [
+        { "id":"patterns.or.1","ask":"Find the lines about max or about lily in scores.txt with one command.","cmd":"grep -E 'max|lily' library/scores.txt","check":{"like":"grep -E 'max|lily' library/scores.txt"} },
+        { "id":"patterns.or.2","ask":"What happens if you forget the quotes: `grep -E cat|bird library/animals.txt` ?","choose":["The terminal takes","The same",["It finds nothing","Look at the message: bird: command not found."]],"try":["grep -E cat|bird library/animals.txt"],"why":"So you see: bird: command not found." },
+        { "id":"patterns.or.3","ask":"There are names of files in files.txt. Find the pictures: those that end in .jpg or .png.","pre":["printf \"cat.jpg\\nstory.txt\\nsun.png\\n\" > files.txt"],"cmd":"grep -E '\\.(jpg|png)$' files.txt","check":{"like":"grep -E '\\.(jpg|png)$' files.txt"} },
+        { "id":"patterns.or.4","show":"Show everything from animals.txt but cat and bird, with one command.","cmd":"grep -vE 'cat|bird' library/animals.txt","check":{"like":"grep -vE 'cat|bird' library/animals.txt"} },
+        { "id":"patterns.or.5","show":"Show the names from files.txt that end in .txt or in .md.","start":{"~/files.txt":["plan.txt","cat.jpg","readme.md","txt.zip"]},"cmd":"grep -E '\\.(txt|md)$' files.txt","check":{"like":"grep -E '\\.(txt|md)$' files.txt"} }
+      ]
+    },
+    {
+      "id": "patterns.times", "title": "{ } — how many times",
+      "article": {"title":"{ } — how many times","intro":["With -E a number in curly brackets says how many times in a row the sign before it is needed. [0-9]{4} is four digits, {2,3} is two to three times, and {3,} three or more."],"examples":[{"cmd":"echo born in 2017 | grep -E '[0-9]{4}'","desc":"four digits in a row","out":"born in 2017"}]},
+      "tasks": [
+        { "id":"patterns.times.1","ask":"Find the lines in dates.txt with a date that looks like 2026-12-28.","pre":["printf \"2026-12-28 snow\\nyesterday rain\\n2027-01-05 sun\\n\" > dates.txt"],"cmd":"grep -E '[0-9]{4}-[0-9]{2}-[0-9]{2}' dates.txt","check":{"like":"grep -E '[0-9]{4}-[0-9]{2}-[0-9]{2}' dates.txt"} },
+        { "id":"patterns.times.2","ask":"Does 12345 fit the pattern [0-9]{4} ?","choose":["Yes, there are four digits in a row in it",["No, there are five digits","The pattern may stand anywhere in the line."],"Only with -i"],"try":["echo 12345 | grep -E '[0-9]{4}'","echo 12345 | grep -E '^[0-9]{4}$'"],"why":"If the whole line must be four digits, write ^[0-9]{4}$" },
+        { "id":"patterns.times.3","ask":"Show only the words from colors.txt that have exactly six letters.","cmd":"grep -E '^[a-z]{6}$' library/colors.txt","check":{"like":"grep -E '^[a-z]{6}$' library/colors.txt"} },
+        { "id":"patterns.times.4","show":"Find the codes in pins.txt that have exactly four digits.","start":{"~/pins.txt":["1234","12345","99","0000","12a4"]},"cmd":"grep -E '^[0-9]{4}$' pins.txt","check":{"like":"grep -E '^[0-9]{4}$' pins.txt"} },
+        { "id":"patterns.times.5","show":"Show the lines from plan.txt that have a time like 09:30 in them.","start":{"~/plan.txt":["09:30 math","lunch","12:05 art","5 pm walk"]},"cmd":"grep -E '[0-9]{2}:[0-9]{2}' plan.txt","check":{"like":"grep -E '[0-9]{2}:[0-9]{2}' plan.txt"} }
+      ]
+    },
+    {
+      "id": "patterns.only", "title": "grep -o: only what fits",
+      "article": {"title":"grep -o: only what fits","intro":["-o (only) does not print the whole line, but only the piece that fits, each on its own line. That is how you get numbers, dates and addresses out of a text."],"examples":[{"cmd":"grep -oE '[0-9]+' library/scores.txt","desc":"only the numbers","out":"90\n80\n95\n80\n…"}]},
+      "tasks": [
+        { "id":"patterns.only.1","ask":"Get only the numbers out of the sentence: max has 3 cats and 12 fish","cmd":"echo max has 3 cats and 12 fish | grep -oE '[0-9]+'","check":{"prints":["3","12"]} },
+        { "id":"patterns.only.2","ask":"How is `grep -o` different from `cut` ?","choose":["cut cuts by the place, grep -o takes out what fits a pattern","cut is faster","grep -o only finds letters"] },
+        { "id":"patterns.only.3","ask":"How many times does the word letters come in poem.txt? Big letters do not matter, and print only the number.","cmd":"grep -oi letters library/poem.txt | wc -l","check":{"like":"grep -oi letters library/poem.txt | wc -l"} },
+        { "id":"patterns.only.4","show":"Get all the words that begin with a big letter out of letter.txt, one in a line.","start":{"~/letter.txt":["Ann met Bob and Kim at the park"]},"cmd":"grep -oE '[A-Z][a-z]+' letter.txt","check":{"like":"grep -oE '[A-Z][a-z]+' letter.txt"} },
+        { "id":"patterns.only.5","show":"Which word comes most often in story.txt? Big letters do not matter. Print it, and how many times it is there.","start":{"~/story.txt":["The cat saw the dog","The dog saw a bird"]},"cmd":"grep -oE '[A-Za-z]+' story.txt | tr A-Z a-z | sort | uniq -c | sort -nr | head -n 1","check":{"and":[{"has":["3 the"]},{"lacks":["saw"]}]},"hint":"First take out the words, then make all letters small, then build the chart." }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"patterns.c.forms","title":"The forms","icon":"📋","goal":"A right line in forms.txt looks like this: a name with a big letter, a space, the age in digits, a space, a date like 2026-12-28, and nothing else. Put the right lines into good.txt, and the others into bad.txt. Then get the names out of the right ones into names.txt, and the years into years.txt: one in a line, in order, without twins.","start":{"~/forms.txt":["Leo 11 2025-01-05","bob 9 2026-12-28","Ann 9 2026-12-28","Kim ten 2026-12-28","Sam 8 28.12.2026","Ann 10 2026-03-01","Max 7 2026-12-28 ok"]},"end":{"~/good.txt":["Leo 11 2025-01-05","Ann 9 2026-12-28","Ann 10 2026-03-01"],"~/bad.txt":["bob 9 2026-12-28","Kim ten 2026-12-28","Sam 8 28.12.2026","Max 7 2026-12-28 ok"],"~/names.txt":["Ann","Leo"],"~/years.txt":["2025","2026"]},"hints":["Build the pattern piece by piece: ^[A-Z][a-z]+ is a name.","-v turns the same pattern around.","-o takes out only what fits."],"solution":["grep -E '^[A-Z][a-z]+ [0-9]+ [0-9]{4}-[0-9]{2}-[0-9]{2}$' forms.txt > good.txt","grep -vE '^[A-Z][a-z]+ [0-9]+ [0-9]{4}-[0-9]{2}-[0-9]{2}$' forms.txt > bad.txt","grep -oE '^[A-Z][a-z]+' good.txt | sort -u > names.txt","grep -oE '[0-9]{4}' good.txt | sort -u > years.txt"],"finish":"Your pattern has read every form for you." },
+    { "id":"patterns.c.password","title":"Find the password","icon":"🔑","goal":"The password is the only line in words.txt that begins with a big letter, ends with a digit and has exactly eight signs. Write it into password.txt.","start":{"~/words.txt":["dragon-7","Dragon","Dragon-77","Dragon-7","DRAGON-X","Moon1"]},"end":{"~/password.txt":["Dragon-7"]},"hints":["One big letter, six signs of any kind, one digit."],"solution":["grep -E '^[A-Z].{6}[0-9]$' words.txt > password.txt"] },
+    { "id":"patterns.c.phones","title":"All the numbers","icon":"☎️","goal":"Among the words in letter.txt there are numbers like 12-34-56. Collect them in phones.txt: one in a line, in order and without twins.","start":{"~/letter.txt":["call me 77-88-99 or 12-34-56","my room is 5, mom has 10-20-30","again: 12-34-56 before 6 pm"]},"end":{"~/phones.txt":["10-20-30","12-34-56","77-88-99"]},"hints":["grep -o takes the numbers out, sort -u does the rest."],"solution":["grep -oE '[0-9]{2}-[0-9]{2}-[0-9]{2}' letter.txt | sort -u > phones.txt"] },
+    { "id":"patterns.c.clean","title":"Without notes","icon":"🧽","goal":"In settings.txt there are notes, which are lines with the sign # at the beginning, and empty lines. Make clean.txt without them, and leave everything else as it was.","start":{"~/settings.txt":["# my game","color=blue","","sound=on # loud","# end","level=3",""]},"end":{"~/clean.txt":["color=blue","sound=on # loud","level=3"]},"hints":["\"Begins with #\" or \"is empty\": two patterns with | between them, and -v."],"solution":["grep -vE '^#|^$' settings.txt > clean.txt"] }
+  ]
+}

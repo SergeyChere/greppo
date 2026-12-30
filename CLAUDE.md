@@ -57,6 +57,10 @@ The whole file system is simulated in memory — no real shell, no real files.
   button), Sandbox projects, the world map (fog of war), reward puzzle + 8-bit
   certificate, pet, the cave (animated scene), games, UI. Loads `content.js`
   first.
+- `shell/*.js` — the real terminal (`window.GSH`): a little Linux in plain
+  JavaScript on which the blocks are played. It knows nothing about the page and runs
+  in Node, too. It must answer as real bash does (`tests/fixtures/bash.json`), and
+  must never use `eval`, the network, storage or the page.
 - `content/` — the SOURCE content: `meta.json` (version, stageNames, wordPool,
   knowledge, roadmap, review, levelOrder), `levels/<id>.json` (one level each,
   with its challenges), `blocks/<id>.json` (one small course beside the quest

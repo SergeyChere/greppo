@@ -1,0 +1,124 @@
+{
+  "id": "archives",
+  "title": "Links and archives",
+  "icon": "🗜️",
+  "after": "panel",
+  "order": 2,
+  "stage": 3,
+  "blurb": "A second name for a file, many files in one box, and a fingerprint to check them.",
+  "lessons": [
+    {
+      "id": "archives.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Many small jobs about the inside of the computer."]},
+      "tasks": [
+        { "id":"archives.warm.1","show":"Who is working at this computer now? Ask with two commands, a short one and one with details.","cmds":["who","w"],"check":{"and":[{"used":["who"]},{"has":["WHAT"]}]} },
+        { "id":"archives.warm.2","show":"A memory stick is joined to /mnt. Find its line in the list of what is mounted, and then take it off.","pre":["sudo mount -t tmpfs tmpfs /mnt"],"cmds":["mount | grep /mnt","sudo umount /mnt"],"check":{"and":[{"seen":["/mnt"]},{"test":"! mount | grep -q ' on /mnt '"},{"used":["umount"]}]} },
+        { "id":"archives.warm.3","show":"Make pc.txt out of three lines: for how long the computer has been on, the version of the kernel, and the line Mem about the memory.","cmds":["uptime > pc.txt","uname -r >> pc.txt","free -h | grep Mem >> pc.txt"],"check":{"and":[{"count":{"~/pc.txt":3}},{"fileHas":["~/pc.txt","up"]},{"fileHas":["~/pc.txt","Mem:"]}]} },
+        { "id":"archives.warm.4","show":"The screen is spoiled with rubbish. Mend it, and look at the list of files.","cmds":["reset","ls"],"check":{"and":[{"used":["reset"]},{"has":["welcome.txt"]}]} },
+        { "id":"archives.warm.5","show":"Who was the last one to log in? Show one line.","cmd":"last | head -n 1","check":{"like":"last | head -n 1"} },
+        { "id":"archives.warm.6","show":"Save the list of the disks and their parts into the file disks.txt.","cmd":"lsblk > disks.txt","check":{"files":{"~/disks.txt":true}} },
+        { "id":"archives.warm.7","show":"Start sleep 60 in the background, make it more polite, politeness 7, and stop it by its name.","fresh":true,"cmds":["sleep 60 &","renice -n 7 -p $(pgrep sleep)","pkill sleep"],"check":{"and":[{"used":["renice","7"]},{"test":"! pgrep sleep"}]} },
+        { "id":"archives.warm.8","show":"Which logs in /var/log were changed during the last day? You do not need the complaints about closed folders.","cmd":"find /var/log -type f -mtime -1 2> /dev/null","check":{"and":[{"has":["/var/log/"]},{"lacks":["denied"]},{"used":["find","-mtime"]}]} },
+        { "id":"archives.warm.9","show":"Find files bigger than fifty megabytes in /usr.","cmd":"find /usr -size +50M 2> /dev/null","check":{"and":[{"has":["/usr/"]},{"used":["find","/usr","-size"]}]} },
+        { "id":"archives.warm.10","show":"Draw the tree of the root of the computer, only one floor.","cmd":"tree -L 1 /","check":{"and":[{"has":["etc"]},{"lacks":["passwd"]}]} },
+        { "id":"archives.warm.11","show":"Open tmux, start the living table of processes in it, step away, go back to it, and close everything.","fresh":true,"keys":["tmux","Enter","top","Enter","Ctrl+B","d","tmux attach","Enter","q","exit","Enter"],"check":{"and":[{"did":["tmux:attach","top:open","tmux:detach","tmux:attach","top:quit"]},{"used":["exit"]}]} }
+      ]
+    },
+    {
+      "id": "archives.soft", "title": "ln -s: a link, like a signpost",
+      "article": {"title":"ln -s: a link, like a signpost","intro":["A symbolic link is a signpost: there is only the path to another file in it. Open the link, and you open the file it points to.","First you write where it points, then the name of the signpost. In `ls -l` you know such a link by the letter l and the arrow -> ."],"examples":[{"cmd":"ln -s library/poem.txt poem","desc":"a signpost at home"},{"cmd":"ls -l poem","desc":"look at the arrow","out":"lrwxrwxrwx 1 {you} {you} 16 Dec 29 18:31 poem -> library/poem.txt"}]},
+      "tasks": [
+        { "id":"archives.soft.1","ask":"At home make a link books that points to the folder library.","cmd":"ln -s library books","check":{"test":"[ -L books ] && [ -f books/poem.txt ]"} },
+        { "id":"archives.soft.2","ask":"You removed the link poem with `rm`. What happened to the poem library/poem.txt ?","pre":["ln -s library/poem.txt poem"],"choose":["Nothing. Only the signpost is gone",["It is gone, too","A signpost is not the house."],"It is empty now"],"try":["rm poem","ls library"] },
+        { "id":"archives.soft.3","ask":"A file was removed, but the link to it is still there. What does `cat` answer?","pre":["ln -s nowhere.txt lost"],"choose":["No such file or directory",["The old text","The signpost points to nowhere."],"An empty line"],"try":["ls -l lost","cat lost"],"why":"The signpost points to nowhere." },
+        { "id":"archives.soft.4","show":"At home make a link score that points to the file games/arcade/highscore.txt, and read the record through it.","cmds":["ln -s games/arcade/highscore.txt score","cat score"],"check":{"and":[{"link":{"~/score":"games/arcade/highscore.txt"}},{"prints":["Top score: 9000"]}]} },
+        { "id":"archives.soft.5","show":"The link latest points to the folder v1. Make it point to v2.","start":{"~/v1/a.txt":["old"],"~/v2/a.txt":["new"]},"pre":["ln -s v1 latest"],"cmds":["rm latest","ln -s v2 latest"],"check":{"and":[{"files":{"~/v1/a.txt":true,"~/v2/a.txt":["new"]}},{"link":{"~/latest":"v2"}}]},"hint":"Take the old signpost away first. Or read about the flags -s, -f and -n." }
+      ]
+    },
+    {
+      "id": "archives.hard", "title": "ln: a second name for a file",
+      "article": {"title":"ln: a second name for a file","intro":["Without -s the command `ln` gives a file a second name. Both names are equal: change the text through one, and you see it through the other, because it is one file.","It is gone only when its last name is removed. A folder cannot have a second name."],"examples":[{"cmd":"ln treasure.txt gold.txt","desc":"two names, one file"},{"cmd":"ls -l gold.txt","desc":"the number 2 is the number of names","out":"-rw-r--r-- 2 {you} {you} 50 Dec 28 18:31 gold.txt"}]},
+      "tasks": [
+        { "id":"archives.hard.1","ask":"Give the file treasure.txt a second name, gold.txt, and copy nothing.","cmd":"ln treasure.txt gold.txt","check":{"test":"[ treasure.txt -ef gold.txt ] && [ ! -L gold.txt ]"} },
+        { "id":"archives.hard.2","ask":"A file has two names, and you removed one of them. Can you still read it by the other one?","pre":["ln welcome.txt hello.txt"],"choose":["Yes, it lives as long as it has a name","No, it is gone","Only half of it"],"try":["rm welcome.txt","cat hello.txt"] },
+        { "id":"archives.hard.3","ask":"How is `ln a.txt b.txt` different from `cp a.txt b.txt` ?","start":{"~/a.txt":["one"]},"pre":["echo one > a.txt; cp a.txt copy.txt; ln a.txt b.txt"],"choose":["After cp there are two files, after ln one with two names","They are the same","ln makes an empty file"],"try":["ln a.txt b.txt","echo two >> a.txt","cat b.txt"],"why":"Add a line to a.txt, and after ln you see it in b.txt, too." },
+        { "id":"archives.hard.4","show":"Give the diary notes/diary.txt a second name today.txt, add the line Bye through the new name, and check that it is there under the old name, too.","cmds":["ln notes/diary.txt today.txt","echo Bye >> today.txt","tail -n 1 notes/diary.txt"],"check":{"and":[{"fileHas":["~/notes/diary.txt","Bye"]},{"fileHas":["~/today.txt","Dear diary"]},{"prints":["Bye"]},{"test":"[ notes/diary.txt -ef today.txt ]"}]} },
+        { "id":"archives.hard.5","show":"A file has two names, a.txt and b.txt. Take the first one away, and read the file by the second.","pre":["echo still here > a.txt; ln a.txt b.txt"],"cmds":["rm a.txt","cat b.txt"],"check":{"and":[{"files":{"~/a.txt":false,"~/b.txt":["still here"]}},{"prints":["still here"]}]},"fresh":true }
+      ]
+    },
+    {
+      "id": "archives.pack", "title": "tar -czf: pack it",
+      "article": {"title":"tar -czf: pack it","intro":["`tar` puts many files and folders into one. The flags: c (create), z squeezes it, and f (file) means \"now comes the name of the archive\". So f is the last one, and the name comes right after it.","The folders themselves stay where they are."],"examples":[{"cmd":"tar -czf lib.tar.gz library","desc":"one box for the whole folder"},{"cmd":"ls *.gz","desc":"here it is","out":"lib.tar.gz"}]},
+      "tasks": [
+        { "id":"archives.pack.1","ask":"Pack the folders games and pictures into one squeezed archive trip.tar.gz.","cmd":"tar -czf trip.tar.gz games pictures","check":{"test":"tar -tzf trip.tar.gz | grep -q beach.txt && tar -tzf trip.tar.gz | grep -q highscore"} },
+        { "id":"archives.pack.2","ask":"Is the folder library gone after you have packed it?","choose":["No, tar only reads the files, the archive is a copy","Yes, it is in the archive now","Only its texts are left"] },
+        { "id":"archives.pack.3","ask":"Why does `tar -cfz lib.tar.gz library` do something else?","choose":["The name must come right after f, but there is a z",["The letters are in the wrong order for a computer","The order matters only for f."],"library is too big"],"why":"You get an archive called z, and a complaint." },
+        { "id":"archives.pack.4","show":"Pack all the .txt files of this folder into a squeezed archive texts.tar.gz.","cmd":"tar -czf texts.tar.gz *.txt","check":{"and":[{"files":{"~/texts.tar.gz":true}},{"test":"[ \"$(tar -tzf texts.tar.gz | sort | xargs)\" = \"treasure.txt welcome.txt\" ]"}]} },
+        { "id":"archives.pack.5","show":"Pack library into an archive with the date of today in its name: library-2026-12-28.tar.gz . Let the computer put in the date.","cmd":"tar -czf library-$(date +%F).tar.gz library","check":{"test":"tar -tzf ~/library-$(date +%F).tar.gz | grep -q poem.txt"} }
+      ]
+    },
+    {
+      "id": "archives.list", "title": "tar -tzf: look inside",
+      "article": {"title":"tar -tzf: look inside","intro":["The letter t (list) shows what is in an archive, and unpacks nothing. It is good to look first: sometimes the files lie in it without a folder, and fall out right where you stand."],"examples":[{"cmd":"tar -czf lib.tar.gz library","desc":"pack first"},{"cmd":"tar -tzf lib.tar.gz","desc":"the list","out":"library/\nlibrary/animals.txt\nlibrary/colors.txt\nlibrary/numbers.txt\n…"}]},
+      "tasks": [
+        { "id":"archives.list.1","ask":"Look what is in the archive trip.tar.gz, and do not unpack it.","pre":["tar -czf trip.tar.gz games"],"cmd":"tar -tzf trip.tar.gz","check":{"has":["games/secret.txt"]} },
+        { "id":"archives.list.2","ask":"Is there a file with poem in its name in the archive lib.tar.gz?","pre":["tar -czf lib.tar.gz library"],"cmd":"tar -tzf lib.tar.gz | grep poem","check":{"like":"tar -tzf lib.tar.gz | grep poem"} },
+        { "id":"archives.list.3","ask":"Why look at the list before you unpack somebody else's archive?","pre":["mkdir a; echo new > a/welcome.txt; tar -czf a.tar.gz -C a welcome.txt"],"choose":["The files can fall between yours, and replace some of them","To count them","Or the archive breaks"] },
+        { "id":"archives.list.4","show":"How many names are there in the archive lib.tar.gz, the folder itself included? Print the number, and unpack nothing.","pre":["tar -czf lib.tar.gz library"],"cmd":"tar -tzf lib.tar.gz | wc -l","check":{"like":"tar -tzf lib.tar.gz | wc -l"} },
+        { "id":"archives.list.5","show":"Is there a folder toys in the archive box.tar.gz? Print yes or no.","pre":["tar -czf box.tar.gz box"],"cmd":"tar -tzf box.tar.gz | grep -q toys && echo yes || echo no","check":{"like":"tar -tzf box.tar.gz | grep -q toys && echo yes || echo no"} }
+      ]
+    },
+    {
+      "id": "archives.unpack", "title": "tar -xzf: unpack it",
+      "article": {"title":"tar -xzf: unpack it","intro":["x (extract) unpacks an archive where you stand. To unpack it into another folder add -C and its name. The folder has to be there already.","The letters are easy to remember: c create, t look, x take out."],"examples":[{"cmd":"tar -czf lib.tar.gz library","desc":"pack"},{"cmd":"mkdir out","desc":"a place for it"},{"cmd":"tar -xzf lib.tar.gz -C out","desc":"unpack it there"}]},
+      "tasks": [
+        { "id":"archives.unpack.1","ask":"Somebody removed the folder library by accident, but there is the archive lib.tar.gz. Bring the folder back.","pre":["tar -czf lib.tar.gz library; rm -r library"],"cmd":"tar -xzf lib.tar.gz","check":{"files":{"~/library/poem.txt":true}} },
+        { "id":"archives.unpack.2","ask":"Unpack lib.tar.gz into the folder out, which is there already.","pre":["tar -czf lib.tar.gz library; mkdir out"],"cmd":"tar -xzf lib.tar.gz -C out","check":{"files":{"~/out/library/poem.txt":true}} },
+        { "id":"archives.unpack.3","ask":"What do the letters c, t and x do in the command `tar` ?","choose":["c makes an archive, t shows the list, x takes the files out","c copies, t types, x closes","They are all the same"],"why":"The other letters stay the same: zf and the name of the archive." },
+        { "id":"archives.unpack.4","show":"Unpack lib.tar.gz into a new folder look, and check if the poem.txt from there is different from yours.","pre":["tar -czf lib.tar.gz library"],"cmds":["mkdir look","tar -xzf lib.tar.gz -C look","diff look/library/poem.txt library/poem.txt"],"check":{"and":[{"and":[{"files":{"~/look/library/poem.txt":"~/library/poem.txt"}},{"prints":[]}]},{"used":["diff"]}]} },
+        { "id":"archives.unpack.5","show":"Pack the folder games into the archive games.tar.gz. Remove the folder itself only if the archive was made and can be opened. In one line.","cmd":"tar -czf games.tar.gz games && tar -tzf games.tar.gz && rm -r games","check":{"and":[{"files":{"~/games.tar.gz":true,"~/games":false}},{"has":["games/arcade/highscore.txt"]}]} }
+      ]
+    },
+    {
+      "id": "archives.gzip", "title": "gzip, gunzip, zcat",
+      "article": {"title":"gzip, gunzip, zcat","intro":["`gzip` squeezes a file and takes its place: in place of poem.txt there is poem.txt.gz. `gunzip` brings everything back. `zcat` reads a squeezed file without unpacking it.","`bzip2` and `xz` do the same, they squeeze harder, but take longer."],"examples":[{"cmd":"gzip library/poem.txt","desc":"squeeze it"},{"cmd":"ls library","desc":"look at the new name","out":"animals.txt\ncolors.txt\nnumbers.txt\npoem.txt.gz\n…"}]},
+      "tasks": [
+        { "id":"archives.gzip.1","ask":"Squeeze the file treasure.txt.","cmd":"gzip treasure.txt","check":{"files":{"~/treasure.txt.gz":true,"~/treasure.txt":false}} },
+        { "id":"archives.gzip.2","ask":"Read the squeezed file treasure.txt.gz, and do not unpack it.","pre":["gzip treasure.txt"],"cmd":"zcat treasure.txt.gz","check":{"and":[{"files":{"~/treasure.txt.gz":true}},{"has":["TREASURE FOUND"]}]},"fresh":true },
+        { "id":"archives.gzip.3","ask":"How is `gzip` different from `tar` ?","choose":["tar makes one out of many, gzip squeezes one file","They are the same","gzip is for pictures"],"why":"Together they make .tar.gz ." },
+        { "id":"archives.gzip.4","show":"With one command squeeze all the .txt files in the folder library.","cmd":"gzip library/*.txt","check":{"and":[{"files":{"~/library/poem.txt.gz":true,"~/library/scores.txt.gz":true,"~/library/poem.txt":false}},{"test":"[ \"$(ls library/*.gz | wc -l)\" = 5 ] && [ \"$(ls library | wc -l)\" = 5 ]"}]} },
+        { "id":"archives.gzip.5","show":"Bring the squeezed file story.txt.gz back to what it was.","pre":["echo Once upon a time > story.txt; gzip story.txt"],"cmd":"gunzip story.txt.gz","check":{"files":{"~/story.txt":["Once upon a time"],"~/story.txt.gz":false}} },
+        { "id":"archives.gzip.6","show":"Find the line with the word key in the squeezed log log.txt.gz, and do not unpack the file.","pre":["printf \"09:30 start\\n12:05 found a key\\n13:00 stop\\n\" > log.txt; gzip log.txt"],"cmd":"zcat log.txt.gz | grep key","check":{"and":[{"files":{"~/log.txt.gz":true,"~/log.txt":false}},{"like":"zcat log.txt.gz | grep key"}]} },
+        { "id":"archives.gzip.7","show":"Squeeze treasure.txt harder, with the program bzip2.","cmd":"bzip2 treasure.txt","check":{"files":{"~/treasure.txt.bz2":true,"~/treasure.txt":false}},"fresh":true }
+      ]
+    },
+    {
+      "id": "archives.zip", "title": "zip and unzip",
+      "article": {"title":"zip and unzip","intro":["A zip archive opens in Windows and on a Mac, too, so it is good for sharing. First comes the name of the archive, then what goes into it. A folder needs -r.","`unzip -l` shows the list, `unzip` unpacks, and -d says into which folder."],"examples":[{"cmd":"zip -r box.zip box","desc":"pack a folder","out":"  adding: box/ (stored 0%)\n  adding: box/clue.txt (stored 0%)\n  adding: box/mystery.txt (deflated 22%)\n  adding: box/toys/ (stored 0%)\n…"},{"cmd":"unzip -l box.zip","desc":"the list","out":"Archive:  box.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n        0  2026-12-28 18:31   box/\n…"}]},
+      "tasks": [
+        { "id":"archives.zip.1","ask":"Pack the folder pictures into the archive pics.zip.","cmd":"zip -r pics.zip pictures","check":{"and":[{"test":"unzip -l pics.zip | grep -q beach.txt"},{"has":["beach.txt"]}]} },
+        { "id":"archives.zip.2","ask":"You forgot -r and typed `zip box.zip box`. What is in the archive?","choose":["Only the empty folder box, without the files","Everything","Nothing"],"try":["zip box.zip box","unzip -l box.zip"] },
+        { "id":"archives.zip.3","ask":"Unpack box.zip into the folder out.","pre":["zip -r box.zip box"],"cmd":"unzip box.zip -d out","check":{"and":[{"files":{"~/out/box/clue.txt":true}},{"has":["inflating"]}]} },
+        { "id":"archives.zip.4","show":"Pack welcome.txt and treasure.txt into the archive mail.zip, and look what is in it.","cmds":["zip mail.zip welcome.txt treasure.txt","unzip -l mail.zip"],"check":{"and":[{"files":{"~/mail.zip":true}},{"seen":["2 files"]}]} },
+        { "id":"archives.zip.5","show":"A friend sent you pack.zip. First look what is in it, and then unpack it into a new folder pack.","pre":["echo go north > map.txt; echo silver > key.txt; zip -q pack.zip map.txt key.txt; rm map.txt key.txt"],"cmds":["unzip -l pack.zip","unzip pack.zip -d pack"],"check":{"files":{"~/pack/map.txt":["go north"],"~/pack/key.txt":["silver"]}} }
+      ]
+    },
+    {
+      "id": "archives.fingerprint", "title": "sha256sum: the fingerprint of a file",
+      "article": {"title":"sha256sum: the fingerprint of a file","intro":["`sha256sum` counts the fingerprint of a file: a long line of digits and letters. Change only one letter in the file, and the fingerprint becomes quite different.","Websites show the fingerprints of programs, so that you can check that you got the right one."],"examples":[{"cmd":"sha256sum treasure.txt","desc":"a long number, always the same","out":"9348fe754c483d0493b74453c16850225b8354e9c47480654512dbaf76b4843a  treasure.txt"}]},
+      "tasks": [
+        { "id":"archives.fingerprint.1","ask":"Count the fingerprint of the file welcome.txt.","cmd":"sha256sum welcome.txt","check":{"like":"sha256sum welcome.txt"} },
+        { "id":"archives.fingerprint.2","ask":"The files a.txt and b.txt have the same fingerprint. What does it mean?","choose":["There is the same inside them, although the names differ","They were made on the same day","They belong to the same person"] },
+        { "id":"archives.fingerprint.3","ask":"You got a program from the internet, and its fingerprint is not the one on the website. What do you do?","choose":["I do not run it: it is broken, or somebody changed it","I run it quickly","I change the fingerprint"],"why":"Get it once more, from the real website." },
+        { "id":"archives.fingerprint.4","show":"Find out by their fingerprints if the files a.txt and b.txt are the same. If yes, leave only a.txt.","start":{"~/a.txt":["the same text"],"~/b.txt":["the same text"]},"cmds":["sha256sum a.txt b.txt","rm b.txt"],"check":{"and":[{"files":{"~/a.txt":["the same text"],"~/b.txt":false}},{"used":["sum"]}]} },
+        { "id":"archives.fingerprint.5","show":"Count the short fingerprint of welcome.txt with the program md5sum, and save it into sum.txt.","cmd":"md5sum welcome.txt > sum.txt","check":{"and":[{"fileHas":["~/sum.txt","welcome.txt"]},{"test":"[ \"$(cat sum.txt)\" = \"$(md5sum welcome.txt)\" ]"}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"archives.c.rescue","title":"Save the game","icon":"🛟","goal":"Somebody removed two files from the folder game. But there is an archive backup.tar.gz with the whole folder in it, only older. Bring back what is lost, and do not touch what is still there: it is newer. Leave nothing extra behind.","end":{"~/backup.tar.gz":true},"also":[{"say":"the lost files are back","check":{"files":{"~/game/map.txt":["go north"],"~/game/key.txt":["silver"]}}},{"say":"your newer saved game is untouched","check":{"files":{"~/game/save.txt":["level 9"]}}}],"pre":["mkdir game; echo level 2 > game/save.txt; echo go north > game/map.txt; echo silver > game/key.txt; tar -czf backup.tar.gz game; rm game/map.txt game/key.txt; echo level 9 > game/save.txt"],"tidy":true,"hints":["Unpack into another folder, not over the game.","Compare both lists, copy what is missing, and clean up."],"solution":["mkdir old","tar -xzf backup.tar.gz -C old","ls old/game game","cp old/game/map.txt old/game/key.txt game/","rm -r old"] },
+    { "id":"archives.c.parcel","title":"The parcel","icon":"📦","goal":"Make a parcel parcel.tar.gz. In it there is a folder parcel, and in the folder a copy of poem.txt, a copy of welcome.txt, and a file sums.txt with the fingerprints of these two copies. The folder parcel itself must not stay here.","end":{"~/parcel.tar.gz":true,"~/parcel":false},"also":[{"say":"everything fits together","check":{"test":"t=$(mktemp -d); tar -xzf parcel.tar.gz -C \"$t\" && cmp \"$t/parcel/poem.txt\" library/poem.txt && cmp \"$t/parcel/welcome.txt\" welcome.txt && [ \"$(awk '{print $1}' \"$t/parcel/sums.txt\" | sort)\" = \"$(sha256sum library/poem.txt welcome.txt | awk '{print $1}' | sort)\" ]"}}],"hints":["First the folder with everything in it, then tar, then clean up."],"solution":["mkdir parcel","cp library/poem.txt welcome.txt parcel/","(cd parcel; sha256sum poem.txt welcome.txt > sums.txt)","tar -czf parcel.tar.gz parcel","rm -r parcel"] },
+    { "id":"archives.c.doll","title":"A doll in a doll","icon":"🪆","goal":"There is another archive hidden in box.zip, and in it a squeezed file. Get to prize.txt, and put it at home.","end":{"~/prize.txt":["a golden crown"]},"pre":["echo a golden crown > prize.txt; gzip prize.txt; tar -czf inner.tar.gz prize.txt.gz; zip -q box.zip inner.tar.gz; rm prize.txt.gz inner.tar.gz"],"hints":["Three boxes, three commands. Look at the end of each name."],"solution":["unzip box.zip","tar -xzf inner.tar.gz","gunzip prize.txt.gz"] },
+    { "id":"archives.c.twins","title":"Twins","icon":"👯","goal":"There are eight files in the folder photos, and some of them are exactly the same inside, although their names differ. Leave one file of every kind.","also":[{"say":"five files are left, and all are different","check":{"test":"[ $(ls ~/photos | wc -l) = 5 ] && [ $(sha256sum ~/photos/* | cut -d ' ' -f 1 | sort -u | wc -l) = 5 ]"}}],"pre":["mkdir photos; for p in a:sun b:moon c:sun d:star e:cat f:moon g:dog h:sun; do echo ${p#*:} > photos/${p%:*}.jpg; done"],"hints":["The same fingerprint means the same picture. sort brings them together."],"solution":["sha256sum photos/* | sort","rm photos/c.jpg photos/f.jpg photos/h.jpg"] }
+  ]
+}

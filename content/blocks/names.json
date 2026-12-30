@@ -1,0 +1,208 @@
+{
+  "id": "names",
+  "title": "Variables",
+  "icon": "📦",
+  "after": "vars",
+  "order": 1,
+  "stage": 3,
+  "blurb": "Little boxes with names: put a word in, take it out, count with it, cut it.",
+  "lessons": [
+    {
+      "id": "names.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs about errors, pipes and sed."]},
+      "tasks": [
+        { "id":"names.warm.1","show":"There is no folder ghost. Save into both.txt the list of the folder box and the complaint about ghost.","cmd":"ls box ghost > both.txt 2>&1","check":{"and":[{"fileHas":["~/both.txt","clue.txt"]},{"fileHas":["~/both.txt","cannot access"]},{"prints":[]}]} },
+        { "id":"names.warm.2","show":"Print the word hello in big letters and backwards. Without echo.","cmd":"tr a-z A-Z <<< hello | rev","check":{"like":"tr a-z A-Z <<< hello | rev"} },
+        { "id":"names.warm.3","show":"Make a folder x and, only if that worked, an empty file ok.txt in it. In one line.","cmd":"mkdir x && touch x/ok.txt","check":{"files":{"~/x/ok.txt":true}} },
+        { "id":"names.warm.4","show":"Is there a player lily in scores.txt? Print yes or no. And if it is no, write it into the file no.txt, too.","cmd":"grep -q lily library/scores.txt && echo yes || echo no | tee no.txt","check":{"and":[{"prints":["yes"]},{"used":["grep","lily","&&","||"]}]} },
+        { "id":"names.warm.5","show":"Swap blue for green in all the .conf files of the folder conf. Keep the old files, with .bak added.","start":{"~/conf/a.conf":["color=blue"],"~/conf/b.conf":["sky=blue"]},"cmd":"sed -i.bak 's/blue/green/' conf/*.conf","check":{"files":{"~/conf/a.conf":["color=green"],"~/conf/b.conf":["sky=green"],"~/conf/a.conf.bak":["color=blue"],"~/conf/b.conf.bak":["sky=blue"]}} },
+        { "id":"names.warm.6","show":"The words in words.txt stand in one line. Print them one under the other, in alphabetical order.","start":{"~/words.txt":["plum apple pear"]},"cmd":"cat words.txt | xargs -n 1 echo | sort","check":{"like":"cat words.txt | xargs -n 1 echo | sort"} }
+      ]
+    },
+    {
+      "id": "names.box", "title": "name=value",
+      "article": {"title":"name=value","intro":["A variable is a little box with a name, and there is a word in it. `pet=dragon` puts the word dragon into the box pet.","There must be no spaces around the = , or the terminal thinks that pet is a command. A new value replaces the old one."],"examples":[{"cmd":"pet=dragon","desc":"put the word in"},{"cmd":"echo $pet","desc":"take it out with a $","out":"dragon"}]},
+      "tasks": [
+        { "id":"names.box.1","ask":"Put the word blue into the variable color, and print it.","cmds":["color=blue","echo $color"],"check":{"prints":["blue"]} },
+        { "id":"names.box.2","ask":"You typed `pet = cat` with spaces. What does the terminal answer?","choose":["pet: command not found",["Nothing, the word cat is in pet now","With spaces pet is the first word, so it must be a command."],"cat"],"try":["pet = cat"],"why":"It looked for a command called pet." },
+        { "id":"names.box.3","ask":"You typed `pet=cat` and then `pet=dog`. What does `echo $pet` print?","choose":["dog",["cat dog","There is room for one value, and the new one pushes the old one out."],"cat"],"try":["pet=cat","pet=dog","echo $pet"],"why":"There is room for one value: the new one pushes the old one out." },
+        { "id":"names.box.4","show":"Put the name Luna into the variable hero, and print it with the variable.","cmds":["hero=Luna","echo $hero"],"check":{"and":[{"var":{"hero":"Luna"}},{"prints":["Luna"]}]} },
+        { "id":"names.box.5","show":"There is something in the variable a. Put the same into the variable b, without looking.","pre":["a=42"],"cmd":"b=$a","check":{"var":{"b":"42"}} }
+      ]
+    },
+    {
+      "id": "names.inside", "title": "$name inside a command",
+      "article": {"title":"$name inside a command","intro":["Before a command runs, the terminal puts the word from the box in place of $pet. The command sees the finished word.","So you can use a variable anywhere: in a sentence, in the name of a file, in a path."],"examples":[{"cmd":"pet=dragon","desc":"first this"},{"cmd":"echo my pet is $pet","desc":"the word is put in","out":"my pet is dragon"}]},
+      "tasks": [
+        { "id":"names.inside.1","ask":"There is the word library in the variable folder. Show what is in this folder, and do not type the word library.","pre":["folder=library"],"cmd":"ls $folder","check":{"has":["poem.txt"]} },
+        { "id":"names.inside.2","ask":"You never made a variable cat. What does `echo I have a $cat` print?","choose":["I have a, and then nothing",["An error","A variable that is not there becomes nothing, without a complaint."],"I have a $cat"],"try":["echo I have a $cat"],"why":"A variable that is not there becomes nothing, and nobody complains." },
+        { "id":"names.inside.3","ask":"Put the word castle into the variable name, and make a folder with this name, with the variable.","cmds":["name=castle","mkdir $name"],"check":{"files":{"~/castle/":true}} },
+        { "id":"names.inside.4","show":"Put the word library into the variable d, and go into this folder with the variable.","cmds":["d=library","cd $d"],"check":{"and":[{"cwd":"~/library"},{"var":{"d":"library"}}]} },
+        { "id":"names.inside.5","show":"Put the name welcome.txt into the variable f, and with it make a copy copy.txt.","cmds":["f=welcome.txt","cp $f copy.txt"],"check":{"and":[{"files":{"~/copy.txt":"~/welcome.txt"}},{"var":{"f":"welcome.txt"}}]} }
+      ]
+    },
+    {
+      "id": "names.quotes", "title": "\" \" and ' ' — two kinds of quotes",
+      "article": {"title":"\" \" and ' ' — two kinds of quotes","intro":["Double quotes hide spaces and stars, but $ works inside them. Single quotes hide everything: what is written is what you get.","Do you need a variable? Take double quotes. Do you need the exact signs? Take single ones."],"examples":[{"cmd":"pet=dragon","desc":"first this"},{"cmd":"echo \"I love $pet\"","desc":"the variable works","out":"I love dragon"},{"cmd":"echo 'I love $pet'","desc":"here $ is a plain sign","out":"I love $pet"}]},
+      "tasks": [
+        { "id":"names.quotes.1","ask":"There is cat in pet. What do `echo \"my $pet\"` and `echo 'my $pet'` print?","pre":["pet=cat"],"choose":["my cat, and my $pet",["my cat both times","Single quotes switch the $ off."],"my $pet both times"],"try":["echo \"my $pet\"","echo 'my $pet'"],"why":"Inside single quotes $ is a plain sign." },
+        { "id":"names.quotes.2","ask":"Print exactly this line: It costs $5","cmd":"echo 'It costs $5'","check":{"like":"echo 'It costs $5'"} },
+        { "id":"names.quotes.3","ask":"There is a name in the variable name. Print the line Hi, robert! with all its signs, and take the name from the variable.","pre":["name=robert"],"cmd":"echo \"Hi, $name!\"","check":{"like":"echo \"Hi, $name!\""} },
+        { "id":"names.quotes.4","show":"Write into tip.txt exactly this line: Use $HOME to go home","cmd":"echo 'Use $HOME to go home' > tip.txt","check":{"files":{"~/tip.txt":["Use $HOME to go home"]}} },
+        { "id":"names.quotes.5","show":"There is 5 in the variable price. With its help print: Price: $5","pre":["price=5"],"cmd":"echo \"Price: \\$$price\"","check":{"like":"echo \"Price: \\$$price\""},"hint":"Inside double quotes a backslash makes $ a plain sign: \\$" }
+      ]
+    },
+    {
+      "id": "names.bang", "title": "! — take it from the history",
+      "article": {"title":"! — take it from the history","intro":["The sign ! is special in a terminal, too: `!!` is the last command, and `!cat` the last command that began with cat. It works even inside double quotes.","So `echo \"wow!cool\"` answers \"event not found\": the terminal looks for a command cool in the history. Single quotes switch it off."],"examples":[{"cmd":"echo 'wow!cool'","desc":"in single quotes it is a plain sign","out":"wow!cool"}]},
+      "tasks": [
+        { "id":"names.bang.1","ask":"Print exactly this word: wow!cool","cmd":"echo 'wow!cool'","check":{"has":["wow!cool"]} },
+        { "id":"names.bang.2","ask":"You typed `echo \"wow!cool\"` and saw \"event not found\". What has happened?","choose":["The terminal looked for a command cool in the history","echo cannot print an exclamation mark","The word is too long"],"try":["echo \"wow!cool\""],"why":"Inside double quotes ! still works. Take single quotes." },
+        { "id":"names.bang.3","ask":"Do the last command that began with the word cat once more, but do not type all of it.","cmd":"!cat","check":{"and":[{"has":["TREASURE"]},{"used":["!"]}]},"hist":["cat treasure.txt","ls","clear"] },
+        { "id":"names.bang.4","show":"Print exactly this line: Stop! It is $5!","cmd":"echo 'Stop! It is $5!'","check":{"like":"echo 'Stop! It is $5!'"} },
+        { "id":"names.bang.5","show":"You printed `echo one`, and then cleared the screen. Do this echo again, and type no more than five signs.","cmd":"!echo","check":{"and":[{"has":["one"]},{"used":["!"]}]},"hist":["echo one","clear"] }
+      ]
+    },
+    {
+      "id": "names.braces", "title": "${name} — where the name ends",
+      "article": {"title":"${name} — where the name ends","intro":["If a letter or a digit comes right after a variable, the terminal does not know where the name ends: $pets is a variable pets, and not pet with an s.","Curly brackets show the border: ${pet}s"],"examples":[{"cmd":"pet=dragon","desc":"first this"},{"cmd":"echo ${pet}s","desc":"the name ends at the bracket","out":"dragons"}]},
+      "tasks": [
+        { "id":"names.braces.1","ask":"There is apple in the variable fruit. With its help print the word apples.","pre":["fruit=apple"],"cmd":"echo ${fruit}s","check":{"like":"echo ${fruit}s"} },
+        { "id":"names.braces.2","ask":"There is 5 in day. What does `echo $day_photo.jpg` print?","pre":["day=5"],"choose":["Only .jpg",["5_photo.jpg","The sign _ can be a part of a name, too."],"An error"],"try":["echo $day_photo.jpg","echo ${day}_photo.jpg"],"why":"The terminal looked for a variable day_photo. Write ${day}_photo.jpg" },
+        { "id":"names.braces.3","ask":"There is notes in the variable f. With its help make a file notes2.txt.","pre":["f=notes"],"cmd":"touch ${f}2.txt","check":{"files":{"~/notes2.txt":true}} },
+        { "id":"names.braces.4","show":"There is cat in the variable animal. With its help make a folder cats_house.","pre":["animal=cat"],"cmd":"mkdir ${animal}s_house","check":{"files":{"~/cats_house/":true}} },
+        { "id":"names.braces.5","show":"There is 7 in the variable n. With its help print: the 7th day","pre":["n=7"],"cmd":"echo the ${n}th day","check":{"like":"echo the ${n}th day"} }
+      ]
+    },
+    {
+      "id": "names.spaces", "title": "\"$name\" — take care of the spaces",
+      "article": {"title":"\"$name\" — take care of the spaces","intro":["If there are words with a space in a variable, the terminal cuts them into pieces when there are no quotes. The command gets two names in place of one.","So make it a habit: put a variable with the name of a file always in double quotes."],"examples":[{"cmd":"f=\"my story.txt\"","desc":"a name with a space"},{"cmd":"touch \"$f\"","desc":"one file, because of the quotes"},{"cmd":"ls my*","desc":"look","out":"my story.txt"}]},
+      "tasks": [
+        { "id":"names.spaces.1","ask":"There is the name my story.txt in the variable f. Read this file with the variable.","pre":["echo Once > \"my story.txt\"; f=\"my story.txt\""],"cmd":"cat \"$f\"","check":{"like":"cat \"$f\""} },
+        { "id":"names.spaces.2","ask":"What happens if you forget the quotes: `cat $f` ?","pre":["echo Once > \"my story.txt\"; f=\"my story.txt\""],"choose":["cat looks for two files: my and story.txt",["The same","The space cuts the name in two."],"It reads the file twice"],"try":["cat $f"],"why":"The terminal cut the name at the space." },
+        { "id":"names.spaces.3","ask":"Put the words magic room into the variable place, and make one folder with this name.","cmds":["place=\"magic room\"","mkdir \"$place\""],"check":{"files":{"~/magic room/":true}} },
+        { "id":"names.spaces.4","show":"Put the name my best song.txt into the variable f, and make this file with it.","cmds":["f=\"my best song.txt\"","touch \"$f\""],"check":{"files":{"~/my best song.txt":true,"~/my":false}} },
+        { "id":"names.spaces.5","show":"There is the name of the folder old things in the variable d. Remove this whole folder with the variable.","start":{"~/old things/a.txt":[],"~/old/keep.txt":[]},"pre":["d=\"old things\""],"cmd":"rm -r \"$d\"","check":{"files":{"~/old things":false,"~/old/keep.txt":true}} }
+      ]
+    },
+    {
+      "id": "names.answer", "title": "$(command) — put the answer in",
+      "article": {"title":"$(command) — put the answer in","intro":["`$( )` runs the command inside the brackets, and puts its answer in this place. `echo today is $(date)` first finds out the date, and then prints the line.","The old way to write the same is with backquotes."],"examples":[{"cmd":"echo I have $(ls library | wc -l) books","desc":"the number comes from a command","out":"I have 5 books"}]},
+      "tasks": [
+        { "id":"names.answer.1","ask":"Print the words My name is and then the answer of the command whoami.","cmd":"echo My name is $(whoami)","check":{"like":"echo My name is $(whoami)"} },
+        { "id":"names.answer.2","ask":"When does the command inside `$( )` run?","choose":["Before the other one: first the answer, then the line","After the other one",["Both at the same time","The line cannot be ready without the answer."]],"why":"The terminal has to put its answer into the line first." },
+        { "id":"names.answer.3","ask":"Save the number of lines of the file poem.txt into the variable n, and print it.","cmds":["n=$(wc -l < library/poem.txt)","echo $n"],"check":{"prints":["6"]} },
+        { "id":"names.answer.4","show":"You are in the folder box. Print the words I am at and then the full address of the folder you stand in. Let a command find the address.","at":"~/box","cmd":"echo I am at $(pwd)","check":{"like":"echo I am at $(pwd)"} },
+        { "id":"names.answer.5","show":"Write into count.txt the words 6 lines, but let the computer count the lines of poem.txt.","cmd":"echo $(wc -l < library/poem.txt) lines > count.txt","check":{"files":{"~/count.txt":["6 lines"]}} }
+      ]
+    },
+    {
+      "id": "names.count", "title": "$(( )) — count",
+      "article": {"title":"$(( )) — count","intro":["Usually the terminal sees 2+3 as plain text. Inside double round brackets it counts: + - * / and % , which is the rest of a division.","It divides without fractions. For fractions there is `bc`: echo \"7/2\" | bc -l"],"examples":[{"cmd":"echo $((2 + 3))","desc":"it counts","out":"5"}]},
+      "tasks": [
+        { "id":"names.count.1","ask":"Find out in the terminal how much 12 times 12 is.","cmd":"echo $((12 * 12))","check":{"like":"echo $((12 * 12))"} },
+        { "id":"names.count.2","ask":"What do `echo 2+3` and `echo $((2+3))` print?","choose":["2+3, and then 5",["5 both times","Without the brackets it is plain text."],"2+3 both times"],"try":["echo 2+3","echo $((2+3))"] },
+        { "id":"names.count.3","ask":"Why does `echo $((7 / 2))` print 3, and not 3.5 ?","choose":["The terminal divides without fractions","It is a mistake","3.5 is too long"],"try":["echo $((7 / 2))","echo $((7 % 2))"],"why":"% shows the rest: $((7 % 2)) is 1." },
+        { "id":"names.count.4","show":"How many minutes are there in a day? Let the terminal count.","cmd":"echo $((24 * 60))","check":{"like":"echo $((24 * 60))"} },
+        { "id":"names.count.5","show":"Divide 22 by 7 so that you see the fraction, too.","cmd":"echo \"22 / 7\" | bc -l","check":{"has":["3.142857"]} },
+        { "id":"names.count.6","show":"There are seventeen apples in the variable apples. Five children share them, and all get the same. How many are left over?","pre":["apples=17"],"cmd":"echo $((apples % 5))","check":{"like":"echo $((apples % 5))"} }
+      ]
+    },
+    {
+      "id": "names.random", "title": "$RANDOM — a number by chance",
+      "article": {"title":"$RANDOM — a number by chance","intro":["Every time the terminal sees $RANDOM it puts in a new number by chance, from 0 to 32767.","The rest of a division by 6 is a number from 0 to 5. Add 1, and you have a number from 1 to 6, like on a dice."],"examples":[{"cmd":"echo $((RANDOM % 6 + 1))","desc":"throw the dice","out":"2"}]},
+      "tasks": [
+        { "id":"names.random.1","ask":"Print a number by chance from 1 to 10.","cmd":"echo $((RANDOM % 10 + 1))","check":{"and":[{"used":["RANDOM","10"]},{"or":[{"prints":["1"]},{"prints":["2"]},{"prints":["3"]},{"prints":["4"]},{"prints":["5"]},{"prints":["6"]},{"prints":["7"]},{"prints":["8"]},{"prints":["9"]},{"prints":["10"]}]}]} },
+        { "id":"names.random.2","ask":"Why do you add one in `echo $((RANDOM % 6 + 1))` ?","choose":["The rest is 0 to 5, and with one more it is 1 to 6","To make it more by chance","Without it there is an error"] },
+        { "id":"names.random.3","ask":"Toss a coin: print 0 or 1.","cmd":"echo $((RANDOM % 2))","check":{"and":[{"used":["RANDOM","2"]},{"or":[{"prints":["0"]},{"prints":["1"]}]}]} },
+        { "id":"names.random.4","show":"Throw two dice, and print the sum.","cmd":"echo $((RANDOM % 6 + 1 + RANDOM % 6 + 1))","check":{"and":[{"used":["RANDOM","6"]},{"lacks":["not found"]}]} },
+        { "id":"names.random.5","show":"Think of a number: put a number by chance from 1 to 100 into the variable secret, and print it.","cmds":["secret=$((RANDOM % 100 + 1))","echo $secret"],"check":{"and":[{"used":["secret=","RANDOM","100"]},{"used":["echo","secret"]}]} }
+      ]
+    },
+    {
+      "id": "names.ready", "title": "Ready-made variables",
+      "article": {"title":"Ready-made variables","intro":["The computer has filled some variables itself: $USER is your name, $HOME your home folder, $PWD where you stand, and $SHELL the program that reads your commands.","Names in big letters usually belong to the system. Write your own ones in small letters."],"examples":[{"cmd":"echo $USER lives in $HOME","desc":"they are always there","out":"{you} lives in /home/{you}"}]},
+      "tasks": [
+        { "id":"names.ready.1","ask":"Print your name, and take it from a ready-made variable.","cmd":"echo $USER","check":{"like":"echo $USER"} },
+        { "id":"names.ready.2","ask":"You are in the folder games. How are $PWD and $HOME different?","choose":["$PWD is where you are now, $HOME is always your home","They are the same",["$HOME changes when you walk","It is $PWD that changes."]],"try":["echo $PWD","echo $HOME"] },
+        { "id":"names.ready.3","ask":"Why should you not call a variable of your own HOME ?","choose":["You would lose the address of your home, cd would go wrong","The name is too short","It is not allowed"] },
+        { "id":"names.ready.4","show":"You are in library. Show the list of your home folder, and take its address from a ready-made variable.","at":"~/library","cmd":"ls $HOME","check":{"has":["welcome.txt"]} },
+        { "id":"names.ready.5","show":"Write into me.txt the line {you} uses /bin/bash . Take the name and the program from ready-made variables.","cmd":"echo $USER uses $SHELL > me.txt","check":{"files":{"~/me.txt":["robert uses /bin/bash"]}} }
+      ]
+    },
+    {
+      "id": "names.export", "title": "export: hand it on",
+      "article": {"title":"export: hand it on","intro":["Only your terminal sees a plain variable. The programs it runs know nothing about it. `export` hands the variable on to them, too.","When the terminal is closed, both kinds are gone."],"examples":[{"cmd":"export pet=dragon","desc":"now programs see it"},{"cmd":"bash -c 'echo my pet is $pet'","desc":"another bash knows it, too","out":"my pet is dragon"}]},
+      "tasks": [
+        { "id":"names.export.1","ask":"Make a variable level with the value 5 so that programs see it, too.","cmd":"export level=5","check":{"test":"[ \"$(bash -c \"echo \\$level\")\" = 5 ]"} },
+        { "id":"names.export.2","ask":"You typed `pet=cat` and then `bash -c 'echo $pet'`. Why is the answer empty?","choose":["The second bash is another program, and did not get pet","pet is empty now","bash cannot print"],"try":["pet=cat","bash -c 'echo $pet'"],"why":"You need export pet." },
+        { "id":"names.export.3","ask":"You typed `export pet=cat`, closed the terminal and opened it again. Is the variable pet there?","choose":["No. To have it every time, write the line into ~/.bashrc",["Yes, export saves it for ever","export hands it only to programs that you start now."],"Yes, but it is empty"] },
+        { "id":"names.export.4","show":"Make a variable color with the word red so that another bash sees it, too, and check this.","cmds":["export color=red","bash -c 'echo $color'"],"check":{"prints":["red"]} },
+        { "id":"names.export.5","show":"There is a variable mood, but programs do not see it. Hand it on to them, and do not change the word in it.","pre":["mood=fun"],"cmd":"export mood","check":{"and":[{"var":{"mood":"fun"}},{"test":"[ \"$(printenv mood)\" = fun ]"}]} }
+      ]
+    },
+    {
+      "id": "names.once", "title": "A variable for one time only",
+      "article": {"title":"A variable for one time only","intro":["If you write name=value right in front of a command, only this command sees the variable. TZ tells the command `date` which city you mean: `TZ=Asia/Tokyo date`.","In the terminal itself nothing changes."],"examples":[{"cmd":"TZ=Asia/Tokyo date","desc":"what time is it in Tokyo?","out":"Wed Dec 30 11:31:46 JST 2026"}]},
+      "tasks": [
+        { "id":"names.once.1","ask":"Find out what time it is in Tokyo now.","cmd":"TZ=Asia/Tokyo date","check":{"has":["JST"]} },
+        { "id":"names.once.2","ask":"You typed `TZ=Asia/Tokyo date`, and then just `date`. Whose time do you see the second time?","choose":["Your own: TZ was only for one command","Tokyo time","No time at all"],"try":["TZ=Asia/Tokyo date","date"] },
+        { "id":"names.once.3","ask":"Find out what time it is in London. It is written like this: Europe/London.","cmd":"TZ=Europe/London date","check":{"and":[{"used":["TZ=Europe/London","date"]},{"or":[{"has":["GMT"]},{"has":["BST"]}]}]} },
+        { "id":"names.once.4","show":"Find out what time it is in New York. It is written like this: America/New_York.","cmd":"TZ=America/New_York date","check":{"and":[{"used":["TZ=America/New_York","date"]},{"has":[":"]}]} },
+        { "id":"names.once.5","show":"Hand the variable pet with the word cat to the program bash -c 'echo $pet', but only for this one time.","cmd":"pet=cat bash -c 'echo $pet'","check":{"and":[{"prints":["cat"]},{"var":{"pet":false}}]} }
+      ]
+    },
+    {
+      "id": "names.look", "title": "env, printenv, unset",
+      "article": {"title":"env, printenv, unset","intro":["`env` shows all the variables that programs see. `printenv HOME` prints one of them. `unset pet` takes a variable away completely, as if it had never been there.","After `unset` you write the name without the sign $."],"examples":[{"cmd":"printenv HOME","desc":"one of them","out":"/home/{you}"}]},
+      "tasks": [
+        { "id":"names.look.1","ask":"Find the line about PATH in the list of all variables.","cmd":"env | grep PATH","check":{"and":[{"has":["PATH="]},{"used":["env"]}]} },
+        { "id":"names.look.2","ask":"You typed `pet=cat`, but `env | grep pet` finds nothing. Why?","choose":["env shows only what was handed on with export","grep is broken","pet is empty"],"try":["pet=cat","env | grep pet"] },
+        { "id":"names.look.3","ask":"Take the variable pet away completely.","pre":["pet=cat"],"cmd":"unset pet","check":{"test":"[ -z \"${pet+x}\" ]"} },
+        { "id":"names.look.4","show":"Print what is in the variable HOME, but without echo.","cmd":"printenv HOME","check":{"like":"printenv HOME"} },
+        { "id":"names.look.5","show":"How many variables do programs see? Print only the number.","cmd":"printenv | wc -l","check":{"or":[{"like":"printenv | wc -l"},{"like":"env | wc -l"}]} },
+        { "id":"names.look.6","show":"Make a variable junk with the word old, print it, take it away, and check that it is empty now.","cmds":["junk=old","echo $junk","unset junk","echo \"[$junk]\""],"check":{"and":[{"used":["junk=old"]},{"used":["unset","junk"]},{"var":{"junk":false}},{"has":["[]"]}]} }
+      ]
+    },
+    {
+      "id": "names.spare", "title": "${name:-spare} and ${#name}",
+      "article": {"title":"${name:-spare} and ${#name}","intro":["Inside curly brackets the terminal can do more. ${name:-friend} gives a spare word if name is empty. ${#name} counts the letters. ${file%.txt} cuts off the end.","The variable itself does not change."],"examples":[{"cmd":"echo Hello, ${name:-friend}","desc":"a spare word, because name is empty","out":"Hello, friend"}]},
+      "tasks": [
+        { "id":"names.spare.1","ask":"Print how many letters there are in the word in the variable word.","pre":["word=greppo"],"cmd":"echo ${#word}","check":{"like":"echo ${#word}"} },
+        { "id":"names.spare.2","ask":"What does `echo ${pet:-nobody}` print if pet is empty, and what if there is cat in it?","choose":["nobody, and cat",["nobody both times","The spare word is only for an empty variable."],"Nothing, and cat"],"try":["echo ${pet:-nobody}","pet=cat","echo ${pet:-nobody}"],"why":"The spare word is only for an empty variable." },
+        { "id":"names.spare.3","ask":"There is story.txt in the variable f. Print the name without .txt.","pre":["f=story.txt"],"cmd":"echo ${f%.txt}","check":{"like":"echo ${f%.txt}"} },
+        { "id":"names.spare.4","show":"Print Hello, guest, but if there is a name in the variable name, print it in place of guest.","cmd":"echo Hello, ${name:-guest}","check":{"and":[{"prints":["Hello, guest"]},{"used":["${name:-"]}]} },
+        { "id":"names.spare.5","show":"There is photo.png in the variable f. With its help make an empty file photo.txt.","pre":["f=photo.png"],"cmd":"touch ${f%.png}.txt","check":{"files":{"~/photo.txt":true}} }
+      ]
+    },
+    {
+      "id": "names.cut", "title": "Cut and change a word in ${ }",
+      "article": {"title":"Cut and change a word in ${ }","intro":["${word:0:3} is three letters from the very beginning: places are counted from zero. ${word/cat/dog} puts dog in place of cat, and with two slashes, ${word//o/0}, in all the places.","${word^^} makes all letters big, ${word,,} small."],"examples":[{"cmd":"word=greppo","desc":"first this"},{"cmd":"echo ${word:0:3} ${word^^}","desc":"three letters, and all of them big","out":"gre GREPPO"}]},
+      "tasks": [
+        { "id":"names.cut.1","ask":"There is rainbow in the variable word. With its help print the word rain.","pre":["word=rainbow"],"cmd":"echo ${word:0:4}","check":{"like":"echo ${word:0:4}"} },
+        { "id":"names.cut.2","ask":"There is moon in a. What do `echo ${a/o/0}` and `echo ${a//o/0}` print?","pre":["a=moon"],"choose":["m0on, and m00n",["m00n both times","One slash changes only the first find."],"moon, and m00n"],"try":["echo ${a/o/0}","echo ${a//o/0}"],"why":"One slash changes the first find, two change all of them." },
+        { "id":"names.cut.3","ask":"There is a name in the variable name. Print it in big letters, and use no other command than echo.","pre":["name=robert"],"cmd":"echo ${name^^}","check":{"like":"echo ${name^^}"} },
+        { "id":"names.cut.4","show":"There is cat.cat.cat in the variable p. With its help print dog.dog.dog.","pre":["p=cat.cat.cat"],"cmd":"echo ${p//cat/dog}","check":{"like":"echo ${p//cat/dog}"} },
+        { "id":"names.cut.5","show":"There is stop in the variable shout. With its help print STOP!","pre":["shout=stop"],"cmd":"echo \"${shout^^}!\"","check":{"like":"echo \"${shout^^}!\""} }
+      ]
+    },
+    {
+      "id": "names.paths", "title": "basename, dirname, realpath",
+      "article": {"title":"basename, dirname, realpath","intro":["`basename` leaves only the last name of a path, and `dirname` everything before it. `realpath` makes a full path out of a short one, from the root on.","`basename` can cut off the end, too: basename poem.txt .txt"],"examples":[{"cmd":"basename library/poem.txt","desc":"the last name","out":"poem.txt"},{"cmd":"dirname library/poem.txt","desc":"everything before it","out":"library"}]},
+      "tasks": [
+        { "id":"names.paths.1","ask":"There is the path library/poem.txt in the variable p. Print only the name of the file.","pre":["p=library/poem.txt"],"cmd":"basename \"$p\"","check":{"like":"basename \"$p\""} },
+        { "id":"names.paths.2","ask":"Find out the full path to the file clue.txt from the folder box.","cmd":"realpath box/clue.txt","check":{"like":"realpath box/clue.txt"} },
+        { "id":"names.paths.3","ask":"What does `basename library/poem.txt .txt` print?","choose":["poem",["poem.txt","The second word is the end that is cut off."],"library/poem"],"try":["basename library/poem.txt .txt"],"why":"The folder and the end .txt are both cut off." },
+        { "id":"names.paths.4","show":"There is the path games/arcade/highscore.txt in the variable p. Go into the folder where this file lies, and do not type its name.","pre":["p=games/arcade/highscore.txt"],"cmd":"cd \"$(dirname \"$p\")\"","check":{"cwd":"~/games/arcade"} },
+        { "id":"names.paths.5","show":"Print the name of the same file without the folders and without the end .txt.","pre":["p=games/arcade/highscore.txt"],"cmd":"basename \"$p\" .txt","check":{"like":"basename \"$p\" .txt"} },
+        { "id":"names.paths.6","show":"Write the full path to the file poem.txt into full.txt.","cmd":"realpath library/poem.txt > full.txt","check":{"files":{"~/full.txt":["/home/robert/library/poem.txt"]}} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"names.c.passport","title":"The hero's passport","icon":"🪪","goal":"In the variables name, level and coins there are the name of a hero, his level and his coins. Make passport.txt out of four lines. Hero: the name in big letters. Next level: the level plus one. Coins left: how many coins are left over if seven share them. Letters: how many letters the name has.","end":{"~/passport.txt":["Hero: LUNA","Next level: 9","Coins left: 1","Letters: 4"]},"pre":["name=Luna; level=8; coins=120"],"hints":["One line looks like this: Hero: LUNA","${name^^} is big, ${#name} counts, % is the rest.","Brackets ( ) hold four echo together, and then one arrow is enough."],"solution":["(echo \"Hero: ${name^^}\"; echo \"Next level: $((level + 1))\"; echo \"Coins left: $((coins % 7))\"; echo \"Letters: ${#name}\") > passport.txt"] },
+    { "id":"names.c.copy","title":"A copy from a variable","icon":"🧾","goal":"There is the path to a file in the variable p. Next to this file make a copy of it with .bak in place of .txt. Do not type the names of the folder and of the file: the command has to work for any path.","start":{"~/library/my poem.txt":["la la la"]},"also":[{"say":"there is a copy with .bak in the folder","check":{"files":{"~/library/my poem.bak":["la la la"]}}},{"say":"the file itself is still there","check":{"files":{"~/library/my poem.txt":true}}}],"pre":["p=\"library/my poem.txt\""],"hints":["${p%.txt} cuts off the end. And do not forget the quotes!"],"solution":["cp \"$p\" \"${p%.txt}.bak\""] },
+    { "id":"names.c.report","title":"A line with numbers","icon":"🔢","goal":"Write into report.txt one line that looks like this: {you} has 5 books and 6 lines of poem. The computer has to put in the name, the number of files in library and the number of lines in poem.txt.","end":{"~/report.txt":["robert has 5 books and 6 lines of poem"]},"hints":["Two times $( ) with wc -l inside, and $USER."],"solution":["echo \"$USER has $(ls library | wc -l) books and $(wc -l < library/poem.txt) lines of poem\" > report.txt"] },
+    { "id":"names.c.clock","title":"Clocks of the world","icon":"🌍","goal":"Make clock.txt out of three lines: what time it is in Tokyo, in London and here. Your own settings must not change.","also":[{"say":"clock.txt has 3 lines","check":{"count":{"~/clock.txt":3}}},{"say":"clock.txt has JST in it","check":{"fileHas":["~/clock.txt","JST"]}},{"say":"the second line is the time in London","check":{"test":"sed -n 2p clock.txt | grep -qE 'GMT|BST'"}},{"say":"your own time has not changed","check":{"var":{"TZ":false}}}],"hints":["Write TZ=… right in front of the command."],"solution":["(TZ=Asia/Tokyo date; TZ=Europe/London date; date) > clock.txt"] }
+  ]
+}

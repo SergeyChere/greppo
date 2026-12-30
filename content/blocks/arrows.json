@@ -3,8 +3,34 @@
   "title": "Arrows",
   "icon": "🏹",
   "after": "make",
+  "order": 2,
+  "stage": 1,
   "blurb": "Why does > wipe a file, and why does >> add to it? Learn when to take which.",
   "lessons": [
+    {
+      "id": "arrows.warm",
+      "title": "Warm-up: do you remember?",
+      "article": {
+        "title": "Warm-up: do you remember?",
+        "intro": ["Small jobs from the blocks before."]
+      },
+      "tasks": [
+        { "id": "arrows.warm.1", "show": "Show library/poem.txt with a number before every line. The command has two letters.",
+          "cmd": "nl library/poem.txt", "check": { "like": "nl library/poem.txt" } },
+        { "id": "arrows.warm.2", "show": "Find out what library is and what treasure.txt is: a folder, a text or a picture?",
+          "cmd": "file library treasure.txt", "check": { "and": [ { "has": ["directory", "text"] }, { "used": ["file"] } ] } },
+        { "id": "arrows.warm.3", "show": "Read story.txt the right way round: its lines stand from the bottom to the top.",
+          "start": { "~/story.txt": ["The end", "there was a fox", "Once upon a time"] },
+          "cmd": "tac story.txt", "check": { "prints": ["Once upon a time", "there was a fox", "The end"] } },
+        { "id": "arrows.warm.4", "show": "How is copy.txt different from library/colors.txt ?",
+          "start": { "~/copy.txt": ["red", "orange", "yellow", "pink", "blue", "purple"] },
+          "cmd": "diff copy.txt library/colors.txt", "check": { "and": [ { "used": ["diff"] }, { "has": ["pink", "green"] } ] } },
+        { "id": "arrows.warm.5", "show": "With one command look what is in box, and in all the folders inside it. Not as a tree.",
+          "cmd": "ls -R box", "check": { "like": "ls -R box" } },
+        { "id": "arrows.warm.6", "show": "Show the folder games with one name in every line, and with a slash after every folder.",
+          "cmd": "ls -1F games", "check": { "like": "ls -1F games" } }
+      ]
+    },
     {
       "id": "arrows.screen",
       "title": "Words go to the screen",
@@ -16,7 +42,7 @@
         ],
         "examples": [
           { "cmd": "echo hello", "out": "hello", "desc": "the word is on the screen, and only there" },
-          { "cmd": "pwd", "out": "/home/you", "desc": "this answer is only on the screen, too" }
+          { "cmd": "pwd", "out": "/home/{you}", "desc": "this answer is only on the screen, too" }
         ],
         "tip": "The screen forgets. A file remembers."
       },

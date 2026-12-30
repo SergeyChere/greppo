@@ -1,0 +1,158 @@
+{
+  "id": "keeper",
+  "title": "System keeper",
+  "icon": "🧰",
+  "after": "radio",
+  "order": 2,
+  "stage": 3,
+  "blurb": "New programs, services, logs, a timetable and new users: how to look after a computer.",
+  "lessons": [
+    {
+      "id": "keeper.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Many small jobs about the network."]},
+      "tasks": [
+        { "id":"keeper.warm.1","show":"Open the folder box as a website on the port 8000, get clue.txt from it into your home with wget, and stop the website.","cmds":["cd box","python3 -m http.server 8000 &","cd ~","wget localhost:8000/clue.txt","kill %1"],"check":{"and":[{"files":{"~/clue.txt":"~/box/clue.txt"}},{"used":["8000","&"]},{"used":["wget"]},{"test":"! ss -tln | grep -q ':8000 '"}]} },
+        { "id":"keeper.warm.2","show":"Which ports are open on your computer? From the list show only the line of ssh, which has the number 22.","cmd":"ss -tln | grep :22","check":{"and":[{"has":[":22"]},{"used":["ss","|"]},{"lacks":["State"]}]} },
+        { "id":"keeper.warm.3","show":"Make yourself a pair of keys, and look which rights these files have.","fresh":true,"keys":["ssh-keygen -t ed25519","Enter","Enter","Enter","Enter","ls -l ~/.ssh","Enter"],"check":{"and":[{"has":["-rw-------","id_ed25519.pub"]},{"used":["ssh-keygen"]}]} },
+        { "id":"keeper.warm.4","show":"Send the folder box into the folder backup on 192.168.1.7 so that later only the changes are sent.","cmd":"rsync -av box {you}@192.168.1.7:backup","check":{"and":[{"files":{"lab:~/backup/box/clue.txt":"~/box/clue.txt"}},{"used":["rsync"]}]} },
+        { "id":"keeper.warm.5","show":"Does your computer answer itself, and which addresses does it have? With two commands.","cmds":["ping -c 1 localhost","ip a | grep inet"],"check":{"and":[{"seen":["1 received"]},{"used":["ping"]},{"or":[{"used":["ip"]},{"used":["hostname"]},{"used":["ifconfig"]}]}]} },
+        { "id":"keeper.warm.6","show":"Squeeze report.txt, and send it into the folder inbox on 192.168.1.7.","start":{"~/report.txt":["all is well"]},"pre":["ssh {you}@192.168.1.7 mkdir -p inbox"],"cmds":["gzip report.txt","scp report.txt.gz {you}@192.168.1.7:inbox/"],"check":{"files":{"lab:~/inbox/report.txt.gz":true,"~/report.txt":false}} },
+        { "id":"keeper.warm.7","show":"Find out the address of the website wikipedia.org by its name.","cmd":"host wikipedia.org","check":{"has":["208.80.154.224"]} },
+        { "id":"keeper.warm.8","show":"Make a mirror of the folder library in a new folder mirror. Then make a file new.txt in library, and bring the mirror up to date so that only this file is sent.","cmds":["rsync -av library mirror","touch library/new.txt","rsync -av library mirror"],"check":{"and":[{"files":{"~/mirror/library/poem.txt":"~/library/poem.txt","~/mirror/library/new.txt":true}},{"seen":["library/new.txt"]}]} },
+        { "id":"keeper.warm.9","show":"Who finds highscore.txt faster: the command that walks through all the folders, or the one that looks into a list? Make the list anew, and measure the time of both.","cmds":["sudo updatedb","time find ~ -name highscore.txt","time locate highscore.txt"],"check":{"and":[{"used":["time","find"]},{"used":["time","locate"]},{"used":["updatedb"]}]} },
+        { "id":"keeper.warm.10","show":"The page http://wikipedia.org moved long ago. Save it into wiki.html, and follow it to its new address.","cmd":"curl -sL -o wiki.html http://wikipedia.org","check":{"fileHas":["~/wiki.html","Wiki"]} },
+        { "id":"keeper.warm.11","show":"Open your folder as a website on the port 8000, and find out which program holds this port. Then stop it.","fresh":true,"cmds":["python3 -m http.server 8000 &","ss -tlnp | grep 8000","kill %1"],"check":{"and":[{"seen":["python3"]},{"used":["ss","-"]},{"used":["8000","&"]},{"test":"! ss -tln | grep -q ':8000 '"}]} },
+        { "id":"keeper.warm.12","show":"Check two addresses with one question each, localhost and 127.0.0.1, with one pipe.","cmd":"echo localhost 127.0.0.1 | xargs -n 1 ping -c 1","check":{"and":[{"used":["|","ping"]},{"has":["1 received"]}]} }
+      ]
+    },
+    {
+      "id": "keeper.update", "title": "apt update: bring the list up to date",
+      "article": {"title":"apt update: bring the list up to date","intro":["In Ubuntu and Debian programs come from one big store, with the command `apt`. `apt update` only brings the list of the store up to date, it does not touch the programs. It changes the system, so it needs sudo.","Other Linux systems have other names for it: dnf, pacman, apk."],"examples":[{"cmd":"sudo apt update","desc":"the newest list","out":"Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nGet:2 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]\nGet:3 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]\nFetched 252 kB in 1s (241 kB/s)\n…"}]},
+      "tasks": [
+        { "id":"keeper.update.1","ask":"Bring the list of programs in the store up to date.","cmd":"sudo apt update","check":{"used":["sudo apt","update"]} },
+        { "id":"keeper.update.2","ask":"Are the programs on the computer newer after `apt update` ?","choose":["No, only the list. The programs are renewed by apt upgrade",["Yes, all of them","It only asks: what is new in the store?"],"Only half of them"] },
+        { "id":"keeper.update.3","ask":"You forgot sudo, and `apt update` answered Permission denied. Do the same command with sudo, and do not type it again.","cmd":"sudo !!","check":{"and":[{"used":["!!"]},{"used":["sudo apt update"]}]},"hint":"Two exclamation marks are the last command.","hist":["apt update"] },
+        { "id":"keeper.update.4","show":"Bring the list of programs up to date and, only if that worked, print fresh.","cmd":"sudo apt update && echo fresh","check":{"has":["fresh"]} },
+        { "id":"keeper.update.5","show":"Bring the list of programs up to date so that the whole answer goes into the file update.log, and the screen stays empty.","cmd":"sudo apt update > update.log 2>&1","check":{"and":[{"files":{"~/update.log":true}},{"prints":[]}]} }
+      ]
+    },
+    {
+      "id": "keeper.install", "title": "apt install: a new program",
+      "article": {"title":"apt install: a new program","intro":["`apt install name` gets a program with everything it needs, and installs it. If something else changes, too, apt shows it first and asks: continue? [Y/n]. The big letter Y means that Enter alone is \"yes\"."],"examples":[{"cmd":"sudo apt install tree","desc":"it is here already","out":"Reading package lists... Done\nBuilding dependency tree... Done\nReading state information... Done\ntree is already the newest version (2.1.1-2ubuntu3).\n…"}]},
+      "tasks": [
+        { "id":"keeper.install.1","ask":"Install the program sl. It is a joke: it draws a train.","fresh":true,"cmd":"sudo apt install sl","check":{"test":"which sl"} },
+        { "id":"keeper.install.2","ask":"`apt` answers: Unable to locate package. What do you check?","choose":["A mistake in the name, or an old list: sudo apt update","The electricity",["The size of the disk","It has not found the name in its list."]],"try":["sudo apt install cowsai"] },
+        { "id":"keeper.install.3","ask":"Why is it better to install programs with `apt` than from some website?","choose":["The programs in the store are checked, and apt renews them","It is more fun","Websites are too slow"],"why":"And apt can take a program away again completely." },
+        { "id":"keeper.install.4","show":"Install the program cowsay, and ask the cow to say Moo.","fresh":true,"cmds":["sudo apt install cowsay","cowsay Moo"],"check":{"seen":["< Moo >"]} },
+        { "id":"keeper.install.5","show":"With one command install two programs at once, sl and cowsay.","fresh":true,"cmd":"sudo apt install sl cowsay","check":{"test":"[ -x /usr/games/sl ] && [ -x /usr/games/cowsay ]"} }
+      ]
+    },
+    {
+      "id": "keeper.search", "title": "apt search and apt show: what is it?",
+      "article": {"title":"apt search and apt show: what is it?","intro":["`apt search` looks for programs by a word, and `apt show` tells about one of them: what it does, how big it is, which version. Both only read, so they need no sudo.","`apt list --installed` shows everything that is installed."],"examples":[{"cmd":"apt show tree","desc":"the card of a program","out":"Package: tree\nVersion: 2.1.1-2ubuntu3\nPriority: optional\nSection: utils\n…"}]},
+      "tasks": [
+        { "id":"keeper.search.1","ask":"Read what the program sl does, and do not install it.","cmd":"apt show sl","check":{"has":["Package: sl","Description"]} },
+        { "id":"keeper.search.2","ask":"Find programs in the store that have the word chess in their description.","cmd":"apt search chess","check":{"and":[{"used":["apt","search","chess"]},{"has":["chess"]}]} },
+        { "id":"keeper.search.3","ask":"Why does `apt show` work without sudo, and `apt install` not?","choose":["show only reads, install changes the system","show is older","sudo is only for big programs"],"why":"Only root may change the system." },
+        { "id":"keeper.search.4","show":"Is the program tree installed? Find its line in the list of installed programs, without warnings.","cmd":"apt list --installed 2> /dev/null | grep tree","check":{"has":["tree/"]} },
+        { "id":"keeper.search.5","show":"How much room does the program cowsay take? Do not install it, and show only the line Installed-Size.","cmd":"apt show cowsay 2> /dev/null | grep Installed-Size","check":{"has":["Installed-Size"]} },
+        { "id":"keeper.search.6","show":"Find programs in the store that have the word typing in their description, and save the list into typing.txt.","cmd":"apt search typing > typing.txt","check":{"and":[{"used":["search","typing"]},{"fileHas":["~/typing.txt","typing"]}]} }
+      ]
+    },
+    {
+      "id": "keeper.remove", "title": "apt remove: take a program away",
+      "article": {"title":"apt remove: take a program away","intro":["`apt remove` takes a program away, but leaves its settings: maybe you bring it back. `purge` removes the settings, too. `autoremove` takes away helpers that nobody needs any more."],"examples":[{"cmd":"apt list --installed 2> /dev/null | tail -n 3","desc":"what is there?","out":"tree/noble,now 2.1.1-2ubuntu3 amd64 [installed]\ntzdata/noble,now 2024a-2ubuntu1 amd64 [installed]\nvim/noble,now 2:9.1.0016-1ubuntu7 amd64 [installed]"}]},
+      "tasks": [
+        { "id":"keeper.remove.1","ask":"Remove the program sl.","pre":["sudo apt install -y sl"],"fresh":true,"cmd":"sudo apt remove sl","check":{"test":"! which sl"},"type":["y"] },
+        { "id":"keeper.remove.2","ask":"How is `apt purge` different from `apt remove` ?","choose":["purge removes the settings, too","purge is faster","They are the same"],"why":"`remove` leaves the settings, in case you bring the program back." },
+        { "id":"keeper.remove.3","ask":"Why can you not just remove the file of a program with `rm` ?","choose":["Its other files stay, and apt thinks it is still there","rm does not work with programs","You can, it is the same"] },
+        { "id":"keeper.remove.4","show":"Remove the program cowsay together with its settings.","pre":["sudo apt install -y cowsay"],"fresh":true,"cmd":"sudo apt purge cowsay","check":{"and":[{"test":"! which cowsay"},{"or":[{"used":["purge"]},{"used":["autoremove"]}]}]},"type":["y"] },
+        { "id":"keeper.remove.5","show":"Take away the helper programs that nobody needs any more.","cmd":"sudo apt autoremove","check":{"used":["sudo apt","autoremove"]} }
+      ]
+    },
+    {
+      "id": "keeper.upgrade", "title": "apt upgrade: renew everything",
+      "article": {"title":"apt upgrade: renew everything","intro":["Updates mend mistakes and close the holes through which viruses come in. The order is: first `update`, a fresh list, then `upgrade`, the programs themselves. Usually people join them with && ."],"examples":[{"cmd":"apt list --upgradable 2> /dev/null | head -n 4","desc":"what could be renewed?","out":"Listing... Done\ncurl/noble-updates 8.5.0-2ubuntu10.1.2 amd64 [upgradable from: 8.5.0-2ubuntu10.1]\nless/noble-updates 590-2ubuntu2.2 amd64 [upgradable from: 590-2ubuntu2]\ntzdata/noble-updates 2024a-2ubuntu1.2 amd64 [upgradable from: 2024a-2ubuntu1]"}]},
+      "tasks": [
+        { "id":"keeper.upgrade.1","ask":"Bring the list up to date and, if that worked, all the programs.","cmd":"sudo apt update && sudo apt upgrade","check":{"and":[{"used":["apt","update","&&","upgrade"]},{"test":"[ $(apt list --upgradable 2> /dev/null | wc -l) -lt 2 ]"}]},"type":["y"] },
+        { "id":"keeper.upgrade.2","ask":"Why does && stand between the commands, and not ; ?","choose":["If the list was not renewed, there is nothing to go by","It is shorter","; does not work with sudo"],"why":"&& stops at the first mistake, for example when there is no internet." },
+        { "id":"keeper.upgrade.3","ask":"Look which programs could be renewed, and change nothing.","fresh":true,"cmd":"apt list --upgradable","check":{"has":["Listing"]} },
+        { "id":"keeper.upgrade.4","show":"How many programs could be renewed? Print the number, without warnings.","cmd":"apt list --upgradable 2> /dev/null | wc -l","check":{"and":[{"used":["--upgradable","|","wc"]},{"lacks":["WARNING"]}]} },
+        { "id":"keeper.upgrade.5","show":"Renew the whole computer in one line: the list, the programs, and at the very end the word done, if everything worked.","fresh":true,"cmd":"sudo apt update && sudo apt upgrade && echo done","check":{"and":[{"seen":["done"]},{"used":["update","&&","upgrade","done"]}]},"type":["y"] }
+      ]
+    },
+    {
+      "id": "keeper.services", "title": "systemctl: services",
+      "article": {"title":"systemctl: services","intro":["A service is a program that works in the background without a window: ssh, the printer, the clock. `systemctl status ssh` shows if it is alive.","start starts it, stop stops it, restart does both, and enable lets it start together with the computer."],"examples":[{"cmd":"systemctl status ssh","desc":"look for: active (running)","out":"● ssh.service - OpenBSD Secure Shell server\n     Loaded: loaded (/usr/lib/systemd/system/ssh.service; enabled; preset: enabled)\n     Active: active (running) since Tue 2026-12-29 15:07:08 PST; 3h 24min ago\n   Main PID: 530 (sshd)\n…"}]},
+      "tasks": [
+        { "id":"keeper.services.1","ask":"Find out if the service ssh is running.","cmd":"systemctl status ssh","check":{"ran":"systemctl"} },
+        { "id":"keeper.services.2","ask":"You changed the settings of the service ssh. Start it anew.","cmd":"sudo systemctl restart ssh","check":{"or":[{"used":["systemctl restart ssh"]},{"used":["service ssh restart"]}]} },
+        { "id":"keeper.services.3","ask":"How is `start` different from `enable` ?","choose":["start starts it now, enable at every start of the computer","They are the same","enable is only for root"] },
+        { "id":"keeper.services.4","show":"Stop the service ssh, and then start it again.","cmds":["sudo systemctl stop ssh","sudo systemctl start ssh"],"check":{"and":[{"used":["systemctl stop ssh"]},{"used":["systemctl start ssh"]},{"test":"systemctl is-active ssh"}]} },
+        { "id":"keeper.services.5","show":"Make it so that the service ssh starts by itself every time the computer is turned on.","pre":["sudo systemctl disable ssh"],"cmd":"sudo systemctl enable ssh","check":{"test":"[ \"$(systemctl is-enabled ssh)\" = enabled ]"} }
+      ]
+    },
+    {
+      "id": "keeper.logs", "title": "Logs: /var/log, journalctl, dmesg",
+      "article": {"title":"Logs: /var/log, journalctl, dmesg","intro":["The system and its services keep a diary. The files are in /var/log, and people read them with less and tail. The common diary is opened by `journalctl`: -n 20 the last lines, -u ssh one service, -f watch it.","`dmesg` shows messages of the kernel, for example about a new memory stick."],"examples":[{"cmd":"journalctl -n 5","desc":"the last five lines","out":"Dec 29 15:07:11 greppo systemd[1]: Started ssh.service - OpenBSD Secure Shell server.\nDec 29 15:07:13 greppo sshd[530]: Server listening on 0.0.0.0 port 22.\nDec 29 15:07:16 greppo NetworkManager[388]: device (wlan0): state change: activated\nDec 29 15:07:18 greppo systemd[1]: Reached target graphical.target - Graphical Interface.\n…"}]},
+      "tasks": [
+        { "id":"keeper.logs.1","ask":"Look which logs there are on this computer.","cmd":"ls /var/log","check":{"and":[{"has":["apt"]},{"used":["ls"]}]} },
+        { "id":"keeper.logs.2","ask":"Watch the log of the service ssh: let new lines appear by themselves. Then stop.","cmd":"journalctl -u ssh -f","keys":["Ctrl+C"],"check":{"and":[{"used":["journalctl","ssh","-f"]},{"did":"key:Ctrl+C"}]} },
+        { "id":"keeper.logs.3","ask":"A program does not start, and says nothing. Where do you look for the reason?","choose":["In its log: journalctl -u name, or a file in /var/log","In the history of the browser","Under the table"],"why":"The most important is usually in the last lines." },
+        { "id":"keeper.logs.4","show":"Print the names of the five newest logs in /var/log.","cmd":"ls -t /var/log | head -n 5","check":{"like":"ls -t /var/log | head -n 5"} },
+        { "id":"keeper.logs.5","show":"Which programs were installed last? Show the last three lines with the word install from /var/log/dpkg.log.","cmd":"grep install /var/log/dpkg.log | tail -n 3","check":{"like":"grep install /var/log/dpkg.log | tail -n 3"} },
+        { "id":"keeper.logs.6","show":"Show the last ten messages of the kernel.","cmd":"sudo dmesg | tail -n 10","check":{"and":[{"used":["dmesg"]},{"has":["["]},{"or":[{"used":["tail"]},{"used":["-n"]}]}]} },
+        { "id":"keeper.logs.7","show":"Show the last twenty lines from the log of the service ssh.","cmd":"journalctl -u ssh -n 20","check":{"and":[{"used":["journalctl","ssh","20"]}]} }
+      ]
+    },
+    {
+      "id": "keeper.crontab", "title": "crontab: commands by a timetable",
+      "article": {"title":"crontab: commands by a timetable","intro":["`cron` runs commands at a given time, even when you sleep. `crontab -e` opens your timetable in an editor, `crontab -l` shows it, and `crontab -r` wipes all of it.","There is a time and a command in every line."],"examples":[{"cmd":"crontab -l","desc":"no timetable yet","out":"no crontab for {you}"}]},
+      "tasks": [
+        { "id":"keeper.crontab.1","ask":"Look at your timetable.","pre":["echo \"0 8 * * * echo hi\" | crontab -"],"cmd":"crontab -l","check":{"like":"crontab -l"} },
+        { "id":"keeper.crontab.2","ask":"What is dangerous about typing `crontab -r` in place of `crontab -e` ?","pre":["echo \"0 8 * * * echo hi\" | crontab -"],"choose":["-r wipes the whole timetable without a question",["Nothing, -r means read","-l shows it. -r is for remove."],"The computer restarts"],"why":"And the letters e and r are neighbours on the keyboard." },
+        { "id":"keeper.crontab.3","ask":"A command works in the terminal, but not from cron. How can that be?","choose":["cron knows only a few folders from $PATH: write full paths","cron is broken","cron works only at night"],"why":"And it does not read ~/.bashrc." },
+        { "id":"keeper.crontab.4","show":"Save a spare copy of your timetable into the file cron.bak, and wipe the timetable itself.","pre":["echo \"0 8 * * * echo hi\" | crontab -"],"cmds":["crontab -l > cron.bak","crontab -r"],"check":{"and":[{"files":{"~/cron.bak":["0 8 * * * echo hi"]}},{"test":"! crontab -l"}]} },
+        { "id":"keeper.crontab.5","show":"Open your timetable in the editor, and add a line: every day at 7:30 the command echo wake up. The time is written like this: `30 7 * * *`","pre":["export EDITOR=nano"],"fresh":true,"cmd":"crontab -e","keys":["30 7 * * * echo wake up","Enter","Ctrl+O","Enter","Ctrl+X"],"check":{"test":"crontab -l | grep -qxF '30 7 * * * echo wake up'"} }
+      ]
+    },
+    {
+      "id": "keeper.time", "title": "The five numbers of cron",
+      "article": {"title":"The five numbers of cron","intro":["The time in the timetable is five numbers: minute, hour, day of the month, month, day of the week. A star means \"every\".","30 7 * * * is every day at 7:30. */10 * * * * is every ten minutes. The days of the week: 1 is Monday, 0 and 7 are Sunday."],"examples":[{"cmd":"echo '30 7 * * * echo wake up'","desc":"every day at 7:30","out":"30 7 * * * echo wake up"}]},
+      "tasks": [
+        { "id":"keeper.time.1","ask":"Print the line of a timetable: the command echo hi every day at 8 in the morning.","cmd":"echo '0 8 * * * echo hi'","check":{"prints":["0 8 * * * echo hi"]} },
+        { "id":"keeper.time.2","ask":"When does the line `0 9 * * 1` work?","choose":["Every Monday at nine",["Every day at nine","The last number is the day of the week."],"On the first of January"] },
+        { "id":"keeper.time.3","ask":"How is `* 8 * * *` different from `0 8 * * *` ?","choose":["The first runs sixty times, every minute from 8:00 to 8:59",["They are the same","A star means every minute."],"The first runs only once"],"why":"The second one runs once, at 8:00." },
+        { "id":"keeper.time.4","show":"Write into my.cron a line of a timetable: every fifteen minutes run /home/{you}/check.sh","cmd":"echo '*/15 * * * * /home/{you}/check.sh' > my.cron","check":{"files":{"~/my.cron":["*/15 * * * * /home/{you}/check.sh"]}} },
+        { "id":"keeper.time.5","show":"Write into my.cron a line of a timetable: on the first of January at midnight the command echo Happy New Year.","cmd":"echo '0 0 1 1 * echo Happy New Year' > my.cron","check":{"and":[{"files":{"~/my.cron":["0 0 1 1 * echo Happy New Year"]}},{"test":"crontab my.cron; r=$?; crontab -r; [ $r = 0 ]"}]} }
+      ]
+    },
+    {
+      "id": "keeper.off", "title": "reboot and shutdown",
+      "article": {"title":"reboot and shutdown","intro":["`reboot` starts the computer anew. `shutdown now` turns it off at once, `shutdown +10` in ten minutes, and `shutdown -c` calls it off. First save everything that is open.","If you are on another computer with ssh, it is turned off for everybody, and you cannot turn it on from far away."],"examples":[{"cmd":"sudo shutdown +10","desc":"in ten minutes"},{"cmd":"sudo shutdown -c","desc":"no, wait!"}]},
+      "tasks": [
+        { "id":"keeper.off.1","ask":"Set the computer to turn off in five minutes. Then change your mind, and call it off.","cmds":["sudo shutdown +5","sudo shutdown -c"],"check":{"and":[{"used":["shutdown","5"]},{"used":["shutdown -c"]}]} },
+        { "id":"keeper.off.2","ask":"You logged in to a far server with ssh and typed `sudo shutdown now`. What goes wrong?","choose":["It is off, and only somebody beside it can turn it on","Nothing, it starts again by itself","Your own computer is off"] },
+        { "id":"keeper.off.3","ask":"You set the computer to turn off in ten minutes, and changed your mind. Call it off.","pre":["sudo shutdown +10"],"cmd":"sudo shutdown -c","check":{"used":["shutdown -c"]} },
+        { "id":"keeper.off.4","show":"Start the computer anew with a command.","fresh":true,"cmd":"sudo reboot","check":{"or":[{"used":["reboot"]},{"used":["shutdown","-r"]}]} }
+      ]
+    },
+    {
+      "id": "keeper.users", "title": "adduser and usermod: a new user",
+      "article": {"title":"adduser and usermod: a new user","intro":["`sudo adduser lily` makes a user and her home folder, and asks for a password. `sudo usermod -aG sudo lily` allows her to use sudo: it adds her to the group with this name. The letter a (append) is important here.","`deluser` removes a user."],"examples":[{"cmd":"sudo adduser lily","desc":"a new user","out":"info: Adding user `lily' ...\ninfo: Selecting UID/GID from range 1000 to 59999 ...\ninfo: Adding new group `lily' (1001) ...\ninfo: Adding new user `lily' (1001) with group `lily (1001)' ...\n…"},{"cmd":"ls /home","desc":"she has a home now","out":"lily\n{you}"}]},
+      "tasks": [
+        { "id":"keeper.users.1","ask":"Make a new user on the computer, called lily.","fresh":true,"cmd":"sudo adduser lily","check":{"test":"id lily"} },
+        { "id":"keeper.users.2","ask":"Allow the user lily to run commands with sudo.","pre":["sudo adduser lily"],"fresh":true,"cmd":"sudo usermod -aG sudo lily","check":{"test":"groups lily | grep -qw sudo"} },
+        { "id":"keeper.users.3","ask":"What happens if you forget the letter a and type `usermod -G sudo lily` ?","choose":["She is in sudo, but thrown out of her other groups","Nothing at all",["She is removed","-a means \"add to what there is\"."]],"why":"You know this difference: it is like > and >> ." },
+        { "id":"keeper.users.4","show":"Make a group team, and add {you} to it. Do not throw him out of his other groups.","cmds":["sudo groupadd team","sudo usermod -aG team robert"],"check":{"and":[{"test":"groups {you} | grep -qw team"},{"test":"id {you} | grep -q sudo"}]} },
+        { "id":"keeper.users.5","show":"Make a user max, find his line in the list of all the users, and then remove him.","cmds":["sudo adduser max","grep max /etc/passwd","sudo deluser max"],"check":{"and":[{"seen":["/home/max"]},{"used":["adduser","max"]},{"test":"! id max"}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"keeper.c.neighbour","title":"The new neighbour","icon":"🧑‍🤝‍🧑","goal":"Max works at the computer now, too. Make a user max and a group players. Both max and {you} must be in the group, and nobody may be thrown out of his old groups. Make a common folder /home/shared: it belongs to the group players, its members may do everything in it, and strangers cannot even go in.","also":[{"say":"max and {you} are in the group players","check":{"test":"groups max | grep -qw players && groups {you} | grep -qw players"}},{"say":"{you} is still in the group sudo","check":{"test":"id {you} | grep -q sudo"}},{"say":"/home/shared belongs to players","check":{"test":"[ \"$(stat -c %G /home/shared)\" = players ]"}},{"say":"strangers cannot go in","check":{"mode":{"/home/shared":"770"}}}],"hints":["usermod -aG adds. Without the a it throws out.","chgrp gives the folder to the group, and 770 closes it for strangers."],"solution":["sudo adduser max","sudo groupadd players","sudo usermod -aG players max","sudo usermod -aG players robert","sudo mkdir /home/shared","sudo chgrp players /home/shared","sudo chmod 770 /home/shared"],"finish":"Welcome, Max!" },
+    { "id":"keeper.c.timetable","title":"The hero's timetable","icon":"⏰","goal":"Make a file my.cron with three lines of a timetable. Every day at 7:30 the command echo wake up. Every Monday at 9:00 /home/{you}/week.sh . Every ten minutes /home/{you}/check.sh .","also":[{"say":"my.cron has 3 lines","check":{"count":{"~/my.cron":3}}},{"say":"every day at 7:30","check":{"fileHas":["~/my.cron","30 7 * * * echo wake up"]}},{"say":"every Monday at 9:00","check":{"fileHas":["~/my.cron","0 9 * * 1 /home/{you}/week.sh"]}},{"say":"every ten minutes","check":{"fileHas":["~/my.cron","*/10 * * * * /home/{you}/check.sh"]}}],"hints":["Minute, hour, day of the month, month, day of the week."],"solution":["echo '30 7 * * * echo wake up' > my.cron","echo '0 9 * * 1 /home/{you}/week.sh' >> my.cron","echo '*/10 * * * * /home/{you}/check.sh' >> my.cron"] },
+    { "id":"keeper.c.cow","title":"A cow for a minute","icon":"🐄","goal":"Install the program cowsay, save a picture into cow.txt in which the cow says Hello, and then remove the program. The picture must stay, but there must be no cow on the computer any more.","also":[{"say":"the cow says Hello in cow.txt","check":{"fileHas":["~/cow.txt","< Hello >"]}},{"say":"cowsay is not installed any more","check":{"test":"! which cowsay"}}],"hints":["install, use it with an arrow, remove."],"solution":["sudo apt install cowsay","cowsay Hello > cow.txt","sudo apt remove -y cowsay"] },
+    { "id":"keeper.c.door","title":"When did the door break?","icon":"🚪","goal":"In the folder logs there are the logs of five days. On which day did the door break for the first time? The line door: failed tells it. Write the path to this log into day.txt.","start":{"~/logs/2026-12-01.log":["door: ok","lamp: ok"],"~/logs/2026-12-02.log":["door: ok","lamp: failed"],"~/logs/2026-12-03.log":["lamp: ok","door: failed"],"~/logs/2026-12-04.log":["door: failed"],"~/logs/2026-12-05.log":["door: ok"]},"also":[{"say":"day.txt has the path to the right log","check":{"test":"[ \"$(cat ~/day.txt)\" -ef logs/2026-12-03.log ]"}}],"hints":["grep -l prints only the names of the files. The first one is the first day."],"solution":["grep -l \"door: failed\" logs/* | head -n 1 > day.txt"] }
+  ]
+}

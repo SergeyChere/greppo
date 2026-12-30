@@ -1,0 +1,252 @@
+{
+  "id": "choices",
+  "title": "Decide and repeat",
+  "icon": "🔁",
+  "after": "spell",
+  "order": 2,
+  "stage": 3,
+  "blurb": "If this, then that. For every file. Again and again. Now your scripts can think.",
+  "lessons": [
+    {
+      "id": "choices.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small scripts first. Write them any way you like: with echo, with EOF, in nano or in vim."]},
+      "tasks": [
+        { "id":"choices.warm.1","show":"Write a script sys.sh that prints the name of the computer, for how long it has been on, and how much memory is free. Run it.","cmds":["cat << 'EOF' > sys.sh","hostname","uptime","free -h","EOF","bash sys.sh"],"check":{"and":[{"fileHas":["~/sys.sh","free"]},{"has":["greppo","up","Mem:"]}]} },
+        { "id":"choices.warm.2","show":"Write a script half.sh that divides the number you give it by two, with the part after the point. Try it with 7.","cmds":["echo 'echo \"$1 / 2\" | bc -l' > half.sh","bash half.sh 7"],"check":{"and":[{"test":"[[ \"$(bash half.sh 9)\" == 4.5* ]]"},{"has":["3.5"]}]} },
+        { "id":"choices.warm.3","show":"Write a script path.sh that gets a path, and prints the folder in one line and the name of the file in the next one. Try it with library/poem.txt.","cmds":["echo 'dirname \"$1\"' > path.sh","echo 'basename \"$1\"' >> path.sh","bash path.sh library/poem.txt"],"check":{"and":[{"test":"[ \"$(bash path.sh a/b/c.txt | xargs)\" = 'a/b c.txt' ]"},{"prints":["library","poem.txt"]}]} },
+        { "id":"choices.warm.4","show":"Write a script squeeze.sh that prints the short fingerprint of the file you give it, and then squeezes this file. Try it with treasure.txt.","cmds":["echo 'md5sum \"$1\"' > squeeze.sh","echo 'gzip \"$1\"' >> squeeze.sh","bash squeeze.sh treasure.txt"],"check":{"and":[{"files":{"~/treasure.txt.gz":true,"~/treasure.txt":false}},{"has":["treasure.txt"]},{"fileHas":["~/squeeze.sh","$1"]}]},"hint":"The short fingerprint comes from md5sum." },
+        { "id":"choices.warm.5","show":"Write a script guests.sh that prints who is at the computer now, and in its last line how many they are. Run it.","cmds":["echo 'who' > guests.sh","echo 'who | wc -l' >> guests.sh","bash guests.sh"],"check":{"and":[{"test":"[ \"$(bash guests.sh | tail -n 1)\" = \"$(who | wc -l)\" ] && [ $(bash guests.sh | wc -l) -gt 1 ]"},{"or":[{"used":["bash guests.sh"]},{"used":["/guests.sh"]}]}]} },
+        { "id":"choices.warm.6","show":"Write a script fix.sh that brings a spoiled screen back in order, and prints ok. Run it.","cmds":["echo 'reset' > fix.sh","echo 'echo ok' >> fix.sh","bash fix.sh"],"check":{"and":[{"fileHas":["~/fix.sh","reset"]},{"has":["ok"]}]} },
+        { "id":"choices.warm.7","show":"Write a script off.sh that takes a memory stick off the folder you give it, and prints safe if that worked. Try it with /mnt .","pre":["sudo mount -t tmpfs tmpfs /mnt"],"fresh":true,"cmds":["echo 'sudo umount \"$1\" && echo safe' > off.sh","bash off.sh /mnt"],"check":{"and":[{"test":"! mount | grep ' on /mnt '"},{"has":["safe"]},{"fileHas":["~/off.sh","umount"]}]} }
+      ]
+    },
+    {
+      "id": "choices.if", "title": "if … then … fi",
+      "article": {"title":"if … then … fi","intro":["`if` runs a command and looks if it worked. If yes, everything between then and fi is done. fi is \"if\" backwards: this is how bash marks the end.","In one line the parts are separated by semicolons."],"examples":[{"cmd":"if grep -q cat library/animals.txt; then echo found; fi","desc":"there is a cat in it","out":"found"},{"cmd":"if grep -q lion library/animals.txt; then echo found; fi","desc":"and there is no lion"}]},
+      "tasks": [
+        { "id":"choices.if.1","ask":"If there is the word bird in library/animals.txt , print: bird is here","cmd":"if grep -q bird library/animals.txt; then echo bird is here; fi","check":{"and":[{"prints":["bird is here"]},{"used":["if","grep"]}]} },
+        { "id":"choices.if.2","ask":"What does such a line print if the word is not in the file?","choose":["Nothing: it skips all between then and fi","An error","The word no"] },
+        { "id":"choices.if.3","ask":"What does `if` look at: the words that a command prints, or something else?","choose":["At its code: 0 is yes, any other number is no","At its first word","At the size of its answer"],"why":"It is the same number as in $?" },
+        { "id":"choices.if.4","show":"If there is the word tunnels in library/poem.txt, make a copy of the poem and call it cave.txt. If not, nothing shall happen.","cmd":"if grep -q tunnels library/poem.txt; then cp library/poem.txt cave.txt; fi","check":{"and":[{"files":{"~/cave.txt":"~/library/poem.txt"}},{"used":["if"]}]} },
+        { "id":"choices.if.5","show":"Make a folder den and, if that worked, go into it. With if, and not with && .","cmd":"if mkdir den; then cd den; fi","check":{"and":[{"cwd":"~/den"},{"used":["if"]}]} }
+      ]
+    },
+    {
+      "id": "choices.test", "title": "[ ]: a check",
+      "article": {"title":"[ ]: a check","intro":["Square brackets are a command, too. It checks something, and answers yes or no with its code. -gt means \"greater than\", and -lt means \"less than\".","There must be spaces around the brackets and inside them, or the terminal looks for a command called [5 ."],"examples":[{"cmd":"[ 5 -gt 3 ] && echo yes","desc":"five is greater than three","out":"yes"},{"cmd":"[ 5 -lt 3 ] || echo no","desc":"but not less","out":"no"}]},
+      "tasks": [
+        { "id":"choices.test.1","ask":"Check if 7 is greater than 4 and, if it is true, print yes.","cmd":"[ 7 -gt 4 ] && echo yes","check":{"and":[{"prints":["yes"]},{"used":["7","4"]}]} },
+        { "id":"choices.test.2","ask":"Why does `[5 -gt 3]` answer: [5: command not found ?","choose":["There is no space after the bracket","5 is not greater than 3","The brackets must be round"],"try":["[5 -gt 3]"],"why":"The terminal sees a command that is called [5" },
+        { "id":"choices.test.3","ask":"Which code does the check `[ 2 -gt 9 ]` give?","choose":["1, and this means no","0, and this means no","7, the difference"],"try":["[ 2 -gt 9 ]","echo $?"],"why":"0 is yes, and everything else is no." },
+        { "id":"choices.test.4","show":"Is 15 less than 8? Print no if it is not true.","cmd":"[ 15 -lt 8 ] || echo no","check":{"and":[{"prints":["no"]},{"used":["15","8"]}]} },
+        { "id":"choices.test.5","show":"Are there more than five lines in library/poem.txt? Print yes if there are.","cmd":"[ $(wc -l < library/poem.txt) -gt 5 ] && echo yes","check":{"and":[{"prints":["yes"]},{"used":["library/poem.txt","5"]}]},"hint":"$(wc -l < file) puts the number of lines into your check." }
+      ]
+    },
+    {
+      "id": "choices.files", "title": "-f, -d, -e, -s: check a file",
+      "article": {"title":"-f, -d, -e, -s: check a file","intro":["-e asks if there is anything with this name, -f if it is a file, -d if it is a folder, and -s if there is anything in the file.","The sign ! means \"not\": `[ ! -d backup ]` is \"there is no folder backup\"."],"examples":[{"cmd":"if [ -f treasure.txt ]; then echo the file is here; fi","desc":"yes, it is","out":"the file is here"},{"cmd":"[ -d library ] && echo a folder","desc":"and this one is a folder","out":"a folder"}]},
+      "tasks": [
+        { "id":"choices.files.1","ask":"If there is no folder backup, make it. If there is one, nothing shall happen.","cmd":"if [ ! -d backup ]; then mkdir backup; fi","check":{"and":[{"files":{"~/backup/":true}},{"or":[{"used":["-d"]},{"used":["-e"]}]}]} },
+        { "id":"choices.files.2","ask":"box is a folder. What does the check `[ -f box ]` answer?","choose":["No, because -f looks only for files","Yes","It shows what is in the box"],"try":["[ -f box ] && echo yes || echo no"],"why":"For a folder there is -d." },
+        { "id":"choices.files.3","ask":"Print empty if there is nothing in the file note.txt.","pre":["touch note.txt"],"cmd":"[ -s note.txt ] || echo empty","check":{"and":[{"prints":["empty"]},{"used":["note.txt"]}]} },
+        { "id":"choices.files.4","show":"Print open if there is a file key.txt here, and closed if there is none.","cmd":"[ -f key.txt ] && echo open || echo closed","check":{"and":[{"prints":["closed"]},{"used":["key.txt"]}]} },
+        { "id":"choices.files.5","show":"Remove note.txt, but only if there is nothing in it.","start":{"~/note.txt":[]},"pre":["rm -f note.txt; touch note.txt"],"cmd":"if [ ! -s note.txt ]; then rm note.txt; fi","check":{"and":[{"files":{"~/note.txt":false}},{"or":[{"used":["-s"]},{"used":["-z"]},{"used":["-empty"]}]}]} }
+      ]
+    },
+    {
+      "id": "choices.words", "title": "=, !=, -z, -n: compare words",
+      "article": {"title":"=, !=, -z, -n: compare words","intro":["= means that two words are the same, != that they are different, -z that a word is empty, and -n that it is not.","Put a variable into quotes: if it is empty, the check breaks without them. And there must be spaces around = , or bash sees one word and always says yes."],"examples":[{"cmd":"pet=cat","desc":"a word in a box"},{"cmd":"[ \"$pet\" = cat ] && echo meow","desc":"the same word?","out":"meow"}]},
+      "tasks": [
+        { "id":"choices.words.1","ask":"There is a word in the variable answer. Print ok if it is the word yes.","pre":["answer=yes"],"cmd":"[ \"$answer\" = yes ] && echo ok","check":{"and":[{"prints":["ok"]},{"used":["answer","yes"]}]} },
+        { "id":"choices.words.2","ask":"Why does `[ $pet = cat ]` break if pet is empty?","pre":["pet="],"choose":["The terminal sees [ = cat ] , nothing on the left","cat is a command","pet must be a number"],"try":["[ $pet = cat ]"],"why":"With quotes there is an empty word, and no error." },
+        { "id":"choices.words.3","ask":"Print who are you if the variable name is empty.","pre":["name="],"cmd":"[ -z \"$name\" ] && echo who are you","check":{"and":[{"prints":["who are you"]},{"used":["name"]}]} },
+        { "id":"choices.words.4","show":"There is a word in the variable pass. Print wrong if it is not dragon.","pre":["pass=cat"],"cmd":"[ \"$pass\" != dragon ] && echo wrong","check":{"and":[{"prints":["wrong"]},{"used":["pass","dragon"]}]} },
+        { "id":"choices.words.5","show":"If the variable city is not empty, print I live in and what is in it.","pre":["city=Paris"],"cmd":"[ -n \"$city\" ] && echo \"I live in $city\"","check":{"and":[{"prints":["I live in Paris"]},{"used":["city"]}]} }
+      ]
+    },
+    {
+      "id": "choices.numbers", "title": "-eq, -gt, -lt: compare numbers",
+      "article": {"title":"-eq, -gt, -lt: compare numbers","intro":["Numbers are compared with letters: -eq equal, -ne not equal, -gt greater than, -lt less than, -ge \"greater or equal\", and -le \"less or equal\".","The signs > and < are taken inside [ ] : they are arrows into files."],"examples":[{"cmd":"n=7","desc":"a number"},{"cmd":"[ $n -gt 5 ] && echo big","desc":"is it greater than five?","out":"big"}]},
+      "tasks": [
+        { "id":"choices.numbers.1","ask":"There is a number in the variable n. Print big if it is greater than 100.","pre":["n=150"],"cmd":"[ $n -gt 100 ] && echo big","check":{"and":[{"prints":["big"]},{"used":["n","100"]}]} },
+        { "id":"choices.numbers.2","ask":"What does `[ 5 > 3 ]` really do?","pre":["rm -f 3"],"choose":["It makes a file with the name 3","It says yes","It says no"],"try":["[ 5 > 3 ]","ls"],"why":"Here > is an arrow into a file. Compare numbers with -gt." },
+        { "id":"choices.numbers.3","ask":"Print many if there are five files or more in the folder library.","cmd":"[ $(ls library | wc -l) -ge 5 ] && echo many","check":{"and":[{"prints":["many"]},{"used":["library"]}]} },
+        { "id":"choices.numbers.4","show":"There is a mark from school in the variable mark. Print pass if it is four or more.","pre":["mark=4"],"cmd":"[ $mark -ge 4 ] && echo pass","check":{"and":[{"prints":["pass"]},{"used":["mark"]}]} },
+        { "id":"choices.numbers.5","show":"Print same if library/colors.txt and library/poem.txt have equally many lines.","cmd":"[ $(wc -l < library/colors.txt) -eq $(wc -l < library/poem.txt) ] && echo same","check":{"and":[{"prints":["same"]},{"used":["library/colors.txt","library/poem.txt"]}]} }
+      ]
+    },
+    {
+      "id": "choices.round", "title": "(( )): numbers the human way",
+      "article": {"title":"(( )): numbers the human way","intro":["In double round brackets > and < mean \"greater\" and \"less\", and are no arrows. You may leave out the sign $ : `(( n > 5 ))`","Equal is == , not equal is != , and n++ adds one. The brackets answer yes or no with their code, like [ ] ."],"examples":[{"cmd":"n=7","desc":"a number"},{"cmd":"(( n > 5 )) && echo big","desc":"easy to read","out":"big"},{"cmd":"(( n++ )); echo $n","desc":"one more","out":"8"}]},
+      "tasks": [
+        { "id":"choices.round.1","ask":"There is a number in the variable n. Print ok if it is greater than 3 and less than 10. With one check.","pre":["n=7"],"cmd":"(( n > 3 && n < 10 )) && echo ok","check":{"and":[{"prints":["ok"]},{"used":["n","3","10"]}]} },
+        { "id":"choices.round.2","ask":"Why does `(( 5 > 3 ))` not make a file with the name 3?","choose":["Bash itself counts here, and > means greater","The brackets are round","It hides the file"],"why":"But [ is a plain command, and there the terminal sees an arrow into a file." },
+        { "id":"choices.round.3","ask":"Add one to the number n, and print what came out.","pre":["n=7"],"cmd":"((n++)); echo $n","check":{"and":[{"var":{"n":"8"}},{"prints":["8"]}]} },
+        { "id":"choices.round.4","show":"Print even if the number in n can be divided by two, and nothing is left over.","pre":["n=48"],"cmd":"(( n % 2 == 0 )) && echo even","check":{"and":[{"prints":["even"]},{"used":["n","2"]}]} },
+        { "id":"choices.round.5","show":"Print teen if the number age is from 13 to 19, and both of these count, too.","pre":["age=13"],"cmd":"(( age >= 13 && age <= 19 )) && echo teen","check":{"and":[{"prints":["teen"]},{"used":["age"]}]} }
+      ]
+    },
+    {
+      "id": "choices.else", "title": "else and elif: or else",
+      "article": {"title":"else and elif: or else","intro":["else says what to do if the check says no. elif checks one more thing.","bash goes from top to bottom, does the first part that fits, and skips all the others."],"examples":[{"cmd":"n=7","desc":"a number"},{"cmd":"if [ $n -gt 5 ]; then echo big; else echo small; fi","desc":"one of two","out":"big"}]},
+      "tasks": [
+        { "id":"choices.else.1","ask":"Print yes if there is the word pink in library/colors.txt, and no if there is not. But without && and || .","cmd":"if grep -q pink library/colors.txt; then echo yes; else echo no; fi","check":{"and":[{"prints":["no"]},{"used":["if","else"]}]} },
+        { "id":"choices.else.2","ask":"n is 50. First comes the check \"more than 10\", and then elif with \"more than 40\". How many parts are done?","pre":["n=50"],"choose":["One, the first: 50 is more than 10","Both of them","Only the second one"],"why":"It never gets to the second check." },
+        { "id":"choices.else.3","ask":"For the number n print small if it is less than 10, big if it is greater than 100, and medium if it is anything else.","pre":["n=42"],"cmd":"if [ $n -lt 10 ]; then echo small; elif [ $n -gt 100 ]; then echo big; else echo medium; fi","check":{"and":[{"prints":["medium"]},{"used":["if","elif","small","big"]}]} },
+        { "id":"choices.else.4","show":"Print one word about the number n: zero, positive or negative.","pre":["n=-5"],"cmd":"if [ $n -eq 0 ]; then echo zero; elif [ $n -gt 0 ]; then echo positive; else echo negative; fi","check":{"and":[{"prints":["negative"]},{"used":["if","zero","positive"]}]} },
+        { "id":"choices.else.5","show":"If there is a folder backup, print ready. If there is none, make it, and print created.","cmd":"if [ -d backup ]; then echo ready; else mkdir backup; echo created; fi","check":{"and":[{"files":{"~/backup/":true}},{"prints":["created"]},{"used":["ready"]}]} }
+      ]
+    },
+    {
+      "id": "choices.double", "title": "[[ ]]: the comfortable check",
+      "article": {"title":"[[ ]]: the comfortable check","intro":["Double square brackets are the better check of bash. An empty variable does not break them, and you may write && and || inside.","On the right of == you can put a star: `[[ $f == *.txt ]]` . Very simple shells, like sh, do not have them."],"examples":[{"cmd":"f=cat.jpg","desc":"the name of a file"},{"cmd":"[[ $f == *.jpg ]] && echo picture","desc":"any name with this ending","out":"picture"}]},
+      "tasks": [
+        { "id":"choices.double.1","ask":"There is the name of a file in the variable f. Print text if it ends with .txt","pre":["f=story.txt"],"cmd":"[[ $f == *.txt ]] && echo text","check":{"and":[{"prints":["text"]},{"used":["f"]}]} },
+        { "id":"choices.double.2","ask":"Print ok if the number n is from 1 to 10.","pre":["n=7"],"cmd":"[[ $n -ge 1 && $n -le 10 ]] && echo ok","check":{"and":[{"prints":["ok"]},{"used":["n"]}]} },
+        { "id":"choices.double.3","ask":"pet is empty. Why does `[ $pet = cat ]` break, and `[[ $pet = cat ]]` does not?","pre":["pet="],"choose":["Bash itself reads [[ ]], and sees the empty variable","Two brackets are stronger than one","[[ ]] does not look at pet"],"try":["[ $pet = cat ]","[[ $pet = cat ]]"],"why":"For the plain command [ an empty variable just disappears." },
+        { "id":"choices.double.4","show":"There is the name of a file in f. Print picture if it ends with .jpg or with .png","pre":["f=sun.png"],"cmd":"[[ $f == *.jpg || $f == *.png ]] && echo picture","check":{"and":[{"prints":["picture"]},{"used":["f","jpg","png"]}]} },
+        { "id":"choices.double.5","show":"Print yes if the letters cat are anywhere inside the word in the variable word.","pre":["word=education"],"cmd":"[[ $word == *cat* ]] && echo yes","check":{"and":[{"prints":["yes"]},{"used":["word","cat"]}]} }
+      ]
+    },
+    {
+      "id": "choices.for", "title": "for: for every word",
+      "article": {"title":"for: for every word","intro":["`for` takes the words of a list one after another, puts each of them into a variable, and repeats the commands between do and done.","As many words as there are in the list, so many rounds."],"examples":[{"cmd":"for pet in cat dog fish; do echo I like $pet; done","desc":"three rounds","out":"I like cat\nI like dog\nI like fish"}]},
+      "tasks": [
+        { "id":"choices.for.1","ask":"Make the folders red, green and blue with for.","cmd":"for c in red green blue; do mkdir $c; done","check":{"and":[{"files":{"~/red/":true,"~/green/":true,"~/blue/":true}},{"used":["for"]}]} },
+        { "id":"choices.for.2","ask":"How many lines does this print? `for x in a \"b c\" d; do echo $x; done`","choose":["Three, because \"b c\" in quotes is one word","Four, one for every letter","One long line"],"try":["for x in a \"b c\" d; do echo $x; done"] },
+        { "id":"choices.for.3","ask":"What is in the variable pet after this? `for pet in cat dog fish; do echo $pet; done`","choose":["fish","Nothing","cat"],"try":["for pet in cat dog fish; do echo $pet; done","echo $pet"],"why":"The last word stays in it." },
+        { "id":"choices.for.4","show":"Make a file for each of ann, bob and kim: in ann.txt there is the line Hello, ann and so on for the others.","cmd":"for n in ann bob kim; do echo \"Hello, $n\" > $n.txt; done","check":{"and":[{"files":{"~/ann.txt":["Hello, ann"],"~/bob.txt":["Hello, bob"],"~/kim.txt":["Hello, kim"]}},{"used":["for"]}]} },
+        { "id":"choices.for.5","show":"For the words red, green and blue print the word itself and how many letters it has, like this: red 3","cmd":"for c in red green blue; do echo \"$c ${#c}\"; done","check":{"and":[{"prints":["red 3","green 5","blue 4"]},{"used":["for"]}]},"hint":"${#c} is the length of the word in c." }
+      ]
+    },
+    {
+      "id": "choices.array", "title": "Arrays: a list in one variable",
+      "article": {"title":"Arrays: a list in one variable","intro":["`pets=(cat dog fish)` puts three words into one variable. ${pets[0]} is the first of them: here we count from zero.","\"${pets[@]}\" is all of them, and ${#pets[@]} tells how many there are. `pets+=(owl)` adds one more."],"examples":[{"cmd":"pets=(cat dog fish)","desc":"a list"},{"cmd":"echo ${pets[0]} and ${pets[2]}","desc":"the first and the third","out":"cat and fish"},{"cmd":"echo ${#pets[@]}","desc":"how many?","out":"3"}]},
+      "tasks": [
+        { "id":"choices.array.1","ask":"Put the words red, green and blue into an array colors, and print how many words are in it.","cmds":["colors=(red green blue)","echo ${#colors[@]}"],"check":{"and":[{"test":"[ \"${#colors[@]}\" = 3 ] && [ \"${colors[1]}\" = green ]"},{"prints":["3"]}]} },
+        { "id":"choices.array.2","ask":"`pets=(cat dog fish)` . What does `echo ${pets[1]}` print?","choose":["dog","cat","fish"],"try":["pets=(cat dog fish)","echo ${pets[1]}"],"why":"We count from zero, so number 1 is the second word." },
+        { "id":"choices.array.3","ask":"Print every word of the array pets in a line of its own, with for.","pre":["pets=(cat \"big dog\" fish)"],"cmd":"for p in \"${pets[@]}\"; do echo \"$p\"; done","check":{"and":[{"prints":["cat","big dog","fish"]},{"used":["for","pets"]}]},"hint":"The quotes are important: one of the words has a space in it." },
+        { "id":"choices.array.4","show":"Put the words mon, tue and wed into an array days, and print the last one.","cmds":["days=(mon tue wed)","echo ${days[2]}"],"check":{"and":[{"test":"[ \"${#days[@]}\" = 3 ]"},{"prints":["wed"]}]} },
+        { "id":"choices.array.5","show":"Put all the .txt files from library into an array files, and print how many there are.","cmds":["files=(library/*.txt)","echo ${#files[@]}"],"check":{"and":[{"test":"[ \"${#files[@]}\" = 5 ]"},{"prints":["5"]}]} }
+      ]
+    },
+    {
+      "id": "choices.warm2", "title": "Warm-up: a little more",
+      "article": {"title":"Warm-up: a little more","intro":["Six more small jobs, for a rest in the middle."]},
+      "tasks": [
+        { "id":"choices.warm2.1","show":"Write a script me.sh that prints your name, your number and your groups. Run it.","cmds":["cat << 'EOF' > me.sh","whoami","id -u","groups","EOF","bash me.sh"],"check":{"and":[{"has":["{you}","1000","sudo"]},{"or":[{"used":["bash me.sh"]},{"used":["/me.sh"]}]}]} },
+        { "id":"choices.warm2.2","show":"There are extra spaces hiding behind some of the names in names.txt. Show them: make the end of every line visible.","pre":["printf \"ann\\nbob  \\nkim\\n\" > names.txt"],"cmd":"cat -A names.txt","check":{"has":["bob  $"]} },
+        { "id":"choices.warm2.3","show":"Write a script big.sh that shows the three biggest files of the folder you give it, with sizes for people. Try it with library.","cmds":["echo 'ls -lhS \"$1\" | head -n 4' > big.sh","bash big.sh library"],"check":{"and":[{"has":["poem.txt"]},{"lacks":["numbers.txt"]},{"fileHas":["~/big.sh","$1"]}]} },
+        { "id":"choices.warm2.4","show":"Write a script strict.sh with all three safeguards in its first line. Then it prints start, counts the lines of ghost.txt (there is no such file) through a pipe, and prints end. Run it: it must never get to the end.","cmds":["cat << 'EOF' > strict.sh","set -euo pipefail","echo start","cat ghost.txt | wc -l","echo end","EOF","bash strict.sh"],"check":{"and":[{"test":"grep -q 'echo end' strict.sh && head -n 1 strict.sh | grep -q '^set -' && ! bash strict.sh 2> /dev/null | grep -q end"},{"has":["start"]},{"lacks":["\nend"]}]} },
+        { "id":"choices.warm2.5","show":"Write a script addr.sh that prints only the lines with the addresses of your computer. Run it.","cmds":["echo 'ip a | grep inet' > addr.sh","bash addr.sh"],"check":{"and":[{"has":["127.0.0.1"]},{"lacks":["link/"]},{"or":[{"used":["bash addr.sh"]},{"used":["/addr.sh"]}]}]} },
+        { "id":"choices.warm2.6","show":"In long.txt there are a hundred lines with numbers. Open it in vim, find the number 77 with the search, remove its line, go back to the beginning, save and leave.","pre":["seq 100 > long.txt"],"keys":["vim long.txt","Enter","/77","Enter","dd","gg",":wq","Enter"],"check":{"and":[{"test":"! grep -qx 77 long.txt && [ $(wc -l < long.txt) = 99 ]"},{"did":["vim:open:long.txt","vim:quit"]}]} }
+      ]
+    },
+    {
+      "id": "choices.each", "title": "for with files",
+      "article": {"title":"for with files","intro":["In place of a list of words you can write a star: `for f in *.txt` takes every file that fits, one after another.","Write \"$f\" in quotes, because names may have spaces. ${f%.txt} cuts the ending off, if you want to give a new one."],"examples":[{"cmd":"for f in library/*.txt; do head -n 1 \"$f\"; done","desc":"the first line of every file","out":"cat\nred\n3\nGreppo wakes inside the screen\n…"}]},
+      "tasks": [
+        { "id":"choices.each.1","ask":"Make a copy of every .txt file of this folder with .bak behind its name: welcome.txt.bak and so on.","cmd":"for f in *.txt; do cp \"$f\" \"$f.bak\"; done","check":{"and":[{"files":{"~/welcome.txt.bak":"~/welcome.txt","~/treasure.txt.bak":"~/treasure.txt"}},{"used":["for"]}]} },
+        { "id":"choices.each.2","ask":"Why do you write \"$f\" in quotes?","pre":["echo Once > \"my story.txt\""],"choose":["A name with a space falls apart without them","Without them f is a number","It only looks nicer"],"try":["for f in my*; do cat $f; done"],"why":"my story.txt becomes two words, and the command finds neither of them." },
+        { "id":"choices.each.3","ask":"Give all the .txt files in the folder library the new ending .md","cmd":"for f in library/*.txt; do mv \"$f\" \"${f%.txt}.md\"; done","check":{"and":[{"files":{"~/library/poem.md":true,"~/library/poem.txt":false}},{"test":"[ $(ls library/*.md | wc -l) = 5 ]"},{"used":["for"]}]} },
+        { "id":"choices.each.4","show":"For every file from library print its name without the folder, and how many lines it has, like this: poem.txt 6","fresh":true,"cmd":"for f in library/*.txt; do echo \"$(basename \"$f\") $(wc -l < \"$f\")\"; done","check":{"and":[{"prints":["animals.txt 6","colors.txt 6","numbers.txt 5","poem.txt 6","scores.txt 5"]},{"used":["for"]}]},"hint":"basename takes the folder away, and wc -l < \"$f\" counts." },
+        { "id":"choices.each.5","show":"For every .txt file of this folder make a folder with the same name, but without .txt , and move the file into it.","fresh":true,"cmd":"for f in *.txt; do mkdir \"${f%.txt}\"; mv \"$f\" \"${f%.txt}/\"; done","check":{"and":[{"files":{"~/welcome/welcome.txt":true,"~/treasure/treasure.txt":true,"~/welcome.txt":false,"~/treasure.txt":false}},{"used":["for"]}]} }
+      ]
+    },
+    {
+      "id": "choices.times", "title": "Repeat many times",
+      "article": {"title":"Repeat many times","intro":["To do something five times, give for a row of numbers: {1..5} . If the number is in a variable, these brackets do not help, because they open before the variables do. Then take $(seq $n) .","The quest has the command repeat for this. Real bash does not."],"examples":[{"cmd":"for i in {1..3}; do echo hi; done","desc":"three times","out":"hi\nhi\nhi"},{"cmd":"for i in $(seq 3); do echo $i; done","desc":"with seq","out":"1\n2\n3"}]},
+      "tasks": [
+        { "id":"choices.times.1","ask":"Print the word hi five times, with for.","cmd":"for i in {1..5}; do echo hi; done","check":{"and":[{"prints":["hi","hi","hi","hi","hi"]},{"used":["for"]}]} },
+        { "id":"choices.times.2","ask":"n is 3. What does this print? `for i in {1..$n}; do echo $i; done`","pre":["n=3"],"choose":["One line: {1..3}","1, 2 and 3","Nothing"],"try":["for i in {1..$n}; do echo $i; done"],"why":"The brackets want to open before the number is there, and stay as they are." },
+        { "id":"choices.times.3","ask":"There is a number in the variable n. Make so many folders: room1, room2 and so on.","pre":["n=4"],"cmd":"for i in $(seq $n); do mkdir room$i; done","check":{"and":[{"test":"[ \"$(ls -d room* | xargs)\" = 'room1 room2 room3 room4' ]"},{"used":["n"]}]} },
+        { "id":"choices.times.4","show":"Make ten files, note1.txt to note10.txt . In each of them there is its own number.","cmd":"for i in {1..10}; do echo $i > note$i.txt; done","check":{"and":[{"files":{"~/note1.txt":["1"],"~/note7.txt":["7"],"~/note10.txt":["10"],"~/note11.txt":false}},{"test":"[ \"$(cat note{1..10}.txt | xargs)\" = '1 2 3 4 5 6 7 8 9 10' ]"}]} },
+        { "id":"choices.times.5","show":"Print the table of three, from 3 x 1 = 3 to 3 x 5 = 15","cmd":"for i in {1..5}; do echo \"3 x $i = $((3 * i))\"; done","check":{"and":[{"prints":["3 x 1 = 3","3 x 2 = 6","3 x 3 = 9","3 x 4 = 12","3 x 5 = 15"]},{"used":["for"]}]} }
+      ]
+    },
+    {
+      "id": "choices.while", "title": "while: as long as it is true",
+      "article": {"title":"while: as long as it is true","intro":["`while` repeats the commands as long as the check says yes. Something has to change inside, or the loop never ends.","A loop without an end is stopped with Ctrl+C."],"examples":[{"cmd":"n=3; while [ $n -gt 0 ]; do echo $n; n=$((n - 1)); done","desc":"3, 2, 1","out":"3\n2\n1"}]},
+      "tasks": [
+        { "id":"choices.while.1","ask":"Count down from 5 to 1 with while.","cmd":"n=5; while [ $n -gt 0 ]; do echo $n; n=$((n - 1)); done","check":{"and":[{"prints":["5","4","3","2","1"]},{"used":["while"]}]} },
+        { "id":"choices.while.2","ask":"What happens if you forget `n=$((n - 1))` in this loop?","choose":["n stays the same, and the loop never ends","It runs only once","It counts up"],"why":"Stop it with Ctrl+C." },
+        { "id":"choices.while.3","ask":"Print the time every second, until somebody presses Ctrl+C.","cmd":"while true; do date; sleep 1; done","keys":["Ctrl+C"],"check":{"and":[{"used":["while","date","sleep"]},{"did":"key:Ctrl+C"}]} },
+        { "id":"choices.while.4","show":"Begin with one, and double the number as long as it is less than a hundred. Print all these numbers.","cmd":"n=1; while [ $n -lt 100 ]; do echo $n; n=$((n * 2)); done","check":{"and":[{"prints":["1","2","4","8","16","32","64"]},{"or":[{"used":["while"]},{"used":["until"]},{"used":["for"]}]}]} },
+        { "id":"choices.while.5","show":"A file go.txt will appear soon. Wait for it: look once in a second if it is there, and then print start.","pre":["rm -f go.txt; (sleep 2; touch ~/go.txt) &"],"cmd":"while [ ! -f go.txt ]; do sleep 1; done; echo start","check":{"and":[{"has":["start"]},{"files":{"~/go.txt":true}},{"used":["sleep","go.txt"]}]} }
+      ]
+    },
+    {
+      "id": "choices.lines", "title": "while read: a file line by line",
+      "article": {"title":"while read: a file line by line","intro":["`while read -r line` takes one line after another out of a file, and puts it into the variable line. The file comes at the very end, with an arrow < after done.","If you name two variables, the first word gets into the first one, and all the rest into the second one."],"examples":[{"cmd":"while read -r line; do echo \"* $line\"; done < library/colors.txt","desc":"a star before every line","out":"* red\n* orange\n* yellow\n* green\n…"}]},
+      "tasks": [
+        { "id":"choices.lines.1","ask":"Print every line of library/animals.txt with the words I see before it.","cmd":"while read -r a; do echo \"I see $a\"; done < library/animals.txt","check":{"and":[{"has":["I see cat","I see dog","I see bird"]},{"used":["library/animals.txt"]}]} },
+        { "id":"choices.lines.2","ask":"Why not `for line in $(cat file)` ?","pre":["printf \"red cat\\nblue dog\\n\" > file"],"choose":["for cuts the text at spaces, and you get single words","cat is too slow for it","for cannot count lines"],"try":["for line in $(cat file); do echo $line; done"] },
+        { "id":"choices.lines.3","ask":"Print the lines of library/scores.txt like this: {you} has 90 points","cmd":"while read -r name n; do echo \"$name has $n points\"; done < library/scores.txt","check":{"and":[{"has":["{you} has 90 points"," has "," points"]},{"used":["library/scores.txt"]}]} },
+        { "id":"choices.lines.4","show":"There are names in names.txt, one in every line, and some have spaces. Make a folder for every name.","start":{"~/names.txt":["ann","Big Bob","kim"]},"cmd":"while read -r n; do mkdir \"$n\"; done < names.txt","check":{"files":{"~/ann/":true,"~/Big Bob/":true,"~/kim/":true,"~/Big/":false}} },
+        { "id":"choices.lines.5","show":"There are things and their prices in shop.txt. For everything that costs more than five print a line like this: cake costs 10","start":{"~/shop.txt":["milk 3","cake 10","bread 1","toy 25"]},"cmd":"while read -r name p; do if [ $p -gt 5 ]; then echo \"$name costs $p\"; fi; done < shop.txt","check":{"and":[{"prints":["cake costs 10","toy costs 25"]},{"used":["shop.txt"]}]} }
+      ]
+    },
+    {
+      "id": "choices.case", "title": "case: choose one of many",
+      "article": {"title":"case: choose one of many","intro":["`case` compares a word with patterns, one after another, and does the first one that fits. A pattern ends with the bracket ) , and a choice ends with two semicolons.","*) means \"everything else\", and esac is \"case\" backwards. Two patterns at once are written with | ."],"examples":[{"cmd":"pet=dog","desc":"a word"},{"cmd":"case $pet in cat) echo meow;; dog) echo woof;; *) echo hmm;; esac","desc":"who is it?","out":"woof"}]},
+      "tasks": [
+        { "id":"choices.case.1","ask":"There is an answer in the variable a. Print yes if it is y or Y, and no if it is anything else.","pre":["a=Y"],"cmd":"case $a in y|Y) echo yes;; *) echo no;; esac","check":{"and":[{"prints":["yes"]},{"used":["a","Y","no"]}]} },
+        { "id":"choices.case.2","ask":"Why does *) stand last?","pre":["pet=cat"],"choose":["It fits everything, and nothing behind it gets a turn","It is the shortest one","A star has to stand at the end"],"try":["case $pet in *) echo hmm;; cat) echo meow;; esac"] },
+        { "id":"choices.case.3","ask":"There is the name of a file in the variable f. Print picture for .jpg and .png , and text for .txt","pre":["f=sun.png"],"cmd":"case $f in *.jpg|*.png) echo picture;; *.txt) echo text;; esac","check":{"and":[{"prints":["picture"]},{"used":["f","text"]}]} },
+        { "id":"choices.case.4","show":"There is a day in the variable d: mon, tue, wed and so on. Print weekend for sat and sun, and school for all the others.","pre":["d=sun"],"cmd":"case $d in sat|sun) echo weekend;; *) echo school;; esac","check":{"and":[{"prints":["weekend"]},{"used":["d","school"]}]} },
+        { "id":"choices.case.5","show":"There is the name of an archive in the variable f. Unpack it with the program that fits: one for .tar.gz , and another one for .zip","pre":["echo gold > prize.txt; zip -q pack.zip prize.txt; rm prize.txt; f=pack.zip"],"cmd":"case $f in *.tar.gz) tar -xzf \"$f\";; *.zip) unzip \"$f\";; esac","check":{"and":[{"files":{"~/prize.txt":["gold"]}},{"used":["f","tar","unzip"]}]} }
+      ]
+    },
+    {
+      "id": "choices.function", "title": "Functions: your own commands",
+      "article": {"title":"Functions: your own commands","intro":["A function is your own command, made of several others. You write a name, a pair of round brackets, and the commands in curly brackets. Inside, $1 is the first word that you give to it.","There must be a space after { , and a semicolon before } ."],"examples":[{"cmd":"hello() { echo \"Hi, $1\"; }","desc":"a new command"},{"cmd":"hello Max","desc":"and now you can use it","out":"Hi, Max"}]},
+      "tasks": [
+        { "id":"choices.function.1","ask":"Write a function mkcd that makes a folder, and goes into it at once. Try it with the folder cave.","cmds":["mkcd() { mkdir \"$1\" && cd \"$1\"; }","mkcd cave"],"check":{"and":[{"cwd":"~/cave"},{"test":"mkcd zoo; [ \"$PWD\" = /home/{you}/zoo ]"}]} },
+        { "id":"choices.function.2","ask":"What can a function do, and an alias cannot?","choose":["Put your word in any place, and have many commands","Have a short name","Work in the terminal"],"why":"An alias only changes the beginning of the line." },
+        { "id":"choices.function.3","ask":"Write a function double that prints the number you give it, times two. Try it with 21.","cmds":["double() { echo $(($1 * 2)); }","double 21"],"check":{"and":[{"test":"[ \"$(double 5)\" = 10 ]"},{"prints":["42"]}]} },
+        { "id":"choices.function.4","show":"Write a function bak that makes a copy of the file you give it, with .bak behind the name. Try it with welcome.txt.","cmds":["bak() { cp \"$1\" \"$1.bak\"; }","bak welcome.txt"],"check":{"and":[{"files":{"~/welcome.txt.bak":"~/welcome.txt"}},{"test":"bak treasure.txt; cmp treasure.txt treasure.txt.bak"}]} },
+        { "id":"choices.function.5","show":"Write a function up that goes up as many floors as you tell it. Try it here, in games/arcade, with the number 2.","at":"~/games/arcade","cmds":["up() { for i in $(seq $1); do cd ..; done; }","up 2"],"check":{"and":[{"cwd":"~"},{"test":"cd games/arcade && up 1 && [ \"$PWD\" = /home/{you}/games ]"}]} }
+      ]
+    },
+    {
+      "id": "choices.local", "title": "Functions: local and return",
+      "article": {"title":"Functions: local and return","intro":["A variable inside a function can be seen outside, and can spoil yours with the same name. `local` keeps it inside.","A function answers in two ways: it prints a text, and you catch it with $( ) , or it gives a code: return 0 is yes, and return 1 is no."],"examples":[{"cmd":"big() { [ \"$1\" -gt 100 ]; }","desc":"the code of the last command is its answer"},{"cmd":"big 500 && echo yes","desc":"yes, it is big","out":"yes"}]},
+      "tasks": [
+        { "id":"choices.local.1","ask":"Write a function files that prints how many files there are in a folder. Put its answer for library into the variable k, and print it.","cmds":["files() { ls \"$1\" | wc -l; }","k=$(files library)","echo $k"],"check":{"and":[{"var":{"k":"5"}},{"test":"[ \"$(files games/arcade)\" = 1 ]"},{"prints":["5"]}]} },
+        { "id":"choices.local.2","ask":"n is 5, and in `f() { n=1; }` there is no word local. What is in n after you have called f ?","pre":["n=5; f() { n=1; }"],"choose":["1, because f has changed your variable","5, because a function changes nothing","6, because it adds one"],"try":["f","echo $n"],"why":"With local n=1 there would still be a 5." },
+        { "id":"choices.local.3","ask":"Write a function is_big that says yes with its code if a number is greater than 100. Try it with 500, and let it print yes.","cmds":["is_big() { [ \"$1\" -gt 100 ]; }","is_big 500 && echo yes"],"check":{"and":[{"test":"is_big 101 && ! is_big 100"},{"prints":["yes"]}]} },
+        { "id":"choices.local.4","show":"Write a function sum that adds all the numbers you give it, and does not spoil your variable s. Try it with 1, 2 and 3.","pre":["s=5"],"cmds":["sum() { local s=0; for x in \"$@\"; do s=$((s + x)); done; echo $s; }","sum 1 2 3"],"check":{"and":[{"var":{"s":"5"}},{"test":"sum 1 2 > /dev/null; [ \"$s\" = 5 ] && [ \"$(sum 10 20)\" = 30 ]"},{"prints":["6"]}]} },
+        { "id":"choices.local.5","show":"Write a function is_txt that gives the code 0 for names that end with .txt , and the code 1 for all the others. Try it with a.txt, and let it print yes.","cmds":["is_txt() { if [[ $1 == *.txt ]]; then return 0; else return 1; fi; }","is_txt a.txt && echo yes"],"check":{"and":[{"test":"is_txt b.txt && ! is_txt a.jpg"},{"prints":["yes"]}]} }
+      ]
+    },
+    {
+      "id": "choices.break", "title": "break and continue",
+      "article": {"title":"break and continue","intro":["`break` leaves the loop at once. `continue` drops only this round, and goes on with the next one.","Both of them work in for and in while."],"examples":[{"cmd":"for i in {1..9}; do [ $i = 4 ] && break; echo $i; done","desc":"it stops at four","out":"1\n2\n3"}]},
+      "tasks": [
+        { "id":"choices.break.1","ask":"Print the numbers from 1 to 5, but leave out the three.","cmd":"for i in {1..5}; do [ $i = 3 ] && continue; echo $i; done","check":{"and":[{"prints":["1","2","4","5"]},{"used":["for"]}]} },
+        { "id":"choices.break.2","ask":"What does the same loop print with break in place of continue?","choose":["1 and 2","1, 2, 4 and 5","Only the three"],"try":["for i in {1..5}; do [ $i = 3 ] && break; echo $i; done"],"why":"At the three the whole loop is over." },
+        { "id":"choices.break.3","ask":"Ask for a password again and again, until somebody types the word open.","cmd":"while true; do read -p \"Password? \" p; [ \"$p\" = open ] && break; done","check":{"and":[{"var":{"p":"open"}},{"or":[{"used":["while","read"]},{"used":["until","read"]}]}]},"hint":"Keep the answer in a variable p.","type":["abc","open"] },
+        { "id":"choices.break.4","show":"Find the first number greater than fifty that can be divided by seven, print it, and stop there.","cmd":"for i in {51..100}; do if (( i % 7 == 0 )); then echo $i; break; fi; done","check":{"and":[{"prints":["56"]},{"or":[{"used":["for"]},{"used":["while"]},{"used":["until"]}]}]} },
+        { "id":"choices.break.5","show":"Read all the .txt files of this folder, but not welcome.txt.","cmd":"for f in *.txt; do [ $f = welcome.txt ] && continue; cat $f; done","check":{"and":[{"has":["TREASURE"]},{"lacks":["Hi!"]},{"used":["welcome.txt"]}]} }
+      ]
+    },
+    {
+      "id": "choices.cleanup", "title": "mktemp and trap: clean up after yourself",
+      "article": {"title":"mktemp and trap: clean up after yourself","intro":["A script often needs a file for a short time. `mktemp` makes one with a name that nobody uses, and prints this name.","`trap` says what to do at the very end, even if somebody stops the script with Ctrl+C: `trap 'rm -f \"$t\"' EXIT`"],"examples":[{"cmd":"t=$(mktemp)","desc":"keep its name"},{"cmd":"echo hi > \"$t\"; cat \"$t\"","desc":"use it","out":"hi"},{"cmd":"rm \"$t\"","desc":"and clean up"}]},
+      "tasks": [
+        { "id":"choices.cleanup.1","ask":"Make such a file for a short time, and keep its name in the variable t.","cmd":"t=$(mktemp)","check":{"test":"[ -f \"$t\" ] && [[ \"$t\" == /tmp/* ]]"} },
+        { "id":"choices.cleanup.2","ask":"Why does a good script not simply write into /tmp/my.txt ?","choose":["Two scripts at once would spoil each other's file","/tmp is always full","The name is too short"],"why":"mktemp gives a new name every time." },
+        { "id":"choices.cleanup.3","ask":"Write a script bye.sh that prints bye at the very end, even if it is stopped before its time.","cmds":["echo \"trap 'echo bye' EXIT\" > bye.sh","echo 'exit 1' >> bye.sh","bash bye.sh"],"check":{"and":[{"test":"echo 'exit 3' >> bye.sh; bash bye.sh | grep -qx bye && grep -q trap bye.sh"},{"has":["bye"]}]} },
+        { "id":"choices.cleanup.4","show":"Put the lines of library/animals.txt in order with the help of such a file. Nothing extra may stay in your folders.","cmds":["t=$(mktemp)","sort library/animals.txt > \"$t\"","mv \"$t\" library/animals.txt"],"check":{"and":[{"files":{"~/library/animals.txt":["bird","cat","cat","cat","dog","dog"]}},{"test":"[ $(ls library | wc -l) = 5 ]"},{"used":["mktemp"]}]} },
+        { "id":"choices.cleanup.5","show":"Write a script tmp.sh: it makes a file for a short time, writes hi into it, prints it, and always cleans up after itself, even if somebody stops it. Run it.","cmds":["cat << 'EOF' > tmp.sh","t=$(mktemp)","trap 'rm -f \"$t\"' EXIT","echo hi > \"$t\"","cat \"$t\"","EOF","bash tmp.sh"],"check":{"and":[{"fileHas":["~/tmp.sh","trap"]},{"test":"a=$(ls /tmp | wc -l); [ \"$(bash tmp.sh)\" = hi ] && [ $(ls /tmp | wc -l) = $a ]"},{"has":["hi"]}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"choices.c.guess","title":"Guess the number","icon":"🔮","goal":"Write a game guess.sh. It gets its secret number when it starts: `bash guess.sh 42` . It asks for a number again and again. If yours is less, it prints higher, and if yours is greater, it prints lower. When you have found it, it prints You win: and how many tries it took, like You win: 3 , and ends.","end":{"~/guess.sh":true},"also":[{"say":"50, 30, 42 for 42: lower, higher, You win: 3","check":{"test":"[ \"$(printf '50\\n30\\n42\\n' | bash guess.sh 42 2> /dev/null | xargs)\" = 'lower higher You win: 3' ]"}},{"say":"right at once: You win: 1","check":{"test":"[ \"$(printf '7\\n9\\n' | bash guess.sh 7 2> /dev/null | xargs)\" = 'You win: 1' ]"}}],"hints":["A loop without an end, read inside it, and break when the number is right.","Count the tries: ((n++)) in every round."],"solution":["cat << 'EOF' > guess.sh","n=0","while true; do","  read -p \"? \" g","  ((n++))","  if [ $g -lt $1 ]; then echo higher","  elif [ $g -gt $1 ]; then echo lower","  else echo \"You win: $n\"; break","  fi","done","EOF"],"finish":"You have written a game yourself! Let somebody play it: bash guess.sh 42" },
+    { "id":"choices.c.tidy","title":"The tidy robot","icon":"🤖","goal":"Write a script tidy.sh. It gets a folder, and puts the files in it into folders inside it: .jpg and .png into pics, .txt into texts, and everything else into other. Names with spaces do not break it. There is a folder mess to try it on.","start":{"~/mess/a cat.jpg":[],"~/mess/sun.png":[],"~/mess/plan.txt":[],"~/mess/song.mp3":[]},"end":{"~/tidy.sh":true},"also":[{"say":"every file of mess gets into its folder","check":{"test":"[ -d mess/pics ] || bash tidy.sh mess; [ -f 'mess/pics/a cat.jpg' ] && [ -f mess/pics/sun.png ] && [ -f mess/texts/plan.txt ] && [ -f mess/other/song.mp3 ]"}},{"say":"nothing else is left in mess","check":{"test":"[ -d mess/pics ] || bash tidy.sh mess; [ \"$(ls mess | xargs)\" = 'other pics texts' ]"}},{"say":"it works with any other folder","check":{"test":"mkdir z; touch 'z/b c.png' z/n.txt z/x; bash tidy.sh z; [ -f 'z/pics/b c.png' ] && [ -f z/texts/n.txt ] && [ -f z/other/x ]"}}],"hints":["cd \"$1\" , then for f in * , and case for the endings.","Only files: [ -f \"$f\" ] . And all the names in quotes."],"solution":["cat << 'EOF' > tidy.sh","cd \"$1\" || exit 1","for f in *; do","  [ -f \"$f\" ] || continue","  case $f in","    *.jpg|*.png) d=pics;;","    *.txt) d=texts;;","    *) d=other;;","  esac","  mkdir -p $d","  mv \"$f\" $d/","done","EOF"] },
+    { "id":"choices.c.ding","title":"Ding-dong","icon":"🔔","goal":"Print the numbers from 1 to 20, each in its own line. But in place of the numbers that can be divided by three there is ding, in place of those by five dong, and in place of those by both three and five ding-dong.","also":[{"say":"twenty lines, and all of them are right","check":{"prints":["1","2","ding","4","dong","ding","7","8","ding","dong","11","ding","13","14","ding-dong","16","17","ding","19","dong"]}}],"hints":["% gives what is left over: (( i % 3 == 0 ))","Which check has to come first? The one for both."],"solution":["for i in {1..20}; do if (( i % 15 == 0 )); then echo ding-dong; elif (( i % 3 == 0 )); then echo ding; elif (( i % 5 == 0 )); then echo dong; else echo $i; fi; done"] },
+    { "id":"choices.c.passwords","title":"Check the passwords","icon":"🔐","goal":"There are passwords in passwords.txt, one in every line. Print each of them and a word behind it: ok if it has eight letters or more and at least one number in it, and weak if not. Like this: cat weak","start":{"~/passwords.txt":["cat","dragon2026","butterfly","a1b2","sun-moon-7"]},"also":[{"say":"every password has the right word","check":{"prints":["cat weak","dragon2026 ok","butterfly weak","a1b2 weak","sun-moon-7 ok"]}}],"hints":["while read -r p, and ${#p} is the length.","[[ $p == *[0-9]* ]] looks for a number."],"solution":["while read -r p; do if [[ ${#p} -ge 8 && $p == *[0-9]* ]]; then echo \"$p ok\"; else echo \"$p weak\"; fi; done < passwords.txt"] },
+    { "id":"choices.c.keeper","title":"The keeper of copies","icon":"🏆","goal":"The last exam! Write keeper.sh. It gets the name of a folder. If there is none, it prints No such folder and ends with the code 1. Else it packs it into backups/name-date.tar.gz (a date like 2026-12-28), adds a line to backups/log.txt : date, name, number of files. And only the three newest archives of this folder stay.","end":{"~/keeper.sh":true},"also":[{"say":"no such folder: it says so, with the code 1","check":{"test":"[ -s keeper.sh ] && [ \"$(bash keeper.sh ghost)\" = 'No such folder' ] && { bash keeper.sh ghost; [ $? = 1 ]; }"}},{"say":"library gets into a new archive","check":{"test":"bash keeper.sh library; tar -tzf \"backups/library-$(date +%F).tar.gz\" | grep -q poem.txt"}},{"say":"three archives of library stay","check":{"test":"bash keeper.sh library; [ $(ls backups | grep -c '^library-') = 3 ] && [ ! -e backups/library-2026-01-02.tar.gz ] && [ -e backups/library-2026-01-04.tar.gz ]"}},{"say":"the archive of box is not touched","check":{"test":"bash keeper.sh library; [ -e backups/box-2026-01-01.tar.gz ]"}},{"say":"a line gets into log.txt","check":{"test":"bash keeper.sh library; [ \"$(tail -n 1 backups/log.txt)\" = \"$(date +%F) library 5\" ]"}},{"say":"it makes backups if there is none","check":{"test":"rm -r backups; bash keeper.sh box; [ -f \"backups/box-$(date +%F).tar.gz\" ]"}}],"pre":["mkdir backups; for d in 01 02 03 04; do tar -czf backups/library-2026-01-$d.tar.gz library; touch -d 2026-01-$d backups/library-2026-01-$d.tar.gz; done; tar -czf backups/box-2026-01-01.tar.gz box; touch -d 2026-01-01 backups/box-2026-01-01.tar.gz; cp -r backups old-backups"],"hints":["First the check: if [ ! -d \"$1\" ] . Then day=$(date +%F) , mkdir -p, tar.","ls -t shows the newest first. tail -n +4 gives everything from the fourth line on."],"solution":["cat << 'EOF' > keeper.sh","#!/bin/bash","set -u","if [ ! -d \"$1\" ]; then echo \"No such folder\"; exit 1; fi","day=$(date +%F)","mkdir -p backups","tar -czf \"backups/$1-$day.tar.gz\" \"$1\"","echo \"$day $1 $(find \"$1\" -type f | wc -l)\" >> backups/log.txt","ls -t backups/\"$1\"-*.tar.gz | tail -n +4 | while read -r old; do rm \"$old\"; done","EOF"],"finish":"You have done it all, from the first ls to your own programs. Greppo bows to you, master of the terminal!" }
+  ]
+}

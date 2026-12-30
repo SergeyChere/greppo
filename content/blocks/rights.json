@@ -1,0 +1,183 @@
+{
+  "id": "rights",
+  "title": "Rights and sudo",
+  "icon": "🔐",
+  "after": "guard",
+  "order": 1,
+  "stage": 3,
+  "blurb": "Who may read, change and run a file? Locks, owners, groups, and the boss of the computer.",
+  "lessons": [
+    {
+      "id": "rights.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Five small jobs from the block about your own terminal."]},
+      "tasks": [
+        { "id":"rights.warm.1","show":"With one command ask about ls, source and if: a program, or a part of the terminal?","cmd":"type ls source if","check":{"has":["ls is","source is a shell builtin"]} },
+        { "id":"rights.warm.2","show":"Find the program wc together with its manual, and then only the program itself.","cmds":["whereis wc","which wc"],"check":{"and":[{"used":["whereis","wc"]},{"used":["which","wc"]}]} },
+        { "id":"rights.warm.3","show":"Make an empty file my-secret-map.txt, make the list for locate anew, and find the file with it.","cmds":["touch my-secret-map.txt","sudo updatedb","locate my-secret-map"],"check":{"and":[{"files":{"~/my-secret-map.txt":true}},{"prints":["/home/{you}/my-secret-map.txt"]}]} },
+        { "id":"rights.warm.4","show":"Make a short name t that prints the date, try it, and take it away.","cmds":["alias t=\"date\"","t","unalias t"],"check":{"and":[{"seen":["20"]},{"test":"! alias t"}]} },
+        { "id":"rights.warm.5","show":"In the file conf.sh there is the line export mode=dark. Read this file into your terminal, and print what is in mode now, without echo.","start":{"~/conf.sh":["export mode=dark"]},"cmds":["source conf.sh","printenv mode"],"check":{"prints":["dark"]} }
+      ]
+    },
+    {
+      "id": "rights.who", "title": "whoami, id, groups: who am I?",
+      "article": {"title":"whoami, id, groups: who am I?","intro":["A computer can have many users, and each of them has files of his own. `whoami` prints your name, `id` your number, too, and `groups` your groups.","A group is a team of people who are allowed the same things."],"examples":[{"cmd":"id","desc":"your number, your group, your groups","out":"uid=1000({you}) gid=1000({you}) groups=1000({you}),27(sudo)"}]},
+      "tasks": [
+        { "id":"rights.who.1","ask":"Find out in which groups you are.","cmd":"groups","check":{"like":"groups"} },
+        { "id":"rights.who.2","ask":"What are different users good for, if only one person sits at the computer?","choose":["A program with a mistake can only spoil what is its own","It makes the computer faster","So that there are more names"],"why":"Everybody can touch only his own things." },
+        { "id":"rights.who.3","ask":"Find out the number of the main user, root.","cmd":"id -u root","check":{"prints":["0"]} },
+        { "id":"rights.who.4","show":"Find out your own number, only the number, and save it into id.txt.","cmd":"id -u > id.txt","check":{"and":[{"files":{"~/id.txt":true}},{"test":"[ \"$(cat id.txt)\" = \"$(id -u)\" ]"}]} },
+        { "id":"rights.who.5","show":"Are you in the group sudo? Print yes or no.","cmd":"groups | grep -qw sudo && echo yes || echo no","check":{"and":[{"prints":["yes"]},{"or":[{"used":["groups","sudo"]},{"used":["id","sudo"]}]}]} }
+      ]
+    },
+    {
+      "id": "rights.line", "title": "ls -l: read the line piece by piece",
+      "article": {"title":"ls -l: read the line piece by piece","intro":["In the line -rw-r--r-- 1 {you} {you} 180 Dec 28 12:00 poem.txt first come the rights, then the number of names, the owner, the group, the size in bytes, the date and the name.","The very first sign says what it is: - a file, d a folder, l a link."],"examples":[{"cmd":"ls -l library/poem.txt","desc":"one line, many pieces","out":"-rw-r--r-- 1 {you} {you} 180 Dec 28 18:31 library/poem.txt"}]},
+      "tasks": [
+        { "id":"rights.line.1","ask":"Find out who owns the file treasure.txt, and which rights it has.","cmd":"ls -l treasure.txt","check":{"has":["-rw-r--r-- 1 robert robert"]} },
+        { "id":"rights.line.2","ask":"A line begins with drwxr-xr-x . Is it a file or a folder?","choose":["A folder: the first letter is d","A file",["A link","A link begins with l."]],"why":"d is for directory." },
+        { "id":"rights.line.3","ask":"Look at the rights of the folder box itself, and not of what is in it.","cmd":"ls -ld box","check":{"like":"ls -ld box"} },
+        { "id":"rights.line.4","show":"Look at the rights of the folder /tmp itself, and do not look inside.","cmd":"ls -ld /tmp","check":{"and":[{"has":["drwxrwxrwt"]},{"used":["/tmp"]}]} },
+        { "id":"rights.line.5","show":"Save into rights.txt only the rights and the owner of the file treasure.txt: columns one and three of the long line.","cmd":"ls -l treasure.txt | awk '{print $1, $3}' > rights.txt","check":{"files":{"~/rights.txt":["-rw-r--r-- robert"]}} }
+      ]
+    },
+    {
+      "id": "rights.stat", "title": "stat: everything about a file",
+      "article": {"title":"stat: everything about a file","intro":["`stat` prints the card of a file: its size, its rights in letters and as a number, its owner, and three times: when it was read, when its text was changed, and when its rights were changed."],"examples":[{"cmd":"stat treasure.txt","desc":"the whole card","out":"  File: treasure.txt\n  Size: 50        \tBlocks: 8          IO Block: 4096   regular file\nDevice: 8,1\tInode: 131073      Links: 1\nAccess: (0644/-rw-r--r--)  Uid: ( 1000/  {you})   Gid: ( 1000/  {you})\n…"}]},
+      "tasks": [
+        { "id":"rights.stat.1","ask":"Find out everything about the file welcome.txt at once.","cmd":"stat welcome.txt","check":{"and":[{"has":["Size:","Access: (0644/-rw-r--r--)"]},{"used":["stat"]}]} },
+        { "id":"rights.stat.2","ask":"There is a line Modify in the answer of `stat`. What does it show?","choose":["When the text in the file was last changed",["When the file was last read","That is the line Access."],"Who changed the file"] },
+        { "id":"rights.stat.3","ask":"Print only the rights as a number and the name of the file treasure.txt.","cmd":"stat -c \"%a %n\" treasure.txt","check":{"like":"stat -c \"%a %n\" treasure.txt"},"hint":"stat -c takes a pattern: %a is the number, %n the name." },
+        { "id":"rights.stat.4","show":"Print the rights as a number and the name for all the files of library at once.","cmd":"stat -c \"%a %n\" library/*","check":{"has":["644 library/poem.txt","644 library/scores.txt"]} },
+        { "id":"rights.stat.5","show":"Show only the lines with the word Modify from the card of the file welcome.txt.","cmd":"stat welcome.txt | grep Modify","check":{"and":[{"has":["Modify: 2026"]},{"lacks":["Size"]}]} }
+      ]
+    },
+    {
+      "id": "rights.letters", "title": "r, w, x — what may be done with a file?",
+      "article": {"title":"r, w, x — what may be done with a file?","intro":["r (read) means it may be read, w (write) that it may be changed, and x (execute) that it may be run as a program.","A dash in the place of a letter means \"not allowed\"."],"examples":[{"cmd":"ls -l welcome.txt","desc":"rw- is for you","out":"-rw-r--r-- 1 {you} {you} 65 Dec 28 18:31 welcome.txt"}]},
+      "tasks": [
+        { "id":"rights.letters.1","ask":"A file has the rights -r--r--r-- . May it be read, and may something be added to it?","pre":["chmod 444 welcome.txt"],"choose":["It may be read, but nothing may be added",["Both are allowed","There is no letter w."],"Nothing is allowed"] },
+        { "id":"rights.letters.2","ask":"A script has the rights -rw-r--r-- . Does it run with ./ in front of its name?","start":{"~/go.sh":["echo hi"]},"pre":["echo \"echo hi\" > go.sh"],"choose":["No, there is no x: Permission denied",["Yes, .sh is enough","The end of the name does not matter. The letter x does."],"Only for root"],"try":["./go.sh"] },
+        { "id":"rights.letters.3","ask":"Look at the rights: may the file /usr/bin/tail be run?","cmd":"ls -l /usr/bin/tail","check":{"has":["-rwxr-xr-x"]} },
+        { "id":"rights.letters.4","show":"One of the files one.txt, two.txt and three.txt cannot be read. Find it by its rights, and move it into a new folder locked.","start":{"~/one.txt":["1"],"~/two.txt":["2"],"~/three.txt":["3"]},"pre":["chmod 000 two.txt"],"cmds":["ls -l *.txt","mkdir locked","mv two.txt locked/"],"check":{"and":[{"files":{"~/locked/two.txt":true,"~/two.txt":false,"~/one.txt":true,"~/three.txt":true}}]} },
+        { "id":"rights.letters.5","show":"Look at the rights of the program /usr/bin/bash: may anybody run it?","cmd":"ls -l /usr/bin/bash","check":{"has":["rwxr-xr-x"]} }
+      ]
+    },
+    {
+      "id": "rights.three", "title": "Three times three: owner, group, others",
+      "article": {"title":"Three times three: owner, group, others","intro":["After the first sign there are nine more, and they are read in threes. The first three are for the owner, the next three for the group of the file, and the last three for all the others.","rw-r--r-- means: the owner reads and writes, everybody else only reads."],"examples":[{"cmd":"ls -l treasure.txt","desc":"three times three","out":"-rw-r--r-- 1 {you} {you} 50 Dec 28 18:31 treasure.txt"}]},
+      "tasks": [
+        { "id":"rights.three.1","ask":"The rights are -rw-rw---- . What can a stranger do, who is not the owner and not in the group?","pre":["chmod 660 treasure.txt"],"choose":["Nothing: the last three signs are empty","Read it",["Read and change it","rw- is for the owner and for the group."]] },
+        { "id":"rights.three.2","ask":"What must the rights look like if you and your group change a file, and all the others only read it?","pre":["chmod 664 treasure.txt"],"choose":["-rw-rw-r--",["-rw-r--r--","Then the group could only read it."],"-rwxrwxrwx"],"why":"There is a w in the first two threes, and only r in the last one." },
+        { "id":"rights.three.3","ask":"Print the rights, the owner and the group of the file /etc/shadow, where the passwords are kept.","cmd":"ls -l /etc/shadow","check":{"has":["-rw-r-----"]} },
+        { "id":"rights.three.4","show":"Find out who owns the file /etc/passwd, and what the others may do with it.","cmd":"ls -l /etc/passwd","check":{"has":["-rw-r--r--","root root"]} },
+        { "id":"rights.three.5","show":"In the folder team there is a file that everybody at all may change. Show only its line.","start":{"~/team/a.txt":[],"~/team/b.txt":[],"~/team/c.txt":[]},"pre":["chmod 644 team/a.txt","chmod 666 team/b.txt","chmod 600 team/c.txt"],"cmd":"ls -l team | grep '^-rw-rw-rw-'","check":{"and":[{"has":["b.txt"]},{"lacks":["a.txt","c.txt"]}]} }
+      ]
+    },
+    {
+      "id": "rights.lock", "title": "chmod -w and +w: a lock against changes",
+      "article": {"title":"chmod -w and +w: a lock against changes","intro":["`chmod` means \"change mode\": it changes the rights of a file. `chmod -w` takes away the right to write: the file can be read, but not changed. `chmod +w` gives it back.","The owner of a file may change its rights."],"examples":[{"cmd":"chmod -w treasure.txt","desc":"now it is safe"},{"cmd":"echo oops > treasure.txt","desc":"Permission denied","out":"bash: treasure.txt: Permission denied"}]},
+      "tasks": [
+        { "id":"rights.lock.1","ask":"Protect treasure.txt against changes.","cmd":"chmod -w treasure.txt","check":{"test":"[ \"$(stat -c %a treasure.txt)\" = 444 ]"} },
+        { "id":"rights.lock.2","ask":"You took the w off a file, but `rm` asked once, and removed it. How can that be?","pre":["chmod -w treasure.txt"],"choose":["rm changes the folder, not the file: a name is crossed out","chmod did not work",["rm may do everything","It needs the right w, but the one of the folder."]],"why":"So the right w of the folder is what matters for rm." },
+        { "id":"rights.lock.3","ask":"The file welcome.txt is closed for writing. Give yourself back the right to change it.","pre":["chmod 444 welcome.txt"],"cmd":"chmod +w welcome.txt","check":{"test":"[ -w welcome.txt ]"} },
+        { "id":"rights.lock.4","show":"With one command close all the .txt files in the folder library against changes.","cmd":"chmod -w library/*.txt","check":{"and":[{"mode":{"~/library/poem.txt":"444"}},{"mode":{"~/library/colors.txt":"444"}},{"mode":{"~/library/scores.txt":"444"}},{"test":"[ \"$(stat -c %a library/*.txt | sort -u)\" = 444 ]"}]} },
+        { "id":"rights.lock.5","show":"The file list.txt is closed for writing. Open it, add the line milk, and close it again.","start":{"~/list.txt":["bread"]},"pre":["chmod 444 list.txt"],"cmds":["chmod +w list.txt","echo milk >> list.txt","chmod -w list.txt"],"check":{"and":[{"files":{"~/list.txt":["bread","milk"]}},{"mode":{"~/list.txt":"444"}}]} }
+      ]
+    },
+    {
+      "id": "rights.run", "title": "chmod +x: let it run",
+      "article": {"title":"chmod +x: let it run","intro":["A file with commands needs the letter x to run as a program. `chmod +x go.sh` gives it. Without it the terminal answers Permission denied, even if everything inside is right."],"examples":[{"cmd":"echo \"echo Hello\" > go.sh","desc":"a program with one line"},{"cmd":"chmod +x go.sh","desc":"allow it to run"},{"cmd":"./go.sh","desc":"run it","out":"Hello"}]},
+      "tasks": [
+        { "id":"rights.run.1","ask":"The file go.sh lies here. Allow it to run.","pre":["echo \"echo hi\" > go.sh"],"cmd":"chmod +x go.sh","check":{"test":"[ -x go.sh ]"} },
+        { "id":"rights.run.2","ask":"After `chmod +x go.sh` the name of the file became green in `ls`. Why?","pre":["echo \"echo hi\" > go.sh; chmod +x go.sh"],"choose":["Terminals often show files that may be run in this colour","The file is ill","Green means new"] },
+        { "id":"rights.run.3","ask":"Forbid go.sh to run.","pre":["echo \"echo hi\" > go.sh; chmod +x go.sh"],"cmd":"chmod -x go.sh","check":{"test":"[ ! -x go.sh ]"} },
+        { "id":"rights.run.4","show":"Write a file dance.sh with one line, echo dance, allow it to run, and run it.","cmds":["echo 'echo dance' > dance.sh","chmod +x dance.sh","./dance.sh"],"check":{"and":[{"mode":{"~/dance.sh":"755"}},{"prints":["dance"]}]} },
+        { "id":"rights.run.5","show":"There are three .sh files in the folder bin. Allow all of them to run with one command, and do not touch readme.txt.","start":{"~/bin/a.sh":[],"~/bin/b.sh":[],"~/bin/c.sh":[],"~/bin/readme.txt":[]},"cmd":"chmod +x bin/*.sh","check":{"and":[{"mode":{"~/bin/a.sh":"755"}},{"mode":{"~/bin/b.sh":"755"}},{"mode":{"~/bin/c.sh":"755"}},{"mode":{"~/bin/readme.txt":"644"}}]} }
+      ]
+    },
+    {
+      "id": "rights.ugo", "title": "chmod u, g, o: for whom?",
+      "article": {"title":"chmod u, g, o: for whom?","intro":["You can change the rights for some people only. u (user) is the owner, g the group, o the others, and a means all. Plus adds, minus takes away, and = sets exactly this.","`chmod go-r secret.txt` forbids everybody but the owner to read."],"examples":[{"cmd":"chmod go-r treasure.txt","desc":"only you can read it now"},{"cmd":"ls -l treasure.txt","desc":"look","out":"-rw------- 1 {you} {you} 50 Dec 28 18:31 treasure.txt"}]},
+      "tasks": [
+        { "id":"rights.ugo.1","ask":"Forbid everybody but the owner and the group to read treasure.txt.","cmd":"chmod o-r treasure.txt","check":{"test":"[ \"$(stat -c %A treasure.txt)\" = \"-rw-r-----\" ]"} },
+        { "id":"rights.ugo.2","ask":"What does `chmod u+x,g-w run.sh` do?","pre":["echo hi > run.sh; chmod 664 run.sh"],"choose":["The owner may run the file, the group may not change it","The group may run the file",["Nobody may change the file","g-w is only about the group."]] },
+        { "id":"rights.ugo.3","ask":"Let only you read and change notes/diary.txt, and let the others do nothing with it.","cmd":"chmod u=rw,go= notes/diary.txt","check":{"test":"[ \"$(stat -c %a notes/diary.txt)\" = 600 ]"} },
+        { "id":"rights.ugo.4","show":"Let your group change plan.txt, too, and do not let the others even read it.","start":{"~/plan.txt":["plan"]},"pre":["chmod 644 plan.txt"],"cmd":"chmod g+w,o-r plan.txt","check":{"mode":{"~/plan.txt":"660"}} },
+        { "id":"rights.ugo.5","show":"Give the right to run run.sh only to its owner.","start":{"~/run.sh":["echo run"]},"pre":["chmod 644 run.sh"],"cmd":"chmod u+x run.sh","check":{"mode":{"~/run.sh":"744"}} }
+      ]
+    },
+    {
+      "id": "rights.number", "title": "chmod 644, 755, 600: rights as a number",
+      "article": {"title":"chmod 644, 755, 600: rights as a number","intro":["r is 4, w is 2 and x is 1. Add them up for every three signs: rw- is 6, r-- is 4, rwx is 7.","So 644 means: the owner writes, the others read. 755: everybody may run it, too. 600: only for you."],"examples":[{"cmd":"chmod 600 treasure.txt","desc":"only for you"},{"cmd":"ls -l treasure.txt","desc":"rw- and nothing else","out":"-rw------- 1 {you} {you} 50 Dec 28 18:31 treasure.txt"}]},
+      "tasks": [
+        { "id":"rights.number.1","ask":"Give the file treasure.txt the rights rw-r--r-- with a number.","pre":["chmod 600 treasure.txt"],"cmd":"chmod 644 treasure.txt","check":{"test":"[ \"$(stat -c %A treasure.txt)\" = \"-rw-r--r--\" ]"} },
+        { "id":"rights.number.2","ask":"Which rights does the number 750 make?","pre":["echo hi > f"],"choose":["rwxr-x---",["rwxrwx---","5 is 4 and 1: r and x."],"rw-r-x---"],"try":["chmod 750 welcome.txt","ls -l welcome.txt"],"why":"The owner may do everything, the group reads and runs, the others nothing." },
+        { "id":"rights.number.3","ask":"Let everybody run go.sh, and only you change it. With one number.","pre":["echo \"echo hi\" > go.sh"],"cmd":"chmod 755 go.sh","check":{"test":"[ \"$(stat -c %A go.sh)\" = \"-rwxr-xr-x\" ]"} },
+        { "id":"rights.number.4","show":"With one command and a number, make all the files of the folder secret so that only you read and change them.","start":{"~/secret/a.txt":[],"~/secret/b.txt":[]},"cmd":"chmod 600 secret/*","check":{"and":[{"mode":{"~/secret/a.txt":"600"}},{"mode":{"~/secret/b.txt":"600"}}]} },
+        { "id":"rights.number.5","show":"Make the folder private so that only you can go into it. Set the rights with a number.","start":{"~/private/":true},"cmd":"chmod 700 private","check":{"mode":{"~/private/":"700"}} }
+      ]
+    },
+    {
+      "id": "rights.folders", "title": "The rights of a folder",
+      "article": {"title":"The rights of a folder","intro":["For a folder the same letters mean something else. r: you may see the list of names. w: you may make and remove files in it. x: you may go into it."],"examples":[{"cmd":"chmod -x box","desc":"no way in"},{"cmd":"cd box","desc":"Permission denied","out":"bash: cd: box: Permission denied"}]},
+      "tasks": [
+        { "id":"rights.folders.1","ask":"The rights of a folder are drwxr-xr-x . Can a stranger make a file in it?","pre":["chmod 755 ~; mkdir -m 755 shared"],"choose":["No, only the owner has the right w",["Yes, he can go in","Going in is x. For a new file he needs w."],"Yes, but not remove it"] },
+        { "id":"rights.folders.2","ask":"Make it so that nothing can be made and nothing can be removed in the folder box.","cmd":"chmod -w box","check":{"mode":{"~/box":"555"}} },
+        { "id":"rights.folders.3","ask":"Everybody may write into /tmp. Why can you not remove somebody else's file there?","choose":["The t at the end: only the owner of a file may remove it","The files there are locked","Files in /tmp belong to nobody"],"why":"This is called a sticky bit." },
+        { "id":"rights.folders.4","show":"Forbid making files in the folder box, see for yourself that new.txt cannot be made there, and then put everything back as it was.","cmds":["chmod -w box","touch box/new.txt","chmod +w box"],"check":{"and":[{"files":{"~/box/new.txt":false}},{"mode":{"~/box/":"755"}},{"seen":["Permission denied"]}]} },
+        { "id":"rights.folders.5","show":"Nobody can go into the folder cave. Open it, and read note.txt in it.","pre":["mkdir cave; echo hi from the cave > cave/note.txt; chmod 000 cave"],"cmds":["chmod 755 cave","cat cave/note.txt"],"check":{"and":[{"prints":["hi from the cave"]},{"mode":{"~/cave/":"755"}}]} }
+      ]
+    },
+    {
+      "id": "rights.umask", "title": "umask: the rights of new files",
+      "article": {"title":"umask: the rights of new files","intro":["A new file does not get its rights by chance. The computer begins with 666 for a file and 777 for a folder, and takes away what is written in `umask`. With umask 022 a file gets 644 and a folder 755.","umask 077 makes everything new only yours. This works until the terminal is closed."],"examples":[{"cmd":"umask","desc":"what is taken away now","out":"0022"}]},
+      "tasks": [
+        { "id":"rights.umask.1","ask":"Find out which umask you have now.","cmd":"umask","check":{"and":[{"has":["00"]},{"used":["umask"]}]} },
+        { "id":"rights.umask.2","ask":"With umask 022 you made a new folder. Which rights does it have?","choose":["755, that is rwxr-xr-x",["777, that is rwxrwxrwx","umask takes 022 away."],"022, as umask says"],"why":"rwxr-xr-x: the group and the others lost the right to write." },
+        { "id":"rights.umask.3","ask":"Make it so that only you can open all new files and folders.","cmd":"umask 077","check":{"test":"umask | grep -q 077$"} },
+        { "id":"rights.umask.4","show":"Make it so that your group may change new files, too, and make team.txt as a test.","cmds":["umask 002","touch team.txt"],"check":{"mode":{"~/team.txt":"664"}} },
+        { "id":"rights.umask.5","show":"Make a file secret.txt that only you can open from the moment it is born. Without chmod.","cmds":["umask 077","touch secret.txt"],"check":{"mode":{"~/secret.txt":"600"}} }
+      ]
+    },
+    {
+      "id": "rights.sudo", "title": "root and sudo",
+      "article": {"title":"root and sudo","intro":["root is the main user, and may do everything. Ordinary people work under their own name, and put `sudo` in front of a command for important things. The computer asks for your password, and runs this one command as root.","A mistake with sudo can break everything, so read the command once more."],"examples":[{"cmd":"sudo whoami","desc":"who is it now?","out":"root"}],"tip":"In this game nobody asks for a password. A real computer does."},
+      "tasks": [
+        { "id":"rights.sudo.1","ask":"Check in whose name a command runs after sudo.","cmd":"sudo whoami","check":{"like":"sudo whoami"} },
+        { "id":"rights.sudo.2","ask":"You type the password for sudo, and nothing appears on the screen. Is the keyboard broken?","choose":["No, the password is hidden on purpose. Just type on","Yes, take another one","The computer is thinking"],"why":"Nobody behind you should see how long it is. Some systems show little stars." },
+        { "id":"rights.sudo.3","ask":"A command answered Permission denied. Should you always add sudo?","choose":["No, first find out why it is not allowed",["Yes, that is what it is for","sudo does even what you did not want."],"Yes, but only twice"],"why":"Maybe it is somebody else's file, or a mistake in the path." },
+        { "id":"rights.sudo.4","show":"An ordinary person cannot open the file /etc/shadow. Read the first line of it.","cmd":"sudo head -n 1 /etc/shadow","check":{"has":["root:"]} },
+        { "id":"rights.sudo.5","show":"Make an empty file /etc/greppo.txt, look who owns it, and clean up after yourself.","cmds":["sudo touch /etc/greppo.txt","ls -l /etc/greppo.txt","sudo rm /etc/greppo.txt"],"check":{"and":[{"files":{"/etc/greppo.txt":false}},{"seen":["root root"]}]} }
+      ]
+    },
+    {
+      "id": "rights.owner", "title": "chown: another owner",
+      "article": {"title":"chown: another owner","intro":["`chown` means \"change owner\": it gives a file to somebody else. `chown lily:kids file` changes the owner and the group. Only root can give files away, so the command goes with sudo.","With the flag -R it takes a whole folder. `chgrp` changes only the group."],"examples":[{"cmd":"sudo chown root treasure.txt","desc":"it belongs to root now"},{"cmd":"ls -l treasure.txt","desc":"look at the owner","out":"-rw-r--r-- 1 root {you} 50 Dec 28 18:31 treasure.txt"}]},
+      "tasks": [
+        { "id":"rights.owner.1","ask":"Make the user root the owner of the file treasure.txt.","cmd":"sudo chown root treasure.txt","check":{"test":"[ \"$(stat -c %U treasure.txt)\" = root ]"} },
+        { "id":"rights.owner.2","ask":"Why does `chown root welcome.txt` answer \"Operation not permitted\" without sudo?","choose":["An ordinary user cannot give files away","root does not want it","The file is too small"],"try":["chown root welcome.txt"],"why":"Or he could slip his own files to somebody else." },
+        { "id":"rights.owner.3","ask":"The folder box and everything in it belongs to root. Take all of it back.","pre":["sudo chown -R root box"],"cmd":"sudo chown -R robert box","check":{"test":"[ \"$(stat -c %U box)\" = robert ] && [ \"$(stat -c %U box/clue.txt)\" = robert ]"} },
+        { "id":"rights.owner.4","show":"The file gift.txt belongs to root. Take it for yourself, together with the group: {you} and {you}.","start":{"~/gift.txt":["a gift"]},"pre":["sudo chown root:root gift.txt"],"cmd":"sudo chown robert:robert gift.txt","check":{"and":[{"files":{"~/gift.txt":["a gift"]}},{"test":"[ \"$(stat -c %U:%G gift.txt)\" = robert:robert ]"}]} },
+        { "id":"rights.owner.5","show":"Give plan.txt to the group sudo, and do not change the owner.","start":{"~/plan.txt":["plan"]},"cmd":"sudo chgrp sudo plan.txt","check":{"owner":{"~/plan.txt":"{you}:sudo"}} }
+      ]
+    },
+    {
+      "id": "rights.users", "title": "/etc/passwd, passwd, su",
+      "article": {"title":"/etc/passwd, passwd, su","intro":["The list of users is in the file /etc/passwd: one in a line, with colons between the pieces. There are no passwords in it, they are hidden in /etc/shadow. The groups are in /etc/group.","`passwd` changes your password. `su name` makes you another user, and `exit` brings you back."],"examples":[{"cmd":"grep {you} /etc/passwd | cut -d : -f 1,3,6","desc":"your name, your number, your home","out":"{you}:1000:/home/{you}"}]},
+      "tasks": [
+        { "id":"rights.users.1","ask":"Print the names of all the users that the computer knows.","cmd":"cut -d : -f 1 /etc/passwd","check":{"and":[{"has":["root","robert"]},{"used":["cut"]}]} },
+        { "id":"rights.users.2","ask":"What does `cat /etc/shadow` answer to an ordinary user, and why?","choose":["Permission denied: the passwords are hidden in it",["The list of passwords","Only root may read this file."],"Nothing, it is empty"],"try":["cat /etc/shadow"] },
+        { "id":"rights.users.3","ask":"You typed `su lily` and are another user now. How do you come back?","choose":["With exit or Ctrl+D","With su","You must turn the computer off"] },
+        { "id":"rights.users.4","show":"Where does root live? Find his line in /etc/passwd, and print only the sixth part, the home folder.","cmd":"grep '^root:' /etc/passwd | cut -d : -f 6","check":{"like":"grep '^root:' /etc/passwd | cut -d : -f 6"} },
+        { "id":"rights.users.5","show":"Become the user root, find out your new name, and come back.","cmds":["sudo su","whoami","exit"],"check":{"and":[{"seen":["root"]},{"used":["whoami"]},{"used":["exit"]}]} },
+        { "id":"rights.users.6","show":"Change your password. The old one is `{you}`, and the new one shall be `tiger-42`. (You do not see what you type.)","cmd":"passwd","check":{"seen":["password updated successfully"]},"type":["{you}","tiger-42","tiger-42"] }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"rights.c.castle","title":"The castle","icon":"🏰","goal":"Everything in the folder castle stands wide open: all the things have the rights 777. Put it in order. gate.txt: all can read it, only you change it. plan.txt: only you can open it. bell.sh: all can run it, only you change it. The folder dungeon: only you can go into it.","start":{"~/castle/gate.txt":["open"],"~/castle/plan.txt":["secret plan"],"~/castle/bell.sh":["echo DING"],"~/castle/dungeon/":true},"also":[{"say":"castle/gate.txt has the rights 644","check":{"mode":{"~/castle/gate.txt":"644"}}},{"say":"castle/plan.txt has the rights 600","check":{"mode":{"~/castle/plan.txt":"600"}}},{"say":"castle/bell.sh has the rights 755","check":{"mode":{"~/castle/bell.sh":"755"}}},{"say":"castle/dungeon has the rights 700","check":{"mode":{"~/castle/dungeon":"700"}}}],"pre":["chmod 777 castle/gate.txt","chmod 777 castle/plan.txt","chmod 777 castle/bell.sh","chmod 777 castle/dungeon/"],"hints":["r is 4, w is 2, x is 1.","Four things, four numbers."],"solution":["chmod 644 castle/gate.txt","chmod 600 castle/plan.txt","chmod 755 castle/bell.sh","chmod 700 castle/dungeon"],"finish":"Now nobody comes in who should not." },
+    { "id":"rights.c.room","title":"The closed room","icon":"🚪","goal":"In the folder room there is note.txt, but everything is closed: the folder and the note have the rights 000. Copy the text of the note into answer.txt, and then close both again, as they were.","end":{"~/answer.txt":["the word is amber"]},"also":[{"say":"the folder room is closed again","check":{"mode":{"~/room":"0"}}},{"say":"the note is closed again","check":{"mode":{"~/room/note.txt":"0"}}}],"pre":["mkdir room; echo the word is amber > room/note.txt; chmod 000 room/note.txt; chmod 000 room"],"hints":["Open them from the outside to the inside, close them from the inside to the outside."],"solution":["chmod 700 room","chmod 600 room/note.txt","cat room/note.txt > answer.txt","chmod 000 room/note.txt","chmod 000 room"] },
+    { "id":"rights.c.shared","title":"Somebody else's folder","icon":"🗄️","goal":"The folder shared and everything in it belongs to root. Make all of it yours. Then close it for strangers: you may do everything, the group reads and goes in, the others can do nothing.","also":[{"say":"shared has the rights 750","check":{"mode":{"~/shared":"750"}}},{"say":"everything in shared is yours","check":{"test":"[ -z \"$(find ~/shared ! -user {you})\" ]"}}],"pre":["mkdir -p shared/in; echo 1 > shared/a.txt; echo 2 > shared/in/b.txt; sudo chown -R root shared"],"hints":["Only root can give files away. And -R takes the whole folder."],"solution":["sudo chown -R robert shared","chmod 750 shared"] },
+    { "id":"rights.c.mixed","title":"All mixed up","icon":"🙃","goal":"In the folder bin the rights are mixed up: the .sh scripts do not run, and the .txt texts can be run for some reason. Correct this with two commands.","start":{"~/bin/a.sh":[],"~/bin/b.sh":[],"~/bin/one.txt":[],"~/bin/two.txt":[]},"also":[{"say":"bin/a.sh has the rights 755","check":{"mode":{"~/bin/a.sh":"755"}}},{"say":"bin/b.sh has the rights 755","check":{"mode":{"~/bin/b.sh":"755"}}},{"say":"bin/one.txt has the rights 644","check":{"mode":{"~/bin/one.txt":"644"}}},{"say":"bin/two.txt has the rights 644","check":{"mode":{"~/bin/two.txt":"644"}}}],"pre":["chmod 755 bin/one.txt","chmod 755 bin/two.txt"],"hints":["A star takes all the scripts at once."],"solution":["chmod +x bin/*.sh","chmod -x bin/*.txt"] }
+  ]
+}

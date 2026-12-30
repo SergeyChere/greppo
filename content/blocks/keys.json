@@ -1,0 +1,127 @@
+{
+  "id": "keys",
+  "title": "Quick keys",
+  "icon": "⌨️",
+  "after": "make",
+  "order": 3,
+  "stage": 1,
+  "blurb": "Edit a line, find an old command, and never type the same thing twice.",
+  "lessons": [
+    {
+      "id": "keys.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Six small jobs with arrows and files."]},
+      "tasks": [
+        { "id":"keys.warm.1","show":"Start a file pets.txt and add three lines to it, one by one: cat, dog and fish.","cmds":["echo cat > pets.txt","echo dog >> pets.txt","echo fish >> pets.txt"],"check":{"files":{"~/pets.txt":["cat","dog","fish"]}} },
+        { "id":"keys.warm.2","show":"Save the colours from colors.txt together with their line numbers into the file num.txt.","cmd":"nl library/colors.txt > num.txt","check":{"and":[{"count":{"~/num.txt":6}},{"fileHas":["~/num.txt","6\tpurple"]}]} },
+        { "id":"keys.warm.3","show":"There is old text in note.txt. Put two lines there in its place: new and end.","start":{"~/note.txt":["old","older","oldest"]},"cmds":["echo new > note.txt","echo end >> note.txt"],"check":{"files":{"~/note.txt":["new","end"]}} },
+        { "id":"keys.warm.4","show":"Join animals.txt and colors.txt into a file all.txt, and count its lines.","cmds":["cat library/animals.txt library/colors.txt > all.txt","wc -l all.txt"],"check":{"and":[{"count":{"~/all.txt":12}},{"prints":["12 all.txt"]}]} },
+        { "id":"keys.warm.5","show":"With one command make lines.txt with three lines: one, two and three.","cmd":"printf \"one\\ntwo\\nthree\\n\" > lines.txt","check":{"files":{"~/lines.txt":["one","two","three"]}},"hint":"printf knows \\n, a new line." },
+        { "id":"keys.warm.6","show":"Show the files in library with details: sizes that people can read, the biggest at the bottom.","cmd":"ls -lhSr library","check":{"like":"ls -lhSr library"} }
+      ]
+    },
+    {
+      "id": "keys.ends", "title": "Ctrl+A and Ctrl+E: to the start, to the end",
+      "article": {"title":"Ctrl+A and Ctrl+E: to the start, to the end","intro":["The mouse cannot move the cursor in a terminal line. There are keys for that. Ctrl+A jumps to the beginning of the line, Ctrl+E to its end.","On most keyboards the keys Home and End do the same."],"examples":[{"cmd":"echo hello","desc":"type it, press Ctrl+A, and you stand before echo","out":"hello"}],"tip":"A is the first letter. E is for end."},
+      "tasks": [
+        { "id":"keys.ends.1","ask":"The line says `cho hello`. Correct its beginning. Do not rub anything out.","keys":["Ctrl+A","e","Enter"],"check":{"and":[{"did":"key:Ctrl+A"},{"prints":["hello"]}]},"line":"cho hello" },
+        { "id":"keys.ends.2","ask":"The cursor stands at the beginning of a long line. How do you get to its end with one press?","choose":["Ctrl+E",["Ctrl+A","That goes to the beginning."],["Ctrl+Z","That one pauses a program."]],"why":"E is for end." },
+        { "id":"keys.ends.3","ask":"Do you have to move the cursor to the end of the line before you press Enter?","choose":["No. Enter sends the whole line, wherever the cursor is","Yes, or half of the line is lost",["Yes, always","Try it: go to the middle of a line and press Enter."]] },
+        { "id":"keys.ends.4","show":"The line says `ouch new.txt`, and the first letter is missing. Correct it without rubbing out the line.","keys":["Ctrl+A","t","Enter"],"check":{"and":[{"did":"key:Ctrl+A"},{"files":{"~/new.txt":[]}}]},"line":"ouch new.txt" },
+        { "id":"keys.ends.5","show":"The line says `mkdir castl`. Go to its beginning, come back to the end with one press, add the letter e, and run it.","keys":["Ctrl+A","Ctrl+E","e","Enter"],"check":{"and":[{"did":["key:Ctrl+A","key:Ctrl+E"]},{"files":{"~/castle/":true}}]},"line":"mkdir castl" }
+      ]
+    },
+    {
+      "id": "keys.jump", "title": "Jump over words",
+      "article": {"title":"Jump over words","intro":["The arrow keys move the cursor letter by letter. Ctrl+← and Ctrl+→ jump over a whole word.","If they do not work, there are Alt+B (back) and Alt+F (forward)."],"examples":[{"cmd":"echo one three","desc":"Alt+B jumps before the word three","out":"one three"}]},
+      "tasks": [
+        { "id":"keys.jump.1","ask":"The line says `echo one three`. Put the word two in front of three, and rub nothing out.","keys":["Alt+B","two ","Enter"],"caps":["Alt+B","Alt+F","two ","Enter"],"check":{"prints":["one two three"]},"line":"echo one three" },
+        { "id":"keys.jump.2","ask":"How is Ctrl+← different from the plain arrow ← ?","choose":["The plain arrow goes one letter, with Ctrl it goes one word",["It goes to the beginning of the line","That is Ctrl+A."],["It rubs out a word","That is Ctrl+W."]] },
+        { "id":"keys.jump.3","ask":"The cursor stands at the beginning of `echo red blue`. Jump to the place right after red and add the letter y.","keys":["Ctrl+A","Alt+F","Alt+F","y","Enter"],"check":{"prints":["redy blue"]},"hint":"Alt+F jumps to the end of the next word.","line":"echo red blue" },
+        { "id":"keys.jump.4","show":"The line says `mkdir one three`. Put two in the middle. Jump by words.","keys":["Alt+B","two ","Enter"],"caps":["Alt+B","Alt+F","two ","Enter"],"check":{"files":{"~/one/":true,"~/two/":true,"~/three/":true}},"line":"mkdir one three" },
+        { "id":"keys.jump.5","show":"The line says `echo big dog`. Make big red dog out of it, and rub out nothing.","keys":["Ctrl+Left","red ","Enter"],"caps":["Ctrl+Left","Ctrl+Right","red ","Enter"],"check":{"prints":["big red dog"]},"line":"echo big dog" }
+      ]
+    },
+    {
+      "id": "keys.cut", "title": "Rub out in big bites: Ctrl+W, Ctrl+U, Ctrl+K",
+      "article": {"title":"Rub out in big bites: Ctrl+W, Ctrl+U, Ctrl+K","intro":["Ctrl+W rubs out the word to the left of the cursor, Ctrl+U everything to the left, Ctrl+K everything to the right.","So you mend a long command with one press, not with thirty."],"examples":[{"cmd":"echo one oops","desc":"Ctrl+W takes away oops","out":"one oops"}],"tip":"In a browser the real keys Ctrl+W close the page! In this game use the Ctrl+W tile under the line. In a real terminal press the keys."},
+      "tasks": [
+        { "id":"keys.cut.1","ask":"The line says `echo hello wrold`. Rub out the last word with one press and write it the right way.","keys":["Ctrl+W","world","Enter"],"check":{"and":[{"did":"key:Ctrl+W"},{"prints":["hello world"]}]},"line":"echo hello wrold" },
+        { "id":"keys.cut.2","ask":"The line is long, and you do not want it any more. Rub all of it out with one press.","keys":["Ctrl+U"],"check":{"did":"key:Ctrl+U"},"line":"echo this is a very very long line" },
+        { "id":"keys.cut.3","ask":"In the line `echo one two` the cursor stands right after echo. What does Ctrl+K rub out?","choose":["Everything to the right: one two",["The word echo","It takes what is to the right of the cursor."],"The whole line"] },
+        { "id":"keys.cut.4","show":"The line says `touch good.txt bad.txt`. Rub out the last name with one press and run the command.","keys":["Ctrl+W","Enter"],"check":{"files":{"~/good.txt":true,"~/bad.txt":false}},"line":"touch good.txt bad.txt" },
+        { "id":"keys.cut.5","show":"The line says `rm welcome.txt`, but you changed your mind. Rub out the whole line with one press, and show the list of files.","keys":["Ctrl+U","ls","Enter"],"check":{"and":[{"did":"key:Ctrl+U"},{"ran":"ls"},{"files":{"~/welcome.txt":true}}]},"line":"rm welcome.txt" }
+      ]
+    },
+    {
+      "id": "keys.yank", "title": "Ctrl+Y: bring it back",
+      "article": {"title":"Ctrl+Y: bring it back","intro":["What you rubbed out with Ctrl+W, Ctrl+U or Ctrl+K is not lost. It lies in a pocket of the terminal. Ctrl+Y puts it where the cursor stands.","Letters you rub out one by one with Backspace do not go into the pocket."],"examples":[{"cmd":"echo hello","desc":"Ctrl+U takes the line away, Ctrl+Y brings it back","out":"hello"}]},
+      "tasks": [
+        { "id":"keys.yank.1","ask":"You pressed Ctrl+U by mistake. Press it now, and then bring the line back and run it.","keys":["Ctrl+U","Ctrl+Y","Enter"],"check":{"and":[{"did":["key:Ctrl+U","key:Ctrl+Y"]},{"prints":["precious"]}]},"line":"echo precious" },
+        { "id":"keys.yank.2","ask":"You rubbed out a word letter by letter with Backspace. Does Ctrl+Y bring it back?","choose":["No, only what Ctrl+W, Ctrl+U or Ctrl+K took away",["Yes, always","Single letters do not go into the pocket."],"Only the last letter"] },
+        { "id":"keys.yank.3","ask":"Print the word ha three times in one line, but type it only once.","keys":["Ctrl+W","Ctrl+Y","Ctrl+Y","Ctrl+Y","Enter"],"check":{"and":[{"did":"key:Ctrl+Y"},{"prints":["ha ha ha"]}]},"hint":"Put the word into the pocket with Ctrl+W. Then take it out three times.","line":"echo ha " },
+        { "id":"keys.yank.4","show":"The line says `touch first/a.txt`, but there is no folder first yet. Put the line into the pocket, make the folder, bring the line back and run it.","keys":["Ctrl+U","mkdir first","Enter","Ctrl+Y","Enter"],"check":{"files":{"~/first/a.txt":true}},"line":"touch first/a.txt" },
+        { "id":"keys.yank.5","show":"Print the word go five times in one line, but type it only once.","keys":["Ctrl+W","Ctrl+Y","Ctrl+Y","Ctrl+Y","Ctrl+Y","Ctrl+Y","Enter"],"check":{"and":[{"did":"key:Ctrl+Y"},{"prints":["go go go go go"]}]},"line":"echo go " }
+      ]
+    },
+    {
+      "id": "keys.search", "title": "Ctrl+R: find an old command",
+      "article": {"title":"Ctrl+R: find an old command","intro":["It takes long to press ↑ forty times. Ctrl+R searches your history: type a piece of an old command, and the terminal shows the last one that has it.","Ctrl+R once more: an older one. Enter runs it, Ctrl+C stops the search."],"examples":[{"cmd":"history","desc":"everything Ctrl+R can find","out":"    1  history"}]},
+      "tasks": [
+        { "id":"keys.search.1","ask":"Some time ago you typed `cat library/poem.txt`. Find this command and run it. Type only the word poem.","keys":["Ctrl+R","poem","Enter"],"check":{"and":[{"did":"key:Ctrl+R"},{"cat":"~/library/poem.txt"}]},"hist":["cat library/poem.txt","echo a","echo b"] },
+        { "id":"keys.search.2","ask":"Ctrl+R shows a command with the right piece, but not the one you want. What do you press?","choose":["Ctrl+R once more",["Enter","That would run the wrong command."],"Esc and type everything"],"why":"It shows an older command with the same piece." },
+        { "id":"keys.search.3","ask":"You pressed Ctrl+R, but you do not want to search any more. How do you leave and run nothing?","choose":["Ctrl+C",["Enter","That runs what it found."],"Ctrl+R"],"why":"Ctrl+G does it, too. The usual prompt comes back." },
+        { "id":"keys.search.4","show":"Long ago you printed `echo treasure is here`. Find this command by the piece treas, and run it again.","keys":["Ctrl+R","treas","Enter"],"check":{"and":[{"did":"key:Ctrl+R"},{"prints":["treasure is here"]}]},"hist":["echo treasure is here","echo a","clear"] },
+        { "id":"keys.search.5","show":"Find the command that shows the date by its first two letters, and run it.","keys":["Ctrl+R","da","Enter"],"check":{"and":[{"did":"key:Ctrl+R"},{"ran":"date"}]},"hist":["date","echo c","clear"] }
+      ]
+    },
+    {
+      "id": "keys.last", "title": "!$ and Alt+. — the last word",
+      "article": {"title":"!$ and Alt+. — the last word","intro":["Often a new command works with the same file as the one before. `!$` means \"the last word of the last command\", and the terminal puts it in for you.","Alt and the full stop put the same word right into the line, so you see it before you press Enter."],"examples":[{"cmd":"mkdir den","desc":"first this"},{"cmd":"cd !$","desc":"becomes cd den","out":"cd den"}]},
+      "tasks": [
+        { "id":"keys.last.1","ask":"You have just typed `mkdir castle`. Go into this folder, but do not type its name.","pre":["mkdir castle"],"cmd":"cd !$","check":{"and":[{"used":["!$"]},{"cwd":"~/castle"}]},"hist":["mkdir castle"] },
+        { "id":"keys.last.2","ask":"The last command was `cp welcome.txt box` . What does `ls !$` become?","choose":["ls box",["ls welcome.txt","The last word counts."],"ls cp"],"why":"box was the last word of the last command." },
+        { "id":"keys.last.3","ask":"You have just made a file with `echo hi > note.txt` . Read it, and put in its name with keys.","start":{"~/note.txt":["hi"]},"keys":["cat ","Alt+.","Enter"],"check":{"and":[{"did":"key:Alt+."},{"cat":"~/note.txt"}]},"hist":["echo hi > note.txt"] },
+        { "id":"keys.last.4","show":"Make an empty file plan.txt. Then write the word go into it, but do not type the name of the file a second time.","cmds":["touch plan.txt","echo go > !$"],"check":{"and":[{"files":{"~/plan.txt":["go"]}},{"used":["!$"]}]} },
+        { "id":"keys.last.5","show":"Read library/poem.txt. Then count its lines, and put in the name with keys.","keys":["cat library/poem.txt","Enter","wc -l ","Alt+.","Enter"],"check":{"and":[{"did":"key:Alt+."},{"has":["6 library/poem.txt"]}]} }
+      ]
+    },
+    {
+      "id": "keys.exit", "title": "exit and Ctrl+D: close the terminal",
+      "article": {"title":"exit and Ctrl+D: close the terminal","intro":["`exit` ends the work and closes the terminal. Ctrl+D on an empty line does the same: \"no more commands\".","Did the window suddenly close? Most likely you pressed Ctrl+D by mistake. You can open a terminal inside a terminal with the command `bash`, and try it there."],"examples":[{"cmd":"bash","desc":"a second terminal inside the first"},{"cmd":"exit","desc":"and back again"}]},
+      "tasks": [
+        { "id":"keys.exit.1","ask":"Open a second terminal with `bash`. Then close it with a command.","cmds":["bash","exit"],"check":{"and":[{"used":["bash"]},{"used":["exit"]}]} },
+        { "id":"keys.exit.2","ask":"How is Ctrl+D different from Ctrl+C ?","choose":["Ctrl+C stops a command, Ctrl+D says \"I am done\"","They do the same",["Ctrl+D stops a command","That is Ctrl+C."]],"why":"On an empty line Ctrl+D closes the terminal." },
+        { "id":"keys.exit.3","ask":"There are letters in the line already, and you press Ctrl+D. Does the terminal close?","choose":["No, only if the line is empty","Yes, always",["Yes, and the line is run","Nothing is run until you press Enter."]] },
+        { "id":"keys.exit.4","show":"Open a terminal inside the terminal, print the word inside, and leave it.","cmds":["bash","echo inside","exit"],"check":{"and":[{"used":["bash"]},{"used":["echo"]},{"used":["exit"]}]} },
+        { "id":"keys.exit.5","show":"The same once more, but leave it with keys.","keys":["bash","Enter","Ctrl+D"],"check":{"and":[{"used":["bash"]},{"did":"key:Ctrl+D"}]} }
+      ]
+    },
+    {
+      "id": "keys.frozen", "title": "Ctrl+S and Ctrl+Q: the frozen screen",
+      "article": {"title":"Ctrl+S and Ctrl+Q: the frozen screen","intro":["Ctrl+S asks the terminal to freeze and to show nothing. Many people press it because they want to \"save\", and then think that everything is broken.","Ctrl+Q wakes the screen up, and everything you typed appears."],"examples":[{"cmd":"echo hello","desc":"with a frozen screen you do not see it","out":"hello"}],"tip":"Frozen screen? Q for \"quit being frozen\"."},
+      "tasks": [
+        { "id":"keys.frozen.1","ask":"Freeze the screen with Ctrl+S, and wake it up again.","keys":["Ctrl+S","Ctrl+Q"],"check":{"did":["key:Ctrl+S","key:Ctrl+Q"]} },
+        { "id":"keys.frozen.2","ask":"Nothing moves on the screen. Which two things do you try first?","choose":["Ctrl+Q, and if that does not help, Ctrl+C","Turn off the computer",["Ctrl+S once more","That freezes the screen."]],"why":"Either the screen is frozen, or a command is still working." },
+        { "id":"keys.frozen.3","ask":"You typed while the screen was frozen. Are these letters lost?","choose":["No. After Ctrl+Q the terminal does everything you typed","Yes, all of them","Only the last word stays"] },
+        { "id":"keys.frozen.4","show":"Freeze the screen, type blindly a command that makes the folder dark, then wake the screen and look.","keys":["Ctrl+S","mkdir dark","Enter","Ctrl+Q"],"check":{"and":[{"did":["key:Ctrl+S","key:Ctrl+Q"]},{"files":{"~/dark/":true}}]} }
+      ]
+    },
+    {
+      "id": "keys.paste", "title": "Copy and paste",
+      "article": {"title":"Copy and paste","intro":["In a terminal Ctrl+C is taken: it stops commands. So you copy like this: mark the text with the mouse and press Ctrl+Shift+C. You paste with Ctrl+Shift+V. On a Mac it is Cmd+C and Cmd+V, as everywhere.","Did you copy a command from a page? Read it and understand it first, and only then press Enter."],"examples":[{"cmd":"echo I read before I press Enter","desc":"a good habit","out":"I read before I press Enter"}],"tip":"This game runs in a browser, so the usual keys for copy and paste work here, too."},
+      "tasks": [
+        { "id":"keys.paste.1","ask":"You marked some text in a terminal and pressed Ctrl+C, but it was not copied. Why?","choose":["In a terminal Ctrl+C stops a command","The text was too long",["Terminals cannot copy","They can: Ctrl+Shift+C."]] },
+        { "id":"keys.paste.2","ask":"A page says: \"Paste `rm -rf ~` and everything will work!\" What do you do?","choose":["I do not paste it: it would remove all my files",["I paste it, the page knows best","A page can be wrong, or bad."],["I paste it and add sudo","That would be even worse."]],"why":"rm removes, -r takes whole folders, -f does not ask, ~ is your home." },
+        { "id":"keys.paste.3","ask":"What should you do before you run a command that somebody else wrote?","choose":["Read it word by word, and look up what I do not know","Run it twice","Nothing, commands are always safe"] },
+        { "id":"keys.paste.4","show":"A page says: \"To see your files with all their details, use `ls` with the flag -l\". You read it: it only looks, it changes nothing. So you can run it.","cmd":"ls -l","check":{"ranArg":["ls","-l"]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"keys.c.line","title":"The assembly line","icon":"🏭","goal":"Make three files, report-red.txt, report-green.txt and report-blue.txt, with the word ready in each of them. Type the long command only once: bring it back and change it. You have 70 key presses.","end":{"~/report-red.txt":["ready"],"~/report-green.txt":["ready"],"~/report-blue.txt":["ready"]},"also":[{"say":"no more than 70 key presses","check":{"presses":70}}],"hints":["↑ brings the last command back. Then rub out only what is different."],"solution":["echo ready > report-red.txt","echo ready > report-green.txt","echo ready > report-blue.txt"],"keys":["echo ready > report-red.txt","Enter","Up","Backspace","Backspace","Backspace","Backspace","Backspace","Backspace","Backspace","green.txt","Enter","Up","Backspace","Backspace","Backspace","Backspace","Backspace","Backspace","Backspace","Backspace","Backspace","blue.txt","Enter"] },
+    { "id":"keys.c.ten","title":"Ten key presses","icon":"🔟","goal":"Read the poem library/poem.txt with no more than ten key presses, and Enter is one of them.","also":[{"say":"the poem is on the screen","check":{"has":["Greppo wakes"]}},{"say":"no more than 10 key presses","check":{"presses":10}}],"hints":["Tab writes the names for you."],"solution":["cat library/poem.txt"],"keys":["cat l","Tab","p","Tab","Enter"] },
+    { "id":"keys.c.mend","title":"Mend it","icon":"🩹","goal":"With the last command you wrote the text treasure map into the file mpa.txt, but you wanted map.txt. Bring the command back, correct the name, and take away the wrong file. You have 30 key presses.","start":{"~/mpa.txt":["treasure map"]},"end":{"~/map.txt":["treasure map"],"~/mpa.txt":false},"also":[{"say":"no more than 30 key presses","check":{"presses":30}}],"hints":["↑ brings the command back. Ctrl+W rubs out one word."],"solution":["echo treasure map > map.txt","rm mpa.txt"],"keys":["Up","Ctrl+W","map.txt","Enter","rm mpa.txt","Enter"],"hist":["echo treasure map > mpa.txt"] },
+    { "id":"keys.c.long","title":"The long name","icon":"🐍","goal":"Make a folder my-very-long-folder, go into it, and make an empty file a.txt there. Type the long name only once. You have 50 key presses.","end":{"~/my-very-long-folder/a.txt":true},"also":[{"say":"you stand in my-very-long-folder","check":{"cwd":"~/my-very-long-folder"}},{"say":"no more than 50 key presses","check":{"presses":50}}],"hints":["The terminal can put in the last word of the last command."],"solution":["mkdir my-very-long-folder","cd !$","touch a.txt"],"keys":["mkdir my-very-long-folder","Enter","cd !$","Enter","touch a.txt","Enter"] },
+    { "id":"keys.c.exam","title":"Beginner's exam: the city","icon":"🏙️","goal":"Build a folder city with three folders: park, school and shop. In park: a copy of library/poem.txt. In school: marks.txt with the lines math 5, art 4 and music 5. In shop: a copy of box, but without toys. In city itself: about.txt with the lines Welcome to my city and Built by {you}. And treasure.txt moves into city as gold.txt.","end":{"~/city/park/poem.txt":"~/library/poem.txt","~/city/school/marks.txt":["math 5","art 4","music 5"],"~/city/shop/box/toys":false,"~/city/about.txt":["Welcome to my city","Built by robert"],"~/treasure.txt":false},"also":[{"say":"a copy of box is in shop","check":{"files":{"~/city/shop/box/clue.txt":true}}},{"say":"your own box still has its toys","check":{"files":{"~/box/toys/ball.txt":true}}},{"say":"city/gold.txt has TREASURE in it","check":{"fileHas":["~/city/gold.txt","TREASURE"]}}],"hints":["First all the folders: mkdir -p can make them with one line.","One arrow for the first line of a file, two arrows for the lines after it.","Copy the whole box, and then take the toys out of the copy."],"solution":["mkdir -p city/park city/school city/shop","cp library/poem.txt city/park/","echo math 5 > city/school/marks.txt","echo art 4 >> city/school/marks.txt","echo music 5 >> city/school/marks.txt","cp -r box city/shop/","rm -r city/shop/box/toys","echo Welcome to my city > city/about.txt","echo Built by robert >> city/about.txt","mv treasure.txt city/gold.txt"],"finish":"You passed the exam. Folders, files, copies, arrows: you know your way around!" }
+  ]
+}

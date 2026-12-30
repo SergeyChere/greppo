@@ -1,0 +1,141 @@
+{
+  "id": "change",
+  "title": "sed and awk",
+  "icon": "🪄",
+  "after": "flow",
+  "order": 2,
+  "stage": 2,
+  "blurb": "Two small wizards: sed changes a text while it flows by, awk counts in columns.",
+  "lessons": [
+    {
+      "id": "change.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Patterns, pipes and columns once more."]},
+      "tasks": [
+        { "id":"change.warm.1","show":"Show the lines from poem.txt that end in green or in glow.","cmd":"grep -E '(green|glow)$' library/poem.txt","check":{"like":"grep -E '(green|glow)$' library/poem.txt"} },
+        { "id":"change.warm.2","show":"Show the players from scores.txt without twins, the best on top, in straight columns.","cmd":"sort -u library/scores.txt | sort -k2 -nr | column -t","check":{"like":"sort -u library/scores.txt | sort -k2 -nr | column -t"} },
+        { "id":"change.warm.3","show":"Get all the numbers out of note.txt, and put them in order from the smallest to the biggest.","start":{"~/note.txt":["12 cats and 3 dogs","100 fish"]},"cmd":"grep -oE '[0-9]+' note.txt | sort -n","check":{"like":"grep -oE '[0-9]+' note.txt | sort -n"} },
+        { "id":"change.warm.4","show":"How many empty lines are there in list.txt? Print the number.","start":{"~/list.txt":["milk","","bread","","tea"]},"cmd":"grep -c '^$' list.txt","check":{"like":"grep -c '^$' list.txt"} },
+        { "id":"change.warm.5","show":"Who is written in list.txt twice?","start":{"~/list.txt":["kim","ann","bob","kim"]},"cmd":"sort list.txt | uniq -d","check":{"like":"sort list.txt | uniq -d"} },
+        { "id":"change.warm.6","show":"In which line of settings.txt does the word level stand?","start":{"~/settings.txt":["color=blue","sound=on","level=5"]},"cmd":"grep -n level settings.txt","check":{"like":"grep -n level settings.txt"} },
+        { "id":"change.warm.7","show":"How many letters are there in your name? Let the computer count, and do not let it count the end of the line.","cmd":"whoami | tr -d \"\\n\" | wc -m","check":{"and":[{"like":"whoami | tr -d \"\\n\" | wc -m"},{"used":["wc"]}]},"hint":"whoami prints your name and a new line after it. tr -d can take the new line away." },
+        { "id":"change.warm.8","show":"The command `yes` prints y for ever. Run it. While it is running, freeze the screen, let it go on, and then stop it.","cmd":"yes","keys":["Ctrl+S","Ctrl+Q","Ctrl+C"],"check":{"and":[{"used":["yes"]},{"did":["key:Ctrl+S","key:Ctrl+Q","key:Ctrl+C"]}]} }
+      ]
+    },
+    {
+      "id": "change.swap", "title": "sed 's/what/into what/': swap",
+      "article": {"title":"sed 's/what/into what/': swap","intro":["`sed` is for \"stream editor\": it changes a text while it flows by. The letter s is for \"substitute\": first comes what to look for, then what to put in its place.","You see the new text on the screen, and the file stays as it was."],"examples":[{"cmd":"sed 's/green/pink/' library/colors.txt","desc":"pink in place of green","out":"red\norange\nyellow\npink\n…"}]},
+      "tasks": [
+        { "id":"change.swap.1","ask":"Show animals.txt so that there is wolf everywhere in place of dog.","cmd":"sed 's/dog/wolf/' library/animals.txt","check":{"like":"sed 's/dog/wolf/' library/animals.txt"} },
+        { "id":"change.swap.2","ask":"You did it. Is the word wolf in the file itself now?","choose":["No, sed only showed the new text",["Yes, all the dogs are wolves","Read the file with cat: the dogs are still there."],"Only in the first line"],"try":["sed 's/dog/wolf/' library/animals.txt","cat library/animals.txt"] },
+        { "id":"change.swap.3","ask":"Turn the sentence I like cats into I like dogs with a pipe.","cmd":"echo I like cats | sed 's/cats/dogs/'","check":{"and":[{"prints":["I like dogs"]},{"used":["|","sed"]}]} },
+        { "id":"change.swap.4","show":"Show poem.txt so that there is your name, {you}, in place of Greppo.","cmd":"sed 's/Greppo/{you}/' library/poem.txt","check":{"like":"sed 's/Greppo/{you}/' library/poem.txt"} },
+        { "id":"change.swap.5","show":"Save into pink.txt the colours from colors.txt, with pink in place of red. Do not change colors.txt itself.","cmd":"sed 's/red/pink/' library/colors.txt > pink.txt","check":{"and":[{"files":{"~/pink.txt":["pink","orange","yellow","green","blue","purple"]}},{"fileHas":["~/library/colors.txt","red"]}]} }
+      ]
+    },
+    {
+      "id": "change.all", "title": "The letter g: swap them all",
+      "article": {"title":"The letter g: swap them all","intro":["Without the letter g at the end `sed` changes only the first find in every line. g (global) tells it to change them all.","If the second part is empty, the finds just disappear: s/,//g"],"examples":[{"cmd":"echo one one one | sed 's/one/two/g'","desc":"all three","out":"two two two"}]},
+      "tasks": [
+        { "id":"change.all.1","ask":"Swap all the dashes in the line a-b-c-d for spaces.","cmd":"echo a-b-c-d | sed 's/-/ /g'","check":{"like":"echo a-b-c-d | sed 's/-/ /g'"} },
+        { "id":"change.all.2","ask":"What does `echo ha ha ha | sed 's/ha/ho/'` print?","choose":["ho ha ha",["ho ho ho","For that you need a g at the end."],"ha ha ho"],"try":["echo ha ha ha | sed 's/ha/ho/'"],"why":"Without g only the first find in the line is changed." },
+        { "id":"change.all.3","ask":"Take all the commas out of the number 1,000,000.","cmd":"echo 1,000,000 | sed 's/,//g'","check":{"like":"echo 1,000,000 | sed 's/,//g'"} },
+        { "id":"change.all.4","show":"Turn the line red,green,blue into three words with spaces between them.","cmd":"echo red,green,blue | sed 's/,/ /g'","check":{"like":"echo red,green,blue | sed 's/,/ /g'"} },
+        { "id":"change.all.5","show":"The word la comes many times in song.txt. Show the song with do everywhere in place of la.","start":{"~/song.txt":["la la la","fa la la"]},"cmd":"sed 's/la/do/g' song.txt","check":{"like":"sed 's/la/do/g' song.txt"} }
+      ]
+    },
+    {
+      "id": "change.inplace", "title": "sed -i: change the file itself",
+      "article": {"title":"sed -i: change the file itself","intro":["-i (in place) writes the change right into the file. The screen stays empty, and the old text is gone.","-i.bak is safer: first `sed` keeps the old file, with .bak added to its name."],"examples":[{"cmd":"sed -i.bak 's/green/pink/' library/colors.txt","desc":"changed, and the old one is kept"},{"cmd":"ls library","desc":"here are both","out":"animals.txt\ncolors.txt\ncolors.txt.bak\nnumbers.txt\n…"}]},
+      "tasks": [
+        { "id":"change.inplace.1","ask":"Swap the word real for great right in the file treasure.txt.","cmd":"sed -i 's/real/great/' treasure.txt","check":{"fileHas":["~/treasure.txt","a great terminal"]} },
+        { "id":"change.inplace.2","ask":"Why is `sed 's/a/b/' f.txt > f.txt` a bad idea?","start":{"~/f.txt":["banana"]},"pre":["echo banana > f.txt"],"choose":["> empties f.txt before sed can read it","sed cannot write files",["It is a good idea","Look into f.txt afterwards: it is empty."]],"try":["sed 's/a/b/' f.txt > f.txt","cat f.txt"],"why":"That is why -i was invented." },
+        { "id":"change.inplace.3","ask":"Swap cat for fox right in library/animals.txt, but keep a copy of the old file.","cmd":"sed -i.bak 's/cat/fox/' library/animals.txt","check":{"test":"grep -q fox library/animals.txt && grep -q cat library/animals.txt.bak && ! grep -q cat library/animals.txt"} },
+        { "id":"change.inplace.4","show":"There is a mistake in letter.txt: Helo in place of Hello. Correct it right in the file.","start":{"~/letter.txt":["Helo, grandma","I am fine"]},"cmd":"sed -i 's/Helo/Hello/' letter.txt","check":{"files":{"~/letter.txt":["Hello, grandma","I am fine"]}} },
+        { "id":"change.inplace.5","show":"With one command change 2025 into 2026 in all the .txt files of the folder docs. Keep the old files, with .bak added.","start":{"~/docs/a.txt":["year 2025"],"~/docs/b.txt":["2025 and 2025"]},"cmd":"sed -i.bak 's/2025/2026/g' docs/*.txt","check":{"files":{"~/docs/a.txt":["year 2026"],"~/docs/b.txt":["2026 and 2026"],"~/docs/a.txt.bak":["year 2025"],"~/docs/b.txt.bak":["2025 and 2025"]}} }
+      ]
+    },
+    {
+      "id": "change.drop", "title": "sed: throw lines out",
+      "article": {"title":"sed: throw lines out","intro":["The letter d (delete) throws lines out. Before it you say which ones: 2d is the second, 1,3d the first to the third, $d the last one, and /cat/d all that have cat in them."],"examples":[{"cmd":"sed '1d' library/colors.txt","desc":"without the first line","out":"orange\nyellow\ngreen\nblue\n…"}]},
+      "tasks": [
+        { "id":"change.drop.1","ask":"Show poem.txt without its first two lines.","cmd":"sed '1,2d' library/poem.txt","check":{"and":[{"has":["Type a word","every sound"]},{"lacks":["Greppo wakes"]}]} },
+        { "id":"change.drop.2","ask":"Which command that you know gives the same answer as `sed '/cat/d' library/animals.txt` ?","choose":["grep -v cat library/animals.txt",["grep cat library/animals.txt","That shows the cats and drops the rest."],"tail library/animals.txt"],"try":["sed '/cat/d' library/animals.txt"],"why":"Both leave the lines that have no cat in them." },
+        { "id":"change.drop.3","ask":"Show colors.txt without its last line, and let sed do it.","cmd":"sed '$d' library/colors.txt","check":{"like":"sed '$d' library/colors.txt"} },
+        { "id":"change.drop.4","show":"Take the first line out of table.txt, right in the file.","start":{"~/table.txt":["name age","ann 9","bob 11"]},"cmd":"sed -i '1d' table.txt","check":{"files":{"~/table.txt":["ann 9","bob 11"]}} },
+        { "id":"change.drop.5","show":"Show settings.txt without the lines that begin with the sign #. Let sed throw them out.","start":{"~/settings.txt":["# my game","color=blue","# end","level=3"]},"cmd":"sed '/^#/d' settings.txt","check":{"like":"sed '/^#/d' settings.txt"} }
+      ]
+    },
+    {
+      "id": "change.print", "title": "sed -n and p: show the lines you need",
+      "article": {"title":"sed -n and p: show the lines you need","intro":["Usually `sed` prints everything. -n tells it to be silent, and the letter p (print) prints only what you choose: 3p is the third line, 2,4p the second to the fourth."],"examples":[{"cmd":"sed -n '3p' library/poem.txt","desc":"only line three","out":"Type a word and watch it glow"}]},
+      "tasks": [
+        { "id":"change.print.1","ask":"Show lines two to four of colors.txt.","cmd":"sed -n '2,4p' library/colors.txt","check":{"like":"sed -n '2,4p' library/colors.txt"} },
+        { "id":"change.print.2","ask":"What happens if you forget -n: `sed '3p' library/colors.txt` ?","choose":["The whole file is printed, and line three twice",["Only line three","Without -n it prints everything, too."],"An error"],"try":["sed '3p' library/colors.txt"] },
+        { "id":"change.print.3","ask":"Show only the last line of poem.txt, and let sed do it.","cmd":"sed -n '$p' library/poem.txt","check":{"like":"sed -n '$p' library/poem.txt"} },
+        { "id":"change.print.4","show":"There are a hundred lines in long.txt. Save the tenth to the twelfth into part.txt.","pre":["seq 100 > long.txt"],"cmd":"sed -n '10,12p' long.txt > part.txt","check":{"files":{"~/part.txt":["10","11","12"]}} },
+        { "id":"change.print.5","show":"Show the first and then the last line of poem.txt with two sed commands.","cmds":["sed -n '1p' library/poem.txt","sed -n '$p' library/poem.txt"],"check":{"and":[{"seen":["Greppo wakes inside the screen","Greppo grows with every sound"]},{"used":["sed"]},{"lacks":["Folders"]}]} }
+      ]
+    },
+    {
+      "id": "change.awk", "title": "awk: take a column",
+      "article": {"title":"awk: take a column","intro":["`awk` reads a text line by line, and cuts every line into columns by itself. $1 is the first column, $2 the second, and $0 the whole line.","It does not matter how many spaces there are between the words. That is what `cut` cannot do."],"examples":[{"cmd":"awk '{print $1}' library/scores.txt","desc":"the first column","out":"{you}\nmax\nlily\nmax\n…"}]},
+      "tasks": [
+        { "id":"change.awk.1","ask":"Print only the points from scores.txt with awk.","cmd":"awk '{print $2}' library/scores.txt","check":{"like":"awk '{print $2}' library/scores.txt"} },
+        { "id":"change.awk.2","ask":"There are five spaces between the words a and b. Why is `cut -d \" \" -f 2` empty here, and `awk` is right?","choose":["For cut every space is a border, for awk many spaces are one","cut cannot read spaces","awk is newer"],"try":["echo \"a     b\" | cut -d \" \" -f 2","echo \"a     b\" | awk '{print $2}'"] },
+        { "id":"change.awk.3","ask":"Print scores.txt the other way round: first the points, then the name.","cmd":"awk '{print $2, $1}' library/scores.txt","check":{"like":"awk '{print $2, $1}' library/scores.txt"} },
+        { "id":"change.awk.4","show":"Print the second word of every line of poem.txt.","cmd":"awk '{print $2}' library/poem.txt","check":{"like":"awk '{print $2}' library/poem.txt"} },
+        { "id":"change.awk.5","show":"From the long list of the folder box show only the size and the name: these are columns five and nine.","cmd":"ls -l box | awk '{print $5, $9}'","check":{"like":"ls -l box | awk '{print $5, $9}'"} }
+      ]
+    },
+    {
+      "id": "change.when", "title": "awk: lines with a condition",
+      "article": {"title":"awk: lines with a condition","intro":["Before the curly brackets you can put a condition, and `awk` takes only the lines that fit. $2 > 85 means \"more than 85 in column two\". \"Equal\" is written with two signs: ==","Without brackets the whole line is printed."],"examples":[{"cmd":"awk '$2 > 85' library/scores.txt","desc":"more than 85 points","out":"{you} 90\nlily 95\n{you} 90"}]},
+      "tasks": [
+        { "id":"change.when.1","ask":"Show the lines of scores.txt with less than 90 points.","cmd":"awk '$2 < 90' library/scores.txt","check":{"like":"awk '$2 < 90' library/scores.txt"} },
+        { "id":"change.when.2","ask":"Why can `grep` not help here?","choose":["grep looks for signs, it cannot compare numbers","grep is too slow","grep cannot read this file"] },
+        { "id":"change.when.3","ask":"Print only the names of those who have more than 85 points.","cmd":"awk '$2 > 85 {print $1}' library/scores.txt","check":{"prints":["robert","lily","robert"]} },
+        { "id":"change.when.4","show":"There are things and prices in shop.txt. Show everything that costs more than five.","start":{"~/shop.txt":["milk 3","cake 10","bread 1","toy 25"]},"cmd":"awk '$2 > 5' shop.txt","check":{"prints":["cake 10","toy 25"]} },
+        { "id":"change.when.5","show":"Show the lines of scores.txt where column one is exactly max.","cmd":"awk '$1 == \"max\"' library/scores.txt","check":{"prints":["max 80","max 80"]} }
+      ]
+    },
+    {
+      "id": "change.count", "title": "awk: NR and NF",
+      "article": {"title":"awk: NR and NF","intro":["`awk` keeps count by itself. NR is the number of the line, and NF how many columns it has. So $NF is always the last column, however many there are."],"examples":[{"cmd":"awk '{print NR, $0}' library/colors.txt","desc":"with numbers","out":"1 red\n2 orange\n3 yellow\n4 green\n…"}]},
+      "tasks": [
+        { "id":"change.count.1","ask":"Print the last word of every line of poem.txt.","cmd":"awk '{print $NF}' library/poem.txt","check":{"like":"awk '{print $NF}' library/poem.txt"} },
+        { "id":"change.count.2","ask":"What does `awk 'NR == 2' library/colors.txt` print?","choose":["orange",["The first two lines","== 2 means exactly the second one."],"The number 2"],"try":["awk 'NR == 2' library/colors.txt"],"why":"It is the second line of the file." },
+        { "id":"change.count.3","ask":"Print how many words there are in every line of poem.txt.","cmd":"awk '{print NF}' library/poem.txt","check":{"like":"awk '{print NF}' library/poem.txt"} },
+        { "id":"change.count.4","show":"Show the lines of poem.txt that have exactly five words.","cmd":"awk 'NF == 5' library/poem.txt","check":{"prints":["Greppo wakes inside the screen","Folders deep and tunnels green","Greppo grows with every sound"]} },
+        { "id":"change.count.5","show":"Show all the lines of colors.txt from the fourth one on. Let awk count.","cmd":"awk 'NR >= 4' library/colors.txt","check":{"prints":["green","blue","purple"]} }
+      ]
+    },
+    {
+      "id": "change.sum", "title": "awk: add numbers up",
+      "article": {"title":"awk: add numbers up","intro":["s += $2 means \"add column two to s\". This is done for every line. The block END works once, when there are no more lines, so the result is printed there."],"examples":[{"cmd":"awk '{s += $2} END {print s}' library/scores.txt","desc":"all the points together","out":"435"}]},
+      "tasks": [
+        { "id":"change.sum.1","ask":"Add up all the numbers from numbers.txt.","cmd":"awk '{s += $1} END {print s}' library/numbers.txt","check":{"like":"awk '{s += $1} END {print s}' library/numbers.txt"} },
+        { "id":"change.sum.2","ask":"What happens if you write print without END ?","choose":["The sum is printed after every line, and you see it grow","Nothing","An error"],"try":["awk '{s += $2; print s}' library/scores.txt"] },
+        { "id":"change.sum.3","ask":"Find the average result in scores.txt. NR tells how many lines there were.","cmd":"awk '{s += $2} END {print s / NR}' library/scores.txt","check":{"like":"awk '{s += $2} END {print s / NR}' library/scores.txt"} },
+        { "id":"change.sum.4","show":"How much do all the things in shop.txt cost together?","start":{"~/shop.txt":["milk 3","cake 10","bread 1","toy 25"]},"cmd":"awk '{s += $2} END {print s}' shop.txt","check":{"prints":["39"]} },
+        { "id":"change.sum.5","show":"How many points in scores.txt does robert have in all his games together?","cmd":"awk '$1 == \"robert\" {s += $2} END {print s}' library/scores.txt","check":{"prints":["180"]} }
+      ]
+    },
+    {
+      "id": "change.sign", "title": "awk -F: another sign between the columns",
+      "article": {"title":"awk -F: another sign between the columns","intro":["Usually `awk` cuts a line at the spaces. -F says which sign stands between the columns: in .csv files it is a comma, in the system file /etc/passwd a colon."],"examples":[{"cmd":"awk -F : '{print $1}' /etc/passwd | head -n 3","desc":"the first users of this computer","out":"root\ndaemon\nbin"}]},
+      "tasks": [
+        { "id":"change.sign.1","ask":"The lines in pets.csv look like cat,Tom,3 . Print only the names of the pets with awk.","pre":["printf \"cat,Tom,3\\ndog,Rex,5\\nfish,Bob,1\\n\" > pets.csv"],"cmd":"awk -F , '{print $2}' pets.csv","check":{"like":"awk -F , '{print $2}' pets.csv"} },
+        { "id":"change.sign.2","ask":"What does `awk '{print $2}' pets.csv` print if you forget -F , ?","start":{"~/pets.csv":["cat,Tom,3"]},"pre":["printf \"cat,Tom,3\\n\" > pets.csv"],"choose":["Empty lines: there are no spaces, so there is no column two","The names of the pets","An error"],"try":["awk '{print $2}' pets.csv"] },
+        { "id":"change.sign.3","ask":"Print the names of the pets in pets.csv that are older than two. The age is in column three.","pre":["printf \"cat,Tom,3\\ndog,Rex,5\\nfish,Bob,1\\n\" > pets.csv"],"cmd":"awk -F , '$3 > 2 {print $2}' pets.csv","check":{"prints":["Tom","Rex"]} },
+        { "id":"change.sign.4","show":"The lines in birthdays.txt look like ann:May:5 . Print the name and the month with a space between them.","start":{"~/birthdays.txt":["ann:May:5","bob:June:12"]},"cmd":"awk -F : '{print $1, $2}' birthdays.txt","check":{"like":"awk -F : '{print $1, $2}' birthdays.txt"} },
+        { "id":"change.sign.5","show":"The lines in shop.csv look like cake,food,10 . Add up all the prices.","start":{"~/shop.csv":["cake,food,10","ball,toys,25","milk,food,3"]},"cmd":"awk -F , '{s += $3} END {print s}' shop.csv","check":{"prints":["38"]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"change.c.shop","title":"The shop","icon":"🏪","goal":"The lines in shop.csv are a thing, a shelf and a price. First tidy up the file itself: take out the first line, correct aple into apple, and throw out the lines with the price 0. Then make cheap.txt: the names of the things for less than ten; food.txt: the lines from the shelf food; total.txt: the sum of all prices.","start":{"~/shop.csv":["name,shelf,price","aple,food,3","robot,toys,40","kite,toys,0","milk,food,2","ball,toys,15"]},"end":{"~/shop.csv":["apple,food,3","robot,toys,40","milk,food,2","ball,toys,15"],"~/cheap.txt":["apple","milk"],"~/food.txt":["apple,food,3","milk,food,2"],"~/total.txt":["60"]},"hints":["Three times sed -i: 1d, a swap, and lines that end in ,0","awk -F , with a condition before the brackets."],"solution":["sed -i '1d' shop.csv","sed -i 's/aple/apple/' shop.csv","sed -i '/,0$/d' shop.csv","awk -F , '$3 < 10 {print $1}' shop.csv > cheap.txt","awk -F , '$2 == \"food\"' shop.csv > food.txt","awk -F , '{s += $3} END {print s}' shop.csv > total.txt"],"finish":"The shop is in order, and you know what it is worth." },
+    { "id":"change.c.invite","title":"Letters from a pattern","icon":"✉️","goal":"In template.txt there is an invitation with the word NAME in place of a name. Make ann.txt and bob.txt out of it: Ann everywhere in the first one, Bob everywhere in the second. Do not touch the template itself.","start":{"~/template.txt":["Dear NAME!","Come at 5. NAME, bring cake. Bye, NAME"]},"end":{"~/ann.txt":["Dear Ann!","Come at 5. Ann, bring cake. Bye, Ann"],"~/bob.txt":["Dear Bob!","Come at 5. Bob, bring cake. Bye, Bob"]},"also":[{"say":"template.txt has NAME in it","check":{"fileHas":["~/template.txt","NAME"]}}],"hints":["NAME comes twice in one line. What do you need for that?"],"solution":["sed 's/NAME/Ann/g' template.txt > ann.txt","sed 's/NAME/Bob/g' template.txt > bob.txt"] },
+    { "id":"change.c.best","title":"The best","icon":"🏅","goal":"In marks.txt there are names and three marks. Write into best.txt the names of those whose three marks together are more than thirteen.","start":{"~/marks.txt":["ann 5 4 5","bob 3 4 3","kim 5 5 5","leo 4 4 5"]},"end":{"~/best.txt":["ann","kim"]},"hints":["awk can add columns right in the condition."],"solution":["awk '$2 + $3 + $4 > 13 {print $1}' marks.txt > best.txt"] },
+    { "id":"change.c.book","title":"Mend the book","icon":"📕","goal":"Tidy up book.txt, right in the file. The first line is not needed: it is the number of the page. There must be no lines with ads, the ones with the word ADS. And all the underscores _ must become spaces.","start":{"~/book.txt":["page 12","Once_upon_a_time","ADS buy now","there_was_a_fox","ADS call us"]},"end":{"~/book.txt":["Once upon a time","there was a fox"]},"hints":["Three times sed -i, one for every job."],"solution":["sed -i '1d' book.txt","sed -i '/ADS/d' book.txt","sed -i 's/_/ /g' book.txt"] }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "id": "programs",
+  "title": "Programs at work",
+  "icon": "⚙️",
+  "after": "motor",
+  "order": 1,
+  "stage": 3,
+  "blurb": "What is running? Send it to the background, call it back, stop it, and leave it alone.",
+  "lessons": [
+    {
+      "id": "programs.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs about rights and users."]},
+      "tasks": [
+        { "id":"programs.warm.1","show":"Find out your number as a user, and your groups, with two commands.","cmds":["id -u","groups"],"check":{"and":[{"used":["id"]},{"or":[{"used":["groups"]},{"has":["groups="]}]}]} },
+        { "id":"programs.warm.2","show":"Give plan.txt to the group sudo, and check the result in the long list.","start":{"~/plan.txt":["plan"]},"cmds":["sudo chgrp sudo plan.txt","ls -l plan.txt"],"check":{"and":[{"owner":{"~/plan.txt":"{you}:sudo"}},{"used":["ls","-l"]}]} },
+        { "id":"programs.warm.3","show":"Make it so that everything new can be opened only by you, make key.txt, and print its rights as a number.","cmds":["umask 077","touch key.txt","stat -c \"%a %n\" key.txt"],"check":{"and":[{"mode":{"~/key.txt":"600"}},{"prints":["600 key.txt"]}]} },
+        { "id":"programs.warm.4","show":"Become the user root, find out your number, and come back.","cmds":["sudo su","id -u","exit"],"check":{"and":[{"seen":["0"]},{"used":["id"]},{"used":["exit"]}]} },
+        { "id":"programs.warm.5","show":"Take the file loot.txt away from root, and make it so that only you can open it.","start":{"~/loot.txt":["gold"]},"pre":["sudo chown root loot.txt"],"cmds":["sudo chown robert loot.txt","chmod 600 loot.txt"],"check":{"and":[{"owner":{"~/loot.txt":"{you}"}},{"mode":{"~/loot.txt":"600"}}]} },
+        { "id":"programs.warm.6","show":"In which groups is root? Ask without becoming root.","cmd":"groups root","check":{"has":["root : root"]} },
+        { "id":"programs.warm.7","show":"Put all the users from /etc/passwd in order by their number, which is in column three, and show the first three.","cmd":"sort -t : -k3 -n /etc/passwd | head -n 3","check":{"like":"sort -t : -k3 -n /etc/passwd | head -n 3"} }
+      ]
+    },
+    {
+      "id": "programs.ps", "title": "ps: what is running here?",
+      "article": {"title":"ps: what is running here?","intro":["A program that is running is called a process. Every process has a number, its PID (process ID). `ps` shows the processes of your terminal: the number, how much time of the processor they have used, and the command."],"examples":[{"cmd":"ps","desc":"the processes of this terminal","out":"    PID TTY          TIME CMD\n   2301 pts/0    00:00:00 bash\n   2302 pts/0    00:00:00 ps"}]},
+      "tasks": [
+        { "id":"programs.ps.1","ask":"Look which programs are running in your terminal.","cmd":"ps","check":{"has":["PID","bash"]} },
+        { "id":"programs.ps.2","ask":"What does a process need a number for, if the program has a name?","choose":["One program can run many times: one name, many numbers","Numbers are shorter","The name is a secret"] },
+        { "id":"programs.ps.3","ask":"Why is there always a line about `ps` itself in its answer?","choose":["While it prints the list, it is running, too","It is a mistake","It wants to be seen"] },
+        { "id":"programs.ps.4","show":"Save into ps.txt a list of the programs that are running in your terminal now.","cmd":"ps > ps.txt","check":{"and":[{"fileHas":["~/ps.txt","PID"]},{"fileHas":["~/ps.txt","ps"]}]} },
+        { "id":"programs.ps.5","show":"Find out the number of your bash: print only the number, out of the list of programs of this terminal.","cmd":"ps | grep bash | awk '{print $1}'","check":{"and":[{"used":["bash"]},{"or":[{"used":["ps"]},{"used":["pgrep"]}]},{"test":"true"},{"lacks":["bash","PID"]}]} }
+      ]
+    },
+    {
+      "id": "programs.all", "title": "ps aux: all the programs of the computer",
+      "article": {"title":"ps aux: all the programs of the computer","intro":["`ps aux` shows the processes of all the users: a is all, u means with details, and x takes those without a terminal, too. %CPU and %MEM are the share of the processor and of the memory.","The list is long, so people send it to grep or less."],"examples":[{"cmd":"ps aux | head -n 3","desc":"the beginning of the list","out":"USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot           1  0.0  0.2  38541 16059 ?        Ss   15:06   0:01 /sbin/init splash\nroot           2  0.0  0.1  19271  8029 ?        Ss   15:06   0:01 [kthreadd]"}]},
+      "tasks": [
+        { "id":"programs.all.1","ask":"Among all the processes find those with the word bash.","cmd":"ps aux | grep bash","check":{"and":[{"has":["bash"]},{"used":["ps","aux","|","bash"]}]} },
+        { "id":"programs.all.2","ask":"You typed `ps aux | grep cat` and saw the line \"grep cat\", although cat is not running. Where does it come from?","choose":["It is grep itself: it is a process, too","Somebody is running cat","It is from the history"],"try":["ps aux | grep cat"],"why":"And the word cat is in its command." },
+        { "id":"programs.all.3","ask":"Show the list of all the processes so that you can leaf through it. Then leave.","cmd":"ps aux | less","keys":["q"],"check":{"did":["less:open","less:quit"]} },
+        { "id":"programs.all.4","show":"How many processes are running in the computer at the moment? Print one number.","cmd":"ps aux | wc -l","check":{"and":[{"used":["ps","aux","|","wc"]},{"lacks":["USER"]}]} },
+        { "id":"programs.all.5","show":"Show the three processes that take the most memory. The share of the memory is in column four.","cmd":"ps aux | sort -k4 -nr | head -n 3","check":{"and":[{"used":["ps","aux","sort","head"]},{"has":["gnome-shell"]},{"lacks":["USER"]}]} }
+      ]
+    },
+    {
+      "id": "programs.top", "title": "top: a table that lives",
+      "article": {"title":"top: a table that lives","intro":["`top` shows the processes, and renews the table every few seconds. The busiest are on top. q leaves, M sorts by memory, P by processor.","There is also htop, which is colourful, but it has to be installed."],"examples":[{"cmd":"top","desc":"press q to leave"}]},
+      "tasks": [
+        { "id":"programs.top.1","ask":"Open the living table of processes, and then close it.","cmd":"top","keys":["q"],"check":{"did":["top:open","top:quit"]} },
+        { "id":"programs.top.2","ask":"The computer is slow. How do you find the guilty one with `top` ?","choose":["Look at the top lines: it has the biggest number under %CPU","Look at the last line",["Close top quickly","First look, who is at the top?"]] },
+        { "id":"programs.top.3","ask":"In top put the programs first that take the most memory. Then leave.","cmd":"top","keys":["M","q"],"check":{"did":["top:M","top:quit"]} },
+        { "id":"programs.top.4","show":"Open the living table of processes, put those first that use the processor most, and close it.","cmd":"top","keys":["P","q"],"check":{"did":["top:P","top:quit"]} },
+        { "id":"programs.top.5","show":"Start sleep 100 in the background, find it in the living table, close the table, and stop the job.","fresh":true,"keys":["sleep 100 &","Enter","top","Enter","q","kill %1","Enter"],"check":{"and":[{"did":["top:quit"]},{"used":["kill"]},{"test":"! pgrep sleep"}]} }
+      ]
+    },
+    {
+      "id": "programs.background", "title": "& — run it in the background",
+      "article": {"title":"& — run it in the background","intro":["Usually the terminal waits until a command is done. The sign & at the end runs it in the background: the prompt comes back at once, and the command goes on working.","The terminal prints the number of the job in brackets, and its PID."],"examples":[{"cmd":"sleep 60 &","desc":"the terminal is free at once","out":"[1] 2303"}]},
+      "tasks": [
+        { "id":"programs.background.1","ask":"Run sleep 60 so that the terminal is free at once.","fresh":true,"cmd":"sleep 60 &","check":{"and":[{"used":["sleep 60","&"]},{"test":"pgrep sleep"}]} },
+        { "id":"programs.background.2","ask":"The terminal printed: [1] 4321 . What do these numbers mean?","choose":["The first is the number of the job here, the second its PID","One program, 4321 seconds","Line one of 4321"],"try":["sleep 60 &"] },
+        { "id":"programs.background.3","ask":"How is & different from && ?","choose":["& does not wait, && waits and looks if it went well","They are the same","& is only for sleep"] },
+        { "id":"programs.background.4","show":"Start two programs in the background at once, sleep 50 and sleep 60, and print free.","fresh":true,"cmds":["sleep 50 &","sleep 60 &","echo free"],"check":{"and":[{"has":["free"]},{"test":"[ \"$(pgrep -c sleep)\" -ge 2 ]"}]} },
+        { "id":"programs.background.5","show":"Make it so that after two seconds the word done appears in done.txt, but the terminal is free at once.","fresh":true,"cmd":"(sleep 2; echo done > done.txt) &","check":{"and":[{"used":["sleep","done.txt","&"]},{"or":[{"test":"pgrep sleep"},{"files":{"~/done.txt":["done"]}}]}]},"hint":"Put two commands into round brackets, and & after them." }
+      ]
+    },
+    {
+      "id": "programs.jobs", "title": "jobs and fg: jobs in the background",
+      "article": {"title":"jobs and fg: jobs in the background","intro":["`jobs` shows the jobs of this terminal: which are working, and which are waiting. `fg` (foreground) brings a job back to you: fg %1 is the first one. Then you can stop it with Ctrl+C."],"examples":[{"cmd":"sleep 60 &","desc":"first this","out":"[1] 2303"},{"cmd":"jobs","desc":"here it is","out":"[1]+  Running                 sleep 60 &"}]},
+      "tasks": [
+        { "id":"programs.jobs.1","ask":"Something is working in the background. Look at the list of the jobs.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &"],"cmd":"jobs","check":{"and":[{"used":["jobs"]},{"has":["Running"]}]} },
+        { "id":"programs.jobs.2","ask":"Bring the first job back to the foreground, and stop it.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &"],"cmd":"fg %1","keys":["Ctrl+C"],"check":{"and":[{"did":"key:Ctrl+C"},{"test":"! pgrep music"}]} },
+        { "id":"programs.jobs.3","ask":"How is the number of a job different from a PID ?","choose":["%1 is known in this terminal, the PID in the whole computer","They are the same","The PID is only for root"] },
+        { "id":"programs.jobs.4","show":"Start sleep 100 and sleep 200 in the background, look at the list of jobs, bring the second one to the foreground, and stop it.","fresh":true,"cmds":["sleep 100 &","sleep 200 &","jobs","fg %2"],"keys":["Ctrl+C"],"check":{"and":[{"used":["jobs"]},{"test":"pgrep -f 'sleep 100' && ! pgrep -f 'sleep 200'"},{"did":"key:Ctrl+C"}]} },
+        { "id":"programs.jobs.5","show":"How many jobs are there in the background now? Print the number.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","cp /usr/bin/sleep /tmp/bin/timer","/tmp/bin/music 500 &","/tmp/bin/timer 500 &","/tmp/bin/music 500 &"],"cmd":"jobs | wc -l","check":{"and":[{"prints":["3"]},{"used":["jobs"]}]} }
+      ]
+    },
+    {
+      "id": "programs.wait", "title": "wait: wait for all of them",
+      "article": {"title":"wait: wait for all of them","intro":["Several commands can work in the background at the same time. `wait` waits until all of them are done. Three jobs of one second each, started together, take one second and not three.","That is how scripts do several things at once."],"examples":[{"cmd":"sleep 1 & sleep 1 & wait; echo done","desc":"one second, not two","out":"[1] 2303\n[2] 2304\ndone\n[1]+  Done                    sleep 1\n…"}]},
+      "tasks": [
+        { "id":"programs.wait.1","ask":"Start sleep 2 and sleep 1 together, wait for both, and print done.","cmd":"sleep 2 & sleep 1 & wait; echo done","check":{"and":[{"has":["done"]},{"used":["sleep 2 &","wait"]}]} },
+        { "id":"programs.wait.2","ask":"Three commands sleep 1 are started in the background, and then comes `wait`. How many seconds go by?","choose":["About one: they sleep at the same time",["Three","Three it is only if one waits for the other."],"None"],"why":"They all sleep at the same time." },
+        { "id":"programs.wait.3","ask":"What changes if you take `wait` out of `sleep 1 & sleep 1 & wait; echo done` ?","choose":["The word done appears at once","Nothing","The word done never appears"],"try":["sleep 1 & sleep 1 & echo done"],"why":"The terminal does not wait for commands in the background." },
+        { "id":"programs.wait.4","show":"Print a, start two commands sleep 1 together, wait for both, and print b. In one line.","cmd":"echo a; sleep 1 & sleep 1 & wait; echo b","check":{"and":[{"has":["a","b"]},{"used":["&","wait"]}]} },
+        { "id":"programs.wait.5","show":"Let two files, a.txt and b.txt, be made in the background, each after one second. Wait for both, and show them as a list.","cmd":"(sleep 1; touch a.txt) & (sleep 1; touch b.txt) & wait; ls ?.txt","check":{"and":[{"files":{"~/a.txt":true,"~/b.txt":true}},{"used":["&","wait"]},{"has":["a.txt","b.txt"]}]} }
+      ]
+    },
+    {
+      "id": "programs.pause", "title": "Ctrl+Z and bg: a break",
+      "article": {"title":"Ctrl+Z and bg: a break","intro":["Ctrl+Z lets a program take a break, and brings the prompt back. The program is not closed, it only sleeps. `bg` (background) lets it go on in the background, and `fg` in the foreground."],"examples":[{"cmd":"jobs","desc":"shows what is stopped and what is running"}],"tip":"Z like a sleeping zzz."},
+      "tasks": [
+        { "id":"programs.pause.1","ask":"You started sleep 100 and forgot the & . Send it into the background, and do not start it again.","fresh":true,"keys":["sleep 100","Enter","Ctrl+Z","bg","Enter"],"check":{"and":[{"did":"key:Ctrl+Z"},{"test":"pgrep sleep"},{"used":["bg"]}]} },
+        { "id":"programs.pause.2","ask":"How is Ctrl+Z different from Ctrl+C ?","choose":["Ctrl+C ends a program, Ctrl+Z only lets it wait","They are the same","Ctrl+Z is faster"],"why":"After Ctrl+Z the program can go on." },
+        { "id":"programs.pause.3","ask":"You were writing in an editor, pressed Ctrl+Z, and are in the terminal now. Is your text lost?","choose":["No, the editor is only waiting. Type fg to go back","Yes, all of it","Only the last line"] },
+        { "id":"programs.pause.4","show":"Start sleep 100, let it wait, look at the list of jobs, let it go on in the background, and look at the list once more.","fresh":true,"keys":["sleep 100","Enter","Ctrl+Z","jobs","Enter","bg","Enter","jobs","Enter"],"check":{"and":[{"seen":["Stopped"]},{"has":["Running"]},{"used":["jobs"]}]} },
+        { "id":"programs.pause.5","show":"Open poem.txt page by page, step out of it, make a folder new, go back to the poem, and leave it.","fresh":true,"keys":["less library/poem.txt","Enter","Ctrl+Z","mkdir new","Enter","fg","Enter","q"],"check":{"and":[{"files":{"~/new/":true}},{"did":["less:open:library/poem.txt","less:quit"]}]} }
+      ]
+    },
+    {
+      "id": "programs.kill", "title": "kill: stop it by its number",
+      "article": {"title":"kill: stop it by its number","intro":["`kill` sends a process the signal \"please finish\". It is a polite request: the program can save everything and close. You can stop only your own processes.","In place of a PID you can name the number of a job: kill %1"],"examples":[{"cmd":"sleep 100 &","desc":"first this","out":"[1] 2303"},{"cmd":"kill %1","desc":"please finish","out":"[1]+  Terminated              sleep 100"}]},
+      "tasks": [
+        { "id":"programs.kill.1","ask":"Job number 1 is working in the background. Stop it.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &"],"cmd":"kill %1","check":{"and":[{"test":"! pgrep music"},{"used":["kill"]}]} },
+        { "id":"programs.kill.2","ask":"Find the PID of the program music, and stop it by this number. `pgrep` can look up a PID by a name.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &"],"cmd":"kill $(pgrep music)","check":{"and":[{"test":"! pgrep music"},{"used":["pgrep"]},{"used":["kill"]}]},"hint":"pgrep prints the number. You can type it after kill, or let $( ) put it in." },
+        { "id":"programs.kill.3","ask":"What does `kill` answer if there is no process with this number?","choose":["No such process","Nothing","It stops another one"],"try":["kill 99999"],"why":"There is nobody to stop." },
+        { "id":"programs.kill.4","show":"There are three jobs in the background. Stop only the second one.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","cp /usr/bin/sleep /tmp/bin/timer","cp /usr/bin/sleep /tmp/bin/clock","/tmp/bin/music 500 &","/tmp/bin/timer 500 &","/tmp/bin/clock 500 &"],"cmd":"kill %2","check":{"test":"pgrep music && ! pgrep timer && pgrep clock"} },
+        { "id":"programs.kill.5","show":"Somewhere the program music is playing. Stop it by its number, but let another command put in the number.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &"],"cmd":"kill $(pgrep music)","check":{"and":[{"test":"! pgrep music"},{"used":["kill","$(","music"]}]} }
+      ]
+    },
+    {
+      "id": "programs.force", "title": "kill -9: the last resort",
+      "article": {"title":"kill -9: the last resort","intro":["If a program does not listen to a plain `kill`, there is `kill -9`. Then the system itself closes the program, at once and without a question, and everything that is not saved is lost.","Begin with a plain kill, and leave -9 for the last."],"examples":[{"cmd":"kill -l","desc":"the list of all signals","out":" 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 4) SIGILL\t 5) SIGTRAP\n 6) SIGABRT\t 7) SIGBUS\t 8) SIGFPE\t 9) SIGKILL\t10) SIGUSR1\n11) SIGSEGV\t12) SIGUSR2\t13) SIGPIPE\t14) SIGALRM\t15) SIGTERM\n16) SIGSTKFLT\t17) SIGCHLD\t18) SIGCONT\t19) SIGSTOP\t20) SIGTSTP"}]},
+      "tasks": [
+        { "id":"programs.force.1","ask":"The program stuck hangs, and does not listen to kill. Close it by force.","fresh":true,"pre":["mkdir -p /tmp/bin","printf '#!/bin/bash\\ntrap : TERM\\nwhile true; do sleep 1; done\\n' > /tmp/bin/stuck; chmod +x /tmp/bin/stuck","/tmp/bin/stuck &"],"cmd":"kill -9 $(pgrep stuck)","check":{"test":"! pgrep stuck"} },
+        { "id":"programs.force.2","ask":"Why should you not begin with `kill -9` ?","choose":["The program cannot save its work and clean up","It is slower","It works only on Mondays"] },
+        { "id":"programs.force.3","ask":"Which signal does Ctrl+C send to a program?","choose":["INT, \"interrupt\", number 2",["KILL, number 9","That is kill -9."],"None"],"why":"A plain kill sends TERM, number 15, and -9 is KILL." },
+        { "id":"programs.force.4","show":"The program stuck does not listen to a plain request. Ask it nicely, and then close it by force.","fresh":true,"pre":["mkdir -p /tmp/bin","printf '#!/bin/bash\\ntrap : TERM\\nwhile true; do sleep 1; done\\n' > /tmp/bin/stuck; chmod +x /tmp/bin/stuck","/tmp/bin/stuck &"],"cmds":["kill $(pgrep stuck)","kill -9 $(pgrep stuck)"],"check":{"and":[{"test":"! pgrep stuck"},{"or":[{"used":["kill $("]},{"used":["kill %1"]},{"used":["pkill stuck"]},{"used":["killall stuck"]}]}]} },
+        { "id":"programs.force.5","show":"Send the program music the same signal as Ctrl+C does. Its number is 2.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &"],"cmd":"kill -2 $(pgrep music)","check":{"and":[{"test":"! pgrep music"},{"or":[{"used":["-2"]},{"used":["-INT"]}]}]} }
+      ]
+    },
+    {
+      "id": "programs.names", "title": "pgrep and pkill: by name",
+      "article": {"title":"pgrep and pkill: by name","intro":["`pgrep` looks for processes by their name, and prints their numbers. `pkill` stops all whose name fits. A piece of the name is enough, so be careful with short words.","`killall` is like it, but wants the whole name."],"examples":[{"cmd":"pgrep bash","desc":"the numbers of all the bash","out":"2301"}]},
+      "tasks": [
+        { "id":"programs.names.1","ask":"Find out the numbers of all the programs music that are running.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","cp /usr/bin/sleep /tmp/bin/timer","/tmp/bin/music 500 &","/tmp/bin/music 500 &","/tmp/bin/timer 500 &"],"cmd":"pgrep music","check":{"like":"pgrep music"} },
+        { "id":"programs.names.2","ask":"Stop all the running music at once.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &","/tmp/bin/music 500 &"],"cmd":"pkill music","check":{"test":"! pgrep music"} },
+        { "id":"programs.names.3","ask":"What is dangerous about the command `pkill s` ?","choose":["It stops all your programs with an s in their names","Nothing at all",["It stops only one program called s","A piece of the name is enough."]],"why":"Look at the list first: pgrep -l s" },
+        { "id":"programs.names.4","show":"Three programs music are working, and one timer. Stop all the music with one command, and leave the timer.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","cp /usr/bin/sleep /tmp/bin/timer","/tmp/bin/music 500 &","/tmp/bin/timer 500 &","/tmp/bin/music 500 &","/tmp/bin/music 500 &"],"cmd":"pkill music","check":{"test":"! pgrep music && pgrep timer"} },
+        { "id":"programs.names.5","show":"Stop all the programs that are called exactly music. The program music2 must go on working.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","cp /usr/bin/sleep /tmp/bin/music2","/tmp/bin/music 500 &","/tmp/bin/music2 500 &","/tmp/bin/music 500 &"],"cmd":"killall music","check":{"test":"! pgrep -x music && pgrep music2"} }
+      ]
+    },
+    {
+      "id": "programs.nohup", "title": "nohup: go on when the terminal is closed",
+      "article": {"title":"nohup: go on when the terminal is closed","intro":["When you close a terminal, its programs usually close with it. `nohup` (\"no hang up\") lets a command go on working. What it prints goes into the file nohup.out."],"examples":[{"cmd":"nohup sleep 100 &","desc":"it does not mind when you leave","out":"[1] 2303\nnohup: ignoring input and appending output to 'nohup.out'"}]},
+      "tasks": [
+        { "id":"programs.nohup.1","ask":"Start sleep 200 so that it goes on working when the terminal is closed.","cmd":"nohup sleep 200 &","check":{"and":[{"used":["nohup","sleep 200","&"]},{"test":"pgrep -f 'sleep 200'"}]} },
+        { "id":"programs.nohup.2","ask":"You started `nohup date &` . Where do you look for its answer?","choose":["In the file nohup.out, in the folder where you started it","On the screen, a little later","It is lost"],"try":["nohup date &","cat nohup.out"] },
+        { "id":"programs.nohup.3","ask":"How is `nohup … &` different from just `… &` ?","choose":["With nohup the program goes on when the terminal is closed","It is faster",["There is no difference","& only makes the terminal free."]],"why":"& only makes the terminal free." },
+        { "id":"programs.nohup.4","show":"Start sleep 300 in the background so that closing the terminal does not stop it, and find out its number.","fresh":true,"cmds":["nohup sleep 300 &","pgrep sleep"],"check":{"and":[{"used":["nohup","sleep 300","&"]},{"used":["pgrep","sleep"]}]} },
+        { "id":"programs.nohup.5","show":"Start `date` in the way you start programs that must outlive the terminal, and read its answer in the file.","cmds":["nohup date &","cat nohup.out"],"check":{"and":[{"used":["nohup","date"]},{"cat":"~/nohup.out"}]} }
+      ]
+    },
+    {
+      "id": "programs.time", "title": "time and watch",
+      "article": {"title":"time and watch","intro":["`time` in front of a command shows how long it worked: the line real is the time on the clock. `watch -n 2` repeats a command every two seconds and shows the newest answer. You leave it with Ctrl+C."],"examples":[{"cmd":"time sleep 1","desc":"how long did it take?","out":"\nreal\t0m1.000s\nuser\t0m0.002s\nsys\t0m0.001s"}]},
+      "tasks": [
+        { "id":"programs.time.1","ask":"Measure how long sleep 2 works.","cmd":"time sleep 2","check":{"and":[{"used":["time","sleep 2"]},{"has":["real"]}]} },
+        { "id":"programs.time.2","ask":"Show the list of files anew every second. Then stop.","cmd":"watch -n 1 ls","keys":["Ctrl+C"],"check":{"and":[{"used":["watch","1","ls"]},{"did":"watch:quit"}]} },
+        { "id":"programs.time.3","ask":"How is `watch ls` different from a plain `ls` ?","choose":["ls answers once, watch runs it again and again","watch shows more files","They are the same"],"why":"So you see changes at once." },
+        { "id":"programs.time.4","show":"Measure how long find needs for the folder /usr/share. You do not need the list itself on the screen.","cmd":"time find /usr/share > /dev/null","check":{"and":[{"used":["time","find","/usr/share"]},{"has":["real"]}]} },
+        { "id":"programs.time.5","show":"Watch every two seconds how many lines there are in the file log.txt, and then stop.","start":{"~/log.txt":["a","b","c"]},"cmd":"watch -n 2 wc -l log.txt","keys":["Ctrl+C"],"check":{"and":[{"used":["watch","2","wc","log.txt"]},{"did":"watch:quit"}]} }
+      ]
+    },
+    {
+      "id": "programs.nice", "title": "nice and renice: let others go first",
+      "article": {"title":"nice and renice: let others go first","intro":["Every process has a number for its politeness, from -20 to 19. The bigger it is, the more willingly the program lets others go first. `nice -n 10` starts a command politely, and `renice` changes the number of one that is already running.","Only root may set it below zero."],"examples":[{"cmd":"nice -n 15 sleep 60 &","desc":"a polite program","out":"[1] 2303"}]},
+      "tasks": [
+        { "id":"programs.nice.1","ask":"Start sleep 60 in the background with the politeness 15.","fresh":true,"cmd":"nice -n 15 sleep 60 &","check":{"test":"[ \"$(ps -o ni= -p $(pgrep -n sleep) | tr -d ' ')\" = 15 ]"} },
+        { "id":"programs.nice.2","ask":"A program has the politeness 19. Is it the most important or the most polite one?","choose":["The most polite: it works when nobody else wants to",["The most important","A big number means: you first, please."],"Neither"] },
+        { "id":"programs.nice.3","ask":"The program music is running and makes the computer slow. Give it the politeness 10.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","/tmp/bin/music 500 &"],"cmd":"renice -n 10 -p $(pgrep music)","check":{"test":"[ \"$(ps -o ni= -p $(pgrep music) | tr -d ' ')\" = 10 ]"} },
+        { "id":"programs.nice.4","show":"Start sleep 100 in the background, as politely as possible.","pre":["mkdir -p /tmp/cur/bin; cp -f /usr/bin/sleep /tmp/cur/bin/music; cp -f /usr/bin/sleep /tmp/cur/bin/timer; pkill -u robert music; pkill -u robert timer; pkill -u robert sleep; set -m"],"fresh":true,"cmd":"nice -n 19 sleep 100 &","check":{"test":"[ \"$(ps -o ni= -p $(pgrep -n sleep) | tr -d ' ')\" = 19 ]"} },
+        { "id":"programs.nice.5","show":"The program timer is already running. Make it more polite: politeness 5.","fresh":true,"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/timer","/tmp/bin/timer 500 &"],"cmd":"renice -n 5 -p $(pgrep timer)","check":{"test":"[ \"$(ps -o ni= -p $(pgrep timer) | tr -d ' ')\" = 5 ]"} }
+      ]
+    },
+    {
+      "id": "programs.tmux", "title": "tmux: a terminal that does not close",
+      "article": {"title":"tmux: a terminal that does not close","intro":["`tmux` opens a terminal inside the terminal, and it lives on its own. If the window closes or the line breaks, the work inside goes on.","Ctrl+B and then D: step away. `tmux attach`: go back. `tmux ls` shows what is waiting for you."],"examples":[{"cmd":"tmux ls","desc":"nobody is waiting yet","out":"no server running on /tmp/tmux-1000/default"}],"tip":"First Ctrl+B, let go, then the letter d."},
+      "tasks": [
+        { "id":"programs.tmux.1","ask":"Open tmux, and then step away from it without closing anything.","fresh":true,"keys":["tmux","Enter","Ctrl+B","d"],"check":{"did":["tmux:attach","tmux:detach"]} },
+        { "id":"programs.tmux.2","ask":"Go back into the tmux from which you have stepped away.","pre":["tmux new -d -s work"],"fresh":true,"cmd":"tmux attach","check":{"did":"tmux:attach"} },
+        { "id":"programs.tmux.3","ask":"Why is tmux better than nohup?","choose":["You can go back into it and type on, right where you were","It is faster","It needs no computer"],"why":"nohup only keeps a program from being closed." },
+        { "id":"programs.tmux.4","show":"Open tmux, print hello in it, step away, and then go back and make sure that hello is still there.","fresh":true,"keys":["tmux","Enter","echo hello","Enter","Ctrl+B","d","tmux attach","Enter"],"check":{"and":[{"did":["tmux:attach","tmux:detach","tmux:attach"]},{"used":["echo hello"]}]} },
+        { "id":"programs.tmux.5","show":"Two of your tmux are waiting for you. Show their list, and go into the one called game.","pre":["tmux new -d -s work","tmux new -d -s game"],"fresh":true,"cmds":["tmux ls","tmux attach -t game"],"check":{"and":[{"used":["tmux ls"]},{"did":"tmux:attach:game"}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"programs.c.noise","title":"The noisy computer","icon":"🔊","goal":"The computer is noisy. Three programs music are running, one stuck that does not listen to polite requests, and one timer. Stop all the music and stuck. The timer may go on, but it must let others go first: politeness 10. Write its number into timer.txt.","also":[{"say":"no music is playing","check":{"test":"! pgrep music"}},{"say":"stuck is closed","check":{"test":"! pgrep stuck"}},{"say":"timer is running, with politeness 10","check":{"test":"[ \"$(ps -o ni= -p $(pgrep timer) | tr -d ' ')\" = 10 ]"}},{"say":"its number is in timer.txt","check":{"test":"[ -s ~/timer.txt ] && [ \"$(cat ~/timer.txt)\" = \"$(pgrep timer)\" ]"}}],"pre":["mkdir -p /tmp/bin","cp /usr/bin/sleep /tmp/bin/music","printf '#!/bin/bash\\ntrap : TERM\\nwhile true; do sleep 1; done\\n' > /tmp/bin/stuck; chmod +x /tmp/bin/stuck","cp /usr/bin/sleep /tmp/bin/timer","/tmp/bin/music 500 &","/tmp/bin/stuck &","/tmp/bin/music 500 &","/tmp/bin/timer 500 &","/tmp/bin/music 500 &"],"hints":["pkill stops all with one name. For stuck you need more force.","renice changes the politeness of a program that is running."],"solution":["pkill music","kill -9 $(pgrep stuck)","renice -n 10 -p $(pgrep timer)","pgrep timer > timer.txt"],"finish":"Silence! And the timer ticks politely in its corner." },
+    { "id":"programs.c.timers","title":"Three timers","icon":"⏲️","goal":"Start three timers together: one, two and three seconds. When all of them are done, the word done must appear in log.txt. All of it together has to take about three seconds, and not six.","end":{"~/log.txt":["done"]},"also":[{"say":"all three timers have run","check":{"and":[{"used":["sleep 1"]},{"used":["sleep 2"]},{"used":["sleep 3"]}]}},{"say":"they ran at the same time","check":{"used":["&","wait"]}}],"hints":["& lets them run at the same time, wait waits for all of them."],"solution":["sleep 1 & sleep 2 & sleep 3 & wait; echo done > log.txt"] },
+    { "id":"programs.c.night","title":"The night shift","icon":"🌙","goal":"Start the script night.sh so that it outlives the terminal, lets all the others go first as much as possible, and writes its answers into night.log.","start":{"~/night.sh":["echo working","sleep 30"]},"end":{"~/night.log":["working"]},"also":[{"say":"night.sh is running, as polite as possible","check":{"test":"[ \"$(ps -o ni= -p $(pgrep -f 'night.sh' | head -n 1) | tr -d ' ')\" = 19 ]"}},{"say":"it does not mind when the terminal closes","check":{"used":["nohup"]}}],"pre":["mkdir -p /tmp/cur/bin; cp -f /usr/bin/sleep /tmp/cur/bin/music; cp -f /usr/bin/sleep /tmp/cur/bin/timer; pkill -u robert music; pkill -u robert timer; pkill -u robert sleep; set -m"],"hints":["nohup, nice, and an arrow. And & at the very end."],"solution":["nohup nice -n 19 bash night.sh > night.log &"] },
+    { "id":"programs.c.hungry","title":"The hungriest","icon":"🍔","goal":"Write into top3.txt the names of the three programs that take the most memory, one in every line. The share of the memory is in column four of the list of all processes, and the name in column eleven.","also":[{"say":"the three names are in top3.txt","check":{"test":"diff <(sort ~/top3.txt) <(ps aux | sort -k4 -nr | head -n 3 | awk '{print $11}' | sort)"}}],"hints":["sort by column four, take three lines, cut out column eleven."],"solution":["ps aux | sort -k4 -nr | head -n 3 | awk '{print $11}' > top3.txt"] }
+  ]
+}

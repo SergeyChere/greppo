@@ -1,0 +1,151 @@
+{
+  "id": "stars",
+  "title": "Stars and quotes",
+  "icon": "✳️",
+  "after": "seek",
+  "order": 1,
+  "stage": 2,
+  "blurb": "One line for a hundred files: * ? [ ] { }, and the signs that switch them off.",
+  "lessons": [
+    {
+      "id": "stars.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Seven small jobs from the blocks before."]},
+      "tasks": [
+        { "id":"stars.warm.1","show":"Save the list of the commands you have typed into a file log.txt.","cmds":["echo hi","history > log.txt"],"check":{"fileHas":["~/log.txt","history"]} },
+        { "id":"stars.warm.2","show":"Make a folder my-best-pictures and go into it. Do not type its name a second time.","cmds":["mkdir my-best-pictures","cd !$"],"check":{"and":[{"used":["!$"]},{"cwd":"~/my-best-pictures"}]} },
+        { "id":"stars.warm.3","show":"Make a copy of the folder library called books, and take scores.txt out of the copy.","cmds":["cp -r library books","rm books/scores.txt"],"check":{"files":{"~/books/poem.txt":true,"~/books/scores.txt":false,"~/library/scores.txt":true}} },
+        { "id":"stars.warm.4","show":"Save the first three lines of poem.txt into start.txt, and show them with numbers.","cmds":["head -n 3 library/poem.txt > start.txt","nl start.txt"],"check":{"and":[{"count":{"~/start.txt":3}},{"seen":["3\tType a word"]}]} },
+        { "id":"stars.warm.5","show":"Remove a.tmp, b.tmp and ghost.tmp so that nobody asks and nobody complains: the last one is not there at all.","start":{"~/a.tmp":[],"~/b.tmp":[]},"cmd":"rm -f a.tmp b.tmp ghost.tmp","check":{"and":[{"files":{"~/a.tmp":false,"~/b.tmp":false}},{"prints":[]}]} },
+        { "id":"stars.warm.6","show":"With one command write two lines, a and b, into ab.txt. Then find out how many bytes the file has.","cmds":["echo -e \"a\\nb\" > ab.txt","wc -c ab.txt"],"check":{"and":[{"files":{"~/ab.txt":["a","b"]}},{"prints":["4 ab.txt"]}]} },
+        { "id":"stars.warm.7","show":"The line says `cat library/poem.tx`, and the cursor is at its beginning. Go to the end with one press, add the missing letter and run it.","keys":["Ctrl+E","t","Enter"],"check":{"has":["Greppo wakes"]},"line":"cat library/poem.tx" }
+      ]
+    },
+    {
+      "id": "stars.star", "title": "* — any letters at all",
+      "article": {"title":"* — any letters at all","intro":["A star in a name means \"here may be anything, or nothing at all\". `*.txt` means all names that end in .txt, and `box*` all that begin with box.","Hidden files, the ones with a dot in front, are not taken by the star."],"examples":[{"cmd":"ls *.txt","desc":"only the names that end in .txt","out":"treasure.txt\nwelcome.txt"},{"cmd":"ls library/c*","desc":"only the names that begin with c","out":"library/colors.txt"}]},
+      "tasks": [
+        { "id":"stars.star.1","ask":"Show only the files whose names end in .txt.","cmd":"ls *.txt","check":{"like":"ls *.txt"} },
+        { "id":"stars.star.2","ask":"Does the name cat.txt fit `cat*`, and does it fit `*cat` ?","start":{"~/cat.txt":["meow"]},"choose":["It fits cat*, but not *cat",["It fits both","*cat means that the name ends in cat, and this one ends in .txt."],"It fits neither"],"try":["ls cat*","ls *cat"],"why":"After cat* anything may follow. For *cat the name must end in cat." },
+        { "id":"stars.star.3","ask":"Show all the files in library that have the letters or in their names.","cmd":"ls library/*or*","check":{"like":"ls library/*or*"} },
+        { "id":"stars.star.4","show":"Show everything in box/toys that has the letters toy in its name.","cmd":"ls box/toys/*toy*","check":{"like":"ls box/toys/*toy*"} },
+        { "id":"stars.star.5","show":"With one command read all the files in library whose names begin with c.","cmd":"cat library/c*","check":{"like":"cat library/c*"} }
+      ]
+    },
+    {
+      "id": "stars.shell", "title": "The terminal opens the star",
+      "article": {"title":"The terminal opens the star","intro":["A command never sees the star. The terminal itself turns `*.txt` into the list of names that fit, and only then runs the command. That is why a star works with every command.","Type `echo *.txt` and you see what it became."],"examples":[{"cmd":"echo *.txt","desc":"what the star becomes","out":"treasure.txt welcome.txt"},{"cmd":"echo library/*s.txt","desc":"works with folders, too","out":"library/animals.txt library/colors.txt library/numbers.txt library/scores.txt"}]},
+      "tasks": [
+        { "id":"stars.shell.1","ask":"Find out what `*.txt` becomes, but change nothing on the disk.","cmd":"echo *.txt","check":{"like":"echo *.txt"} },
+        { "id":"stars.shell.2","ask":"There are no .zip files in the folder. What does `echo *.zip` print?","choose":["*.zip",["Nothing","If nothing fits, the terminal leaves the star as it is."],"An error"],"try":["echo *.zip"],"why":"If nothing fits, the terminal leaves the star as it is." },
+        { "id":"stars.shell.3","ask":"With one command copy all the .txt files from library into box.","cmd":"cp library/*.txt box/","check":{"test":"[ \"$(ls box/*.txt | wc -l)\" = 7 ]"} },
+        { "id":"stars.shell.4","show":"Find out which names fit library/*s.txt . Open nothing and change nothing.","cmd":"echo library/*s.txt","check":{"like":"echo library/*s.txt"} },
+        { "id":"stars.shell.5","show":"Make a folder all, and with one command copy into it all the .txt files from library and from box.","cmds":["mkdir all","cp library/*.txt box/*.txt all/"],"check":{"and":[{"files":{"~/all/poem.txt":true,"~/all/scores.txt":true,"~/all/clue.txt":true,"~/all/mystery.txt":true}},{"test":"[ \"$(ls all | wc -l)\" = 7 ]"}]} }
+      ]
+    },
+    {
+      "id": "stars.question", "title": "? — exactly one sign",
+      "article": {"title":"? — exactly one sign","intro":["A question mark stands for one sign, whatever it is: not more and not less. `day?.txt` fits day1.txt and dayX.txt, but not day10.txt.","You can use several: ?? means exactly two signs."],"examples":[{"cmd":"ls library/????.txt","desc":"four letters, then .txt","out":"library/poem.txt"}]},
+      "tasks": [
+        { "id":"stars.question.1","ask":"There are files day1.txt, day2.txt and day10.txt. Show only those with one digit after day.","pre":["touch day1.txt day2.txt day10.txt"],"cmd":"ls day?.txt","check":{"like":"ls day?.txt"} },
+        { "id":"stars.question.2","ask":"How is `day?.txt` different from `day*.txt` ?","start":{"~/day.txt":[],"~/day1.txt":[],"~/day10.txt":[]},"pre":["touch day.txt day1.txt day10.txt"],"choose":["? is exactly one sign, * is any number of signs",["They are the same","Try both: the star finds day.txt and day10.txt, too."],"? finds only letters"],"try":["ls day?.txt","ls day*.txt"] },
+        { "id":"stars.question.3","ask":"Show the files in library that have exactly six letters before .txt.","cmd":"ls library/??????.txt","check":{"like":"ls library/??????.txt"} },
+        { "id":"stars.question.4","show":"Move into a new folder small the pictures that have only one digit after pic.","start":{"~/pic1.jpg":[],"~/pic2.jpg":[],"~/pic10.jpg":[],"~/pic11.jpg":[]},"cmds":["mkdir small","mv pic?.jpg small/"],"check":{"files":{"~/small/pic1.jpg":true,"~/small/pic2.jpg":true,"~/pic10.jpg":true,"~/pic11.jpg":true}} },
+        { "id":"stars.question.5","show":"Show only the pictures that have exactly two digits after pic.","start":{"~/pic1.jpg":[],"~/pic2.jpg":[],"~/pic10.jpg":[],"~/pic11.jpg":[]},"cmd":"ls pic??.jpg","check":{"and":[{"has":["pic10.jpg","pic11.jpg"]},{"lacks":["pic1.jpg"]}]} }
+      ]
+    },
+    {
+      "id": "stars.set", "title": "[ ] — one sign from a set",
+      "article": {"title":"[ ] — one sign from a set","intro":["Square brackets stand for one sign, too, but only for one from the set. `[abc]` is a, b or c. `[0-9]` is any digit. `[!c]` is any sign but c."],"examples":[{"cmd":"ls library/[ac]*","desc":"names that begin with a or with c","out":"library/animals.txt\nlibrary/colors.txt"}]},
+      "tasks": [
+        { "id":"stars.set.1","ask":"Show the files in library whose names begin with a or with c.","cmd":"ls library/[ac]*","check":{"like":"ls library/[ac]*"} },
+        { "id":"stars.set.2","ask":"Does the name day5.txt fit `day[1-3].txt` ?","choose":["No, only 1, 2 and 3 are allowed there",["Yes, 5 is a digit","It must be a digit from 1 to 3."],"Only if it is empty"] },
+        { "id":"stars.set.3","ask":"Show all the files in library that do NOT begin with c.","cmd":"ls library/[!c]*","check":{"like":"ls library/[!c]*"} },
+        { "id":"stars.set.4","show":"There are files from level1.txt to level5.txt. With one command remove the levels one to three.","start":{"~/level1.txt":[],"~/level2.txt":[],"~/level3.txt":[],"~/level4.txt":[],"~/level5.txt":[]},"cmd":"rm level[1-3].txt","check":{"files":{"~/level1.txt":false,"~/level2.txt":false,"~/level3.txt":false,"~/level4.txt":true,"~/level5.txt":true}} },
+        { "id":"stars.set.5","show":"Show the files in library whose names begin with n, p or s.","cmd":"ls library/[nps]*","check":{"like":"ls library/[nps]*"} }
+      ]
+    },
+    {
+      "id": "stars.look", "title": "A star and rm: look first",
+      "article": {"title":"A star and rm: look first","intro":["`rm *.txt` removes everything that fits, and does not ask. So first type `ls *.txt` and look at what would be gone. Then press ↑ and change ls into rm.","Be careful with a space: `rm * .txt` removes all your files, because now the star stands alone."],"examples":[{"cmd":"ls *.txt","desc":"this is what rm *.txt would take","out":"treasure.txt\nwelcome.txt"}],"tip":"First ls, then rm."},
+      "tasks": [
+        { "id":"stars.look.1","ask":"Clear away all the .tmp files, but first look which ones they are.","pre":["touch a.tmp b.tmp"],"cmds":["ls *.tmp","rm *.tmp"],"check":{"and":[{"files":{"~/a.tmp":false,"~/b.tmp":false,"~/welcome.txt":true}},{"used":["ls"]}]} },
+        { "id":"stars.look.2","ask":"Why is one extra space so dangerous in `rm * .tmp` ?","pre":["mkdir w; cd w; touch a.tmp photo.jpg story.txt"],"choose":["The star stands alone, and that means all the files","rm does not know spaces",["It is not dangerous","The terminal sees two words: * and .tmp."]],"why":"The terminal sees two words, * and .tmp, and the lonely star takes everything." },
+        { "id":"stars.look.3","ask":"Remove all the .txt files from the folder box, but do not touch the folder toys.","cmd":"rm box/*.txt","check":{"files":{"~/box/clue.txt":false,"~/box/toys/ball.txt":true}} },
+        { "id":"stars.look.4","show":"Clear away all the .log files. But first make sure that nothing else fits the pattern.","start":{"~/a.log":[],"~/b.log":[],"~/plan.txt":[]},"cmds":["ls *.log","rm *.log"],"check":{"and":[{"files":{"~/a.log":false,"~/b.log":false,"~/plan.txt":true}},{"seen":["a.log"]}]} },
+        { "id":"stars.look.5","show":"In the folder trash remove everything that ends in .tmp, and leave keep.txt.","start":{"~/trash/1.tmp":[],"~/trash/2.tmp":[],"~/trash/keep.txt":[]},"cmds":["ls trash/*.tmp","rm trash/*.tmp"],"check":{"files":{"~/trash/1.tmp":false,"~/trash/2.tmp":false,"~/trash/keep.txt":true}} }
+      ]
+    },
+    {
+      "id": "stars.braces", "title": "{ } — several words at once",
+      "article": {"title":"{ } — several words at once","intro":["Curly brackets make several words out of one: photo.{jpg,png} becomes photo.jpg photo.png. They do not look whether there are such files, they only build words. That makes them good for making things.","Put no spaces inside the brackets."],"examples":[{"cmd":"echo {red,blue}.txt","desc":"two names from one word","out":"red.txt blue.txt"},{"cmd":"mkdir -p zoo/{cats,dogs}","desc":"two folders at once"}]},
+      "tasks": [
+        { "id":"stars.braces.1","ask":"With one command make a folder zoo, and in it cats, dogs and birds.","cmd":"mkdir -p zoo/{cats,dogs,birds}","check":{"files":{"~/zoo/cats/":true,"~/zoo/dogs/":true,"~/zoo/birds/":true}} },
+        { "id":"stars.braces.2","ask":"There are no files a.txt and b.txt. How is `{a,b}.txt` different from `[ab].txt` ?","choose":["{ } always builds two names, [ ] looks for files","They are the same",["[ ] builds names, { } looks for files","It is the other way round."]],"try":["echo {a,b}.txt","echo [ab].txt"],"why":"{a,b}.txt gives two names in any case. [ab].txt looks for files that are there, and finds none." },
+        { "id":"stars.braces.3","ask":"Make a copy of welcome.txt called welcome.txt.bak, and type the name only once.","cmd":"cp welcome.txt{,.bak}","check":{"files":{"~/welcome.txt.bak":"~/welcome.txt"}},"hint":"An empty place in the brackets is a word, too: {,x}" },
+        { "id":"stars.braces.4","show":"Make a folder paint, and in it, with one command, the empty files red.txt, green.txt and blue.txt.","cmds":["mkdir paint","touch paint/{red,green,blue}.txt"],"check":{"files":{"~/paint/red.txt":true,"~/paint/green.txt":true,"~/paint/blue.txt":true}} },
+        { "id":"stars.braces.5","show":"Give treasure.txt the name treasure.old, and type the word treasure only once.","cmd":"mv treasure.{txt,old}","check":{"and":[{"files":{"~/treasure.txt":false}},{"fileHas":["~/treasure.old","TREASURE"]}]} }
+      ]
+    },
+    {
+      "id": "stars.rows", "title": "{1..5} — a row of numbers or letters",
+      "article": {"title":"{1..5} — a row of numbers or letters","intro":["Two dots inside curly brackets make a row: {1..5} is 1 2 3 4 5, and {a..e} is a b c d e. You can count backwards, too: {5..1}.","This is good when you need many names that look alike."],"examples":[{"cmd":"echo {1..5}","desc":"one word becomes five","out":"1 2 3 4 5"},{"cmd":"echo {a..d}{1..2}","desc":"every letter with every number","out":"a1 a2 b1 b2 c1 c2 d1 d2"}]},
+      "tasks": [
+        { "id":"stars.rows.1","ask":"With one command make the files day1.txt to day7.txt.","cmd":"touch day{1..7}.txt","check":{"test":"[ \"$(ls day*.txt | wc -l)\" = 7 ]"} },
+        { "id":"stars.rows.2","ask":"What does `echo {a..c}{1..2}` print?","choose":["a1 a2 b1 b2 c1 c2",["a1 b2 c1","Every letter meets every number."],"a b c 1 2"],"try":["echo {a..c}{1..2}"],"why":"Every letter meets every number." },
+        { "id":"stars.rows.3","ask":"Print a countdown from 10 to 1.","cmd":"echo {10..1}","check":{"like":"echo {10..1}"} },
+        { "id":"stars.rows.4","show":"Build a house with one command: in the folder house three floors, floor1 to floor3, and on every floor the rooms room1 and room2.","cmd":"mkdir -p house/floor{1..3}/room{1..2}","check":{"and":[{"files":{"~/house/floor1/room1/":true,"~/house/floor1/room2/":true,"~/house/floor2/room1/":true,"~/house/floor3/room2/":true}},{"test":"[ \"$(find house -mindepth 2 -type d | wc -l)\" = 6 ]"}]} },
+        { "id":"stars.rows.5","show":"With one command make the files a.txt to e.txt. Then remove them with one command, but without a star.","cmds":["touch {a..e}.txt","ls","rm {a..e}.txt"],"check":{"and":[{"files":{"~/a.txt":false,"~/e.txt":false,"~/welcome.txt":true}},{"seen":["e.txt"]}]} }
+      ]
+    },
+    {
+      "id": "stars.quotes", "title": "Quotes switch the signs off",
+      "article": {"title":"Quotes switch the signs off","intro":["Inside quotes a space, a star, > and | are plain signs: the terminal does not touch them. `echo *` prints the names of files, and `echo \"*\"` prints the star.","The quotes themselves do not get onto the screen."],"examples":[{"cmd":"echo \"2 * 2 = 4\"","desc":"the star stays a star","out":"2 * 2 = 4"}]},
+      "tasks": [
+        { "id":"stars.quotes.1","ask":"Print exactly this line: 5 > 3","cmd":"echo \"5 > 3\"","check":{"and":[{"files":{"~/3":false}},{"prints":["5 > 3"]}]} },
+        { "id":"stars.quotes.2","ask":"You typed `echo 5 > 3` without quotes. What happens?","choose":["The screen stays empty, and there is a new file called 3",["It prints 5 > 3","Without quotes > is an arrow into a file."],"It prints true"],"try":["echo 5 > 3","cat 3"] },
+        { "id":"stars.quotes.3","ask":"Print a star, and not the names of files.","cmd":"echo \"*\"","check":{"like":"echo \"*\""} },
+        { "id":"stars.quotes.4","show":"Write into the file rule.txt exactly this line: 3 > 2 & 1 < 5","cmd":"echo \"3 > 2 & 1 < 5\" > rule.txt","check":{"files":{"~/rule.txt":["3 > 2 & 1 < 5"]}} },
+        { "id":"stars.quotes.5","show":"Print the letters a and b with five spaces between them.","cmd":"echo \"a     b\"","check":{"like":"echo \"a     b\""} }
+      ]
+    },
+    {
+      "id": "stars.backslash", "title": "\\ — switch off one sign",
+      "article": {"title":"\\ — switch off one sign","intro":["A backslash \\ tells the terminal: \"the next sign is a plain one\". `\\*` is just a star, and \\ with a space after it is a space inside a name.","When you let Tab finish a name with a space in it, the terminal puts in such a backslash itself."],"examples":[{"cmd":"echo \\*","desc":"a star, not a list of files","out":"*"}]},
+      "tasks": [
+        { "id":"stars.backslash.1","ask":"Print the word hi so that its quotes are seen, too: \"hi\"","cmd":"echo \\\"hi\\\"","check":{"like":"echo \\\"hi\\\""} },
+        { "id":"stars.backslash.2","ask":"What does the name `my\\ story.txt` mean?","start":{"~/my story.txt":["Once upon a time"]},"pre":["echo Once > \"my story.txt\""],"choose":["One name with a space in it: my story.txt",["Two files, my and story.txt","The backslash says: the name goes on after the space."],"A folder my"],"try":["cat my\\ story.txt"] },
+        { "id":"stars.backslash.3","ask":"Go into the folder magic room, but use no quotes.","pre":["mkdir \"magic room\""],"cmd":"cd magic\\ room","check":{"cwd":"~/magic room"} },
+        { "id":"stars.backslash.4","show":"Remove the file old photo.jpg, but use no quotes.","start":{"~/old photo.jpg":[],"~/photo.jpg":[]},"cmd":"rm old\\ photo.jpg","check":{"files":{"~/old photo.jpg":false,"~/photo.jpg":true}} },
+        { "id":"stars.backslash.5","show":"Print exactly this line, without quotes: 5 * 5 = 25","cmd":"echo 5 \\* 5 = 25","check":{"prints":["5 * 5 = 25"]} }
+      ]
+    },
+    {
+      "id": "stars.more", "title": "A > out of nowhere: the terminal waits",
+      "article": {"title":"A > out of nowhere: the terminal waits","intro":["If you do not close a quote, the terminal thinks that the command is not finished yet, and puts a > in front of the next line. This is not an arrow into a file. It asks: \"what comes next?\"","Type the missing quote and press Enter, or give up with Ctrl+C. The same happens if a line ends in a backslash."],"examples":[{"cmd":"echo \"hello","desc":"the quote is not closed: the terminal waits"}],"tip":"Lost? Ctrl+C always brings the prompt back."},
+      "tasks": [
+        { "id":"stars.more.1","ask":"You typed `echo \"hello`, pressed Enter, and a > appeared. What has happened?","choose":["The quote is not closed, and the terminal waits for more",["hello was written into a file","This > comes from the terminal, you did not type it."],"The terminal is broken"] },
+        { "id":"stars.more.2","ask":"How is this > different from the > in `echo hi > a.txt` ?","choose":["The terminal prints the first one, you type the second one","They are the same",["The first one makes a file","It only asks: what comes next?"]],"why":"The first one is a question. The second one is an arrow that sends the text into a file." },
+        { "id":"stars.more.3","ask":"Type the long command `echo red blue` in two lines: end the first line with a backslash.","keys":["echo red \\","Enter","blue","Enter"],"check":{"and":[{"has":["red blue"]},{"used":["echo red \\"]}]} },
+        { "id":"stars.more.4","show":"With one command print two lines, hello and world: open a quote, press Enter in the middle, and close it at the end.","keys":["echo \"hello","Enter","world\"","Enter"],"check":{"prints":["hello","world"]} },
+        { "id":"stars.more.5","show":"Open a quote and press Enter. Now you do not want this any more: get out of it, and print ok.","keys":["echo \"abc","Enter","Ctrl+C","echo ok","Enter"],"check":{"and":[{"did":"key:Ctrl+C"},{"prints":["ok"]}]} }
+      ]
+    },
+    {
+      "id": "stars.comment", "title": "# — a note for people",
+      "article": {"title":"# — a note for people","intro":["The computer skips everything from # to the end of the line. It is a comment: it explains the command to people.","There must be a space before the #. Inside quotes it is a plain sign."],"examples":[{"cmd":"echo hi # this is a note","desc":"only hi is printed","out":"hi"}]},
+      "tasks": [
+        { "id":"stars.comment.1","ask":"Print the word hi, and leave a note in the same line that the computer skips.","cmd":"echo hi # my note","check":{"like":"echo hi # my note"} },
+        { "id":"stars.comment.2","ask":"What does `echo one # two` print?","choose":["Only one",["one # two","Everything from # on is skipped."],"one two"],"try":["echo one # two"],"why":"Everything from # to the end of the line is skipped." },
+        { "id":"stars.comment.3","ask":"What does `echo \"room #5\"` print?","choose":["room #5",["room","In quotes # is a plain sign."],"Nothing"],"try":["echo \"room #5\""],"why":"In quotes # is a plain sign." },
+        { "id":"stars.comment.4","show":"Find out the date, and leave the note today in the same line.","cmd":"date # today","check":{"and":[{"has":["20"]},{"lacks":["today"]}]} },
+        { "id":"stars.comment.5","show":"Print exactly this line: I am #1","cmd":"echo \"I am #1\"","check":{"like":"echo \"I am #1\""} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"stars.c.photos","title":"The photo album","icon":"📸","goal":"Tidy up the folder photos. All the cat pictures with numbers go into a folder cats inside it, the dog pictures into dogs, and the .png pictures into sky. Remove everything that ends in .tmp. The file notes.txt stays where it is. Do not type the full name of any picture.","start":{"~/photos/cat1.jpg":[],"~/photos/cat2.jpg":[],"~/photos/cat10.jpg":[],"~/photos/dog1.jpg":[],"~/photos/dog2.jpg":[],"~/photos/sun.png":[],"~/photos/moon.png":[],"~/photos/notes.txt":[],"~/photos/old.tmp":[],"~/photos/x.tmp":[]},"end":{"~/photos/notes.txt":true},"also":[{"say":"the cats are in cats","check":{"files":{"~/photos/cats/cat1.jpg":true,"~/photos/cats/cat2.jpg":true,"~/photos/cats/cat10.jpg":true,"~/photos/cat1.jpg":false}}},{"say":"the dogs are in dogs","check":{"files":{"~/photos/dogs/dog1.jpg":true,"~/photos/dogs/dog2.jpg":true,"~/photos/dog1.jpg":false}}},{"say":"the sky pictures are in sky","check":{"files":{"~/photos/sky/sun.png":true,"~/photos/sky/moon.png":true,"~/photos/sun.png":false}}},{"say":"no .tmp file is left","check":{"files":{"~/photos/old.tmp":false,"~/photos/x.tmp":false}}}],"hints":["Go into photos first, and make the three folders.","A star after cat takes all the cats: cat*.jpg"],"solution":["cd photos","mkdir cats dogs sky","mv cat*.jpg cats/","mv dog*.jpg dogs/","mv *.png sky/","ls *.tmp","rm *.tmp"],"finish":"Eleven files, and you typed none of their names." },
+    { "id":"stars.c.school","title":"A school in one line","icon":"🏫","goal":"Build a folder school. In it there are five classes, class1 to class5, and in every class two folders: books and toys. All of it with one command.","end":{"~/school/class1/books/":true,"~/school/class1/toys/":true,"~/school/class3/books/":true,"~/school/class5/books/":true,"~/school/class5/toys/":true},"also":[{"say":"everything fits together","check":{"test":"[ \"$(find school -type d | wc -l)\" = 16 ]"}}],"hints":["One pair of brackets counts the classes, another one names the folders."],"solution":["mkdir -p school/class{1..5}/{books,toys}"] },
+    { "id":"stars.c.saves","title":"Do not hit the wrong ones","icon":"🎯","goal":"In the folder game there are twelve saved games, save1.dat to save12.dat, and the file save.cfg. Remove the first nine saved games. The last three and save.cfg must stay.","end":{"~/game/save1.dat":false,"~/game/save12.dat":true,"~/game/save.cfg":true},"also":[{"say":"the first nine are gone","check":{"files":{"~/game/save5.dat":false,"~/game/save9.dat":false}}},{"say":"the last three are still there","check":{"files":{"~/game/save10.dat":true,"~/game/save11.dat":true}}},{"say":"everything fits together","check":{"test":"[ \"$(ls game | wc -l)\" = 4 ]"}}],"pre":["mkdir game; touch game/save{1..12}.dat game/save.cfg"],"hints":["Which sign means \"exactly one sign\"? Look with ls first."],"solution":["ls game/save?.dat","rm game/save?.dat"] },
+    { "id":"stars.c.spare","title":"A spare set","icon":"🧳","goal":"In the folder drafts there are three files: letter.txt, song.txt and plan.txt. Next to each of them put a copy that has .bak added to its name. Type every name only once.","start":{"~/drafts/letter.txt":["Dear mom"],"~/drafts/song.txt":["La la"],"~/drafts/plan.txt":["Step 1"]},"end":{"~/drafts/letter.txt":true,"~/drafts/song.txt":true,"~/drafts/plan.txt":true},"also":[{"say":"every file has its .bak copy","check":{"files":{"~/drafts/letter.txt.bak":["Dear mom"],"~/drafts/song.txt.bak":["La la"],"~/drafts/plan.txt.bak":["Step 1"]}}}],"hints":["Curly brackets with an empty place: {,.bak}"],"solution":["cp drafts/letter.txt{,.bak}","cp drafts/song.txt{,.bak}","cp drafts/plan.txt{,.bak}"] }
+  ]
+}

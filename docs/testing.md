@@ -20,8 +20,10 @@ Every change needs a test; integration tests are required (Definition of Done).
   the child already has.
 - An arrow does to a file what it does on a real computer, and a mistake with it
   is named, explained and (in a lesson) undone.
+- The real terminal answers as real bash does, and nothing it runs can get out of
+  it or hold up the page.
 - Every lesson of a block can be finished by its own hints and never by
-  accident; every picture in an explanation is true. Every challenge is solved by
+  accident, on a computer and with a phone's tiles; every picture in an explanation is true. Every challenge is solved by
   its solution, not one command of it is needless, nothing is solved before
   the end, and other ways count, too. The quest and the Sandbox stay as they were.
 - The cave shows what the file system holds — no more, no less — after every
@@ -53,8 +55,8 @@ Every change needs a test; integration tests are required (Definition of Done).
 
 ## The test suite
 
-Three files under `tests/`, run together by `npm test` (`tests/helpers.mjs` holds
-what the two browser tests share):
+Five files under `tests/`, run together by `npm test` (`tests/helpers.mjs` holds
+what the browser tests share):
 
 - **`tests/validate-content.mjs`** — no browser. Loads `content.js` in a sandbox
   and checks the registry: unique stable ids, 5-letter words, every letter slot
@@ -87,12 +89,33 @@ what the two browser tests share):
   `index.html`; tips may only suggest commands that exist, the Sandbox's own
   commands are read from `index.html` too), lists of files, questions with
   answers (a right answer, remarks, something to try), the pictures of the
-  articles, blocks (an explanation for every lesson, only commands that are
-  taught by then, texts that are short enough) and challenges (a wish that
+  articles, blocks (an explanation for every lesson, lines that the real terminal
+  can read, keys that are written the right way, texts that are short enough), an
+  action in the cave for every command of the real terminal, and challenges (a wish that
   spells out every name it asks for and no command, an end, hints, a solution).
   Fast; the first gate in CI.
+- **`tests/shell.test.mjs`** — no browser. The little computer of `shell/`:
+  - **the same answers as real bash** — `tests/fixtures/bash.json` holds 1232 lines
+    with what bash 5.2 printed, its exit code and the files afterwards, and 127
+    sequences of keys that were typed into it. Our shell has to give the same.
+    (`node tests/shell.test.mjs 'sort -k2'` runs only the lines with these words.)
+    To add one: run it in a real bash first, in a folder with the files of `base`,
+    and write down what happened — never what ought to happen;
+  - **the box** — no `eval`, no network, no storage, nothing of the page in
+    `shell/`; a loop without end, a fork bomb or a hungry pipe lets the page breathe
+    and ends with Ctrl+C; a computer whose files are all gone does not stumble;
+  - **the examples in the explanations** print what the explanation says.
+- **`tests/blocks.test.mjs`** — headless Chromium. Every step and every challenge of
+  every block is played by its own answers, first as on a computer, then as on a
+  phone with nothing but the tiles that are shown. A step that cannot be done, is done
+  too early or lacks a tile is found here; so are a wrong answer that is taken, a
+  challenge that is solved at its start or with one command left out, a ghost in the
+  cave that says more than the step, and a change in the save beside `bl`. A new
+  block needs no new test; add another way for a new challenge to `OTHER`.
+  (`node tests/blocks.test.mjs keys` plays one block.)
 - **`tests/practice.test.mjs`** — headless Chromium. Everything behind the
-  Practice button, and the command line under it:
+  Practice button in detail, with the Arrows block as the example, and the command
+  line under it:
   - **arrows on the command line** — what `>`, `>>`, `>|` and `>` alone do to a
     file, with every kind of command and with pipes; the file is opened before
     the command starts (`ls > list.txt` finds itself, the trap of `cat a b >
@@ -103,7 +126,7 @@ what the two browser tests share):
     meanwhile, and leaving in the middle does no harm;
   - **the talk about a mistake** — one arrow where two were needed (the line is
     named and put back), two where one was needed, an empty line, the trap;
-  - **every lesson of every block** — it begins with its explanation, whose
+  - **every lesson of Arrows** — it begins with its explanation, whose
     pictures are tried out; no step is done by looking around; every wrong answer
     is wrong and is talked about; a step of several commands is done only at its
     end; the last hint finishes the step; the ghosts in the cave show nothing the
@@ -111,8 +134,8 @@ what the two browser tests share):
   - **every challenge** — solved by its solution, not solved one command earlier
     or with one command left out, and solved in other ways (`OTHER` in the test:
     add a way for a new challenge); boxes, `goal`, Start over, stars, `tidy`;
-  - **the Practice button** — an old save, the notices, the tabs, locked and open
-    blocks, going on after a reload, `next` / `back` / `stop`, the way back from
+  - **the Practice button** — an old save, the notices, the tabs, the cards, shut and
+    open blocks (by the quest, and by the block before), the way on to the next one, going on after a reload, `next` / `back` / `stop`, the way back from
     the Sandbox and from a project, Reset;
   - **the cave** — the page that is wiped and the page that grows, `cat a b > c`,
     shields, an arrow into another room, nothing sticks out of the picture;
@@ -331,15 +354,15 @@ the suite behaves the same with or without internet access.
 ```sh
 npm install                        # Playwright (dev dependency)
 npx playwright install chromium    # the browser binary
-npm test                           # build content.js, validate, then the two browser tests
+npm test                           # build content.js, validate, the shell, then the browser tests
 ```
 
 `npm test` first runs `npm run build` (compiles `content/*.json` →
 `content.js`), so the tests always check the freshly built registry. CI also
 fails if the committed `content.js` is out of sync with the JSON.
 
-`npm run test:content`, `npm run test:practice` and `npm run test:integration`
-run them separately.
+`npm run test:content`, `test:shell`, `test:blocks`, `test:practice` and
+`test:integration` run them separately.
 CI runs the same on every push/PR (`.github/workflows/ci.yml`).
 
 ## On failure

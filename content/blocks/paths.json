@@ -1,0 +1,170 @@
+{
+  "id": "paths",
+  "title": "Folders and paths",
+  "icon": "🧭",
+  "after": "nav",
+  "order": 1,
+  "stage": 1,
+  "blurb": "Where am I, what is around me, and how do I get to any folder?",
+  "lessons": [
+    {
+      "id": "paths.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Four small jobs from the last block. No new commands here."]},
+      "tasks": [
+        { "id":"paths.warm.1","show":"Make a folder camp and an empty file map.txt, and then show the long list.","cmds":["mkdir camp","touch map.txt","ls -l"],"check":{"and":[{"files":{"~/camp/":true,"~/map.txt":[]}},{"seen":["camp"]}]} },
+        { "id":"paths.warm.2","show":"Find out in one line what the commands date, hostname and whoami do.","cmd":"whatis date hostname whoami","check":{"has":["print or set the system date"]} },
+        { "id":"paths.warm.3","show":"The command echo is part of the terminal. Read its short help.","cmd":"help echo","check":{"has":["Write arguments to the standard output"]} },
+        { "id":"paths.warm.4","show":"Print the word go. Then run this command again with two signs.","cmds":["echo go","!!"],"check":{"and":[{"used":["echo go"]},{"used":["!!"]}]} }
+      ]
+    },
+    {
+      "id": "paths.pwd", "title": "pwd: where am I?",
+      "article": {"title":"pwd: where am I?","intro":["You always stand in one folder, and commands work there. `pwd` prints its full address. The letters mean \"print working directory\".","Are you lost? Type `pwd`."],"examples":[{"cmd":"pwd","desc":"the address of this folder","out":"/home/{you}"}]},
+      "tasks": [
+        { "id":"paths.pwd.1","ask":"Find out which folder you are standing in.","cmd":"pwd","check":{"like":"pwd"} },
+        { "id":"paths.pwd.2","ask":"`pwd` answered `/home/{you}/box`. How many folders are in this address, and in which one are you?","choose":["Three: home, {you} and box. You are in the last one, box",["One: box","Every name between the signs / is a folder."],["Three, and you are in home","You stand in the last folder of the address."]],"try":["cd box","pwd"] },
+        { "id":"paths.pwd.3","ask":"Can `pwd` itself take you anywhere?","choose":["No, it only tells where you are",["Yes, it takes you home","cd is the command that moves you."]] },
+        { "id":"paths.pwd.4","show":"Go into the folder notes, and check where you are now.","cmds":["cd notes","pwd"],"check":{"and":[{"cwd":"~/notes"},{"prints":["/home/{you}/notes"]}]} },
+        { "id":"paths.pwd.5","show":"You were carried off, and you do not know where to. Find out the full address.","at":"~/box/toys","cmd":"pwd","check":{"like":"pwd"} }
+      ]
+    },
+    {
+      "id": "paths.ls", "title": "ls: what is here?",
+      "article": {"title":"ls: what is here?","intro":["`ls` is short for \"list\". It shows the names of everything in a folder: files and other folders. It does not look inside the folders, and it opens no files.","Two flags help you: `ls -F` puts a slash after the name of a folder, and `ls -1` (the number one) writes one name on each line."],"examples":[{"cmd":"ls","desc":"what is here","out":"box\ngames\nlibrary\nnotes\n…"},{"cmd":"ls -F","desc":"games/ is a folder, welcome.txt is a file","out":"box/\ngames/\nlibrary/\nnotes/\n…"}]},
+      "tasks": [
+        { "id":"paths.ls.1","ask":"Look at what is in your folder.","cmd":"ls","check":{"and":[{"has":["box","welcome.txt"]},{"used":["ls"]}]} },
+        { "id":"paths.ls.2","ask":"`ls` shows the word games. How do you find out if it is a folder or a file?","choose":["`ls -F` writes games/ with a slash","By its length",["`cat games` opens it","cat complains: it is a directory. That tells you, too, but -F is nicer."]],"try":["ls -F"] },
+        { "id":"paths.ls.3","ask":"Show the list with one name on each line. The flag is the number one.","cmd":"ls -1","check":{"has":["box\ngames"]} },
+        { "id":"paths.ls.4","show":"Show what is at home, with a slash after the names of folders.","cmd":"ls -F","check":{"has":["games/","welcome.txt"]} },
+        { "id":"paths.ls.5","show":"Make a folder moon and a file star.txt. Then show everything, one name on each line.","cmds":["mkdir moon","touch star.txt","ls -1"],"check":{"and":[{"files":{"~/moon/":true,"~/star.txt":true}},{"seen":["moon"]}]} }
+      ]
+    },
+    {
+      "id": "paths.peek", "title": "Look into another folder",
+      "article": {"title":"Look into another folder","intro":["You do not have to go into a folder to see what is in it. Write its name after `ls`. You can name several folders, too."],"examples":[{"cmd":"ls library","desc":"what is in library","out":"animals.txt\ncolors.txt\nnumbers.txt\npoem.txt\n…"},{"cmd":"ls games pictures","desc":"two folders at once","out":"games:\narcade\nsecret.txt\n\n…"}]},
+      "tasks": [
+        { "id":"paths.peek.1","ask":"Look at what is in the folder box. Stay where you are.","cmd":"ls box","check":{"and":[{"has":["clue.txt","toys"]},{"used":["ls"]}]} },
+        { "id":"paths.peek.2","ask":"You typed `ls box`, and then `pwd`. Did the answer of `pwd` change?","choose":["No. ls only looked, you did not move",["Yes, now you are in box","Only cd moves you."]],"try":["ls box","pwd"] },
+        { "id":"paths.peek.3","ask":"With one command look at what is in games and in pictures.","cmd":"ls games pictures","check":{"has":["arcade","beach.txt"]} },
+        { "id":"paths.peek.4","show":"With one command show what is in three folders: box, games and library.","cmd":"ls box games library","check":{"has":["clue.txt","arcade","poem.txt"]} },
+        { "id":"paths.peek.5","show":"Make a folder cave and look into it without going in. It is empty, and that is right.","cmds":["mkdir cave","ls cave"],"check":{"and":[{"files":{"~/cave/":true}},{"used":["ls"]}]} }
+      ]
+    },
+    {
+      "id": "paths.cd", "title": "cd: go into a folder",
+      "article": {"title":"cd: go into a folder","intro":["`cd` means \"change directory\", and a directory is a folder. It takes you into another folder. Now all commands work there, and the prompt shows the new place. `cd` itself prints nothing."],"examples":[{"cmd":"cd games","desc":"go into games"},{"cmd":"ls","desc":"now you see what is in games","out":"arcade\nsecret.txt"}],"tip":"Look at the prompt. It always knows where you are."},
+      "tasks": [
+        { "id":"paths.cd.1","ask":"Go into the folder library.","cmd":"cd library","check":{"cwd":"~/library"} },
+        { "id":"paths.cd.2","ask":"You went into games and typed `ls`. What do you see?","choose":["What is in games",["What is at home","ls shows the folder you are standing in."],"Everything on the computer"],"try":["cd ~/games","ls"] },
+        { "id":"paths.cd.3","ask":"Go into games and read the file secret.txt there.","cmds":["cd games","cat secret.txt"],"check":{"seen":["You read a note"]} },
+        { "id":"paths.cd.4","show":"Go into box, then into toys, which is inside it, and look at what is there.","cmds":["cd box","cd toys","ls"],"check":{"and":[{"cwd":"~/box/toys"},{"seen":["ball.txt"]}]} },
+        { "id":"paths.cd.5","show":"Make a folder moon, go into it, and put up your flag there: an empty file flag.txt.","cmds":["mkdir moon","cd moon","touch flag.txt"],"check":{"and":[{"files":{"~/moon/flag.txt":true}},{"cwd":"~/moon"}]} }
+      ]
+    },
+    {
+      "id": "paths.up", "title": "cd .. one floor up",
+      "article": {"title":"cd .. one floor up","intro":["Two dots mean the folder that holds yours: one floor up. `cd ..` takes you up one floor, `cd ../..` takes you up two.","There must be a space between `cd` and the dots."],"examples":[{"cmd":"cd games","desc":"down into games"},{"cmd":"cd ..","desc":"and up again"}]},
+      "tasks": [
+        { "id":"paths.up.1","ask":"You are in games. Go one floor up.","at":"~/games","cmd":"cd ..","check":{"cwd":"~"} },
+        { "id":"paths.up.2","ask":"You are in `/home/{you}/box/toys` and type `cd ../..` . Where are you now?","at":"~/box/toys","choose":["In /home/{you}: two floors up",["In /home/{you}/box","That would be one floor. Here are two: .. and once more .."],"In the folder .."],"try":["cd ../..","pwd"] },
+        { "id":"paths.up.3","ask":"You are in games. Go into pictures next door with one command.","at":"~/games","cmd":"cd ../pictures","check":{"cwd":"~/pictures"},"hint":"First one floor up, then into pictures. Join both with a slash." },
+        { "id":"paths.up.4","show":"You are in games/arcade. Go one floor up and read secret.txt.","at":"~/games/arcade","cmds":["cd ..","cat secret.txt"],"check":{"and":[{"cwd":"~/games"},{"seen":["You read a note"]}]} },
+        { "id":"paths.up.5","show":"You are in box/toys. Go two floors up with one command and check where you are.","at":"~/box/toys","cmds":["cd ../..","pwd"],"check":{"and":[{"cwd":"~"},{"prints":["/home/{you}"]}]} }
+      ]
+    },
+    {
+      "id": "paths.home", "title": "Home: ~ and cd",
+      "article": {"title":"Home: ~ and cd","intro":["Every user has a home folder. Its short name is ~, and this sign is called a tilde. `cd ~` takes you home from anywhere. `cd` with no words does the same."],"examples":[{"cmd":"cd ~","desc":"go home"},{"cmd":"ls ~","desc":"what is at home?","out":"box\ngames\nlibrary\nnotes\n…"}],"tip":"On most keyboards ~ is in the top left corner, together with Shift."},
+      "tasks": [
+        { "id":"paths.home.1","ask":"You are in games. Go back home.","at":"~/games","cmd":"cd ~","check":{"cwd":"~"} },
+        { "id":"paths.home.2","ask":"You are standing in box and type `cd` with nothing after it. Where are you now?","at":"~/box","choose":["At home",["Still in box","cd without a word always takes you home."],"One floor up"],"try":["cd","pwd"],"why":"`cd` without a word always takes you home." },
+        { "id":"paths.home.3","ask":"You are in games. Look at what is at home, but do not go anywhere.","at":"~/games","cmd":"ls ~","check":{"and":[{"and":[{"cwd":"~/games"},{"has":["welcome.txt"]}]},{"cwd":"~/games"}]} },
+        { "id":"paths.home.4","show":"Go into library, then into pictures next door, and look at what is there. Then go home with the shortest command.","cmds":["cd library","cd ../pictures","ls","cd"],"check":{"and":[{"used":["pictures"]},{"cwd":"~"}]} },
+        { "id":"paths.home.5","show":"You are deep in games/arcade. Go home and make a folder base there.","at":"~/games/arcade","cmds":["cd ~","mkdir base"],"check":{"and":[{"files":{"~/base/":true}},{"cwd":"~"}]} }
+      ]
+    },
+    {
+      "id": "paths.path", "title": "A path: the way through folders",
+      "article": {"title":"A path: the way through folders","intro":["A path shows the way to a file. The folders in it are divided by the sign / . A relative path begins where you stand: box/toys means \"from here into box, then into toys\".","From another folder the same way does not work any more."],"examples":[{"cmd":"cat box/toys/ball.txt","desc":"from here into box, then toys, there is the file","out":"A bouncy ball"}]},
+      "tasks": [
+        { "id":"paths.path.1","ask":"You are at home. Go straight into the folder toys, which is inside box. One command.","cmd":"cd box/toys","check":{"cwd":"~/box/toys"} },
+        { "id":"paths.path.2","ask":"You are standing in games and type `cd box/toys`. Why is there an error?","at":"~/games","choose":["The way begins here, and there is no box in games","toys is empty","You have to use ls first"],"try":["cd box/toys"],"why":"The right way is cd ../box/toys." },
+        { "id":"paths.path.3","ask":"Do not go anywhere. Read the file highscore.txt. It is in the folder arcade, and arcade is in games.","cmd":"cat games/arcade/highscore.txt","check":{"like":"cat games/arcade/highscore.txt"} },
+        { "id":"paths.path.4","show":"Stay where you are, and make a folder secret inside box/toys.","cmd":"mkdir box/toys/secret","check":{"and":[{"files":{"~/box/toys/secret/":true}},{"cwd":"~"}]} },
+        { "id":"paths.path.5","show":"With one command read robot-toy.txt from box/toys and highscore.txt from games/arcade.","cmd":"cat box/toys/robot-toy.txt games/arcade/highscore.txt","check":{"like":"cat box/toys/robot-toy.txt games/arcade/highscore.txt"} }
+      ]
+    },
+    {
+      "id": "paths.root", "title": "The root and the full path",
+      "article": {"title":"The root and the full path","intro":["All folders of the computer grow out of one. It is called the root, and it is written as a single / .","A full path begins at the root, for example `/home/{you}/games`, so it works from anywhere. No slash at the beginning? Then the path is relative: it starts where you stand."],"examples":[{"cmd":"ls /","desc":"what is in the root of the computer","out":"bin\nboot\ndev\netc\n…"},{"cmd":"ls /home/{you}/games","desc":"a full path","out":"arcade\nsecret.txt"}]},
+      "tasks": [
+        { "id":"paths.root.1","ask":"Look at what is in the very root of the computer.","cmd":"ls /","check":{"and":[{"has":["home","etc"]},{"used":["ls"]}]} },
+        { "id":"paths.root.2","ask":"Which path is a full one?","choose":["/home/{you}/games",["games/arcade","It has no / at the beginning, so it starts where you stand."],["../box","That is a relative path, too."]],"why":"A full path begins at the root, with a / ." },
+        { "id":"paths.root.3","ask":"You are in the folder box/toys. Go into games by its full path.","at":"~/box/toys","cmd":"cd /home/{you}/games","check":{"cwd":"~/games"} },
+        { "id":"paths.root.4","show":"You are in library. Look at what is in the folder box, and write its full path from the root.","at":"~/library","cmd":"ls /home/{you}/box","check":{"has":["clue.txt"]} },
+        { "id":"paths.root.5","show":"Go to the root of the computer, look at what is there, and come back home.","cmds":["cd /","ls","cd"],"check":{"and":[{"used":["cd /"]},{"cwd":"~"}]} }
+      ]
+    },
+    {
+      "id": "paths.tilde", "title": "~ at the beginning of a path",
+      "article": {"title":"~ at the beginning of a path","intro":["You can put a tilde at the beginning of a path. `~/games` is the same as `/home/{you}/games`, only shorter. Such a path works from any folder, too."],"examples":[{"cmd":"cat ~/games/secret.txt","desc":"works from everywhere","out":"You read a note! Clue: visit the box folder"}]},
+      "tasks": [
+        { "id":"paths.tilde.1","ask":"You are in the folder box. Read treasure.txt, which lies at home.","at":"~/box","cmd":"cat ~/treasure.txt","check":{"has":["TREASURE FOUND"]} },
+        { "id":"paths.tilde.2","ask":"How do you write `~/box` as a full path, without the tilde?","choose":["/home/{you}/box",["/box","That would be a folder right in the root."],"home/box"],"try":["cd ~/box","pwd"],"why":"~ is a short way to write /home/{you} ." },
+        { "id":"paths.tilde.3","ask":"You are in games/arcade. Go into library with one command.","at":"~/games/arcade","cmd":"cd ~/library","check":{"cwd":"~/library"} },
+        { "id":"paths.tilde.4","show":"You are in games/arcade. Do not move, and make a folder prize at home.","at":"~/games/arcade","cmd":"mkdir ~/prize","check":{"and":[{"files":{"~/prize/":true}},{"cwd":"~/games/arcade"}]} },
+        { "id":"paths.tilde.5","show":"You are in library. Read the diary from the folder notes. Begin the path at home.","at":"~/library","cmd":"cat ~/notes/diary.txt","check":{"has":["Dear diary"]},"hint":"The file is called diary.txt." }
+      ]
+    },
+    {
+      "id": "paths.dot", "title": "One dot: this very folder",
+      "article": {"title":"One dot: this very folder","intro":["One dot is the folder you are standing in. You need it when a command asks \"where?\" and you want to answer \"here\". Soon it will help you to copy and to search."],"examples":[{"cmd":"ls .","desc":"list what is here","out":"box\ngames\nlibrary\nnotes\n…"}]},
+      "tasks": [
+        { "id":"paths.dot.1","ask":"Show what is in this folder, but say the word \"here\" with a dot.","cmd":"ls .","check":{"and":[{"used":["."]},{"like":"ls ."}]} },
+        { "id":"paths.dot.2","ask":"Where does `cd .` take you?","choose":["Nowhere. The dot is the folder where you already are",["Home","Home is ~ ."],["One floor up","That is two dots."]],"try":["cd .","pwd"] },
+        { "id":"paths.dot.3","ask":"Read welcome.txt, and begin the path with \"here\".","cmd":"cat ./welcome.txt","check":{"and":[{"and":[{"has":["Hi!"]},{"used":["cat"]}]},{"used":["./"]}]} },
+        { "id":"paths.dot.4","show":"Show the folder you are in with all the details, and name it with one sign.","cmd":"ls -l .","check":{"and":[{"has":["welcome.txt"]},{"used":["."]}]} },
+        { "id":"paths.dot.5","show":"You are in box. Go into toys, and begin the path with \"from here\".","at":"~/box","cmd":"cd ./toys","check":{"and":[{"cwd":"~/box/toys"},{"used":["./"]}]} }
+      ]
+    },
+    {
+      "id": "paths.back", "title": "cd - : back to where I was",
+      "article": {"title":"cd - : back to where I was","intro":["A dash after `cd` means \"where I was before\". The terminal takes you back and prints the address. Type it again and again, and you jump between two folders."],"examples":[{"cmd":"cd ~/games","desc":"first here"},{"cmd":"cd ~/library","desc":"then there"},{"cmd":"cd -","desc":"and back to games","out":"/home/{you}/games"}]},
+      "tasks": [
+        { "id":"paths.back.1","ask":"You are in games. Go into library, and then come back with the shortest command.","at":"~/games","cmds":["cd ~/library","cd -"],"check":{"and":[{"used":["cd -"]},{"cwd":"~/games"}]} },
+        { "id":"paths.back.2","ask":"You are in games, and before that you were in box. Where are you after typing `cd -` three times?","pre":["cd ~/box; cd ~/games"],"choose":["In box",["In games","Count the jumps: box, games, box."],"At home"],"try":["cd -","cd -","cd -"],"why":"One jump to box, one back to games, one to box again." },
+        { "id":"paths.back.3","ask":"What is the difference between `cd -` and `cd ..` ?","at":"~/games","pre":["cd ~/box/toys"],"choose":["cd - goes back to the last place, cd .. goes one floor up","None",["cd - goes home","That is cd ~ or just cd."]] },
+        { "id":"paths.back.4","show":"Go into box, then into library, and then jump back without typing the word box again.","cmds":["cd box","cd ~/library","cd -"],"check":{"and":[{"used":["cd -"]},{"cwd":"~/box"}]} },
+        { "id":"paths.back.5","show":"You are in games. Run home, look at the list, and come back to where you were.","at":"~/games","cmds":["cd","ls","cd -"],"check":{"and":[{"used":["cd -"]},{"cwd":"~/games"}]} }
+      ]
+    },
+    {
+      "id": "paths.hidden", "title": "Hidden files",
+      "article": {"title":"Hidden files","intro":["If a name begins with a dot, the file is hidden, and a plain `ls` does not show it. It is not a secret. It is a way to keep things tidy, mostly for settings.","`ls -a` shows everything, and also . (this folder) and .. (one floor up)."],"examples":[{"cmd":"ls -a","desc":"a is for all","out":".\n..\n.secret\nbox\n…"}]},
+      "tasks": [
+        { "id":"paths.hidden.1","ask":"Find the hidden file in your home folder.","cmd":"ls -a","check":{"has":[".secret"]} },
+        { "id":"paths.hidden.2","ask":"What are the names . and .. at the beginning of the list of `ls -a`?","choose":[". is this folder, .. is the one above it","Two broken files",["Two hidden files","They are folders, and every folder has them."]],"try":["ls -a"] },
+        { "id":"paths.hidden.3","ask":"Read the hidden file .secret.","cmd":"cat .secret","check":{"has":["hidden file"]} },
+        { "id":"paths.hidden.4","show":"There is a hidden note in the folder cave. Find it and read it.","start":{"~/cave/.message":["You found me"]},"cmds":["ls -a cave","cat cave/.message"],"check":{"seen":["You found me"]} },
+        { "id":"paths.hidden.5","show":"Make a hidden file of your own: .mine. Check that the usual list does not show it and the full list does.","cmds":["touch .mine","ls","ls -a"],"check":{"and":[{"files":{"~/.mine":true}},{"seen":[".mine"]}]} }
+      ]
+    },
+    {
+      "id": "paths.tree", "title": "tree: the whole map at once",
+      "article": {"title":"tree: the whole map at once","intro":["`tree` draws a folder with everything inside it, like a tree with branches. The flag `-L 1` leaves only the first floor.","On some computers you have to install `tree` first."],"examples":[{"cmd":"tree box","desc":"the folder box and all that is in it","out":"box\n├── clue.txt\n├── mystery.txt\n└── toys\n…"}]},
+      "tasks": [
+        { "id":"paths.tree.1","ask":"Draw the tree of the folder box.","cmd":"tree box","check":{"and":[{"has":["toys","ball.txt"]},{"used":["tree"]}]} },
+        { "id":"paths.tree.2","ask":"In the drawing ball.txt hangs on the branch toys, and toys hangs on the branch box. What is the path to the file?","choose":["box/toys/ball.txt",["toys/box/ball.txt","First comes the folder on the outside."],"ball.txt/toys/box"],"try":["tree box"],"why":"The path goes from the outside to the inside." },
+        { "id":"paths.tree.3","ask":"Draw only the first floor, without what is inside the folders.","cmd":"tree -L 1","check":{"and":[{"has":["games"]},{"used":["tree"]},{"lacks":["arcade"]}]} },
+        { "id":"paths.tree.4","show":"Draw the tree of the folder games.","cmd":"tree games","check":{"has":["arcade"]} },
+        { "id":"paths.tree.5","show":"Build a town: a folder town, and in it park and shop. Then draw its tree.","cmds":["mkdir town","mkdir town/park town/shop","tree town"],"check":{"and":[{"files":{"~/town/park/":true,"~/town/shop/":true}},{"seen":["shop"]}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"paths.c.island","title":"Treasure island","icon":"🏝️","goal":"A chest with the word GOLD is hidden on the island. Begin with the note island/start.txt and follow the clues. When you find the chest, put a flag beside it: an empty file flag.txt.","start":{"~/island/start.txt":["Go to forest/oldtree. Look for a hidden note."],"~/island/forest/oldtree/.note":["Go two floors up, then to cave/deep"],"~/island/cave/deep/chest.txt":["GOLD"],"~/island/cave/left/chest.txt":["EMPTY"],"~/island/beach/shell.txt":["sand"]},"end":{"~/island/cave/deep/flag.txt":true,"~/island/cave/left/flag.txt":false},"hints":["cat reads a note. ls -a shows hidden ones.","Two floors up is ../.."],"solution":["cat island/start.txt","cd island/forest/oldtree","ls -a","cat .note","cd ../../cave/deep","cat chest.txt","touch flag.txt"],"finish":"You found your way with nothing but paths. Real explorers do the same." },
+    { "id":"paths.c.lift","title":"The lift","icon":"🛗","goal":"Build a tower: a folder tower, in it floor1, in it floor2, in it floor3. At the very top, in floor3, put an empty file roof.txt. At the end you have to stand in floor1.","end":{"~/tower/floor1/floor2/floor3/roof.txt":true},"also":[{"say":"you stand in tower/floor1","check":{"cwd":"~/tower/floor1"}}],"hints":["Make a folder, go in, make the next one.","You can also make a folder with a path: floor2/floor3."],"solution":["mkdir tower","cd tower","mkdir floor1","cd floor1","mkdir floor2","mkdir floor2/floor3","touch floor2/floor3/roof.txt"] },
+    { "id":"paths.c.post","title":"The postman","icon":"📮","goal":"Bring the post: an empty file letter.txt has to appear in the folders box, games and library. At the end you stand where you started, at home.","end":{"~/box/letter.txt":true,"~/games/letter.txt":true,"~/library/letter.txt":true},"also":[{"say":"you stand in your home folder","check":{"cwd":"~"}}],"hints":["touch understands paths, too. You need not go anywhere."],"solution":["touch box/letter.txt","touch games/letter.txt","touch library/letter.txt"] },
+    { "id":"paths.c.secret","title":"The secret base","icon":"🕵️","goal":"Build a secret base: a hidden folder .base, inside it another hidden one, .room, and in that an empty file door.txt. The usual list at home must show nothing of it. At the end you stand inside .room.","end":{"~/.base/.room/door.txt":true},"also":[{"say":"you stand in .base/.room","check":{"cwd":"~/.base/.room"}}],"hints":["A name that begins with a dot is hidden."],"solution":["mkdir .base","mkdir .base/.room","touch .base/.room/door.txt","cd .base/.room"] }
+  ]
+}

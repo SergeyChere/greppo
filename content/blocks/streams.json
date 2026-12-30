@@ -1,0 +1,172 @@
+{
+  "id": "streams",
+  "title": "Errors, && and ||",
+  "icon": "🚪",
+  "after": "flow",
+  "order": 3,
+  "stage": 2,
+  "blurb": "Two doors for answers and errors, text from the keyboard, and commands that wait for each other.",
+  "lessons": [
+    {
+      "id": "streams.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Small jobs with sed, awk and paste."]},
+      "tasks": [
+        { "id":"streams.warm.1","show":"Show colors.txt without its first line, and with navy in place of blue.","cmd":"sed '1d' library/colors.txt | sed 's/blue/navy/'","check":{"like":"sed '1d' library/colors.txt | sed 's/blue/navy/'"} },
+        { "id":"streams.warm.2","show":"Add up the sizes of all the files in the folder library. The size is in column five of the long list.","cmd":"ls -l library | awk '{s += $5} END {print s}'","check":{"like":"ls -l library | awk '{s += $5} END {print s}'"} },
+        { "id":"streams.warm.3","show":"Put animals.txt and numbers.txt side by side with a comma between them, and show only the first three lines.","cmd":"paste -d , library/animals.txt library/numbers.txt | head -n 3","check":{"like":"paste -d , library/animals.txt library/numbers.txt | head -n 3"} },
+        { "id":"streams.warm.4","show":"Cut long.txt into pieces of forty lines, with names that begin with l_ . How many lines are in the last piece?","pre":["seq 100 > long.txt"],"cmds":["split -l 40 long.txt l_","wc -l l_ac"],"check":{"and":[{"count":{"~/l_ac":20}},{"prints":["20 l_ac"]}]} },
+        { "id":"streams.warm.5","show":"Show the size and the name of every file in library, but without awk: first squeeze the extra spaces, then cut out columns 5 and 9.","cmd":"ls -l library | tr -s \" \" | cut -d \" \" -f 5,9","check":{"like":"ls -l library | tr -s \" \" | cut -d \" \" -f 5,9"} }
+      ]
+    },
+    {
+      "id": "streams.doors", "title": "Two doors: answers and errors",
+      "article": {"title":"Two doors: answers and errors","intro":["Every command has two ways out, like two doors. Answers go through the first one, stdout, and complaints about mistakes through the second one, stderr. On the screen they look the same.","But > and | take only the first door. So a mistake stays on the screen, even if the answer went into a file."],"examples":[{"cmd":"ls welcome.txt nofile.txt > list.txt","desc":"the complaint is still on the screen","out":"ls: cannot access 'nofile.txt': No such file or directory"}]},
+      "tasks": [
+        { "id":"streams.doors.1","ask":"You typed `cat nofile.txt > out.txt`, and still there is an error on the screen. Why?","choose":["> takes only the answers, errors use another door","The arrow is broken",["The error is in out.txt, too","Look into it: out.txt is empty."]],"try":["cat nofile.txt > out.txt","cat out.txt"] },
+        { "id":"streams.doors.2","ask":"What is in list.txt after `ls welcome.txt nofile.txt > list.txt` ?","choose":["Only welcome.txt",["welcome.txt and the complaint","The complaint goes through the second door, to the screen."],"Nothing"],"try":["ls welcome.txt nofile.txt > list.txt","cat list.txt"],"why":"The complaint about nofile.txt does not get there." },
+        { "id":"streams.doors.3","ask":"Do errors go through a pipe? Find out: count the lines that come from `ls` and nofile.txt, which is not there.","cmd":"ls nofile.txt | wc -l","check":{"and":[{"used":["ls nofile.txt","|","wc"]},{"has":["0"]}]} },
+        { "id":"streams.doors.4","show":"With one command read welcome.txt and ghost.txt, which is not there, and send the answer into out.txt. Look at what stays on the screen.","cmd":"cat welcome.txt ghost.txt > out.txt","check":{"and":[{"files":{"~/out.txt":"~/welcome.txt"}},{"has":["No such file"]}]} },
+        { "id":"streams.doors.5","show":"There is no folder nowhere. With a pipe count how many lines of real answer you get from the list of the folders box and nowhere.","cmd":"ls box nowhere | wc -l","check":{"has":["4","cannot access"]} }
+      ]
+    },
+    {
+      "id": "streams.second", "title": "2> — errors into a file",
+      "article": {"title":"2> — errors into a file","intro":["The second door has the number 2. So `2> errors.txt` writes only the errors into a file, and the answers stay on the screen. `2>>` adds errors to the end.","There is no space between 2 and > ."],"examples":[{"cmd":"ls welcome.txt nofile.txt 2> errors.txt","desc":"only the answer is on the screen","out":"welcome.txt"},{"cmd":"cat errors.txt","desc":"here is the complaint","out":"ls: cannot access 'nofile.txt': No such file or directory"}]},
+      "tasks": [
+        { "id":"streams.second.1","ask":"Read welcome.txt and nofile.txt with `cat` so that the text stays on the screen, and the error goes into the file err.txt.","cmd":"cat welcome.txt nofile.txt 2> err.txt","check":{"and":[{"fileHas":["~/err.txt","No such file"]},{"has":["Hi!"]},{"used":["cat"]},{"lacks":["No such"]}]} },
+        { "id":"streams.second.2","ask":"How is `2> log.txt` different from `2>> log.txt` ?","choose":["The first starts the file anew, the second adds to it","2>> writes everything twice","They are the same"],"why":"Just like > and >> ." },
+        { "id":"streams.second.3","ask":"List welcome.txt and nofile.txt with `ls` so that the answer goes into ok.txt, and the error into bad.txt.","cmd":"ls welcome.txt nofile.txt > ok.txt 2> bad.txt","check":{"and":[{"fileHas":["~/ok.txt","welcome"]},{"fileHas":["~/bad.txt","nofile"]}]} },
+        { "id":"streams.second.4","show":"Find in /etc all the names that end in .conf. If there are complaints, collect them in a file denied.txt.","cmd":"find /etc -name \"*.conf\" 2> denied.txt","check":{"and":[{"files":{"~/denied.txt":true}},{"has":[".conf"]},{"lacks":["Permission denied"]}]} },
+        { "id":"streams.second.5","show":"There are no files ghost1.txt and ghost2.txt. Try to read them, one after the other, and collect both complaints in errors.txt.","cmds":["cat ghost1.txt 2>> errors.txt","cat ghost2.txt 2>> errors.txt"],"check":{"and":[{"count":{"~/errors.txt":2}},{"fileHas":["~/errors.txt","ghost1"]},{"fileHas":["~/errors.txt","ghost2"]}]} }
+      ]
+    },
+    {
+      "id": "streams.null", "title": "/dev/null — the black hole",
+      "article": {"title":"/dev/null — the black hole","intro":["/dev/null is a special file in which everything disappears. You write into it what you do not want to see: `2> /dev/null` hides the errors, `> /dev/null` the answers.","There is nothing to read in it: it is always empty."],"examples":[{"cmd":"ls welcome.txt nofile.txt 2> /dev/null","desc":"the complaint is swallowed","out":"welcome.txt"}]},
+      "tasks": [
+        { "id":"streams.null.1","ask":"Count the names that end in .conf in the folder /etc and deeper, but hide the complaints about closed folders.","cmd":"find /etc -name \"*.conf\" 2> /dev/null | wc -l","check":{"and":[{"used":["find","/etc",".conf","/dev/null"]},{"like":"find /etc -name '*.conf' 2> /dev/null | wc -l"}]} },
+        { "id":"streams.null.2","ask":"You wrote a whole poem into /dev/null. What does `cat /dev/null` show?","choose":["Nothing, it has all disappeared","The poem","The last line of the poem"],"try":["cat library/poem.txt > /dev/null","cat /dev/null"] },
+        { "id":"streams.null.3","ask":"Why is it not good to hide all errors?","choose":["If something breaks, you will not know it","The black hole can get full","It makes the computer slow"],"why":"Hide only those that you expect and understand." },
+        { "id":"streams.null.4","show":"With one command remove a.tmp, b.tmp and c.tmp. There is no b.tmp, but not a word may appear on the screen. Do not use the flag -f.","start":{"~/a.tmp":[],"~/c.tmp":[]},"cmd":"rm a.tmp b.tmp c.tmp 2> /dev/null","check":{"and":[{"files":{"~/a.tmp":false,"~/c.tmp":false}},{"prints":[]}]} },
+        { "id":"streams.null.5","show":"Find the file hosts in the folder /etc so that you see no complaints about closed folders.","cmd":"find /etc -name hosts 2> /dev/null","check":{"and":[{"has":["/etc/hosts"]},{"lacks":["denied"]}]} }
+      ]
+    },
+    {
+      "id": "streams.both", "title": "2>&1 — errors to the same place",
+      "article": {"title":"2>&1 — errors to the same place","intro":["`2>&1` reads like this: \"send door 2 to the same place as door 1\". The order matters: first `> all.txt`, then `2>&1`. In bash there is a short way: `&> all.txt`.","The sign & says that 1 is the number of a door, and not the name of a file."],"examples":[{"cmd":"ls welcome.txt nofile.txt > all.txt 2>&1","desc":"both go into all.txt"}]},
+      "tasks": [
+        { "id":"streams.both.1","ask":"List welcome.txt and nofile.txt with `ls` so that the answer and the error both go into one file all.txt.","cmd":"ls welcome.txt nofile.txt > all.txt 2>&1","check":{"and":[{"fileHas":["~/all.txt","welcome"]},{"fileHas":["~/all.txt","cannot access"]}]} },
+        { "id":"streams.both.2","ask":"Send the answers and the errors of `ls` for welcome.txt and nofile.txt through a pipe, and count all the lines.","cmd":"ls welcome.txt nofile.txt 2>&1 | wc -l","check":{"and":[{"used":["ls","nofile.txt","|","wc"]},{"prints":["2"]}]} },
+        { "id":"streams.both.3","ask":"What happens if you forget the & and write `ls nofile.txt 2>1` ?","choose":["The error goes into a file called 1","The error goes to the screen",["Nothing","Look at the list of files."]],"try":["ls nofile.txt 2>1","cat 1"] },
+        { "id":"streams.both.4","show":"Find in /etc everything with the name passwd, and save the whole answer into log.txt: the finds and the complaints.","cmd":"find /etc -name passwd > log.txt 2>&1","check":{"and":[{"fileHas":["~/log.txt","/etc/passwd"]},{"prints":[]}]} },
+        { "id":"streams.both.5","show":"Show the list of the folders box and nowhere, but leave on the screen only the line with the word cannot.","cmd":"ls box nowhere 2>&1 | grep cannot","check":{"and":[{"has":["cannot access"]},{"lacks":["clue.txt"]}]} }
+      ]
+    },
+    {
+      "id": "streams.in", "title": "< — take the text from a file",
+      "article": {"title":"< — take the text from a file","intro":["The arrow < looks the other way: the text of a file goes into a command, as if you had typed it. Commands that cannot open files, like `tr`, need this."],"examples":[{"cmd":"tr a-z A-Z < library/colors.txt","desc":"no cat and no pipe","out":"RED\nORANGE\nYELLOW\nGREEN\n…"}]},
+      "tasks": [
+        { "id":"streams.in.1","ask":"Print animals.txt in big letters, but without cat and without a pipe.","cmd":"tr a-z A-Z < library/animals.txt","check":{"like":"tr a-z A-Z < library/animals.txt"} },
+        { "id":"streams.in.2","ask":"`wc -l library/poem.txt` prints 6 and the name of the file, but `wc -l < library/poem.txt` prints only 6. Why?","choose":["The terminal opened the file, and wc got only the text","< cuts names off","The second one is a mistake"],"try":["wc -l library/poem.txt","wc -l < library/poem.txt"],"why":"`wc` does not know from where the text comes, so it cannot tell a name." },
+        { "id":"streams.in.3","ask":"How are > and < different?","choose":["> writes into a file, < reads from a file","They are the same",["< writes into a file","The arrow shows where the text flows."]],"why":"The arrow shows where the text flows." },
+        { "id":"streams.in.4","show":"Count the words in poem.txt so that there is only a number on the screen.","cmd":"wc -w < library/poem.txt","check":{"like":"wc -w < library/poem.txt"} },
+        { "id":"streams.in.5","show":"Make a file caps.txt out of colors.txt with everything in big letters. Without cat and without a pipe.","cmd":"tr a-z A-Z < library/colors.txt > caps.txt","check":{"files":{"~/caps.txt":["RED","ORANGE","YELLOW","GREEN","BLUE","PURPLE"]}} }
+      ]
+    },
+    {
+      "id": "streams.here", "title": "<< EOF — a whole text inside a command",
+      "article": {"title":"<< EOF — a whole text inside a command","intro":["`<< EOF` means \"take the next lines, until you meet the word EOF\". The word can be any word, but at the end it must stand alone in its line.","So you write several lines into a file with one command."],"examples":[{"cmd":"wc -l << END","desc":"then type lines, and END at the end"}],"tip":"The word at the end stands alone, with no space before it."},
+      "tasks": [
+        { "id":"streams.here.1","ask":"With one command write two lines into card.txt: `To: Mom` and `From: {you}`.","cmds":["cat << EOF > card.txt","To: Mom","From: {you}","EOF"],"check":{"files":{"~/card.txt":["To: Mom","From: {you}"]}} },
+        { "id":"streams.here.2","ask":"You typed `cat << END`, and the terminal shows the sign > . What is it waiting for?","choose":["A line with nothing but the word END",["The key Ctrl+C","That would throw your text away."],"The name of a file"],"why":"Until then it collects your text." },
+        { "id":"streams.here.3","ask":"Put the words pear, apple and plum in alphabetical order, and type them right in the command.","cmds":["sort << EOF","pear","apple","plum","EOF"],"check":{"prints":["apple","pear","plum"]} },
+        { "id":"streams.here.4","show":"With one command write three lines into list.txt: milk, bread and tea.","cmds":["cat << EOF > list.txt","milk","bread","tea","EOF"],"check":{"files":{"~/list.txt":["milk","bread","tea"]}} },
+        { "id":"streams.here.5","show":"With one command add two lines to the end of the diary notes/diary.txt: P.S. and Bye.","cmds":["cat << EOF >> notes/diary.txt","P.S.","Bye","EOF"],"check":{"and":[{"count":{"~/notes/diary.txt":3}},{"fileHas":["~/notes/diary.txt","Dear diary"]},{"fileHas":["~/notes/diary.txt","Bye"]}]} }
+      ]
+    },
+    {
+      "id": "streams.string", "title": "<<< — one line in place of a file",
+      "article": {"title":"<<< — one line in place of a file","intro":["Three arrows give a command one piece of text, the one that stands to their right. `rev <<< greppo` does the same as `echo greppo | rev`, only shorter.","Put a text with spaces in quotes."],"examples":[{"cmd":"rev <<< greppo","desc":"no file, no pipe","out":"opperg"}]},
+      "tasks": [
+        { "id":"streams.string.1","ask":"Count the words in the phrase one two three without echo and without a pipe.","cmd":"wc -w <<< \"one two three\"","check":{"like":"wc -w <<< \"one two three\""} },
+        { "id":"streams.string.2","ask":"How is < different from <<< ?","choose":["After < comes the name of a file, after <<< the text itself","<<< is three times faster","They are the same"] },
+        { "id":"streams.string.3","ask":"Print the word hello in big letters, but without echo and without a pipe.","cmd":"tr a-z A-Z <<< hello","check":{"like":"tr a-z A-Z <<< hello"} },
+        { "id":"streams.string.4","show":"Swap the word cats for dogs in the phrase I like cats. Without echo, without a file and without a pipe.","cmd":"sed 's/cats/dogs/' <<< \"I like cats\"","check":{"like":"sed 's/cats/dogs/' <<< \"I like cats\""} },
+        { "id":"streams.string.5","show":"Print the word terminal backwards, without echo and without a pipe.","cmd":"rev <<< terminal","check":{"like":"rev <<< terminal"} }
+      ]
+    },
+    {
+      "id": "streams.then", "title": "; — one command after the other",
+      "article": {"title":"; — one command after the other","intro":["A semicolon separates commands in one line, as if you had pressed Enter between them. The second one runs in any case, even if the first one went wrong."],"examples":[{"cmd":"cd games; ls","desc":"two commands in one line","out":"arcade\nsecret.txt"}]},
+      "tasks": [
+        { "id":"streams.then.1","ask":"In one line print ready, wait one second, and print go.","cmd":"echo ready; sleep 1; echo go","check":{"and":[{"prints":["ready","go"]},{"used":["sleep"]}]},"hint":"The command sleep 1 waits one second." },
+        { "id":"streams.then.2","ask":"There is no folder nowhere. What does `ls` do in the line `cd nowhere; ls` ?","choose":["It shows the folder where you stand now",["Nothing, the line stops","; does not care that cd went wrong."],"It shows the folder nowhere"],"try":["cd nowhere; ls"],"why":"For ; it does not matter that cd went wrong." },
+        { "id":"streams.then.3","ask":"In one line make a folder den and show the list of files.","cmd":"mkdir den; ls","check":{"and":[{"has":["den"]},{"used":["mkdir"]}]} },
+        { "id":"streams.then.4","show":"In one line make a folder lab, go into it, and make an empty file test.txt there.","cmd":"mkdir lab; cd lab; touch test.txt","check":{"and":[{"files":{"~/lab/test.txt":true}},{"cwd":"~/lab"}]} },
+        { "id":"streams.then.5","show":"In one line print three, two, one and boom, and let one second go by before every next word.","cmd":"echo three; sleep 1; echo two; sleep 1; echo one; sleep 1; echo boom","check":{"and":[{"prints":["three","two","one","boom"]},{"used":["sleep"]}]} }
+      ]
+    },
+    {
+      "id": "streams.and", "title": "&& — only if it worked",
+      "article": {"title":"&& — only if it worked","intro":["Read && as \"and if that worked, then\". The second command runs only if the first one went well.","This saves you from accidents: `cd old && rm *.tmp` removes nothing if there is no folder old. With a semicolon, rm would work right where you stand."],"examples":[{"cmd":"mkdir den && cd den && pwd","desc":"step by step, while all goes well","out":"/home/{you}/den"}]},
+      "tasks": [
+        { "id":"streams.and.1","ask":"Make a folder cave and, only if that worked, go into it at once.","cmd":"mkdir cave && cd cave","check":{"cwd":"~/cave"} },
+        { "id":"streams.and.2","ask":"The folder box is there already. What does `mkdir box && echo done` print?","choose":["Only the error: File exists",["done","The first command went wrong, so the second does not run."],"The error and done"],"try":["mkdir box && echo done"],"why":"The first command went wrong, so the word done does not come." },
+        { "id":"streams.and.3","ask":"There is no folder trash. Why is `cd trash; rm *.tmp` worse than `cd trash && rm *.tmp` ?","pre":["touch a.tmp"],"choose":["With ; rm still runs, and removes the .tmp files right here","It is slower","It is not worse"],"why":"With && nothing happens, because cd went wrong." },
+        { "id":"streams.and.4","show":"Copy treasure.txt to safe.txt and, only if that worked, remove treasure.txt. In one line.","cmd":"cp treasure.txt safe.txt && rm treasure.txt","check":{"and":[{"files":{"~/treasure.txt":false}},{"fileHas":["~/safe.txt","TREASURE"]}]} },
+        { "id":"streams.and.5","show":"Make an empty file bird.txt, but only if the word bird is in animals.txt.","cmd":"grep bird library/animals.txt && touch bird.txt","check":{"files":{"~/bird.txt":true}} }
+      ]
+    },
+    {
+      "id": "streams.or", "title": "|| — if it did not work",
+      "article": {"title":"|| — if it did not work","intro":["Read || as \"and if not, then\". The second command runs only if the first one went wrong. Do not mix it up with a pipe: a pipe has one line, here there are two.","Together with && it is a choice between yes and no. `grep -q` is good for a check: it looks for a word silently."],"examples":[{"cmd":"cat nofile.txt || echo \"no such file, sorry\"","desc":"plan B","out":"cat: nofile.txt: No such file or directory\nno such file, sorry"}]},
+      "tasks": [
+        { "id":"streams.or.1","ask":"Try to go into the folder cave, and if there is none, make it. In one line.","cmd":"cd cave || mkdir cave","check":{"and":[{"files":{"~/cave/":true}},{"has":["No such file"]}]} },
+        { "id":"streams.or.2","ask":"What does `ls welcome.txt || echo sad` print?","choose":["Only welcome.txt",["welcome.txt and sad","The first command went well, so plan B is not needed."],"Only sad"],"try":["ls welcome.txt || echo sad"],"why":"The first command went well, and plan B was not needed." },
+        { "id":"streams.or.3","ask":"Is there the word cat in animals.txt? Print yes if it is, and no if it is not.","cmd":"grep -q cat library/animals.txt && echo yes || echo no","check":{"like":"grep -q cat library/animals.txt && echo yes || echo no"} },
+        { "id":"streams.or.4","show":"Read plan.txt, and if there is none, make an empty one. In one line.","cmd":"cat plan.txt || touch plan.txt","check":{"files":{"~/plan.txt":[]}} },
+        { "id":"streams.or.5","show":"Does bob play in scores.txt? Print in if yes, and out if not.","cmd":"grep -q bob library/scores.txt && echo in || echo out","check":{"like":"grep -q bob library/scores.txt && echo in || echo out"} }
+      ]
+    },
+    {
+      "id": "streams.code", "title": "$? — how did it end?",
+      "article": {"title":"$? — how did it end?","intro":["When a command ends, it tells a number. 0 means that all is well, any other number that something went wrong. It is called the exit code, and it lies in $? . This is what && and || look at.","Read it at once: the next command writes its own number there."],"examples":[{"cmd":"ls nofile.txt","desc":"this goes wrong","out":"ls: cannot access 'nofile.txt': No such file or directory"},{"cmd":"echo $?","desc":"so this is not 0","out":"2"}]},
+      "tasks": [
+        { "id":"streams.code.1","ask":"Run `ls` for welcome.txt, and then find out its exit code.","cmds":["ls welcome.txt","echo $?"],"check":{"and":[{"used":["ls welcome.txt"]},{"used":["$?"]},{"prints":["0"]}]} },
+        { "id":"streams.code.2","ask":"`grep` looked for the word fox in animals.txt and found nothing. Which exit code does it have?","choose":["One: it did not work out",["Zero","Zero means \"all is well\", and here nothing was found."],"It has none"],"try":["grep fox library/animals.txt","echo $?"],"why":"So after it || works, and not && ." },
+        { "id":"streams.code.3","ask":"After an error you typed `echo $?` twice and saw 2, and then 0. Why?","choose":["The second time it was the code of echo itself","The error repaired itself","The computer forgot the error"],"try":["ls nofile.txt","echo $?","echo $?"],"why":"`echo` had worked, so its code was 0." },
+        { "id":"streams.code.4","show":"Try to remove the file ghost.txt, which is not there, and find out the exit code.","cmds":["rm ghost.txt","echo $?"],"check":{"seen":["\n1"]} },
+        { "id":"streams.code.5","show":"Compare a.txt and b.txt, and write the exit code into code.txt.","start":{"~/a.txt":["cat"],"~/b.txt":["dog"]},"cmds":["diff a.txt b.txt","echo $? > code.txt"],"check":{"files":{"~/code.txt":["1"]}} }
+      ]
+    },
+    {
+      "id": "streams.group", "title": "( ) — commands together",
+      "article": {"title":"( ) — commands together","intro":["Round brackets put several commands together into one. Then all their answers can go into one file or one pipe.","And one more thing: a `cd` inside the brackets works only there. When you come out of them, you are where you were before."],"examples":[{"cmd":"(cd library; ls)","desc":"look into another folder","out":"animals.txt\ncolors.txt\nnumbers.txt\npoem.txt\n…"},{"cmd":"pwd","desc":"and you have not moved","out":"/home/{you}"}]},
+      "tasks": [
+        { "id":"streams.group.1","ask":"In one line write the date into report.txt, and under it the list of files. Use > only once.","cmd":"(date; ls) > report.txt","check":{"and":[{"fileHas":["~/report.txt","welcome.txt"]},{"fileHas":["~/report.txt","20"]}]} },
+        { "id":"streams.group.2","ask":"You are at home and typed `(cd games; ls)`. Where are you now?","choose":["Still at home: cd worked only inside the brackets","In games","In the folder above"],"try":["(cd games; ls)","pwd"] },
+        { "id":"streams.group.3","ask":"What gets into the file without brackets: `date; ls > report.txt` ?","choose":["Only the list from ls",["The date and the list","> belongs only to the last command."],"Only the date"],"try":["date; ls > report.txt","cat report.txt"],"why":"The date stays on the screen: > belongs only to the last command." },
+        { "id":"streams.group.4","show":"Make an empty file new.txt by going into the folder box, but so that you yourself stay at home. In one line.","cmd":"(cd box; touch new.txt)","check":{"and":[{"files":{"~/box/new.txt":true}},{"cwd":"~"}]} },
+        { "id":"streams.group.5","show":"Collect in all.txt the word START, the whole poem poem.txt and the word END. Use the arrow > only once.","cmd":"(echo START; cat library/poem.txt; echo END) > all.txt","check":{"and":[{"count":{"~/all.txt":8}},{"fileHas":["~/all.txt","START"]},{"fileHas":["~/all.txt","END"]}]} }
+      ]
+    },
+    {
+      "id": "streams.as-file", "title": "<( ) — an answer in place of a file",
+      "article": {"title":"<( ) — an answer in place of a file","intro":["`diff` and `comm` wait for names of files, not for a pipe. `<(command)` runs a command, and looks like a file with its answer. So you compare the answers of two commands and make no extra files.","There is no space between < and the bracket."],"examples":[{"cmd":"diff <(ls box) <(ls games)","desc":"two lists, no files","out":"1,3c1,2\n< clue.txt\n< mystery.txt\n< toys\n…"}]},
+      "tasks": [
+        { "id":"streams.as-file.1","ask":"Compare the lists of files of the folders box and games with one command, and make no files.","cmd":"diff <(ls box) <(ls games)","check":{"has":["< clue.txt","> arcade"]} },
+        { "id":"streams.as-file.2","ask":"Print the names that are both in the folder box and in the folder box2.","pre":["cp -r box box2; rm box2/clue.txt"],"cmd":"comm -12 <(ls box) <(ls box2)","check":{"like":"comm -12 <(ls box) <(ls box2)"} },
+        { "id":"streams.as-file.3","ask":"How is `<(ls)` different from `< list.txt` ?","choose":["< takes text from a file, <( ) runs a command","They are the same","<( ) writes into a file"],"why":"`<( )` gives the answer of the command as if it were a file." },
+        { "id":"streams.as-file.4","show":"Are the lists a.txt and b.txt the same, if you do not look at the order of the lines? Make no new files.","start":{"~/a.txt":["kim","ann","bob"],"~/b.txt":["bob","kim","ann"]},"cmd":"diff <(sort a.txt) <(sort b.txt)","check":{"and":[{"prints":[]},{"used":["<(","a.txt","b.txt"]}]} },
+        { "id":"streams.as-file.5","show":"Put the list of the folder box and the list of the folder games side by side. With one command, without new files.","cmd":"paste <(ls box) <(ls games)","check":{"has":["clue.txt\tarcade"]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"streams.c.check","title":"The check before the trip","icon":"🎒","goal":"In the folder base there must be map.txt, key.txt and food.txt. Check each of them: if you can read the file, add a line like map ok to report.txt, and if not, map lost. Collect the complaints in errors.txt, and nothing may appear on the screen. And if anything is lost, make an empty file STOP.","start":{"~/base/map.txt":["north"],"~/base/food.txt":["apples"]},"end":{"~/report.txt":["map ok","key lost","food ok"],"~/STOP":[]},"also":[{"say":"errors.txt has 1 line","check":{"count":{"~/errors.txt":1}}},{"say":"errors.txt has key.txt in it","check":{"fileHas":["~/errors.txt","key.txt"]}},{"say":"the screen stays empty","check":{"prints":[]}}],"hints":["cat FILE > /dev/null 2>> errors.txt && one thing || another thing","The last step: grep -q looks silently for the word lost."],"solution":["cat base/map.txt > /dev/null 2>> errors.txt && echo map ok >> report.txt || echo map lost >> report.txt","cat base/key.txt > /dev/null 2>> errors.txt && echo key ok >> report.txt || echo key lost >> report.txt","cat base/food.txt > /dev/null 2>> errors.txt && echo food ok >> report.txt || echo food lost >> report.txt","grep -q lost report.txt && touch STOP"],"finish":"Everything is checked. Now somebody has to find the key!" },
+    { "id":"streams.c.safe","title":"No room for mistakes","icon":"🧤","goal":"Move big.txt to the name safe.txt in the most careful way: make a copy, check that it is exactly the same, and only then remove big.txt. All of it in one line.","end":{"~/big.txt":false},"also":[{"say":"safe.txt has 500 lines","check":{"count":{"~/safe.txt":500}}}],"pre":["seq 500 > big.txt"],"hints":["Three commands with && between them: copy, compare, remove."],"solution":["cp big.txt safe.txt && diff big.txt safe.txt && rm big.txt"] },
+    { "id":"streams.c.arrow","title":"One arrow","icon":"🏹","goal":"Put a card card.txt together: the first line is HAPPY BIRTHDAY, then the names from names.txt in big letters, and the last line is Bye. Use the arrow > only once.","start":{"~/names.txt":["ann","bob"]},"end":{"~/card.txt":["HAPPY BIRTHDAY","ANN","BOB","Bye"]},"hints":["Round brackets hold several commands together."],"solution":["(echo HAPPY BIRTHDAY; tr a-z A-Z < names.txt; echo Bye) > card.txt"] },
+    { "id":"streams.c.friends","title":"Friends they share","icon":"👭","goal":"In a.txt and b.txt there are names without any order. Write into common.txt those who are in both, in alphabetical order. Make no other new files.","start":{"~/a.txt":["leo","bob","ann"],"~/b.txt":["kim","ann","leo"]},"end":{"~/common.txt":["ann","leo"]},"tidy":true,"hints":["comm wants sorted files, and <( ) can look like one."],"solution":["comm -12 <(sort a.txt) <(sort b.txt) > common.txt"] },
+    { "id":"streams.c.exam","title":"The exam: a website's log","icon":"📈","goal":"Every line in access.log is a date, a name, a page and a code. Make a folder report with five files. errors.txt: the lines with the code 404. visitors.txt: the names in order, without twins. top.txt: the most popular page, and how many times it was opened. total.txt: how many lines there are. clean.log: the log without the lines of bot.","start":{"~/access.log":["12-01 ann /map 200","12-01 bob /cave 404","12-01 ann /shop 200","12-02 bot /404 404","12-02 robotka /map 200","12-03 bot /shop 200","12-03 bob /map 200"]},"end":{"~/report/errors.txt":["12-01 bob /cave 404","12-02 bot /404 404"],"~/report/visitors.txt":["ann","bob","bot","robotka"],"~/report/total.txt":["7"],"~/report/clean.log":["12-01 ann /map 200","12-01 bob /cave 404","12-01 ann /shop 200","12-02 robotka /map 200","12-03 bob /map 200"]},"also":[{"say":"report/top.txt has 1 line","check":{"count":{"~/report/top.txt":1}}},{"say":"everything fits together","check":{"test":"grep -qE '3 /map|/map 3' report/top.txt"}}],"hints":["The code stands at the end of the line: '404$'","awk takes columns, sort and uniq -c count."],"solution":["mkdir report","grep '404$' access.log > report/errors.txt","awk '{print $2}' access.log | sort -u > report/visitors.txt","awk '{print $3}' access.log | sort | uniq -c | sort -nr | head -n 1 > report/top.txt","wc -l < access.log > report/total.txt","awk '$2 != \"bot\"' access.log > report/clean.log"],"finish":"You passed the exam! This is what people do with real websites, too." }
+  ]
+}

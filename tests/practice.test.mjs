@@ -15,16 +15,17 @@ import {
 
 const still = { context: { reducedMotion: 'reduce' } };
 const phone = { context: { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, query: '?tap=1' };
-const G0 = (page) => page.evaluate(() => { const G = window.GREPPO; return { blocks: G.blocks, levels: G.levels.map((l) => ({ id: l.id, title: l.title, challenges: l.challenges || [] })), articles: G.articles }; });
+// (of the blocks only Arrows is played here, step by step and in every detail; tests/blocks.test.mjs plays all of them)
+const G0 = (page) => page.evaluate(() => { const G = window.GREPPO; return { blocks: G.blocks.filter((b) => b.id === 'arrows'), all: G.blocks.length, levels: G.levels.map((l) => ({ id: l.id, title: l.title, challenges: l.challenges || [] })), articles: G.articles }; });
 // everything the child's own world holds: {"notes/diary.txt": "text\n", "notes/": null} (read from the saved Sandbox)
 const world = (page) => page.evaluate(() => {
   const o = {}, s = JSON.parse(localStorage.getItem('greppo_sandbox_v1'));
   (function walk(n, p) { Object.keys(n.d).forEach((k) => { const x = n.d[k]; if (typeof x.f === 'string') o[p + k] = x.f; else { o[p + k + '/'] = null; walk(x, p + k + '/'); } }); })(s.root.d.home.d[s.user], '');
   return o;
 });
-// the Practice list: open it at a tab, start one of its lessons or challenges (i counts within its block or level)
+// the Practice list: open it at a tab, start one of its lessons or challenges (i: its id, or its number within the block or level)
 const openTab = async (page, tab) => { await page.evaluate(() => { document.getElementById('projov').hidden = true; document.getElementById('bProj').click(); }); await page.evaluate((t) => { const b = document.querySelector('#trtabs [data-tab="' + t + '"]'); if (b) b.click(); }, tab); await page.waitForTimeout(30); };
-const start = async (page, pack, i, tab) => { await openTab(page, tab || 'blocks'); await page.evaluate(([p, k]) => document.querySelector('#trbox .lsn[data-b="' + p + '"][data-i="' + k + '"]').click(), [pack, i]); await page.waitForTimeout(60); };
+const start = async (page, pack, i, tab) => { await openTab(page, tab || 'blocks'); await page.evaluate(([p, x]) => { const b = window.GREPPO.blocks.find((q) => q.id === p), k = typeof x === 'string' ? b.lessons.concat(b.challenges).findIndex((q) => q.id === x) : x, c = document.querySelector('#trbox [data-p="' + p + '"]'); if (c) c.click(); document.querySelector('#trbox .lsn[data-b="' + p + '"][data-i="' + k + '"]').click(); }, [pack, i]); await page.waitForTimeout(60); };
 const stepNo = async (page) => { const m = /step (\d+) of (\d+)/.exec(await checkText(page)); return m ? +m[1] - 1 : -1; };
 const lessonDone = async (page) => /Lesson \d+ of \d+ done!/.test(await checkText(page));
 const solved = async (page) => /Solved:/.test(await checkText(page));
@@ -214,17 +215,17 @@ try {
     // in the block: two arrows where one was needed, an empty line, the trap
     const { ctx, page } = await freshPage(browser, seed({ lvl: 2, found: doneFound(2), anim: false }));
     const r = run(page); await dismissArticle(page);
-    await start(page, 'arrows', 3); await dismissArticle(page); await r('only dog'); await r('echo yummy >> bowl.txt');
+    await start(page, 'arrows', 'arrows.over'); await dismissArticle(page); await r('only dog'); await r('echo yummy >> bowl.txt');
     ok((await stepNo(page)) === 1 && /Two arrows >> keep the old lines: yucky is still in bowl.txt/.test(await sayText(page)), 'two arrows where one was needed: the old word is still there, and the game says which');
     await r('echo yucky > bowl.txt'); await r('echo yumy > bowl.txt');
     ok(/bowl.txt line 1 is not right yet/.test(await sayText(page)), 'a typo is found: which line of which file (' + (await sayText(page)) + ')');
     await r('echo yummy > bowl.txt');
     ok((await stepNo(page)) === 2, 'the clean sheet does it');
-    await start(page, 'arrows', 9); await dismissArticle(page); await r('echo > treasure.txt');
+    await start(page, 'arrows', 'arrows.empty'); await dismissArticle(page); await r('echo > treasure.txt');
     ok((await stepNo(page)) === 0 && /echo always writes a line, even an empty one/.test(await sayText(page)), 'echo with nothing to say still writes an empty line: the file is not empty');
     await r('> treasure.txt');
     ok((await stepNo(page)) === 1, 'the arrow alone makes it empty');
-    await start(page, 'arrows', 8); await dismissArticle(page);
+    await start(page, 'arrows', 'arrows.trap'); await dismissArticle(page);
     for (const a of ['only two', 'Before the command starts', 'cat a.txt b.txt > c.txt']) await r(a);
     await r('echo day 1 > new.txt'); await r('cat diary.txt >> new.txt'); await r('mv new.txt diary.txt'); await r('cat b.txt a.txt > a.txt');
     ok((await stepNo(page)) === 4 && /The trap! a.txt was wiped before the command could read it: sun is gone/.test(await sayText(page)), 'the trap is called by its name');
@@ -413,53 +414,62 @@ try {
     const old = seed({ lvl: 6, lesson: 2, lessonMax: 2, found: doneFound(6), proj: { done: { base: 2 }, seen: 1 } }); old.found[6] = [0, 1];
     const { ctx, page } = await freshPage(browser, old, Object.assign({ keep: true }, still));
     const r = run(page);
-    ok(/New: Arrows!/.test(await term(page)) && /Practice button/.test(await term(page)) && (await page.evaluate(() => document.getElementById('bProj').classList.contains('fresh'))), 'the new block is announced to a player who can already open it');
+    const all = (await G0(page)).all;
+    ok(new RegExp('New: lessons! There are ' + all + ' blocks').test(await term(page)) && /And challenges: one wish/.test(await term(page)) && /Practice button/.test(await term(page)) && (await page.evaluate(() => document.getElementById('bProj').classList.contains('fresh'))), 'the new lessons are announced to a player who can already open some of them');
     let s = await saved(page);
     ok(s.lvl === 6 && s.lesson === 2 && sameList(s.found[6], [0, 1]) && s.proj.done.base === 2, 'the old save is as it was');
     await page.click('#bProj'); await page.waitForTimeout(60);
     const tabs = () => page.evaluate(() => [...document.querySelectorAll('#trtabs button')].map((b) => b.textContent.replace(/^[^A-Za-z]+/, '') + (b.getAttribute('aria-selected') === 'true' ? '*' : '')));
-    ok(!(await hidden(page, 'projov')) && sameList(await tabs(), ['Arrows*', 'Challenges', 'Projects']), 'three lists behind one button, the new one first');
+    ok(!(await hidden(page, 'projov')) && sameList(await tabs(), ['Lessons*', 'Challenges', 'Projects']), 'three lists behind one button, the new one first');
     ok(!(await page.evaluate(() => document.getElementById('bProj').classList.contains('fresh'))), 'the button is not highlighted any more');
+    const cards = () => page.evaluate(() => [...document.querySelectorAll('#trbox .bcard')].map((b) => ({ id: b.dataset.p, shut: b.classList.contains('shut'), on: b.classList.contains('on'), text: b.querySelector('span').innerText.replace(/\s+/g, ' ').trim() })));
+    const heads = () => page.evaluate(() => [...document.querySelectorAll('#trbox .blksub')].map((e) => e.textContent));
+    let K = await cards();
+    ok(K.length === all && K.filter((k) => k.on).length === 1 && K[0].on && K.find((k) => k.id === 'arrows' && !k.shut && / 0 of 15$/.test(k.text)) && 'Beginner Confident Skilled'.startsWith((await heads()).slice(1).join(' ')), 'every block is a card, sorted by stage; the first one lies open (' + K.map((k) => k.text).join(' | ') + ')');
+    ok(K.some((k) => k.shut && /after Level \d+$/.test(k.text)), 'a card that is shut says when it opens');
+    await page.click('#trbox [data-p="arrows"]'); await page.waitForTimeout(40);
     const L = await page.evaluate(() => ({ n: document.querySelectorAll('#trbox .lsn').length, go: document.querySelector('#trbox .go').textContent, sum: document.getElementById('projsum').textContent }));
-    ok(L.n === 19 && /Start: Words go to the screen/.test(L.go) && L.sum === '0 of 14 lessons', 'the block lists its 14 lessons and 5 challenges and says where to begin');
+    ok(L.n === 20 && /Start: Warm-up: do you remember\?/.test(L.go) && /^0 of \d+ lessons$/.test(L.sum), 'a tap on a card shows its 15 lessons and 5 challenges and says where to begin');
     await page.click('#trtabs [data-tab="challenges"]'); await page.waitForTimeout(40);
-    const ch = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#trbox .blksub')].map((e) => e.textContent), n: document.querySelectorAll('#trbox .lsn').length }));
-    ok(/^Level 1 — /.test(ch.heads[0]) && ch.heads.some((h) => /Arrows/.test(h)) && ch.heads.filter((h) => /^Level/.test(h)).length === 6 && /more open as you finish levels\. Next: Level 7/.test(ch.heads[ch.heads.length - 1]), 'the challenges of the finished levels are open, the others wait (' + ch.heads.join(' | ') + ')');
+    K = await cards(); const quest = K.filter((k) => /^(nav|make|seek|view|order|flip|slice|pipe|flow|vars|guard|depth|motor|panel|radio|spell)$/.test(k.id)), shut = quest.filter((k) => k.shut);
+    ok((await heads())[1] === 'From the quest' && quest.length > 8 && shut.length > 0 && shut.every((k) => +/after Level (\d+)$/.exec(k.text)[1] > 6) && quest.filter((k) => !k.shut).length === 6 && K.length > quest.length, 'the challenges of the finished levels are open, the others wait (' + K.map((k) => k.text).join(' | ') + ')');
+    await page.click('#trbox [data-p="' + shut[0].id + '"]'); await page.waitForTimeout(40);
+    ok(/Finish Level \d+ — /.test(await page.evaluate(() => document.getElementById('trbox').innerText)) && (await page.evaluate(() => document.querySelectorAll('#trbox .lsn').length)) === 0, 'a tap on a shut one says what opens it');
     await page.click('#trtabs [data-tab="projects"]'); await page.waitForTimeout(40);
     ok((await page.evaluate(() => document.querySelectorAll('#projgrid .pjbtn').length > 0 && !document.getElementById('projgrid').hidden && document.getElementById('trbox').hidden)), 'the projects are where they were, in the third list');
     await page.click('#projClose');
     await page.click('#bProj'); await page.waitForTimeout(40);
-    ok(sameList(await tabs(), ['Arrows', 'Challenges', 'Projects*']), 'the list opens where it was closed');
+    ok(sameList(await tabs(), ['Lessons', 'Challenges', 'Projects*']), 'the list opens where it was closed');
     // start, leave, come back
-    await page.click('#trtabs [data-tab="blocks"]'); await page.click('#trbox .go'); await page.waitForTimeout(100);
-    ok((await hidden(page, 'projov')) && !(await hidden(page, 'artov')) && /lesson 1 of 14/i.test(await page.evaluate(() => document.querySelector('#artov .artbadge').textContent)), 'a lesson begins with its explanation');
+    await page.click('#trtabs [data-tab="blocks"]'); await page.click('#trbox [data-p="arrows"]'); await page.click('#trbox .go'); await page.waitForTimeout(100);
+    ok((await hidden(page, 'projov')) && !(await hidden(page, 'artov')) && /lesson 1 of 15/i.test(await page.evaluate(() => document.querySelector('#artov .artbadge').textContent)), 'a lesson begins with its explanation');
     await dismissArticle(page);
-    ok(/Arrows\s+·\s+lesson 1 of 14/.test(await page.evaluate(() => document.getElementById('barLvl').textContent)) && (await page.evaluate(() => document.getElementById('bMode').textContent)) === 'Back to quest', 'the bar says where you are, and one button leads back');
-    for (const c of ['echo hello', 'No file. It was only on the screen', 'Type echo fish again', 'echo I love cats', 'ls']) await r(c);
-    ok((await lessonDone(page)) && /Next: > sends words into a file/.test(await checkText(page)), 'after the last step the way on is a button');
+    ok(/Arrows\s+·\s+lesson 1 of 15/.test(await page.evaluate(() => document.getElementById('barLvl').textContent)) && (await page.evaluate(() => document.getElementById('bMode').textContent)) === 'Back to quest', 'the bar says where you are, and one button leads back');
+    for (const c of ['nl library/poem.txt', 'file library treasure.txt', 'tac story.txt', 'diff copy.txt library/colors.txt', 'ls -R box', 'ls -1F games']) await r(c);
+    ok((await lessonDone(page)) && /Next: Words go to the screen/.test(await checkText(page)), 'after the last step the way on is a button');
     await r('echo still free to play');
     ok(/still free to play/.test(await term(page)) && (await lessonDone(page)), 'there is no hurry: the terminal still works');
     await run(page)(''); await page.waitForTimeout(80);
-    ok(/lesson 2 of 14/i.test(await page.evaluate(() => document.querySelector('#artov .artbadge').textContent)), 'Enter goes on to the next lesson');
+    ok(/lesson 2 of 15/i.test(await page.evaluate(() => document.querySelector('#artov .artbadge').textContent)), 'Enter goes on to the next lesson');
     await dismissArticle(page);
     await page.click('#lprev'); await page.waitForTimeout(80); await dismissArticle(page);
-    ok(/lesson 1 of 14/.test(await page.evaluate(() => document.getElementById('barLvl').textContent)), 'every lesson can be visited again');
+    ok(/lesson 1 of 15/.test(await page.evaluate(() => document.getElementById('barLvl').textContent)), 'every lesson can be visited again');
     await page.click('#bMode'); await page.waitForTimeout(80);
     ok(/Level 7 of 16/.test(await page.evaluate(() => document.getElementById('barLvl').textContent)) && /lesson 3/.test(await page.evaluate(() => document.getElementById('barLvl').textContent)) && /Back to your own quest/.test(await term(page)), '"Back to quest" leads to the very lesson of the quest');
     s = await saved(page);
-    ok(s.lvl === 6 && s.lesson === 2 && sameList(s.found[6], [0, 1]) && sameList(s.bl.done, { 'arrows.screen': 1 }), 'the quest has not moved, the finished lesson is saved');
+    ok(s.lvl === 6 && s.lesson === 2 && sameList(s.found[6], [0, 1]) && sameList(s.bl.done, { 'arrows.warm': 1 }), 'the quest has not moved, the finished lesson is saved');
     await page.reload(); await page.waitForTimeout(400); await dismissArticle(page);
-    ok(/Arrows is waiting for you, too: 1 of 14/.test(await term(page)) && !/New: Arrows/.test(await term(page)), 'at the next visit the game says that the block goes on');
+    ok(/Arrows is waiting for you, too: 1 of 15/.test(await term(page)) && !/New: Arrows/.test(await term(page)), 'at the next visit the game says that the block goes on');
     await r('practice'); await page.waitForTimeout(40);
     ok(!(await hidden(page, 'projov')) && /Go on: 2\./.test(await page.evaluate(() => document.querySelector('#trbox .go').textContent)), 'the word "practice" opens the list, too, and it goes on where it stopped');
     await page.click('#trbox .go'); await page.waitForTimeout(60); await dismissArticle(page);
     await r('quest'); ok(/Level 7 of 16/.test(await page.evaluate(() => document.getElementById('barLvl').textContent)), 'the word "quest" leads back');
     await r('challenges'); ok((await tabs()).includes('Challenges*'), 'the word "challenges" opens the challenges'); await page.click('#projClose');
     // from a lesson straight into the Sandbox
-    await start(page, 'arrows', 1); await dismissArticle(page); await page.evaluate(() => document.getElementById('trtabs')); await openTab(page, 'projects');
+    await start(page, 'arrows', 'arrows.into'); await dismissArticle(page); await page.evaluate(() => document.getElementById('trtabs')); await openTab(page, 'projects');
     await page.evaluate(() => document.querySelector('#projgrid .pjbtn').click()); await page.waitForTimeout(120);
     ok(await page.evaluate(() => document.body.classList.contains('sb')), 'a project can be started from a lesson');
-    await start(page, 'arrows', 1); ok(!(await page.evaluate(() => document.body.classList.contains('sb'))) && !(await hidden(page, 'artov')), 'and a lesson from the Sandbox');
+    await start(page, 'arrows', 'arrows.into'); ok(!(await page.evaluate(() => document.body.classList.contains('sb'))) && !(await hidden(page, 'artov')), 'and a lesson from the Sandbox');
     await dismissArticle(page); await r('bowl'); await r('play'); ok(/First go back to your quest/.test(await term(page)), 'a new quest cannot be started by accident from here');
     s = await saved(page); ok(s.lvl === 6 && s.lesson === 2 && s.words.length === 16 && sameList(s.words, WORDS), 'whatever happened, the quest is as it was');
     await ctx.close();
@@ -469,27 +479,27 @@ try {
     const found = doneFound(1); found[1] = [0, 1, 2, 3];
     const { ctx, page } = await freshPage(browser, seed({ lvl: 1, lesson: 4, lessonMax: 4, found }), Object.assign({ keep: true }, still));
     const r = run(page);
-    await openTab(page, 'blocks');
-    ok(/Finish Level 2 — Workshop/.test(await page.evaluate(() => document.getElementById('trbox').innerText)) && (await page.evaluate(() => document.querySelectorAll('#trbox .lsn, #trbox .go').length)) === 0, 'a block is locked until the level it builds on is finished');
+    await openTab(page, 'blocks'); await page.click('#trbox [data-p="arrows"]'); await page.waitForTimeout(40);
+    ok(/Finish Level 2 — Workshop, or every lesson of Read files/.test(await page.evaluate(() => document.getElementById('trbox').innerText)) && (await page.evaluate(() => document.querySelectorAll('#trbox .lsn, #trbox .go').length)) === 0, 'a block is locked until the level it builds on is finished');
     await page.click('#projClose');
     ok(/haven't earned/.test(await out(page)('printf "a\\n"')) && /🔒 printf/.test(await r('help')), 'and so is the command that only the block teaches');
     for (const c of ['mkdir test', 'touch test/a.txt', 'echo ok > test/a.txt', 'cp test/a.txt test/b.txt', 'mv test/b.txt test/c.txt', 'rm -r test', 'LINUX']) await r(c);
     await page.waitForTimeout(100); await page.evaluate(() => document.getElementById('mxGo').click()); await page.waitForTimeout(200);
     const t = await term(page);
-    ok(/New lessons: Arrows/.test(t) && /New challenges: Mixed-up names, The big clean-up, Build a town/.test(t), 'when the level is finished the game says what has opened');
+    ok(/New lessons: [^\n]*Make, copy, delete[^\n]*Arrows/.test(t) && /New challenges: Mixed-up names, The big clean-up, Build a town/.test(t), 'when the level is finished the game says what has opened');
     await mapGo(page); await page.evaluate(() => { if (!document.getElementById('pzov').hidden) document.getElementById('pzClose').click(); }); await page.waitForTimeout(100); await dismissArticle(page);
-    await openTab(page, 'blocks');
-    ok((await page.evaluate(() => document.querySelectorAll('#trbox .lsn').length)) === 19, 'and there it is');
+    await openTab(page, 'blocks'); await page.click('#trbox [data-p="arrows"]'); await page.waitForTimeout(40);
+    ok((await page.evaluate(() => document.querySelectorAll('#trbox .lsn').length)) === 20, 'and there it is');
     await page.click('#projClose');
     ok(sameList(lines(await out(page)('printf "a\\nb\\n"')), ['a', 'b']), 'printf can be used now');
     await r('man printf'); ok(/printf writes many lines at once/.test(await page.evaluate(() => document.getElementById('artov').innerText)), 'man printf opens the page of the lesson that teaches it'); await dismissArticle(page);
     await r('man noclobber'); ok(/guard/i.test(await page.evaluate(() => document.getElementById('artov').innerText)), 'and man noclobber the page about the guard'); await dismissArticle(page);
     // sound and Reset work from inside a block
-    await start(page, 'arrows', 0); await dismissArticle(page);
+    await start(page, 'arrows', 'arrows.screen'); await dismissArticle(page);
     await menuClick(page, 'bSound'); await page.click('#bMode'); await page.waitForTimeout(60);
     ok((await saved(page)).muted === false && (await page.evaluate(() => document.getElementById('bSound').textContent)) === 'Sound: on', 'the Sound switch keeps what was chosen in a lesson');
     await menuClick(page, 'bSound');
-    await start(page, 'arrows', 0); await dismissArticle(page); for (const c of ['echo hello', 'No file. It was only on the screen', 'Type echo fish again', 'echo I love cats', 'ls']) await r(c);
+    await start(page, 'arrows', 'arrows.screen'); await dismissArticle(page); for (const c of ['echo hello', 'No file. It was only on the screen', 'Type echo fish again', 'echo I love cats', 'ls']) await r(c);
     await menuClick(page, 'bReset'); await page.click('#cfYes'); await page.waitForTimeout(100);
     const s = await saved(page); ok(s.lvl === 0 && Object.keys((s.bl || {}).done || {}).length === 0, '"Reset progress" resets everything, also from inside a block');
     await page.reload(); await page.waitForTimeout(300); ok(!(await hidden(page, 'intro')), 'and the game starts from the very beginning');
@@ -502,11 +512,32 @@ try {
     const { ctx, page } = await freshPage(browser, seed({ lvl: 15, found: doneFound(16), grad: true, pz: 16, pzSeen: 16, bl: { done, seen: 1, cur: 'arrows.c.book' } }), Object.assign({ keep: true }, still));
     const r = run(page), stage = () => page.evaluate(() => document.getElementById('barStage').textContent);
     const mega = await stage();
-    await start(page, 'arrows', 14); for (const c of ['cat today.txt >> diary.txt', '> today.txt']) await r(c);
+    await start(page, 'arrows', 'arrows.c.diary'); for (const c of ['cat today.txt >> diary.txt', '> today.txt']) await r(c);
     ok(/ARROWS MASTER/.test(await term(page)) && /MEGA/.test(mega) && (await stage()) === mega, 'the last piece of a block makes a master, and the graduate keeps his stage');
-    await openTab(page, 'blocks'); ok(/All done/.test(await page.evaluate(() => document.getElementById('trbox').innerText)), 'the list says that all is done'); await page.click('#projClose');
+    await openTab(page, 'blocks'); await page.click('#trbox [data-p="arrows"]'); ok(/All done/.test(await page.evaluate(() => document.getElementById('trbox').innerText)), 'the list says that all is done'); await page.click('#projClose');
     await page.click('#bMode'); await page.waitForTimeout(60);
     ok(/Quest complete/.test(await checkText(page)) && !/is waiting for you/.test(await term(page)), 'back to free play');
+    await ctx.close();
+  }
+
+  {
+    // whoever learns in Practice need not wait for the quest: the last lesson of a block opens the next block, and leads to it
+    const C1 = await (async () => { const { ctx, page } = await freshPage(browser, seed()); const c = await page.evaluate(() => window.GREPPO.blocks.map((b) => ({ id: b.id, title: b.title, after: b.after, lessons: b.lessons.map((l) => l.id), last: b.lessons[b.lessons.length - 1].tasks, challenges: b.challenges }))); await ctx.close(); return c; })();
+    const A = C1[1], B = C1[2], done = {}; A.lessons.slice(0, -1).concat(C1[0].lessons).forEach((id) => { done[id] = 1; });
+    const { ctx, page } = await freshPage(browser, seed({ lvl: 1, found: doneFound(1), bl: { done, seen: 1, cur: A.lessons[0] } }), Object.assign({ keep: true }, still));
+    const r = run(page), shut = async () => page.evaluate((id) => document.querySelector('#trbox [data-p="' + id + '"]').classList.contains('shut'), B.id);
+    ok(new RegExp('New: more lessons! There are ' + C1.length + ' blocks').test(await term(page)), 'a player who knows only one block is told that there are more now');
+    await dismissArticle(page); await openTab(page, 'blocks'); ok(A.after === 'nav' && B.after === 'make' && (await shut()), 'the block after the next level is still shut'); await page.click('#projClose');
+    await page.reload(); await page.waitForTimeout(400); await dismissArticle(page); ok(!/New: more lessons/.test(await term(page)), 'it is said only once');
+    await start(page, A.id, A.lessons.length - 1); await dismissArticle(page);
+    for (const t of A.last) { if (t.choose) await r(answer(t.choose[0]).replace(/\{you\}/g, 'robert')); else for (const c of t.cmds || [t.cmd]) await r(c); }
+    ok((await lessonDone(page)) && new RegExp('New lessons: ' + B.title).test(await term(page)), 'every lesson of ' + A.title + ' is done: ' + B.title + ' opens, and the game says so');
+    await openTab(page, 'blocks'); ok(!(await shut()), 'its card is open, too, although its level is not finished yet');
+    await start(page, A.id, A.lessons.length + A.challenges.length - 1, 'challenges'); for (const c of A.challenges[A.challenges.length - 1].solution) await r(c);
+    ok((await solved(page)) && (await page.evaluate(() => document.querySelector('#check .ways .go').textContent)).includes(B.title), 'after the last challenge the way on leads to the next block');
+    await page.click('#check .ways .go'); await page.waitForTimeout(80);
+    ok(new RegExp(B.title + '\\s+·\\s+lesson 1 of').test(await page.evaluate(() => document.getElementById('barLvl').textContent)), 'and there it begins');
+    ok((await saved(page)).lvl === 1, 'the quest waits where it was');
     await ctx.close();
   }
 
@@ -581,7 +612,7 @@ try {
     const tap = (t) => page.evaluate((x) => { const b = [...document.querySelectorAll('#tapbar .tapchips:not(.controls) button:not(.used)')].find((q) => q.textContent === x); if (!b) throw new Error('no tile ' + x); b.click(); }, t);
     const say = async (parts) => { for (const t of parts) await tap(t); await page.evaluate(() => document.querySelector('#tapbar [data-act="check"]').click()); await page.waitForTimeout(120); };
     const fits = () => page.evaluate(() => { const b = document.getElementById('btns'), t = document.getElementById('tapbar').getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 1 && t.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth; });
-    await start(page, 'arrows', 3); await dismissArticle(page); await page.waitForTimeout(150);
+    await start(page, 'arrows', 'arrows.over'); await dismissArticle(page); await page.waitForTimeout(150);
     const opts = () => page.evaluate(() => [...document.querySelectorAll('#tapbar .tapopts button')].map((b) => b.textContent.replace(/^\d+/, '')));
     ok(sameList((await opts()).sort(), ['cat and dog', 'only cat', 'only dog']) && (await page.evaluate(() => !document.querySelector('#check .opt'))), 'the answers of a question are big tiles');
     ok(await fits(), 'the six buttons and the tiles fit the screen');
@@ -597,14 +628,14 @@ try {
     await say(['echo', 'yummy', '>', 'bowl.txt']);
     ok((await stepNo(page)) === 2, 'tapped together, it is done');
     // cat > file
-    await start(page, 'arrows', 10); await dismissArticle(page); await page.waitForTimeout(100);
+    await start(page, 'arrows', 'arrows.keys'); await dismissArticle(page); await page.waitForTimeout(100);
     await say(['cat', '>', 'story.txt']);
     ok(sameList((await tiles()).sort(), ['Once upon a time', 'there was a cat']) && (await page.evaluate(() => /Ctrl\+D/.test(document.getElementById('tapbar').innerText) && /Enter/.test(document.getElementById('tapbar').innerText))), 'while cat listens the tiles are whole lines, with Enter and Ctrl+D');
     await say(['Once upon a time']); await say(['there was a cat']); await page.evaluate(() => document.querySelector('#tapbar [data-act="eof"]').click()); await page.waitForTimeout(120);
     ok((await stepNo(page)) === 1, 'Ctrl+D is a tile, too');
     // a challenge: one box of pieces for all of its commands
     const C = await G0(page);
-    await start(page, 'arrows', 14, 'challenges'); await page.waitForTimeout(150);
+    await start(page, 'arrows', 'arrows.c.diary', 'challenges'); await page.waitForTimeout(150);
     const box = await tiles();
     ok(['cat', 'today.txt', '>>', 'diary.txt', '>'].every((t) => box.includes(t)) && box.indexOf('cat') < box.indexOf('>') && box.indexOf('>>') < box.indexOf('diary.txt'), 'a challenge has one box of pieces: commands, signs, names (' + box.join(' ') + ')');
     await say(['cat', 'today.txt', '>>', 'diary.txt']);
@@ -662,7 +693,7 @@ try {
     const { ctx, page } = await freshPage(browser, seed({ lvl: 2, found: doneFound(2) }), { query: '?tap=1', context: { viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true } });
     await dismissArticle(page);
     ok(await page.evaluate(() => { const b = document.getElementById('btns'), l = document.getElementById('bMenu').getBoundingClientRect(); return document.getElementById('bProj').classList.contains('fresh') && b.scrollWidth <= b.clientWidth + 1 && l.right <= innerWidth; }), 'on ' + what + ' the six buttons fit, also while one of them is highlighted');
-    await start(page, 'arrows', 18, 'challenges'); await page.waitForTimeout(200);
+    await start(page, 'arrows', 'arrows.c.book', 'challenges'); await page.waitForTimeout(200);
     const v = await page.evaluate(() => { const w = innerHeight, q = (s) => document.querySelector(s).getBoundingClientRect(), b = document.getElementById('btns'); return { check: q('#tapbar [data-act="check"]').bottom <= w, btns: q('#btns').bottom <= w && b.scrollWidth <= b.clientWidth + 1, wide: document.documentElement.scrollWidth <= innerWidth, now: q('#check .now').top >= q('.rail').top - 2 && q('#check .now').top < q('.rail').bottom - 20 }; });
     ok(v.check && v.btns && v.wide && v.now, 'on ' + what + ' the longest challenge fits: pieces, buttons and the beginning of the wish are in view (' + JSON.stringify(v) + ')');
     await openTab(page, 'blocks');
@@ -673,7 +704,7 @@ try {
   // ---- broken content is reported ----
   section('broken blocks and challenges are reported');
   {
-    const init = () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get: () => g, set: (v) => { v.blocks[0].lessons[0].tasks[0].id = 'arrows.screen.2'; v.blocks[0].lessons[1].tasks[1].choose = ['only one']; delete v.blocks[0].challenges[0].solution; v.blocks[0].challenges[0].solution = []; g = v; } }); };
+    const init = () => { let g; Object.defineProperty(window, 'GREPPO', { configurable: true, get: () => g, set: (v) => { const b = v.blocks.find((x) => x.id === 'arrows'); b.lessons[0].tasks[0].id = 'arrows.screen.2'; b.lessons[1].tasks[1].choose = ['only one']; b.challenges[0].solution = []; g = v; } }); };
     const { ctx, page } = await freshPage(browser, seed(), { init });
     const t = await term(page);
     ok(/Content check/.test(t) && /dup task arrows.screen.2/.test(t) && /needs a question and two answers/.test(t) && /arrows.c.diary needs a title, a goal, an end and a solution/.test(t), 'a doubled id, a question without answers and a challenge without a solution are named in the terminal');

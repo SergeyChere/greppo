@@ -1,0 +1,192 @@
+{
+  "id": "files",
+  "title": "Make, copy, delete",
+  "icon": "📦",
+  "after": "make",
+  "stage": 1,
+  "blurb": "Make folders and files, move them, rename them and clean up, and lose nothing.",
+  "lessons": [
+    {
+      "id": "files.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Five small jobs with folders and paths. Everything here you already know."]},
+      "tasks": [
+        { "id":"files.warm.1","show":"Go into games/arcade, read the high score and come back home.","cmds":["cd games/arcade","cat highscore.txt","cd"],"check":{"and":[{"used":["highscore.txt"]},{"cwd":"~"}]} },
+        { "id":"files.warm.2","show":"Build a ship: a folder ship, and in it deck and cabin. Draw its tree.","cmds":["mkdir ship","mkdir ship/deck ship/cabin","tree ship"],"check":{"and":[{"files":{"~/ship/deck/":true,"~/ship/cabin/":true}},{"seen":["cabin"]}]} },
+        { "id":"files.warm.3","show":"You are in box/toys. Do not move, and make an empty file list.txt at home.","at":"~/box/toys","cmd":"touch ~/list.txt","check":{"and":[{"files":{"~/list.txt":[]}},{"cwd":"~/box/toys"}]} },
+        { "id":"files.warm.4","show":"Read the short help about the command pwd (it is part of the terminal). Then find out in one line what mkdir does.","cmds":["help pwd","whatis mkdir"],"check":{"and":[{"used":["help pwd"]},{"has":["make directories"]}]} },
+        { "id":"files.warm.5","show":"Show what is at home so that you can tell folders from files.","cmd":"ls -F","check":{"has":["games/","treasure.txt"]} }
+      ]
+    },
+    {
+      "id": "files.mkdir", "title": "mkdir: a new folder",
+      "article": {"title":"mkdir: a new folder","intro":["`mkdir` means \"make directory\". It makes an empty folder where you stand, or at the path you write.","If there is such a folder already, `mkdir` wipes nothing. It only says File exists."],"examples":[{"cmd":"mkdir den","desc":"a new folder here"},{"cmd":"mkdir games/cave","desc":"a new folder inside games"}]},
+      "tasks": [
+        { "id":"files.mkdir.1","ask":"Make a folder den.","cmd":"mkdir den","check":{"files":{"~/den/":true}} },
+        { "id":"files.mkdir.2","ask":"The folder box is there already, with files in it. What happens after `mkdir box`?","choose":["Nothing is lost. mkdir only says: File exists","box becomes empty",["There are two folders called box now","Two things in one place can never have the same name."]],"try":["mkdir box","ls box"] },
+        { "id":"files.mkdir.3","ask":"Make a folder cave inside the folder games, without going anywhere.","cmd":"mkdir games/cave","check":{"and":[{"files":{"~/games/cave/":true}},{"cwd":"~"}]} },
+        { "id":"files.mkdir.4","show":"Make a folder garage at home, and in it two folders: car and bike.","cmds":["mkdir garage","mkdir garage/car garage/bike"],"check":{"files":{"~/garage/car/":true,"~/garage/bike/":true}} },
+        { "id":"files.mkdir.5","show":"Make a folder winter inside pictures, go into it and check the address.","cmds":["mkdir pictures/winter","cd pictures/winter","pwd"],"check":{"and":[{"files":{"~/pictures/winter/":true}},{"cwd":"~/pictures/winter"},{"seen":["winter"]}]} }
+      ]
+    },
+    {
+      "id": "files.parents", "title": "mkdir -p: several floors at once",
+      "article": {"title":"mkdir -p: several floors at once","intro":["`mkdir` puts a folder only where everything before it is already there. So `mkdir city/park` does not work if there is no city.","The flag -p is for \"parents\". It makes all the missing folders on the way. And if a folder is already there, `mkdir -p` does not complain."],"examples":[{"cmd":"mkdir -p city/park/pond","desc":"three floors at once"},{"cmd":"tree city","desc":"here they are","out":"city\n└── park\n    └── pond\n\n…"}]},
+      "tasks": [
+        { "id":"files.parents.1","ask":"With one command make a folder zoo, in it birds, and in that nest.","cmd":"mkdir -p zoo/birds/nest","check":{"files":{"~/zoo/birds/nest/":true}} },
+        { "id":"files.parents.2","ask":"Why does `mkdir sea/ship` not work, if there is no folder sea yet?","choose":["There is no place to put ship. Make sea first, or use -p","ship is a bad name",["You have to stand in sea","You cannot stand in a folder that is not there."]],"try":["mkdir sea/ship"] },
+        { "id":"files.parents.3","ask":"The folder city is there. What is the difference between `mkdir city` and `mkdir -p city`?","pre":["mkdir city"],"choose":["The first complains, the second says nothing",["The second wipes the folder","No mkdir ever wipes a folder."],"The first works, the second does not"],"try":["mkdir city","mkdir -p city"] },
+        { "id":"files.parents.4","show":"Build a school with one command: school, in it class5, in it desk.","cmd":"mkdir -p school/class5/desk","check":{"files":{"~/school/class5/desk/":true}} },
+        { "id":"files.parents.5","show":"With one command make farm/cows and farm/hens. Then draw the tree of the farm.","cmds":["mkdir -p farm/cows farm/hens","tree farm"],"check":{"and":[{"and":[{"files":{"~/farm/cows/":true,"~/farm/hens/":true}},{"seen":["hens"]}]},{"used":["tree"]}]} }
+      ]
+    },
+    {
+      "id": "files.touch", "title": "touch: an empty file",
+      "article": {"title":"touch: an empty file","intro":["`touch` makes an empty file. If the file is there already, the text in it stays, and only the time of its last change is new.","The end of the name, like .txt, tells people that there is text inside."],"examples":[{"cmd":"touch bowl.txt","desc":"a new empty file"},{"cmd":"ls -l bowl.txt","desc":"its size is 0","out":"-rw-r--r-- 1 {you} {you} 0 Dec 29 18:31 bowl.txt"}]},
+      "tasks": [
+        { "id":"files.touch.1","ask":"Make an empty file bowl.txt.","cmd":"touch bowl.txt","check":{"files":{"~/bowl.txt":[]}} },
+        { "id":"files.touch.2","ask":"How many letters are in a file that touch has just made?","choose":["None. Its size is 0",["One empty line","Not even that."],"As many as in its name"],"try":["touch new.txt","ls -l new.txt"] },
+        { "id":"files.touch.3","ask":"There is text in treasure.txt. Will `touch treasure.txt` wipe it?","choose":["No. The text stays, only the time of the file changes",["Yes, touch makes empty files","Only when there is no such file yet."]],"try":["touch treasure.txt","cat treasure.txt"] },
+        { "id":"files.touch.4","show":"With one command make five empty files: 1.txt, 2.txt, 3.txt, 4.txt and 5.txt.","cmd":"touch 1.txt 2.txt 3.txt 4.txt 5.txt","check":{"files":{"~/1.txt":true,"~/2.txt":true,"~/3.txt":true,"~/4.txt":true,"~/5.txt":true}} },
+        { "id":"files.touch.5","show":"Make a folder week, and in it the empty files mon.txt and tue.txt. Do not go into the folder.","cmds":["mkdir week","touch week/mon.txt week/tue.txt"],"check":{"and":[{"files":{"~/week/mon.txt":true,"~/week/tue.txt":true}},{"cwd":"~"}]} }
+      ]
+    },
+    {
+      "id": "files.spaces", "title": "Names with a space",
+      "article": {"title":"Names with a space","intro":["For the terminal a space is the border between two words. `touch my cat.txt` makes two files: my and cat.txt.","Do you want a space in a name? Put the whole name into quotes. `ls` shows it in quotes, too. It is easier to do without spaces: my_cat.txt or my-cat.txt."],"examples":[{"cmd":"touch \"my cat.txt\"","desc":"one file with a space in its name"}]},
+      "tasks": [
+        { "id":"files.spaces.1","ask":"Make one folder whose name has two words: magic room.","cmd":"mkdir \"magic room\"","check":{"files":{"~/magic room/":true}} },
+        { "id":"files.spaces.2","ask":"How many folders does `mkdir red hat` make?","choose":["Two: red and hat",["One: red hat","Without quotes the space cuts the name in two."],"None, that is a mistake"],"try":["mkdir red hat","ls"] },
+        { "id":"files.spaces.3","ask":"Read the file that is called my story.txt.","pre":["echo Once upon a time > \"my story.txt\""],"cmd":"cat \"my story.txt\"","check":{"has":["Once upon"]} },
+        { "id":"files.spaces.4","show":"Make a folder Space Ship, and in it an empty file control panel.txt.","cmds":["mkdir \"Space Ship\"","touch \"Space Ship/control panel.txt\""],"check":{"files":{"~/Space Ship/control panel.txt":true}} },
+        { "id":"files.spaces.5","show":"Somebody made a folder called my room. Go into it and look at what is there.","start":{"~/my room/bed.txt":[]},"cmds":["cd \"my room\"","ls"],"check":{"and":[{"cwd":"~/my room"},{"seen":["bed.txt"]}]} }
+      ]
+    },
+    {
+      "id": "files.cp", "title": "cp: a copy of a file",
+      "article": {"title":"cp: a copy of a file","intro":["`cp` is short for \"copy\". It makes a second file with the same text. First you write what you copy, then the name of the copy. The old file stays where it is.","From now on they are two different files. If you change one, the other one does not change."],"examples":[{"cmd":"cp welcome.txt copy.txt","desc":"copy.txt has the same text"}],"tip":"First from, then to."},
+      "tasks": [
+        { "id":"files.cp.1","ask":"Make a copy of treasure.txt called gold.txt.","cmd":"cp treasure.txt gold.txt","check":{"files":{"~/gold.txt":"~/treasure.txt"}} },
+        { "id":"files.cp.2","ask":"You copied welcome.txt to b.txt, and then removed welcome.txt. What happened to b.txt?","choose":["Nothing, it is still there",["It is gone, too","A copy has a life of its own."],"It is empty now"] },
+        { "id":"files.cp.3","ask":"Copy beach.txt from the folder pictures to this place, under the same name.","cmd":"cp pictures/beach.txt .","check":{"files":{"~/beach.txt":"~/pictures/beach.txt"}},"hint":"\"This place\" is one dot." },
+        { "id":"files.cp.4","show":"Make two copies of treasure.txt: one.txt and two.txt.","cmds":["cp treasure.txt one.txt","cp treasure.txt two.txt"],"check":{"files":{"~/one.txt":"~/treasure.txt","~/two.txt":"~/treasure.txt"}} },
+        { "id":"files.cp.5","show":"Copy the diary from the folder notes into the folder box, and call the copy old-diary.txt.","cmd":"cp notes/diary.txt box/old-diary.txt","check":{"files":{"~/box/old-diary.txt":"~/notes/diary.txt"}},"hint":"The diary is notes/diary.txt. Write the path and the new name together." }
+      ]
+    },
+    {
+      "id": "files.into", "title": "cp into a folder",
+      "article": {"title":"cp into a folder","intro":["If the last word is a folder, `cp` puts the copy into it and keeps the name. You can name several files. The last word is always \"where to\".","The slash at the end, box/, reminds you that it is a folder."],"examples":[{"cmd":"cp welcome.txt treasure.txt box/","desc":"two copies go into box"}]},
+      "tasks": [
+        { "id":"files.into.1","ask":"Put a copy of welcome.txt into the folder box.","cmd":"cp welcome.txt box/","check":{"files":{"~/box/welcome.txt":"~/welcome.txt"}} },
+        { "id":"files.into.2","ask":"There is no folder trunk. What does `cp welcome.txt trunk` do?","choose":["It makes a file called trunk",["It makes a folder trunk and puts the file into it","cp makes no folders. That is the job of mkdir."],"It puts the file into box"],"try":["cp welcome.txt trunk","ls -l trunk"],"why":"With a slash, trunk/, cp would refuse. So the slash protects you from this mistake." },
+        { "id":"files.into.3","ask":"With one command copy poem.txt and colors.txt from the folder library into the folder box.","cmd":"cp library/poem.txt library/colors.txt box/","check":{"files":{"~/box/poem.txt":true,"~/box/colors.txt":true}} },
+        { "id":"files.into.4","show":"Make a folder backup, and with one command put copies of welcome.txt and treasure.txt into it.","cmds":["mkdir backup","cp welcome.txt treasure.txt backup/"],"check":{"files":{"~/backup/welcome.txt":"~/welcome.txt","~/backup/treasure.txt":"~/treasure.txt"}} },
+        { "id":"files.into.5","show":"You are in library. Put a copy of poem.txt at home.","at":"~/library","cmd":"cp poem.txt ~","check":{"files":{"~/poem.txt":"~/library/poem.txt"}} }
+      ]
+    },
+    {
+      "id": "files.cpr", "title": "cp -r: a copy of a folder",
+      "article": {"title":"cp -r: a copy of a folder","intro":["A plain `cp` does not copy a folder. There may be very much inside, and the command wants you to say it clearly.","The flag -r means \"recursive\": with everything that is inside."],"examples":[{"cmd":"cp -r box box2","desc":"the whole box"},{"cmd":"ls box2","desc":"the same things","out":"clue.txt\nmystery.txt\ntoys"}]},
+      "tasks": [
+        { "id":"files.cpr.1","ask":"Make a copy of the folder games with everything in it, and call it games2.","cmd":"cp -r games games2","check":{"test":"diff -r games games2"} },
+        { "id":"files.cpr.2","ask":"You typed `cp box box2` without -r. What happens?","choose":["Nothing is copied. cp says that it leaves out the folder","Only the files are copied, not the folder toys","box2 is an empty folder"],"try":["cp box box2"] },
+        { "id":"files.cpr.3","ask":"Put a copy of the folder box into the folder pictures.","cmd":"cp -r box pictures/","check":{"test":"diff -r box pictures/box"} },
+        { "id":"files.cpr.4","show":"Make a spare copy of the folder library and call it library-old.","cmd":"cp -r library library-old","check":{"test":"diff -r library library-old"} },
+        { "id":"files.cpr.5","show":"Make a folder museum, and put copies of two whole folders into it: box and games.","cmds":["mkdir museum","cp -r box games museum/"],"check":{"files":{"~/museum/box/toys/ball.txt":true,"~/museum/games/secret.txt":true,"~/box/":true}} }
+      ]
+    },
+    {
+      "id": "files.rename", "title": "mv: a new name",
+      "article": {"title":"mv: a new name","intro":["`mv` is short for \"move\". It changes the name of a file or a folder. There is no other command for that: the file is moved, so to speak, to a new name.","The old name is gone, and there is still only one file."],"examples":[{"cmd":"mv treasure.txt gold.txt","desc":"now it is called gold.txt"}]},
+      "tasks": [
+        { "id":"files.rename.1","ask":"Rename welcome.txt to hello.txt.","cmd":"mv welcome.txt hello.txt","check":{"files":{"~/hello.txt":true,"~/welcome.txt":false}} },
+        { "id":"files.rename.2","ask":"What is the difference between `mv a.txt b.txt` and `cp a.txt b.txt` ?","start":{"~/a.txt":["x"]},"pre":["echo x > a.txt; echo y > c.txt"],"choose":["After cp there are two files, after mv only one","None","mv leaves the old name as an empty file"],"try":["cp a.txt b.txt","mv a.txt c.txt","ls"] },
+        { "id":"files.rename.3","ask":"Give the folder games a new name: arcade-room.","cmd":"mv games arcade-room","check":{"files":{"~/arcade-room/":true,"~/games":false}} },
+        { "id":"files.rename.4","show":"There is a typing mistake in the name tresure-map.txt. It should be treasure-map.txt.","start":{"~/tresure-map.txt":["X marks the spot"]},"cmd":"mv tresure-map.txt treasure-map.txt","check":{"files":{"~/treasure-map.txt":["X marks the spot"],"~/tresure-map.txt":false}} },
+        { "id":"files.rename.5","show":"Call the folder pictures photos, and the file beach.txt inside it sea.txt.","cmds":["mv pictures photos","mv photos/beach.txt photos/sea.txt"],"check":{"files":{"~/photos/sea.txt":true,"~/pictures":false,"~/photos/beach.txt":false}} }
+      ]
+    },
+    {
+      "id": "files.move", "title": "mv: move into a folder",
+      "article": {"title":"mv: move into a folder","intro":["If the last word is a folder, `mv` moves the file into it. You can move and rename at the same time: write the path together with the new name.","Whole folders are moved, too. `mv` needs no -r for that."],"examples":[{"cmd":"mv welcome.txt box/","desc":"now it lives in box"}]},
+      "tasks": [
+        { "id":"files.move.1","ask":"Move treasure.txt into the folder box.","cmd":"mv treasure.txt box/","check":{"files":{"~/box/treasure.txt":true,"~/treasure.txt":false}} },
+        { "id":"files.move.2","ask":"There is no folder attic. Where does the file go after `mv welcome.txt attic` ?","choose":["Nowhere. It is just called attic now",["Into a new folder attic","mv makes no folders."],"It is lost"],"try":["mv welcome.txt attic","ls -l attic"] },
+        { "id":"files.move.3","ask":"Move treasure.txt into the folder box and call it gold.txt at the same time.","cmd":"mv treasure.txt box/gold.txt","check":{"files":{"~/box/gold.txt":true,"~/treasure.txt":false}},"fresh":true },
+        { "id":"files.move.4","show":"Make a folder trunk, and with one command move welcome.txt and treasure.txt into it.","cmds":["mkdir trunk","mv welcome.txt treasure.txt trunk/"],"check":{"files":{"~/trunk/welcome.txt":true,"~/trunk/treasure.txt":true,"~/welcome.txt":false,"~/treasure.txt":false}},"fresh":true },
+        { "id":"files.move.5","show":"Move the whole folder games into the folder box.","cmd":"mv games box/","check":{"files":{"~/box/games/arcade/highscore.txt":true,"~/games":false}} }
+      ]
+    },
+    {
+      "id": "files.ask", "title": "Ask me first: -i",
+      "article": {"title":"Ask me first: -i","intro":["If the name is taken, `cp` and `mv` put the new file in place of the old one without a question, and the old text is gone.","The flag -i makes them ask first. Type y and Enter for \"yes\", n and Enter for \"no\"."],"examples":[{"cmd":"cp -i welcome.txt treasure.txt","desc":"asks: overwrite 'treasure.txt'?"}]},
+      "tasks": [
+        { "id":"files.ask.1","ask":"Copy welcome.txt in place of treasure.txt, but let the computer ask first. Say yes.","cmd":"cp -i welcome.txt treasure.txt","keys":["y","Enter"],"check":{"and":[{"files":{"~/treasure.txt":"~/welcome.txt"}},{"has":["overwrite"]}]} },
+        { "id":"files.ask.2","ask":"There are a.txt and b.txt. What happens to the text of b.txt after `mv a.txt b.txt` ?","start":{"~/a.txt":["one"],"~/b.txt":["two"]},"pre":["echo one > a.txt; echo two > b.txt"],"choose":["It is gone: a.txt takes the place of b.txt","It moves to a.txt",["The two texts are put together","mv never mixes files."]],"try":["mv a.txt b.txt","cat b.txt"] },
+        { "id":"files.ask.3","ask":"The computer asks: `cp: overwrite 'treasure.txt'?` You want to keep the old file. What do you type?","choose":["n and Enter",["y and Enter","y means yes: the old text would be gone."],"rm"],"why":"n means no: nothing happens to the old file." },
+        { "id":"files.ask.4","show":"Put b.txt in place of a.txt so that the computer asks first. Say yes.","start":{"~/a.txt":["old"],"~/b.txt":["new"]},"cmd":"mv -i b.txt a.txt","keys":["y","Enter"],"check":{"files":{"~/a.txt":["new"],"~/b.txt":false}} },
+        { "id":"files.ask.5","show":"Begin to copy treasure.txt over welcome.txt so that you are asked, and then say no.","cmd":"cp -i treasure.txt welcome.txt","keys":["n","Enter"],"check":{"and":[{"has":["overwrite"]},{"fileHas":["~/welcome.txt","Hi!"]}]} }
+      ]
+    },
+    {
+      "id": "files.rm", "title": "rm: remove a file",
+      "article": {"title":"rm: remove a file","intro":["`rm` is short for \"remove\". It deletes a file at once and for ever. There is no bin in the terminal, and you cannot take it back.","So stop before every `rm` and read the name again."],"examples":[{"cmd":"rm welcome.txt","desc":"gone for good"}],"tip":"Think first, then press Enter."},
+      "tasks": [
+        { "id":"files.rm.1","ask":"Remove the file treasure.txt.","cmd":"rm treasure.txt","check":{"files":{"~/treasure.txt":false}} },
+        { "id":"files.rm.2","ask":"You removed a file with `rm`, and now you are sorry. Where do you look for it?","choose":["Nowhere. Only a copy you made before can help",["In the bin","rm puts nothing into a bin."],"In the folder above"] },
+        { "id":"files.rm.3","ask":"With one command remove mystery.txt and clue.txt from the folder box.","cmd":"rm box/mystery.txt box/clue.txt","check":{"files":{"~/box/mystery.txt":false,"~/box/clue.txt":false,"~/box/toys/":true}} },
+        { "id":"files.rm.4","show":"There are three files, a.txt, b.txt and c.txt. Leave only b.txt.","start":{"~/a.txt":[],"~/b.txt":[],"~/c.txt":[]},"cmd":"rm a.txt c.txt","check":{"files":{"~/a.txt":false,"~/b.txt":true,"~/c.txt":false}} },
+        { "id":"files.rm.5","show":"Make a copy of treasure.txt called copy.txt. Then remove the first file.","cmds":["cp treasure.txt copy.txt","rm treasure.txt"],"check":{"and":[{"files":{"~/treasure.txt":false}},{"fileHas":["~/copy.txt","TREASURE"]}]},"fresh":true }
+      ]
+    },
+    {
+      "id": "files.rmask", "title": "rm -i and rm -f",
+      "article": {"title":"rm -i and rm -f","intro":["`rm -i` asks before every file: remove it? y removes, n keeps. `rm -f` means \"force\". It does the opposite: it never asks and never complains.","While you are learning, use -i and leave -f alone."],"examples":[{"cmd":"rm -i welcome.txt","desc":"asks: remove regular file 'welcome.txt'?"}]},
+      "tasks": [
+        { "id":"files.rmask.1","ask":"Remove treasure.txt, but let the computer ask you first.","cmd":"rm -i treasure.txt","keys":["y","Enter"],"check":{"and":[{"and":[{"files":{"~/treasure.txt":false}},{"has":["remove regular file"]}]},{"used":["-i"]}]} },
+        { "id":"files.rmask.2","ask":"`rm` asked: remove regular file 'welcome.txt'? You answered n. What about the file?","choose":["It is still there",["It is gone","n means no."],"It is empty now"] },
+        { "id":"files.rmask.3","ask":"Why is it dangerous to get used to `rm -f` ?","pre":["chmod -w welcome.txt"],"choose":["It never asks, so you see a mistake too late","It is slower","It removes the terminal"],"why":"-f removes even protected files, without a word." },
+        { "id":"files.rmask.4","show":"Go through old1.txt, old2.txt and old3.txt with questions: remove the first and the third, keep the second.","start":{"~/old1.txt":[],"~/old2.txt":[],"~/old3.txt":[]},"cmd":"rm -i old1.txt old2.txt old3.txt","keys":["y","Enter","n","Enter","y","Enter"],"check":{"files":{"~/old1.txt":false,"~/old2.txt":true,"~/old3.txt":false}} },
+        { "id":"files.rmask.5","show":"There is no file ghost.txt. Try to remove it with the plain command first, and then so that it does not complain.","cmds":["rm ghost.txt","rm -f ghost.txt"],"check":{"and":[{"used":["rm ghost.txt"]},{"used":["rm -f ghost.txt"]}]} }
+      ]
+    },
+    {
+      "id": "files.rmr", "title": "rm -r: remove a folder",
+      "article": {"title":"rm -r: remove a folder","intro":["A plain `rm` does not remove a folder, so that you do not lose everything in it by accident. `rm -r` removes the folder with all that is inside, floor after floor.","Look with `ls` or `tree` before you type `rm -r`: what exactly is going to disappear?"],"examples":[{"cmd":"ls -R games","desc":"everything in it, down to the bottom","out":"games:\narcade\nsecret.txt\n\n…"},{"cmd":"rm -r games","desc":"the whole folder is gone"}]},
+      "tasks": [
+        { "id":"files.rmr.1","ask":"Remove the folder pictures with everything in it.","cmd":"rm -r pictures","check":{"files":{"~/pictures":false}} },
+        { "id":"files.rmr.2","ask":"What does `rm games` say without -r ?","choose":["Is a directory. The folder stays","It removes only the files",["It removes everything","For that it needs -r."]],"try":["rm games"] },
+        { "id":"files.rmr.3","ask":"Before you remove the folder box, look at everything that lies in it, down to the very bottom.","cmd":"ls -R box","check":{"has":["clue.txt","ball.txt"]},"hint":"The flag is a big R." },
+        { "id":"files.rmr.4","show":"Look at what is in the folder junk, down to the bottom, and then remove all of it.","start":{"~/junk/a/b/deep.txt":[],"~/junk/top.txt":[]},"cmds":["ls -R junk","rm -r junk"],"check":{"and":[{"and":[{"files":{"~/junk":false}},{"seen":["deep.txt"]}]},{"used":["junk"]}]} },
+        { "id":"files.rmr.5","show":"Remove the folder toys inside box, but keep box itself.","cmd":"rm -r box/toys","check":{"files":{"~/box/toys":false,"~/box/clue.txt":true}} }
+      ]
+    },
+    {
+      "id": "files.rmdir", "title": "rmdir: only an empty folder",
+      "article": {"title":"rmdir: only an empty folder","intro":["`rmdir` means \"remove directory\". It removes a folder only if it is empty. If there is something inside, `rmdir` refuses and touches nothing. So you cannot do any harm with it."],"examples":[{"cmd":"mkdir den","desc":"a new empty folder"},{"cmd":"rmdir den","desc":"and it is gone"}]},
+      "tasks": [
+        { "id":"files.rmdir.1","ask":"Make a folder empty, and take it away with the safest command.","cmds":["mkdir empty","rmdir empty"],"check":{"and":[{"used":["mkdir"]},{"used":["rmdir"]},{"files":{"~/empty":false}}]} },
+        { "id":"files.rmdir.2","ask":"What does `rmdir box` do?","choose":["It refuses: Directory not empty. All stays as it is",["It removes box and everything in it","That is rm -r."],"It makes box empty"],"try":["rmdir box"] },
+        { "id":"files.rmdir.3","ask":"When do you take `rmdir`, and when `rm -r` ?","choose":["rmdir for an empty folder, rm -r for one with things in it","rmdir for big folders, rm -r for small ones","It makes no difference"],"why":"`rmdir` is the careful one: it refuses if there is still something inside." },
+        { "id":"files.rmdir.4","show":"Take away the empty folders empty1 and empty2 so that the folder full cannot be hurt, even if you make a mistake.","start":{"~/empty1/":true,"~/empty2/":true,"~/full/note.txt":[]},"cmd":"rmdir empty1 empty2","check":{"and":[{"files":{"~/empty1":false,"~/empty2":false,"~/full/note.txt":true}},{"used":["rmdir"]}]} },
+        { "id":"files.rmdir.5","show":"In the empty folder nest lies an empty folder egg. Take both away with the safest command.","start":{"~/nest/egg/":true},"cmds":["rmdir nest/egg","rmdir nest"],"check":{"and":[{"files":{"~/nest":false}},{"used":["rmdir"]}]},"hint":"First the one inside, then the one outside." }
+      ]
+    },
+    {
+      "id": "files.verbose", "title": "-v: tell me what you do",
+      "article": {"title":"-v: tell me what you do","intro":["`cp`, `mv`, `rm` and `mkdir` usually say nothing. The flag -v means \"verbose\", a word for \"talkative\". It makes them print what happened to every file.","That is handy when there are many files and you want to see what is going on."],"examples":[{"cmd":"cp -v welcome.txt treasure.txt box/","desc":"one line for every file","out":"'welcome.txt' -> 'box/welcome.txt'\n'treasure.txt' -> 'box/treasure.txt'"}]},
+      "tasks": [
+        { "id":"files.verbose.1","ask":"Move treasure.txt into the folder box, and let the computer report what it did.","cmd":"mv -v treasure.txt box/","check":{"and":[{"and":[{"files":{"~/box/treasure.txt":true}},{"has":["renamed 'treasure.txt' -> 'box/treasure.txt'"]}]},{"has":["renamed"]}]} },
+        { "id":"files.verbose.2","ask":"You typed `rm -v old.txt` and saw: removed 'old.txt'. Is that a question or a report?","start":{"~/old.txt":["hi"]},"pre":["echo hi > old.txt"],"choose":["A report: the file is already gone",["A question","The flag that asks first is -i."]],"try":["rm -v old.txt"] },
+        { "id":"files.verbose.3","ask":"With one command make the folders a, b and c, and let it name every one of them.","cmd":"mkdir -v a b c","check":{"has":["created directory 'a'","created directory 'c'"]} },
+        { "id":"files.verbose.4","show":"Make the folders a, b and c, and then take them away. The computer has to report every step.","fresh":true,"cmds":["mkdir -v a b c","rmdir -v a b c"],"check":{"and":[{"used":["mkdir","-v"]},{"has":["removing directory, 'c'"]}]} },
+        { "id":"files.verbose.5","show":"Make a copy of the folder games called games2, with a report about every file.","cmd":"cp -rv games games2","check":{"and":[{"files":{"~/games2/secret.txt":true}},{"has":["'games/secret.txt' -> 'games2/secret.txt'"]}]} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"files.c.tidy","title":"The great tidy-up","icon":"🧹","goal":"The folder mess is a mess. Put everything in it into its place: the .jpg pictures into a folder pictures, the song into music, and letter.txt into letters. Then take away the second copy of the letter, the folder old and the empty folder empty.","start":{"~/mess/cat.jpg":[],"~/mess/dog.jpg":[],"~/mess/song.mp3":[],"~/mess/letter.txt":["Dear grandma"],"~/mess/letter copy.txt":["Dear grandma"],"~/mess/old/junk1":[],"~/mess/old/junk2":[],"~/mess/empty/":true},"end":{"~/mess/letters/letter.txt":["Dear grandma"],"~/mess/old":false,"~/mess/empty":false},"also":[{"say":"the pictures are in pictures","check":{"files":{"~/mess/pictures/cat.jpg":true,"~/mess/pictures/dog.jpg":true,"~/mess/cat.jpg":false}}},{"say":"the song is in music","check":{"files":{"~/mess/music/song.mp3":true,"~/mess/song.mp3":false}}},{"say":"the second letter is gone","check":{"files":{"~/mess/letter copy.txt":false}}}],"hints":["Look first: ls -R mess","Make the folders, move the files, then remove what is left over. A name with a space needs quotes."],"solution":["cd mess","mkdir pictures music letters","mv cat.jpg dog.jpg pictures/","mv song.mp3 music/","mv letter.txt letters/","rm \"letter copy.txt\"","rm -r old","rmdir empty"],"finish":"Everything has its place now, and nothing was lost." },
+    { "id":"files.c.swap","title":"Swap the names","icon":"🔄","goal":"Two files have to swap their names: a.txt must hold the word banana, and b.txt the word apple. Leave no extra files behind.","start":{"~/a.txt":["apple"],"~/b.txt":["banana"]},"end":{"~/a.txt":["banana"],"~/b.txt":["apple"]},"tidy":true,"hints":["You need a third name for a moment, like a spare chair when two people swap seats."],"solution":["mv a.txt tmp.txt","mv b.txt a.txt","mv tmp.txt b.txt"] },
+    { "id":"files.c.twins","title":"Twins","icon":"👯","goal":"Make a folder twins, and in it two folders that are the same, left and right. In each of them are copies of poem.txt and colors.txt from library.","end":{"~/twins/left/poem.txt":"~/library/poem.txt","~/twins/left/colors.txt":"~/library/colors.txt","~/twins/right/poem.txt":"~/library/poem.txt","~/twins/right/colors.txt":"~/library/colors.txt"},"hints":["Build one of them. Then copy the whole folder."],"solution":["mkdir -p twins/left","cp library/poem.txt library/colors.txt twins/left/","cp -r twins/left twins/right"] },
+    { "id":"files.c.doll","title":"The doll inside out","icon":"🪆","goal":"The folders are one inside the other: big, in it middle, in it small, and at the very bottom lies doll.txt. Turn it inside out: small on the outside, in it middle, in it big, and doll.txt at the bottom again. Leave no extra folders.","start":{"~/big/middle/small/doll.txt":["I am tiny"]},"end":{"~/small/middle/big/doll.txt":["I am tiny"],"~/big":false},"also":[{"say":"no extra folder is left","check":{"files":{"~/new":false}}}],"hints":["Build the new folders beside the old ones and move the doll over."],"solution":["mkdir -p new/middle/big","mv big/middle/small/doll.txt new/middle/big/","rm -r big","mv new small"],"finish":"A little plan, a few moves, and the doll is turned inside out." }
+  ]
+}

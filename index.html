@@ -108,17 +108,28 @@
   .main{flex:2 1 360px;min-width:0;display:flex;flex-direction:column;}
   .term{background:var(--panel2);padding:14px 16px;font-size:14px;line-height:1.55;height:clamp(280px,52vh,680px);flex:1 1 auto;overflow-y:auto;white-space:pre-wrap;word-break:break-word;}   /* grows when the side rail (with the cave) is the taller column */
   .term .ps{color:var(--green);} .term .er{color:var(--pink);} .term .ok{color:var(--amber);} .term .hi{color:var(--blue);} .term .spk{color:var(--amber);} .term .dim{color:var(--dim);} .term .pipe{color:#bde6ff;}
+  /* the real terminal: a program that fills the screen lies over the text; colours as programs print them */
+  .scr{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+  .app{position:absolute;inset:0;margin:0;padding:14px 16px;background:#0b1017;color:var(--fg);font-family:var(--mono);font-size:14px;line-height:1.55;white-space:pre;overflow:hidden;outline:none;}
+  .app .cur,.tline .cur{font-style:normal;background:var(--fg);color:#0b1017;}
+  .tmuxbar{display:flex;justify-content:space-between;gap:12px;padding:2px 14px;background:#3fa35b;color:#06240f;font-size:12.5px;font-weight:700;}
+  .tmuxbar[hidden],.tline[hidden]{display:none;}
+  .tline{padding:10px 14px;border-top:1px solid var(--edge);background:var(--panel);font-size:14px;white-space:pre-wrap;word-break:break-word;} .tline .ps{color:var(--green);font-size:13px;}
+  .ab{font-weight:700;} .av{background:#d6e2ea;color:#0b1017;} .f0{color:#6b7c8d;} .f1{color:#ff7b8a;} .f2{color:var(--green);} .f3{color:var(--amber);} .f4{color:#7db8ff;} .f5{color:#d9a5ff;} .f6{color:#6fe0e6;} .f7{color:#eef4f8;}
+  .g0{background:#0b1017;} .g1{background:#8c2f3d;} .g2{background:#2c6e41;} .g3{background:#8a6d1f;} .g4{background:#2b5a94;} .g5{background:#6d3f94;} .g6{background:#22777c;} .g7{background:#c9d5dd;}
+  body.inapp .inrow{display:none;} body.inapp.apptype .inrow,body.tap.caps.apptype .inrow{display:flex;} body.tap.caps.apptype .tline{display:none;}
   .inrow{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--edge);background:var(--panel);}
   .inrow .ps{color:var(--green);font-size:13px;white-space:nowrap;}
   #in{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--fg);font-family:var(--mono);font-size:14px;}
   #in::placeholder{color:#546273;}
   /* Tap-tile builder — only shown on touch devices (body.tap) */
   .tapbar{display:none;}
-  body.tap .tapbar{display:block;background:#0c1119;border-top:1px solid var(--edge);padding:9px 10px 11px;}
+  body.caps .tapbar,body.tap .tapbar{display:block;background:#0c1119;border-top:1px solid var(--edge);padding:9px 10px 11px;}
   .tapbar .taphint{font-size:11px;color:var(--dim);text-align:center;margin-bottom:8px;}
   .tapchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
   .tapchips button{font-family:var(--mono);font-size:15px;font-weight:700;border-radius:10px;padding:10px 14px;border:1px solid var(--edge);background:#17202b;color:var(--fg);box-shadow:0 2px 0 #0b1119;cursor:pointer;}
   .tapchips button.used{opacity:.3;}
+  .tapchips button.cap{padding:8px 11px;font-size:13.5px;} .tapchips button.cap i{font-style:normal;font-weight:400;color:var(--dim);margin-left:6px;} .tapchips button.cap:hover{border-color:var(--blue);}
   .tapchips button.key{background:var(--panel);color:var(--dim);}
   .tapchips button.run{background:var(--green);color:#06240f;border:none;box-shadow:0 2px 0 #2f8a4a;}
   .tapchips.controls{margin-top:9px;}
@@ -150,6 +161,7 @@
   body.tap .say{min-height:0;}
   body.tap .main{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;}
   body.tap .term{flex:1 1 0;min-height:56px;height:auto;}
+  body.tap .app{font-size:11.5px;line-height:1.45;padding:8px 10px;} body.tap.inapp .scr{min-height:190px;} body.tap.caps:not(.apptype) .inrow{display:none;}
   body.tap .inrow{flex:0 0 auto;}
   body.tap .tapbar{flex:0 0 auto;}
   body.tap .btns{flex:0 0 auto;overflow-x:auto;flex-wrap:nowrap;margin:0;padding:8px 10px;gap:5px;justify-content:space-between;}
@@ -429,6 +441,7 @@
   /* phones: the cave runs from edge to edge and stays in view while the text under it scrolls */
   body.tap.scn .rail{max-height:64vh;gap:6px;padding-top:0;padding-bottom:10px;}
   body.tap.scn .scwrap{position:-webkit-sticky;position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 0 4px;background:var(--panel);}
+  body.tap.inapp .rail{min-height:0!important;} body.tap.inapp .scwrap{height:0;padding:0;overflow:hidden;}          /* a program that fills the screen (nano, less) needs the room: the cave steps aside until it is closed */
   /* Sandbox: the quest's lesson nav and secret word step aside; projects take the panel */
   body.sb #lnav,body.sb #lock{display:none;}
   .pjt{color:var(--amber);font-weight:700;}
@@ -450,6 +463,13 @@
   .prog i{display:block;height:100%;background:var(--green);}
   .blksub{font-size:13px;font-weight:700;color:var(--amber);margin:14px 2px 7px;}
   .blksub.shut{font-weight:400;color:var(--dim);margin-top:18px;}
+  /* the blocks (or the packs of challenges) to choose from, as cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;}
+  .bcard{display:flex;align-items:center;gap:10px;min-height:52px;font-family:var(--mono);font-size:13.5px;font-weight:700;text-align:left;color:var(--fg);background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:7px 11px;cursor:pointer;}
+  .bcard:hover{border-color:#2d3f52;background:#132030;} .bcard.on{border-color:var(--amber);} .bcard.shut{color:var(--dim);font-weight:400;} .bcard.done small{color:var(--amber);}
+  .bcard b{flex:none;font-size:19px;min-width:24px;text-align:center;} .bcard small{display:block;font-weight:400;font-size:11.5px;color:var(--dim);margin-top:1px;}
+  .bcard:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+  .artcard .exout.many{display:block;white-space:pre;overflow-x:auto;color:#bde6ff;margin-top:4px;line-height:1.4;}
   .lsns{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px;}
   .lsn{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;font-family:var(--mono);font-size:13px;text-align:left;color:var(--fg);background:var(--panel2);border:1px solid var(--edge);border-radius:9px;padding:6px 10px;cursor:pointer;}
   .lsn:hover{border-color:#2d3f52;background:#132030;}
@@ -541,7 +561,9 @@
         <div class="mast" id="mastery" hidden></div>
       </div>
       <div class="main">
-        <div class="term" id="term"></div>
+        <div class="scr"><div class="term" id="term"></div><pre class="app" id="app" tabindex="0" hidden></pre></div>
+        <div class="tmuxbar" id="tmuxbar" hidden></div>
+        <div class="tline" id="tline" hidden></div>
         <div class="inrow">
           <span class="ps" id="ps">~$</span>
           <input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="type a command, then press Enter" aria-label="terminal command input">
@@ -668,6 +690,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
 <script src="content.js"></script>
+<script src="shell/core.js"></script>
+<script src="shell/parse.js"></script>
+<script src="shell/run.js"></script>
+<script src="shell/files.js"></script>
+<script src="shell/text.js"></script>
+<script src="shell/lang.js"></script>
+<script src="shell/system.js"></script>
+<script src="shell/net.js"></script>
+<script src="shell/apps.js"></script>
+<script src="shell/line.js"></script>
 <script>
 (function(){
   var USER='player';
@@ -677,8 +709,10 @@
      child typed (folder contents, commands, variables) use it, so that names like
      constructor, toString or __proto__ are ordinary names and never match by accident. */
   function NP(o){var r=Object.create(null),k;if(o)for(k in o)if(Object.prototype.hasOwnProperty.call(o,k))r[k]=o[k];return r;}
-  function D(n,c){return{t:'d',name:n,ch:NP(c),parent:null};}
-  function F(n,c){return{t:'f',name:n,content:c||'',parent:null};}
+  /* GS: the little computer of shell/*.js (see "The real terminal" below). Folders and files are its nodes, in every world. */
+  var GS=window.GSH||null;
+  function D(n,c){return GS?GS.D(n,c):{t:'d',name:n,ch:NP(c),parent:null};}
+  function F(n,c){return GS?GS.F(n,c):{t:'f',name:n,content:c||'',parent:null};}
   function link(d){for(var k in d.ch){d.ch[k].parent=d;if(d.ch[k].t==='d')link(d.ch[k]);}return d;}
   function seed(){
     var root=D('',{});
@@ -703,7 +737,7 @@
      nothing done in the sandbox can break a quest task. */
   var W,root,home,cwd,QW=null,SW=null,SB_KEY='greppo_sandbox_v1',SB_MAX=250000,sbTooBig=false;
   function mkWorld(s){return {root:s.root,home:s.home,vars:NP()};}
-  function useWorld(w){W=w;root=w.root;home=w.home;cwd=w.home;vars=w.vars;}
+  function useWorld(w){if(rt&&rt.w!==w)rtStop();W=w;root=w.root;home=w.home;cwd=w.home;vars=w.vars;}
   function newWorld(){QW=mkWorld(seed());useWorld(QW);}
   function serNode(n){var o;if(n.t==='f'){o={f:n.content};if(n.open)o.o=1;}else{o={d:{}};Object.keys(n.ch).forEach(function(k){o.d[k]=serNode(n.ch[k]);});}if(n.locked)o.l=1;return o;}
   function deNode(name,o){var n;if(o&&typeof o.f==='string'){n=F(name,o.f);if(o.o)n.open=true;}else{n=D(name,{});var d=(o&&o.d&&typeof o.d==='object')?o.d:{};Object.keys(d).forEach(function(k){if(k&&k!=='__proto__'&&k.indexOf('/')<0)n.ch[k]=deNode(k,d[k]);});}if(o&&o.l)n.locked=true;return n;}
@@ -749,17 +783,18 @@
 
   function abspath(n){var p=[];for(var c=n;c&&c.parent;c=c.parent)p.unshift(c.name);return '/'+p.join('/');}
   function HOME(){return '/home/'+USER;}
-  function norm(p){if(p[0]==='~')p=HOME()+p.slice(1);var parts=p.split('/').filter(function(x){return x.length;});return '/'+parts.join('/');}
-  function fromAbs(p){p=norm(p);if(p==='/')return root;var cur=root,ps=p.split('/').filter(function(x){return x.length;});for(var i=0;i<ps.length;i++){if(cur.t!=='d'||!cur.ch[ps[i]])return null;cur=cur.ch[ps[i]];}return cur;}
-  function resolve(path){if(typeof path!=='string')return null;var cur,p=path;if(p[0]==='~'){cur=home;p=p.slice(1);if(p[0]==='/')p=p.slice(1);}else if(p[0]==='/'){cur=root;p=p.slice(1);}else cur=cwd;var ps=p.split('/').filter(function(x){return x.length;});for(var i=0;i<ps.length;i++){if(ps[i]==='.')continue;if(ps[i]==='..'){if(cur.parent)cur=cur.parent;continue;}if(cur.t!=='d'||!cur.ch[ps[i]])return null;cur=cur.ch[ps[i]];}return cur;}
+  /* lab:~/note.txt is a file on the other computer of a block about the network */
+  function norm(p){if(p.slice(0,4)==='lab:')return 'lab:'+norm(p.slice(4));if(p[0]==='~')p=HOME()+p.slice(1);var parts=p.split('/').filter(function(x){return x.length;});return '/'+parts.join('/');}
+  function fromAbs(p){p=norm(p);if(p.slice(0,4)==='lab:')return rt?rt.lab.walk(p.slice(4),rt.lab.root,null,{stay:true}).n:null;if(W&&W.sys)return W.sys.walk(p,root,null,{stay:true}).n;if(p==='/')return root;var cur=root,ps=p.split('/').filter(function(x){return x.length;});for(var i=0;i<ps.length;i++){if(cur.t!=='d'||!cur.ch[ps[i]])return null;cur=cur.ch[ps[i]];}return cur;}
+  function resolve(path){if(typeof path!=='string')return null;if(W&&W.sys)return path?W.sys.walk(path.replace(/^~(?=\/|$)/,HOME()),cwd,null).n:null;var cur,p=path;if(p[0]==='~'){cur=home;p=p.slice(1);if(p[0]==='/')p=p.slice(1);}else if(p[0]==='/'){cur=root;p=p.slice(1);}else cur=cwd;var ps=p.split('/').filter(function(x){return x.length;});for(var i=0;i<ps.length;i++){if(ps[i]==='.')continue;if(ps[i]==='..'){if(cur.parent)cur=cur.parent;continue;}if(cur.t!=='d'||!cur.ch[ps[i]])return null;cur=cur.ch[ps[i]];}return cur;}
   function keys(d){return Object.keys(d.ch).sort();}
   function parentOf(path,nameBox){var p=path.replace(/\/+$/,'');var i=p.lastIndexOf('/');if(i<0){nameBox.n=p;return cwd;}nameBox.n=p.slice(i+1);var dp=p.slice(0,i);return resolve(dp.length?dp:'/');}
 
   var st={cmd:'',args:[],cwdAbs:'',catAbs:null,out:''};
-  function prompt(){var p=abspath(cwd),hp=HOME();if(p.indexOf(hp)===0)p='~'+p.slice(hp.length);return USER+'@greppo:'+(p||'/')+'$';}
+  function prompt(){if(rt)return rtPrompt();var p=abspath(cwd),hp=HOME();if(p.indexOf(hp)===0)p='~'+p.slice(hp.length);return USER+'@greppo:'+(p||'/')+'$';}
   var lines=[];
-  function pr(h){lines.push(h);if(lines.length>180)lines.shift();var t=document.getElementById('term');t.innerHTML=lines.join('\n');t.scrollTop=t.scrollHeight;}
-  function clearTerm(){lines=[];document.getElementById('term').innerHTML='';}
+  function pr(h){if(rt)rt.b.open=false;lines.push(h);while(lines.length>(rt?600:180))lines.shift();var t=document.getElementById('term');t.innerHTML=lines.join('\n');t.scrollTop=t.scrollHeight;}
+  function clearTerm(){lines=[];if(rt){rt.b.L=lines;rt.b.open=false;}document.getElementById('term').innerHTML='';}
   function esc(s){return(s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function matchGlob(name,pat){var re='^'+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$';return new RegExp(re).test(name);}
   function listAll(dir,base,acc){var ks=keys(dir);for(var i=0;i<ks.length;i++){var ch=dir.ch[ks[i]];var pth=base+'/'+ks[i];acc.push({node:ch,path:pth});if(ch.t==='d')listAll(ch,pth,acc);}return acc;}
@@ -1195,6 +1230,7 @@
     if(cmd==='repeat'){var rn=parseInt(a[0],10),rest=a.slice(1).join(' ');if(!rn||!rest){O('repeat: do something many times: repeat 3 echo hi');return done();}var rst=st;inScript=true;for(var ri=0;ri<Math.min(rn,20);ri++)exec(rest);inScript=false;st={cmd:'repeat',args:a,cwdAbs:abspath(cwd),catAbs:null,out:'',raw:rawLine,inner:st!==rst?st:null};return done();}
     if(funCmd(cmd,a,O))return done();
     var sug=suggest(cmd,a);
+    if(GS&&(cmd in GS.C||cmd in GS.B)&&PACKS.some(function(p){return p.nL&&packOpen(p);})){O('<span class="er">'+esc(cmd)+': command not found here.</span> It works on the real terminal, in the lessons: press <b>Practice</b>.');sfx('error');return done();}
     O(sug?('<span class="er">'+esc(cmd)+': command not found</span> \u2014 '+sug):('<span class="er">'+esc(cmd)+': command not found \u2014 type help. Tip: try meow, dance, fortune or rainbow!</span>'));sfx('error');
   }
   function lockMsg(cmd){return '<span class="hi">🔒 You haven\'t earned <b>'+esc(cmd)+'</b> yet!</span> It unlocks when you reach <b>Level '+(CMD_LEVEL[cmd]+1)+' — '+esc(LEVELS[CMD_LEVEL[cmd]].title)+'</b>. Keep going and it\'s yours!'+(P.mode==='sandbox'?' <span class="dim">(type quest to continue the story)</span>':'');}
@@ -1239,10 +1275,13 @@
       (art.topics||[]).forEach(function(t){t=String(t).toLowerCase();if(!(t in MAN))MAN[t]={art:art,lvl:li};});
       ls.tasks.forEach(function(t){[t].concat(t.alts||[]).forEach(function(v){var c=(v.cmd||'').trim().split(/\s+/)[0];if(c&&c.indexOf('=')<0&&!(c in MAN))MAN[c]={art:art,lvl:li};});});
     });});
-    PACKS.forEach(function(p){p.lessons.slice(0,p.nL).forEach(function(ls){          /* the lessons of a block: their topics, and the commands no level teaches */
+    BLOCKS.forEach(function(p){p.lessons.slice(0,p.nL).forEach(function(ls){          /* a command that no level teaches: the lesson of a block that has it in its title */
+      var art=arts[ls.id];if(art)CMDS.forEach(function(c){if(!(c in MAN)&&new RegExp('(^|[^\\w-])'+c+'($|[^\\w-])').test(art.title))MAN[c]={art:art,lvl:p.after+1};});
+    });});
+    BLOCKS.forEach(function(p){p.lessons.slice(0,p.nL).forEach(function(ls){          /* the lessons of a block: their topics, and the commands no level teaches */
       var art=arts[ls.id];if(!art)return;
       (art.topics||[]).forEach(function(t){t=String(t).toLowerCase();if(!(t in MAN))MAN[t]={art:art,lvl:p.after+1};});
-      ls.tasks.forEach(function(t){(t.cmds||[t.cmd]).forEach(function(c){c=(c||'').trim().split(/\s+/)[0];if(/^[a-z]+$/.test(c)&&!(c in MAN))MAN[c]={art:art,lvl:p.after+1};});});
+      ((ls.raw||ls).tasks||[]).forEach(function(t){(t.cmds||[t.cmd]).forEach(function(c){c=(c||'').trim().split(/\s+/)[0];if(CMDS.indexOf(c)>=0&&!(c in MAN))MAN[c]={art:art,lvl:p.after+1};});});
     });});
     return MAN;
   }
@@ -1253,7 +1292,7 @@
     if((q in CMD_LEVEL)&&!cmdLearned(q)){O(lockMsg(q));return;}
     var e=manIndex()[q],reach=grown?LEVELS.length-1:P.lvl;
     if(e&&e.lvl>reach){O('<span class="hi">\ud83d\udd12 That manual page opens in Level '+(e.lvl+1)+' \u2014 '+esc(LEVELS[e.lvl].title)+'.</span> Keep going!');return;}
-    if(e){O('<span class="hi">\ud83d\udcd6 man '+esc(q)+'</span> \u2014 '+esc(e.art.title));renderArticle(e.art,'Manual page \u00b7 man '+q,'Close');return;}
+    if(e){O('<span class="hi">\ud83d\udcd6 man '+esc(q)+'</span> \u2014 '+esc(e.art.title));renderArticle(youFill(e.art),'Manual page \u00b7 man '+q,'Close');return;}
     if(KSUM[q]){O('<span class="hi">'+esc(q)+'</span> \u2014 '+esc(KSUM[q]));return;}
     O('<span class="er">man: there is no manual page for '+esc(q)+'.</span> Type <b>help</b> to see every command.');
   }
@@ -1455,7 +1494,7 @@
      text as that file), true (it is there; a name that ends in / is a folder),
      false (it is not there). The same list puts a start in place (putFiles) and
      checks an end (wrongWith). */
-  function wantLines(v){return v.map(function(l){return l.replace(/\$USER/g,USER);});}      /* $USER in the content is the player's own name */
+  function wantLines(v){return rt?v:v.map(function(l){return l.replace(/\$USER/g,USER);});}      /* $USER in the quest's content is the player's own name; on the real terminal it may be wanted as it stands (a script) */
   function trimLines(t){t=String(t||'').replace(/\n$/,'');return t===''?[]:t.split('\n').map(function(x){return x.replace(/\s+$/,'');});}      /* blanks at the end of a line cannot be seen, so they never count */
   function putFiles(list){
     Object.keys(list||{}).forEach(function(path){
@@ -1474,6 +1513,7 @@
     if(v===false)return n?'is still there':'';
     if(!n)return 'is not there yet';
     if(/\/$/.test(path))return n.t==='d'?'':'is a file, not a folder';
+    if(n.t==='l')n=resolve(path)||n;
     if(n.t!=='f')return 'is a folder, not a file';
     if(v===true)return '';
     src=typeof v==='string'?fromAbs(norm(v)):null;
@@ -1522,8 +1562,27 @@
     if('procGone' in c)return function(s){return !procs.some(function(q){return q.pid===c.procGone;});};
     /* the exact end of a step or a challenge; what the last command printed, line by line; the guard (noclobber); pieces of one line typed during this step */
     if('files' in c)return function(s){return filesOk(c.files);};
-    if('prints' in c)return function(s){return !s.w&&trimLines(plain(s.out)).join('\n')===c.prints.join('\n');};
-    if('guard' in c)return function(s){return !!W.guard===c.guard;};
+    if('prints' in c)return function(s){return (!s.w||!c.prints.length)&&trimLines(plain(s.out)).join('\n')===c.prints.join('\n');};
+    if('guard' in c)return function(s){return !!(rt?rt.sh.opts.noclobber:W.guard)===c.guard;};
+    /* the real terminal: pieces of what was printed (has: by the last line, seen: by any line of this step), pieces that must not be there, how the last command ended, the exact value of a variable,
+       the rights of a file (as chmod counts them), its owner, where a link points, how many lines a file has, words that a file must not have,
+       what happened inside a program (less:end, nano:wrote:story.txt, key:Ctrl+L), and - for what cannot be said otherwise - a line of shell that must come out true */
+    if('has' in c)return function(s){var t=plain(s.out);return [].concat(c.has).every(function(x){return t.indexOf(rt?x:x.replace(/\$USER/g,USER))>=0;});};
+    if('seen' in c)return function(s){var t=(rt?rt.all:'')+plain(s.out);return [].concat(c.seen).every(function(x){return t.indexOf(x)>=0;});};
+    if('lacks' in c)return function(s){var t=plain(s.out);return [].concat(c.lacks).every(function(x){return t.indexOf(x)<0;});};
+    if('code' in c)return function(s){return c.code==='bad'?s.code>0:s.code===c.code;};
+    if('var' in c)return function(){return Object.keys(c['var']).every(function(k){var v=vars[k],w=c['var'][k];return w===false?v==null:Array.isArray(w)?JSON.stringify([].concat(v))===JSON.stringify(w):v!=null&&String(Array.isArray(v)?v[0]:v)===w.replace(/\$USER/g,USER);});};
+    if('mode' in c)return function(){return Object.keys(c.mode).every(function(p){var n=fromAbs(norm(p));return !!n&&(n.mode&511).toString(8)===c.mode[p];});};
+    if('owner' in c)return function(){return Object.keys(c.owner).every(function(p){var n=fromAbs(norm(p)),o=c.owner[p].split(':');return !!n&&!!rt&&(!o[0]||rt.sys.uname(n.uid)===o[0].replace('$USER',USER))&&(!o[1]||rt.sys.gname(n.gid)===o[1].replace('$USER',USER));});};
+    if('link' in c)return function(){return Object.keys(c.link).every(function(p){var n=fromAbs(norm(p));return !!n&&n.t==='l'&&(c.link[p]===true||n.to===c.link[p]||resolve(p)===fromAbs(norm(c.link[p])));});};
+    if('count' in c)return function(){return Object.keys(c.count).every(function(p){var n=resolve(p);return !!n&&n.t==='f'&&trimLines(n.content).length===c.count[p];});};
+    if('fileLacks' in c)return function(){var n=resolve(c.fileLacks[0]);return !!n&&n.t==='f'&&n.content.indexOf(c.fileLacks[1])<0;};
+    if('did' in c)return function(){var L=rt?rt.did:[],i=0;return [].concat(c.did).every(function(d){while(i<L.length)if((L[i++]+':').indexOf(d+':')===0)return true;return false;});};
+    if('test' in c)return function(){return !!rt&&rtTest(c.test);};
+    /* no more key presses than this since the start (a tile counts as one) */
+    if('presses' in c)return function(){return !!rt&&rt.press<=c.presses;};
+    /* the same words on the screen as this command prints now (any way to get them counts) */
+    if('like' in c)return function(s){return !!rt&&!s.w&&!!s.cmd&&trimLines(plain(s.out)).join('\n')===trimLines(rtRun(c.like).out).join('\n');};
     if('used' in c)return function(s){return stepLines.some(function(l){return c.used.every(function(x){return l.indexOf(x)>=0;});});};
     return function(){return false;};
   }
@@ -1532,7 +1591,8 @@
   function buildOne(id,v){
     var o={id:id,cmd:v.cmd||(v.cmds?v.cmds[0]:''),c:compileCheck(v.check),k:v.check};
     if(v.ask)o.q=v.ask;else o.d=v.show;
-    ['decoys','cmds','start','guard','type','why','hint'].forEach(function(k){if(k in v)o[k]=v[k];});
+    ['decoys','cmds','start','guard','type','why','hint','pre','at','line','caps','tiles','hist','keys','fresh'].forEach(function(k){if(k in v)o[k]=v[k];});
+    if(o.keys&&!o.cmd&&!o.caps)o.caps=o.keys.filter(function(x,i,a){return a.indexOf(x)===i;});          /* a step about keys: they are its tiles */
     if(v.choose){o.opts=v.choose.map(function(x){return Array.isArray(x)?x[0]:x;});o.notes=v.choose.map(function(x){return Array.isArray(x)?x[1]:'';});o.tryIt=v['try']||[];}
     return o;
   }
@@ -1562,10 +1622,11 @@
       if(ids[b.id])errs.push('dup block '+b.id);ids[b.id]=1;
       if(!G.levels.some(function(l){return l.id===b.after;}))errs.push('block '+b.id+' follows an unknown level');
       if(!b.lessons||!b.lessons.length)errs.push('block '+b.id+' has no lessons');
+      if([1,2,3].indexOf(b.stage||1)<0)errs.push('block '+b.id+' needs stage 1, 2 or 3');
       (b.lessons||[]).forEach(function(ls){
         if(ids[ls.id])errs.push('dup lesson '+ls.id);ids[ls.id]=1;
         if(!ls.tasks||!ls.tasks.length)errs.push('lesson '+ls.id+' has no tasks');
-        (ls.tasks||[]).forEach(function(t){if(ids[t.id])errs.push('dup task '+t.id);ids[t.id]=1;if(t.choose?!(t.ask&&t.choose.length>1):!(t.check&&(t.cmd||t.cmds)))errs.push('task '+t.id+(t.choose?' needs a question and two answers':' needs cmd + check'));});
+        (ls.tasks||[]).forEach(function(t){if(ids[t.id])errs.push('dup task '+t.id);ids[t.id]=1;if(t.choose?!(t.ask&&t.choose.length>1):!(t.check&&(t.cmd||t.cmds||t.keys)))errs.push('task '+t.id+(t.choose?' needs a question and two answers':' needs cmd (or keys) + check'));});
       });
     });
     G.levels.concat(G.blocks||[]).forEach(function(x){(x.challenges||[]).forEach(function(c){
@@ -1611,11 +1672,11 @@
   var CMD_LEVEL=NP();
   (function(){for(var li=0;li<LEVELS.length;li++){LEVELS[li].lessons.forEach(function(ls){ls.tasks.forEach(function(t){function add(c){var base=(c||'').trim().split(/\s+/)[0];if(base&&base.indexOf('=')<0&&!(base in CMD_LEVEL))CMD_LEVEL[base]=li;}add(t.cmd);if(t.alts)t.alts.forEach(function(v){add(v.cmd);});});});}})();
   /* a command that only a block teaches (printf) is earned when the block opens: with the level after the one it follows */
-  (function(){((window.GREPPO&&window.GREPPO.blocks)||[]).forEach(function(b){var at=LEVELS.length;LEVELS.forEach(function(lv,li){if(lv.id===b.after)at=Math.min(li+1,LEVELS.length-1);});b.lessons.forEach(function(ls){ls.tasks.forEach(function(t){(t.cmds||[t.cmd]).forEach(function(c){var w=(c||'').trim().split(/\s+/)[0];if(/^[a-z]+$/.test(w)&&!(w in CMD_LEVEL))CMD_LEVEL[w]=at;});});});});})();
+  (function(){var K=((window.GREPPO&&window.GREPPO.knowledge)||[]).map(function(k){return k.cmd;});((window.GREPPO&&window.GREPPO.blocks)||[]).forEach(function(b){var at=LEVELS.length;LEVELS.forEach(function(lv,li){if(lv.id===b.after)at=Math.min(li+1,LEVELS.length-1);});b.lessons.forEach(function(ls){ls.tasks.forEach(function(t){(t.cmds||[t.cmd]).forEach(function(c){var w=(c||'').trim().split(/\s+/)[0];if(K.indexOf(w)>=0&&!/^(help|man|clear)$/.test(w)&&!(w in CMD_LEVEL))CMD_LEVEL[w]=at;});});});});})();
   /* the level that first uses a pipe, a star, a $variable (free-play tips wait for it) */
   var SYM_LEVEL={};
   (function(){['|','*','$'].forEach(function(ch){LEVELS.forEach(function(lv,li){lv.lessons.forEach(function(ls){ls.tasks.forEach(function(t){[t].concat(t.alts||[]).forEach(function(v){if(!(ch in SYM_LEVEL)&&(v.cmd||'').indexOf(ch)>=0)SYM_LEVEL[ch]=li;});});});});});})();
-  function cmdLearned(cmd){if(typeof CMD_LEVEL==='undefined'||!CMD_LEVEL||!(cmd in CMD_LEVEL))return true;var mx=grown?LEVELS.length-1:P.lvl;return CMD_LEVEL[cmd]<=mx;}
+  function cmdLearned(cmd){if(rt||typeof CMD_LEVEL==='undefined'||!CMD_LEVEL||!(cmd in CMD_LEVEL))return true;var mx=grown?LEVELS.length-1:P.lvl;return CMD_LEVEL[cmd]<=mx;}
 
   function buildReview(){var G=window.GREPPO,R={};if(G&&G.review){for(var k in G.review){var r=G.review[k];R[k]={q:r.ask,cmd:r.cmd,c:compileCheck(r.check)};}}return R;}
   var REVIEWQ=buildReview();
@@ -1719,6 +1780,8 @@
 
   function buildTasks(ls){
     if(!ls)return [];
+    if(ls.ch)return [chTask(youFill(ls.ch))];
+    if(ls.raw)return ls.raw.map(function(t){return buildTask(youFill(t));});
     /* Pick a random variant for any task that has alternatives, so repeats and
        practice runs feel different each time. */
     var t=ls.tasks.map(function(tk){if(tk.alts&&tk.alts.length){var pool=[tk].concat(tk.alts);return pool[Math.floor(Math.random()*pool.length)];}return tk;});
@@ -1815,7 +1878,8 @@
     renderChecklist();
     return true;
   }
-  function tryText(t){return t.tryIt.length?'Try it and look: '+t.tryIt.map(function(c){return '<code>'+esc(c)+'</code>';}).join(', then ')+'.':(t.hint?rich(t.hint):'Think again!');}
+  function tryText(t){return t.tryIt.length?'Try it and look: '+t.tryIt.map(function(c){return '<code>'+esc(c)+'</code>';}).join(', then ')+'.':(t.hint?rich(t.hint):'Think again! <b>Hint</b> tells you the explanation once more.');}
+  function introText(){var L=curLesson(),a=L&&(window.GREPPO.articles||{})[L.id];return a&&a.intro?[].concat(a.intro).map(rich).join('<br>'):'Think again!';}          /* the explanation of this lesson */
   function renderChecklist(){
     var el=document.getElementById('check');if(!curTasks.length){el.innerHTML='';return;}
     el.innerHTML=checklistHTML();
@@ -1834,12 +1898,16 @@
      shape is fine, so level 2 is only an example; pre = an extra first tip). */
   function hintSay(t,open,pre){
     hintUsed=true;pre=pre||'';
-    if(t.opts){pk.look=pk.look||0;updateTap();say('<b>Hint:</b> '+(t.hint?rich(t.hint)+' ':'')+(t.tryIt.length?tryText(t):''));return;}
+    if(t.opts){pk.look=pk.look||0;updateTap();say('<b>Hint:</b> '+(t.hint?rich(t.hint)+' ':'')+(t.tryIt.length?tryText(t):t.hint?'':introText()));return;}
     if(t.ch){          /* a challenge: a few thoughts first, then one way to do it */
       blkHint=true;hintLevel=Math.min((hintLevel||0)+1,t.hints.length+1);
       say('<b>Hint '+hintLevel+' of '+(t.hints.length+1)+':</b> '+(hintLevel<=t.hints.length?rich(t.hints[hintLevel-1]):'one way to do it: '+oneByOne(t.cmds)));return;
     }
     hintLevel=Math.min((hintLevel||0)+1,2);
+    if(t.keys&&(hintLevel===2||!t.hint)){
+      var kb1=t.keys.filter(function(k){return !/^@\d/.test(k);}).map(function(k){return (isKey(k)||k.length===1?'<b>':'type <b>')+esc(k)+'</b>';}),ap=rt&&rt.app;
+      say('<b>Hint'+(t.hint?' 2 of 2':'')+':</b> '+(t.cmd&&!ap?'type <b>'+esc(t.cmd)+'</b> and press Enter. Then ':t.cmds&&!ap?'type '+oneByOne(t.cmds)+'<br>Then ':'')+(TOUCH?'tap ':'press ')+kb1.join(', then ')+'.');return;
+    }
     if(hintLevel===1&&t.hint){say('<b>Hint 1 of 2:</b> '+pre+rich(t.hint)+' <span class="mask">Press Hint again for the full '+(t.cmds?'commands':'command')+'.</span>');return;}
     if(t.cmds){
       if(hintLevel===1){var cs=[];t.cmds.forEach(function(c){var w=c.trim().split(/\s+/)[0];if(cs.indexOf(w)<0)cs.push(w);});say('<b>Hint 1 of 2:</b> it takes '+t.cmds.length+' commands. You need '+cs.map(function(c){return '<b>'+esc(c)+'</b>';}).join(' and ')+'. <span class="mask">Press Hint again to see them.</span>');}
@@ -1867,6 +1935,12 @@
   }
   function oneByOne(cs){return cs.map(function(c){return '<b>'+esc(c)+'</b>';}).join('<br>');}
   function showHint(){
+    if(rt&&rt.T.mode!=='prompt'){
+      var rk=curTasks[P.task],tap=TOUCH?'tap':'press';
+      if(rt.app&&rk&&(rk.hint||rk.cmd)&&!rk.opts){hintSay(rk,false,'');return;}
+      if(rt.app){say('<b>Hint:</b> '+esc(rt.app.name)+' has the whole screen. '+rt.app.tiles().slice(0,9).map(function(k){return '<b>'+esc(k[0])+'</b> '+esc(k[1]);}).join(' \u00b7 ')+'.');return;}
+      say(rt.T.mode==='busy'?'<b>Hint:</b> a program is still working. '+(TOUCH?'Tap':'Press')+' <b>Ctrl+C</b> to stop it.':'<b>Hint:</b> the program waits for you'+(rk&&rk.type?': type '+rk.type.map(function(l){return '<b>'+esc(l)+'</b>';}).join(', ')+' (Enter after each one).':'. Type a line and press Enter.')+(rt.T.want.prompt?'':' Finished? Then '+tap+' <b>Ctrl+D</b>.'));return;
+    }
     if(kb){          /* cat is listening: not the time for a command */
       var kt=P.mode==='quest'&&!pendingWord&&curTasks[P.task]?curTasks[P.task].type:null;
       if(kt)hintUsed=true;
@@ -2020,7 +2094,7 @@
     var h='<div class="card artcard'+(a.pics||Array.isArray(a.intro)?' wide':'')+'"><span class="artbadge">'+esc(badge||'New lesson \u00b7 read me first')+'</span><h3>'+esc(a.title)+'</h3>';
     if(a.intro)h+='<p class="artintro">'+[].concat(a.intro).map(rich).join('</p><p class="artintro">')+'</p>';
     if(a.pics)h+=a.pics.map(picHTML).join('');
-    if(a.examples&&a.examples.length){h+='<div class="artex">';a.examples.forEach(function(e){h+='<div class="exrow"><code>'+esc(e.cmd)+'</code>'+(e.out?'<code class="exout"> \u2192 '+esc(e.out)+'</code>':'')+'<span class="exdesc">'+rich(e.desc||'')+'</span></div>';});h+='</div>';}
+    if(a.examples&&a.examples.length){h+='<div class="artex">';a.examples.forEach(function(e){h+='<div class="exrow"><code>'+esc(e.cmd)+'</code>'+(e.out?(e.out.indexOf('\n')<0?'<code class="exout"> \u2192 '+esc(e.out)+'</code>':'<code class="exout many">'+esc(e.out)+'</code>'):'')+'<span class="exdesc">'+rich(e.desc||'')+'</span></div>';});h+='</div>';}
     if(a.tip)h+='<p class="arttip">\ud83d\udca1 '+rich(a.tip)+'</p>';
     h+='<div class="row"><button id="artGo">'+esc(btn||'Start the lesson \u25b6')+'</button></div></div>';
     var ov=document.getElementById('artov');ov.innerHTML=h;ov.hidden=false;
@@ -2059,7 +2133,7 @@
   }
   function stepDone(t){
     var b=baseOf(t),lvl=t.q?2:1;
-    if(t.why)pr('<span class="ok">\u2714 '+(t.opts?'Right!':'Yes!')+'</span> '+rich(t.why));
+    if(t.why||t.opts)pr('<span class="ok">\u2714 '+(t.opts?'Right!':'Yes!')+'</span>'+(t.why?' '+rich(t.why):''));
     if(b){if(!(b in P.mastery)||P.mastery[b]<lvl)P.mastery[b]=lvl;if(t.q){if(hintUsed)P.review[b]=1;else delete P.review[b];}}
     renderMastery();
     P.task++;hintUsed=false;hintLevel=0;missN=0;missTold=false;sfx('ding');flashPet('happy');renderChecklist();
@@ -2075,7 +2149,7 @@
     stepStart(t);
     if(t.opts)pk={order:tapShuffle(t.opts.map(function(x,i){return i;})),no:{}};
   }
-  function stepStart(o){if(o.start)putFiles(o.start);if('guard' in o)W.guard=!!o.guard;}
+  function stepStart(o){if(rt){rtStep(o);return;}if(o.start)putFiles(o.start);if('guard' in o)W.guard=!!o.guard;}
   function awardLetters(){
     var lv=curLevel(),ls=curLesson();
     if(blk){blkDone();return;}
@@ -2125,12 +2199,15 @@
     }
     save();
   }
+  function blkNews(L){
+    pr('<span class="hi">'+(L.length>1?'\ud83d\udcd6':L[0].icon)+' New lessons:</span> '+(L.length>1?L.map(function(p){return p.icon+' <b>'+esc(p.title)+'</b>';}).join(', ')+'.':'<b>'+esc(L[0].title)+'</b> \u2014 '+esc(L[0].blurb))+' Press <b>Practice</b>.');
+  }
   /* what finishing level li (0-based) unlocks besides the next level */
   function levelGifts(li,piece){
+    var bk=BLOCKS.filter(function(p){return p.after===li&&!packDone(p,false);});
+    if(bk.length)blkNews(bk);
     PACKS.forEach(function(p){
-      if(p.after!==li)return;
-      if(p.nL)pr('<span class="hi">'+p.icon+' New lessons:</span> <b>'+esc(p.title)+'</b> \u2014 '+esc(p.blurb)+' Press <b>Practice</b>.');
-      else pr('<span class="hi">\ud83c\udfc6 New '+(p.lessons.length>1?'challenges':'challenge')+':</span> '+p.lessons.map(function(l){return '<b>'+esc(l.teach)+'</b>';}).join(', ')+' \u2014 press <b>Practice</b>.');
+      if(p.after===li&&!p.nL)pr('<span class="hi">\ud83c\udfc6 New '+(p.lessons.length>1?'challenges':'challenge')+':</span> '+p.lessons.map(function(l){return '<b>'+esc(l.teach)+'</b>';}).join(', ')+' \u2014 press <b>Practice</b>.');
     });
     var np=projAfterLevel(li);
     if(np.length)pr('<span class="hi">\ud83c\udf81 New Sandbox project unlocked:</span> <b>'+esc(projName(np[0]))+'</b> \u2014 press <b>Practice</b> to build it in your own world.');
@@ -2403,26 +2480,46 @@
      All of it is played in a fresh world of its own (nothing in the quest or in
      the Sandbox is touched), on the rails of "practice": the real progress
      waits in practiceSnap, and only P.bl (what is done here) is written. */
-  function buildLesson(ls){return {id:ls.id,teach:ls.title,slots:[],start:ls.start||null,tasks:ls.tasks.map(buildTask)};}
+  function buildLesson(ls){return {id:ls.id,teach:ls.title,slots:[],start:ls.start||null,raw:ls.tasks};}
+  /* {you} in the content is the player's own name: /home/{you} */
+  function youFill(o){
+    if(typeof o==='string')return o.replace(/\{you\}/g,USER);
+    if(Array.isArray(o))return o.map(youFill);
+    if(o&&typeof o==='object'){var r={};Object.keys(o).forEach(function(k){r[youFill(k)]=youFill(o[k]);});return r;}
+    return o;
+  }
   /* end: the files as they must be (see wrongWith). also: more to be right, each with its own words - {say, check}. tidy: nothing extra may be left. */
-  function buildChallenge(c){
+  function buildChallenge(c){return {id:c.id,teach:c.title,icon:c.icon||'\ud83c\udfc6',slots:[],start:c.start||{},ch:c};}
+  function chTask(c){
     var also=(c.also||[]).map(function(a){return {say:a.say,c:compileCheck(a.check)};}),
-        t={id:c.id,q:c.goal,cmd:c.solution[0],cmds:c.solution,k:{and:[{files:c.end||{}}].concat((c.also||[]).map(function(a){return a.check;}))},ch:true,end:c.end||{},also:also,hints:c.hints||[],tidy:!!c.tidy,tiles:c.tiles||null,guard:false};
+        t={id:c.id,q:c.goal,cmd:c.solution[0],cmds:c.solution,k:{and:[{files:c.end||{}}].concat((c.also||[]).map(function(a){return a.check;}))},ch:true,end:c.end||{},also:also,hints:c.hints||[],tidy:!!c.tidy,tiles:c.tiles||null,guard:false,pre:c.pre||null,at:c.at||null,hist:c.hist||null};
     t.c=function(s){return filesOk(t.end)&&also.every(function(a){return a.c(s);})&&(!t.tidy||!chExtra().length);};
-    return {id:c.id,teach:c.title,icon:c.icon||'\ud83c\udfc6',slots:[],start:c.start||{},ch:c,tasks:[t]};
+    return t;
   }
   /* what can be played, in the order of the levels it follows: blocks (nL lessons, then challenges) and the challenges of levels */
   var PACKS=(function(){
     var G=window.GREPPO||{},out=[];
     (G.levels||[]).forEach(function(lv,li){
       if(lv.challenges&&lv.challenges.length)out.push({id:lv.id,title:lv.title,icon:'\ud83c\udfc6',after:li,nL:0,lessons:lv.challenges.map(buildChallenge)});
-      (G.blocks||[]).forEach(function(b){if((b.after||'')===lv.id)out.push({id:b.id,title:b.title,icon:b.icon||'\ud83d\udcd6',blurb:b.blurb||'',after:li,nL:b.lessons.length,lessons:b.lessons.map(buildLesson).concat((b.challenges||[]).map(buildChallenge))});});
+      (G.blocks||[]).forEach(function(b){if((b.after||'')===lv.id)out.push({id:b.id,title:b.title,icon:b.icon||'\ud83d\udcd6',blurb:b.blurb||'',after:li,stage:b.stage||1,nL:b.lessons.length,lessons:b.lessons.map(buildLesson).concat((b.challenges||[]).map(buildChallenge))});});
     });
     return out;
   })();
+  var BLOCKS=PACKS.filter(function(p){return p.nL>0;});
+  /* how many blocks the player has been told about: when there are more, the game says so once */
+  function blkSeen(){var n=Math.max(1,BLOCKS.length);if((P.bl.seen||0)<n){P.bl.seen=n;blkSave();}}
   var chBase=null,blkN=0,blkHint=false,trTab='';          /* a challenge: what was there at its start; how many commands so far; was a hint used. The tab of the Practice list. */
   function packById(id){return PACKS.filter(function(p){return p.id===id;})[0]||null;}
-  function packOpen(p){return doneLevels()>p.after;}
+  /* A block (or the challenges of a level) opens when the level it follows is finished - and a block also when every
+     lesson of the block before it is done: whoever learns in Practice need not wait for the quest. */
+  function packOpen(p){
+    if(doneLevels()>p.after)return true;
+    if(!p.nL)return false;
+    var i=BLOCKS.indexOf(p);
+    return i>0&&packDone(BLOCKS[i-1],false)===BLOCKS[i-1].nL;
+  }
+  /* the block after this one, if it is open */
+  function blkAfter(){var n=blk&&blk.nL?BLOCKS[BLOCKS.indexOf(blk)+1]:null;return n&&packOpen(n)?n:null;}
   function blkStars(id){return P.bl.done[id]||0;}
   function packDone(p,ch){return p.lessons.filter(function(l){return !!l.ch===!!ch&&blkStars(l.id)>0;}).length;}
   function packNext(p){for(var i=0;i<p.lessons.length;i++)if(!blkStars(p.lessons[i].id))return i;return -1;}
@@ -2432,19 +2529,20 @@
     if(P.mode==='sandbox'){saveSandbox();proj=null;P.mode='quest';document.body.classList.remove('sb');}
     if(!practice){practiceSnap=JSON.parse(JSON.stringify(P));practiceSnap.bl=P.bl;practice=true;}
     P.lvl=practiceSnap.lvl;P.found=JSON.parse(JSON.stringify(practiceSnap.found));grown=((P.found[LEVELS.length-1]||[]).length>=wordFor(LEVELS.length-1).length);
-    blk=p;P.lesson=Math.max(0,Math.min(i,p.lessons.length-1));P.lessonMax=p.lessons.length-1;pendingWord=null;P.mode='quest';
+    trSel='';blk=p;P.lesson=Math.max(0,Math.min(i,p.lessons.length-1));P.lessonMax=p.lessons.length-1;pendingWord=null;P.mode='quest';
     var b=document.getElementById('bMode');if(b)b.textContent=backLabel();
     startLesson();focusInp();
   }
   /* a lesson or a challenge begins: a fresh world, its files, a clean screen, the explanation */
   function blkStart(){
     var ls=curLesson(),a=((window.GREPPO&&window.GREPPO.articles)||{})[ls.id],k=P.lesson+1;
-    newWorld();clearTerm();putFiles(ls.start);taskEnter();
+    if(GS&&blk.nL){QW=rtWorld();useWorld(QW);clearTerm();rtStart();}else{newWorld();clearTerm();}          /* (the challenges of a quest level use the commands of the quest) */
+    putFiles(youFill(ls.start));taskEnter();
     if(ls.ch)(ls.ch.lock||[]).forEach(function(p){var n=fromAbs(norm(p));if(n)n.locked=true;});
     blkN=0;blkHint=false;chBase=ls.ch?chPaths():null;
     if(sc)sc.lit.add(home);          /* the light stays on: these lessons are not about finding the way */
     document.getElementById('ps').textContent=prompt();st=projNeutral();
-    P.bl.cur=ls.id;P.bl.seen=1;blkSave();
+    P.bl.cur=ls.id;blkSave();blkSeen();
     renderChecklist();renderHead();renderLock();renderMastery();renderStage();
     if(ls.ch){
       chRight=chPartsOf(curTasks[0]).filter(function(q){return !q.wrong;}).length;          /* (some parts may be right from the start) */
@@ -2455,14 +2553,22 @@
       say('<b>One wish, many ways.</b> Look around first. When everything is right, I will see it.');
     }else{
       pr('<span class="ok">'+blk.icon+' '+esc(blk.title)+' \u00b7 lesson '+k+': '+esc(ls.teach)+'</span>');
-      say('<b>'+esc(ls.teach)+'.</b> Follow the steps \u2192');
-      if(a)renderArticle(a,blk.title+' \u00b7 lesson '+k+' of '+blk.nL,'Start \u25b6');
+      say('<b>'+esc(ls.teach)+(/[?!.]$/.test(ls.teach)?'':'.')+'</b> Follow the steps \u2192');
+      if(a)renderArticle(youFill(a),blk.title+' \u00b7 lesson '+k+' of '+blk.nL,'Start \u25b6');
     }
   }
-  function chPaths(){return listAll(root,'',[]).map(function(e){return e.path;});}
+  function chPaths(){return listAll(rt?home:root,rt?HOME():'',[]).map(function(e){return e.path;});}          /* (a real computer keeps its own books outside the home folder) */
   /* what lies around that was not there at the start and is not asked for either */
+  function chWanted(ch){          /* every file a challenge asks for, in "end" or in one of its other parts */
+    var L=Object.keys(ch.end||{});
+    (function go(c){
+      if(Array.isArray(c)){c.forEach(go);return;}if(!c)return;
+      Object.keys(c.files||{}).forEach(function(p){if(c.files[p]!==false)L.push(p);});go(c.and);go(c.or);
+    })((ch.also||[]).map(function(a){return a.check;}));
+    return L.map(norm);
+  }
   function chExtra(){
-    var ls=curLesson(),want=ls&&ls.ch?Object.keys(ls.ch.end||{}).map(norm):[];
+    var ls=curLesson(),want=ls&&ls.ch?chWanted(ls.ch):[];
     return chPaths().filter(function(p){return chBase&&chBase.indexOf(p)<0&&!want.some(function(w){return w===p||w.indexOf(p+'/')===0;});});
   }
   /* the wish, part by part: {name, wrong} */
@@ -2492,14 +2598,14 @@
     return h+'<div class="ways">'+blkWays().map(function(w){return '<button class="'+w[2]+'" data-go="'+w[0]+'">'+w[1]+'</button>';}).join('')+'</div>';
   }
   function blkWays(){
-    var ls=curLesson(),nx=blk.lessons[P.lesson+1],w=[];
-    w.push(nx?['next',(nx.ch?nx.icon+' ':'')+'Next: '+esc(nx.teach)+' \u25b6','go']:['list','See the whole list','go']);
+    var ls=curLesson(),nx=blk.lessons[P.lesson+1],af=nx?null:blkAfter(),w=[];
+    w.push(nx?['next',(nx.ch?nx.icon+' ':'')+'Next: '+esc(nx.teach)+' \u25b6','go']:af?['next','Next: '+af.icon+' '+esc(af.title)+' \u25b6','go']:['list','See the whole list','go']);
     if(ls.ch)w.push(['again','\u21ba Once more','lnk']);
-    if(nx)w.push(['list','See the whole list','lnk']);
+    if(nx||af)w.push(['list','See the whole list','lnk']);
     return w;
   }
   function blkDone(){
-    var ls=curLesson(),ch=ls.ch,stars=ch&&!blkHint?2:1,all;
+    var ls=curLesson(),ch=ls.ch,stars=ch&&!blkHint?2:1,all,af=blkAfter();
     P.bl.done[ls.id]=Math.max(blkStars(ls.id),stars);blkSave();
     sfx(ch?'fanfare':'win');flashPet('happy',120);sparkleLine();
     if(ch){
@@ -2509,13 +2615,14 @@
       pr('<span class="dim">One way to do it ('+ch.solution.length+'):</span>\n'+ch.solution.map(function(c){return '  '+esc(c);}).join('\n'));
     }else pr('<span class="ok">\u2b50 Lesson done: '+esc(ls.teach)+'</span>');
     all=packNext(blk)<0;
+    if(!af&&!ch&&(af=blkAfter()))blkNews([af]);          /* every lesson of this block is done: the next block opens */
     if(all)pr('<span class="spk">\u2605 '+esc(blk.title.toUpperCase())+' MASTER \u2605 '+(blk.nL?'Every lesson and every challenge is done!':'Every challenge here is solved!')+'</span>');
     say(ch?'\ud83c\udfc6 <b>Solved!</b> '+(ch.finish?rich(ch.finish):'You found your own way.'):'\u2b50 <b>Lesson done!</b> '+(TOUCH?'Tap':'Press')+' Next when you are ready.');
     renderChecklist();focusInp();
   }
   function blkGo(what){
     if(!blk)return;
-    if(what==='next'){if(P.lesson<blk.lessons.length-1){P.lesson++;startLesson();}else trOpen(blk.nL?'blocks':'challenges');}
+    if(what==='next'){var af=P.lesson<blk.lessons.length-1?null:blkAfter();if(af){blkEnter(af,Math.max(0,packNext(af)));return;}if(P.lesson<blk.lessons.length-1){P.lesson++;startLesson();}else trOpen(blk.nL?'blocks':'challenges');}
     else if(what==='again')startLesson();
     else if(what==='list')trOpen(curLesson().ch?'challenges':'blocks');
     focusInp();
@@ -2538,32 +2645,47 @@
 
   /* The Practice button: three lists behind one button - lessons of the blocks, challenges, Sandbox projects. */
   function trOpen(tab){
-    var blocks=PACKS.filter(function(p){return p.nL>0;}),chs=PACKS.filter(function(p){return p.lessons.length>p.nL;}),T=[],h='';
-    if(blocks.length)T.push(['blocks',blocks.length===1?blocks[0].icon+' '+esc(blocks[0].title):'\ud83d\udcd6 Lessons']);
+    var blocks=BLOCKS,chs=PACKS.filter(function(p){return p.lessons.length>p.nL;}),T=[],h='';
+    if(blocks.length)T.push(['blocks','\ud83d\udcd6 Lessons']);
     if(chs.length)T.push(['challenges','\ud83c\udfc6 Challenges']);
     if(PROJECTS.length)T.push(['projects','\ud83d\udd28 Projects']);
     if(!tab||!T.some(function(x){return x[0]===tab;}))tab=trTab||(P.mode==='sandbox'?'projects':'')||(blocks.some(function(p){return packOpen(p)&&packNext(p)>=0;})?'blocks':chs.some(function(p){return packOpen(p)&&packNext(p)>=0;})?'challenges':'projects');
     if(!T.some(function(x){return x[0]===tab;}))tab=T.length?T[0][0]:'projects';
     trTab=tab;
     document.getElementById('trtabs').innerHTML=T.map(function(x){return '<button role="tab" data-tab="'+x[0]+'" aria-selected="'+(x[0]===tab)+'">'+x[1]+'</button>';}).join('');
-    if(tab==='blocks')blocks.forEach(function(p){h+=trBlock(p);});
-    if(tab==='challenges'){
-      chs.filter(packOpen).forEach(function(p){h+=trChallenges(p);});
-      var shut=chs.filter(function(p){return !packOpen(p);}),more=shut.reduce(function(n,p){return n+p.lessons.length-p.nL;},0);
-      if(more)h+='<div class="blksub shut">\ud83d\udd12 '+more+' more '+(more===1?'opens':'open')+' as you finish levels. Next: Level '+(shut[0].after+1)+' \u2014 '+esc(LEVELS[shut[0].after].title)+'</div>';
-    }
+    if(tab==='blocks'){var sb=trPick(blocks,false);h=trBlock(sb)+trCards(blocks,false,sb);}
+    if(tab==='challenges'){var L=chs.filter(function(p){return !p.nL;}).concat(chs.filter(function(p){return p.nL;})),sc0=trPick(L,true);h=trChallenges(sc0)+trCards(L,true,sc0);}
     document.getElementById('trbox').innerHTML=h;document.getElementById('trbox').hidden=!h;
     document.getElementById('projhint').hidden=document.getElementById('projgrid').hidden=tab!=='projects';
     renderProjOv();
-    if(tab!=='projects')document.getElementById('projsum').textContent=tab==='blocks'?blocks.map(function(p){return packDone(p,false)+' of '+p.nL+' lessons';}).join(', '):chs.reduce(function(n,p){return n+packDone(p,true);},0)+' of '+chs.reduce(function(n,p){return n+p.lessons.length-p.nL;},0)+' solved';
-    if(!P.bl.seen&&PACKS.some(packOpen)){P.bl.seen=1;blkSave();}
+    if(tab!=='projects')document.getElementById('projsum').textContent=tab==='blocks'?blocks.reduce(function(n,p){return n+packDone(p,false);},0)+' of '+blocks.reduce(function(n,p){return n+p.nL;},0)+' lessons':chs.reduce(function(n,p){return n+packDone(p,true);},0)+' of '+chs.reduce(function(n,p){return n+p.lessons.length-p.nL;},0)+' solved';
+    if(PACKS.some(packOpen))blkSeen();
     document.getElementById('projov').scrollTop=0;
   }
-  function trLock(p){return '<span class="rbadge soon">\ud83d\udd12 Finish Level '+(p.after+1)+' \u2014 '+esc(LEVELS[p.after].title)+'</span>';}
+  var STAGES=['','Beginner','Confident','Skilled'],trSel='';          /* trSel: the block (or pack of challenges) shown on top of the list */
+  function trLeft(p,ch){return p.lessons.some(function(l){return !!l.ch===!!ch&&!blkStars(l.id);});}
+  /* which one is on top: the one that was tapped, else the one being played, else the first that is open and not done */
+  function trPick(L,ch){
+    var a=L.filter(function(p){return p.id===trSel;})[0],open=L.filter(packOpen),b=open.filter(function(p){return p.lessons.some(function(l){return l.id===P.bl.cur;})&&trLeft(p,ch);})[0];
+    return a||b||open.filter(function(p){return trLeft(p,ch);})[0]||open[0]||L[0];
+  }
+  function trCards(L,ch,on){
+    var h='',g='';
+    L.forEach(function(p){
+      var n=ch?p.lessons.length-p.nL:p.nL,d=packDone(p,ch),open=packOpen(p),s=p.nL?STAGES[p.stage]:'From the quest';
+      if(s!==g){h+=(g?'</div>':'')+'<div class="blksub">'+s+'</div><div class="cards">';g=s;}
+      h+='<button class="bcard'+(p===on?' on':'')+(open?'':' shut')+(d===n?' done':'')+'" data-p="'+esc(p.id)+'"'+(p===on?' aria-current="true"':'')+'><b>'+(open?p.icon:'\ud83d\udd12')+'</b><span>'+esc(p.title)+'<small>'+(open?(d===n?'\u2605 all '+n+' done':d+' of '+n):'after Level '+(p.after+1))+'</small></span></button>';
+    });
+    return h+(g?'</div>':'');
+  }
+  function trLock(p){
+    var B=BLOCKS,i=p.nL?B.indexOf(p):0;
+    return '<span class="rbadge soon">\ud83d\udd12 Finish Level '+(p.after+1)+' \u2014 '+esc(LEVELS[p.after].title)+(i>0?', or every lesson of '+esc(B[i-1].title):'')+'</span>';
+  }
   function trBlock(p){
-    var open=packOpen(p),nx=packNext(p),n=packDone(p,false)+packDone(p,true),h='<div class="blkhead"><div class="rtitle">'+p.icon+' '+esc(p.title)+'</div><div class="rteach">'+esc(p.blurb)+'</div>';
-    if(!open)return h+trLock(p)+'</div>';
-    h+='<div class="prog"><i style="width:'+Math.round(n/p.lessons.length*100)+'%"></i></div>'+(nx>=0?'<button class="go" data-b="'+esc(p.id)+'" data-i="'+nx+'">'+(n?'\u25b6 Go on: '+(nx+1)+'. ':'\u25b6 Start: ')+esc(p.lessons[nx].teach)+'</button>':'<span class="rbadge done">\u2605 All done</span>')+'</div><ol class="lsns">';
+    var open=packOpen(p),nx=packNext(p),n=packDone(p,false)+packDone(p,true),more=BLOCKS.length>1?' <button class="lnk" data-all="1">Other blocks \u2193</button>':'',h='<div class="blkhead"><div class="rtitle">'+p.icon+' '+esc(p.title)+'</div><div class="rteach">'+esc(p.blurb)+'</div>';
+    if(!open)return h+trLock(p)+more+'</div>';
+    h+='<div class="prog"><i style="width:'+Math.round(n/p.lessons.length*100)+'%"></i></div>'+(nx>=0?'<button class="go" data-b="'+esc(p.id)+'" data-i="'+nx+'">'+(n?'\u25b6 Go on: '+(nx+1)+'. ':'\u25b6 Start: ')+esc(p.lessons[nx].teach)+'</button>':'<span class="rbadge done">\u2605 All done</span>')+more+'</div><ol class="lsns">';
     p.lessons.forEach(function(l,i){
       var d=blkStars(l.id);
       if(i===p.nL)h+='</ol><div class="blksub">\ud83c\udfc6 Challenges</div><ol class="lsns">';
@@ -2572,7 +2694,9 @@
     return h+'</ol>';
   }
   function trChallenges(p){
-    var h='<div class="blksub">'+(p.nL?p.icon+' '+esc(p.title):'Level '+(p.after+1)+' \u2014 '+esc(p.title))+'</div><ol class="lsns">';
+    var h='<div class="blksub">'+(p.nL?p.icon+' '+esc(p.title):'Level '+(p.after+1)+' \u2014 '+esc(p.title))+'</div>';
+    if(!packOpen(p))return h+trLock(p);
+    h+='<ol class="lsns">';
     p.lessons.forEach(function(l,i){
       var d=blkStars(l.id);
       if(l.ch)h+='<li><button class="lsn'+(d?' done':'')+'" data-b="'+esc(p.id)+'" data-i="'+i+'"><i>'+l.icon+'</i><span>'+esc(l.teach)+'</span><em>'+(d?(d>1?'\u2605\u2605':'\u2605'):'')+'</em></button></li>';
@@ -3174,6 +3298,7 @@
   /* which sprite a file gets: the first rule in scene.json that matches its name */
   function scKind(n){
     var nm=n.name.toLowerCase(),R=SCN.things||[],full=(n.content||'').length>0,tok=null,i,j,k,t;
+    if((n.t&&n.t!=='f')||/^\u007fELF/.test(n.content))return n.t==='l'?'arrow':(n.t==='c'?'gear2':'gear');          /* a link points somewhere else, a device, a program */
     function look(r){return full&&r.full?r.full:r.sprite;}        /* "full": how it looks once something is written into it (a lamp that is on, a bowl with food) */
     for(i=0;i<R.length;i++){
       k=R[i].word;                                                 /* a whole word of the name: my-lamp.txt, lamp2.txt, lamps.txt - but not "lampoon" */
@@ -3194,10 +3319,10 @@
       rest.forEach(function(n){for(var i=0;i<real;i++)if(!used[i]){used[i]=1;sc.slot.set(n,{dir:dir,i:i});out.push({n:n,i:i});return;}});
       return out;
     }
-    var ds=kids.filter(function(n){return n.t==='d';}),fs=kids.filter(function(n){return n.t==='f';});
+    var ds=kids.filter(function(n){return n.t==='d';}),fs=kids.filter(function(n){return n.t!=='d';});
     var doors=place(ds,L.doors.length),items=place(fs,L.items.length);
     doors.forEach(function(e){e.dir=true;e.name=e.n.name;e.locked=!!e.n.locked;});
-    items.forEach(function(e){e.name=e.n.name;e.locked=!!e.n.locked;e.len=(e.n.content||'').length;e.kind=scKind(e.n);e.ghost=e.name.charAt(0)==='.';});
+    items.forEach(function(e){e.name=e.n.name;e.locked=!!e.n.locked;e.len=rt&&e.n.i?e.n.size:(e.n.content||'').length;e.kind=scKind(e.n);e.ghost=e.name.charAt(0)==='.';});
     return {dir:dir,world:W,doors:doors,items:items,moreD:ds.length-doors.length,moreF:fs.length-items.length,sig:scSig(dir)};
   }
   function scAll(r){return r.doors.concat(r.items);}
@@ -3506,7 +3631,8 @@
       scThen(function(){scSnd('count');if(sh.el)sh.el.classList.add('counting');each(function(r,i){r.el.insertAdjacentHTML('beforeend','<i class="tick" style="animation-delay:'+(i*85)+'ms">'+(i+1)+'</i>');});});
       scAct(nB*85+260);
       scThen(function(){
-        var m=/(\d+)\s+(\d+)\s+(\d+)/.exec(A[0]||'');
+        var m=/(\d+)\s+(\d+)\s+(\d+)/.exec(A[A.length-1]||'');
+        if(sh.el&&!m&&/^\s*\d+/.test(A[0]||'')){sh.ft.innerHTML='<b class="tot">'+esc(A[A.length-1].trim().split(/\s+/)[0])+'</b>';sh.el.setAttribute('data-total',A[A.length-1].trim());}
         if(!sh.el||!m)return;
         sh.ft.innerHTML='<b class="tot">'+m[1]+' lines</b><b class="tot">'+m[2]+' words</b><b class="tot">'+m[3]+' letters</b>';sh.el.setAttribute('data-total',m[1]+' '+m[2]+' '+m[3]);
       });
@@ -3522,7 +3648,7 @@
           var a=r.text,b=A[i],el=tx(r),h='',j,m;
           el.style.transitionDelay=(i*55)+'ms';
           if(how==='mirror'){el.classList.add('mir');r.next=b;}            /* rev: the line turns over like a page */
-          else if(how==='number'){m=/^\s*(\d+)\s\s([\s\S]*)$/.exec(b);el.innerHTML='<b class="num" style="animation-delay:'+(i*70)+'ms">'+(m?m[1]:i+1)+'</b> '+esc(m?m[2]:a);r.text=b;}   /* nl: a number is stamped on every line */
+          else if(how==='number'){m=/^\s*(\d+)\s+([\s\S]*)$/.exec(b);el.innerHTML='<b class="num" style="animation-delay:'+(i*70)+'ms">'+(m?m[1]:i+1)+'</b> '+esc(m?m[2]:a);r.text=b;}   /* nl: a number is stamped on every line */
           else if(how==='swap'){for(j=0;j<b.length;j++)h+=a.charAt(j)!==b.charAt(j)?'<b class="chg" style="animation-delay:'+(i*50+j*12)+'ms">'+esc(b.charAt(j))+'</b>':esc(b.charAt(j));el.innerHTML=h;r.text=b;}   /* tr: the letters that are swapped light up */
           else{j=b.length?a.indexOf(b):-1;el.innerHTML=j<0?'<s>'+esc(a)+'</s>':(j?'<s>'+esc(a.slice(0,j))+'</s>':'')+'<b class="keep">'+esc(b)+'</b>'+(j+b.length<a.length?'<s>'+esc(a.slice(j+b.length))+'</s>':'');r.next=b;}   /* cut: the piece that stays is marked, the rest is cut off */
         });
@@ -3648,6 +3774,7 @@
   /* cat, head, tail, nl, wc, sort, uniq, rev, tr, cut, grep word file: the
      file is unrolled like a scroll and its lines do what the command does */
   SC_FX.sheet=function(act,c){
+    if(rt){scSheetReal(act,c);return;}
     var how=act.how||'read',a=c.args,fi=act.file==null?0:(act.file<0?a.length+act.file:act.file),node=a[fi]?resolve(a[fi]):null,e,text,fargs,A,sh;
     if(how==='search'&&a.length<2){SC_FX.scan(act,c);return;}
     if(how==='top'||how==='bottom')fi=a.indexOf(htArgs(a).files[0]);
@@ -3668,8 +3795,23 @@
     shDone(sh);
     if(e)scHome();
   };
+  /* the same on the real terminal: the file (or files) named last, and then the lines the command printed. No file: only what it printed. */
+  function scSheetReal(act,c){
+    var how=act.how||'read',L=c.args.filter(function(p){return p.charAt(0)!=='-';}).map(function(p){return resolve(p);}).filter(function(n){return n&&n.t==='f';}),node=L[L.length-1],e,sh,
+        w=c.args.filter(function(p){return p.charAt(0)!=='-';})[0]||'',text;
+    if(!node){if(c.lines.length)SC_FX.board(act,c);else scNope();return;}
+    e=scFind(c.r,node);
+    L.forEach(function(n){var q=scFind(c.r,n);if(q&&q!==e)scThen(function(){sc.known.add(q.n);scMark(q,'hop',420);scLabels();});});
+    text=L.map(function(n){return fullText(n);}).join('').replace(/\n$/,'');
+    if(e){scGo(e);scThen(function(){sc.known.add(e.n);scMark(e,e.dir?'shake':'hop',420);scLabels();});}
+    sh=scSheet(L.length>3?L.length+' files':L.map(function(n){return n.name;}).join(' + '),scLines(text).slice(0,60),{end:how==='bottom',x:e?scSpot(e).x:null,from:e});
+    if(how!=='read'&&how!=='number'||how==='number'){scAct(260);shStep(sh,how==='search'&&/[\\\[\]^$.*|(){}]/.test(w)?'fade':how,[w],c.lines.slice(0,60),sh.n);}
+    shDone(sh);
+    if(e)scHome();
+  }
   /* a | b | c: the page goes down the pipe, and every command on the way does its work on it */
   SC_FX.pipe=function(act,c){
+    if(rt){scPipeReal(act,c);return;}
     var P=((c.st&&c.st.stages)||[]).map(function(t){return {cmd:t[0],args:t.slice(1),txt:t.join(' ')};}),p0=P[0],node=null,text,steps=[],fa,a0,e,sh,cur;
     if(!p0||P.length<2){scNope();return;}
     a0=scActOf(p0.cmd);fa=p0.args[p0.args.length-1];
@@ -3690,6 +3832,37 @@
     shChip(sh,P.length);shDone(sh);
     if(e)scHome();
   };
+  function scPipeReal(act,c){
+    var S=(c.st&&c.st.stages)||[],T=(c.st&&c.st.texts)||[],e,sh,node,i;
+    if(S.length<2||!S[0].length){scNope();return;}
+    node=S[0].slice(1).map(function(p){return p.charAt(0)==='-'?null:resolve(p);}).filter(function(n){return n&&n.t==='f';})[0];
+    e=node?scFind(c.r,node):null;
+    if(e){scGo(e);scThen(function(){sc.known.add(e.n);scMark(e,'hop',420);scLabels();});}
+    function rows(i){return scLines(String(T[i]==null?'':T[i]).replace(/\n$/,'')).slice(0,60);}
+    sh=scSheet(node?node.name:S[0][0],rows(0),{chips:S.map(function(p){var t=p.join(' ');return t.length>11?p[0]:t;}),x:e?scSpot(e).x:null,from:e});
+    for(i=1;i<S.length;i++)(function(i){
+      var h=scActOf(S[i][0]),how=(h&&h.fx==='sheet'&&h.how)||'plain',w=S[i].slice(1).filter(function(p){return p.charAt(0)!=='-';})[0]||'';
+      if(c.st.w&&i===S.length-1){shChip(sh,i);return;}          /* the last answer went into a file: the arrow shows it */
+      shChip(sh,i);scAct(260);shStep(sh,how==='search'&&/[\\\[\]^$.*|(){}]/.test(w)?'fade':how,[w],rows(i),Math.min(sh.max,rows(i-1).length));
+    })(i);
+    shChip(sh,S.length);shDone(sh);
+    if(e)scHome();
+  }
+  /* a board with what the command answered (free, ip, apt, id ...): title, the first lines, a picture of the thing */
+  SC_FX.board=function(act,c){
+    var L=c.lines.filter(function(l){return l.trim()!=='';}),sh;
+    if(!L.length){if(act.prop)scProp(act.prop,1400);scPose('happy',300);return;}
+    scThen(function(){scSnd(act.snd||'page');});if(act.prop)scPose('happy',240);
+    sh=scSheet(act.title||c.cmd,L,{cls:'board',icon:act.prop,max:act.max||7});shDone(sh,3600);
+  };
+  /* test, [ ], true, cmp: yes or no. The answer is the exit code: 0 is yes. */
+  SC_FX.verdict=function(act,c){
+    var yes=!(c.st&&c.st.code);
+    scThen(function(){scSnd(yes?'found':'nope');scSign(yes?'yes (0)':'no ('+c.st.code+')',2600,scImg(act.prop||'i_star')+' '+(yes?'yes':'no')+' <b class="lab">'+(yes?0:esc(c.st.code))+'</b>');});
+    scPose(yes?'happy':'huh',420);
+  };
+  /* sleep, wait: a clock, and Greppo dozes off */
+  SC_FX.nap=function(act,c){scProp(act.prop||'clock',1500);scEmote('i_dots',1300);scAct(700,function(k){sc.jy=Math.round(Math.sin(k*Math.PI)*2);},function(){sc.jy=0;});};
   /* grep word (no file): the magnifier runs across the room; every thing with the word in it jumps, every tunnel with such a file lights up */
   SC_FX.scan=function(act,c){
     var w=String(c.args[0]||'').toLowerCase(),r=c.r,L=sc.L,M=new Map(),list=[];
@@ -3801,7 +3974,8 @@
   };
   /* df: the disk is a tank; the water in it is what is used */
   SC_FX.gauge=function(act,c){
-    var m=/(\S+)\s+(\d+)M\s+(\d+)M\s+(\d+)M/.exec(c.lines[1]||''),sh;
+    var m=/(\S+)\s+(\d+)M\s+(\d+)M\s+(\d+)M/.exec(c.lines[1]||''),sh,q=rt?c.lines.map(function(l){return /^(\S+)\s.*?\s(\S+)\s+(\S+)\s+(\S+)\s+(\d+)%\s+\/$/.exec(l);}).filter(function(x){return x;})[0]:null;
+    if(rt){if(!q){SC_FX.board(act,c);return;}scThen(function(){scSnd('fill');});sh=scSheet('/  '+q[1],[{text:'tank',html:'<span class="tank"><i style="width:'+Math.max(4,+q[5])+'%"></i></span>'},q[3]+' used of '+q[2],q[4]+' free'],{cls:'board',icon:act.prop,max:3});shDone(sh,3400);return;}
     if(!m){scNope();return;}
     scThen(function(){scSnd('fill');});
     sh=scSheet(m[1],[{text:'tank',html:'<span class="tank"><i style="width:'+Math.max(4,Math.round(m[3]/m[2]*100))+'%"></i></span>'},m[3]+'M used of '+m[2]+'M',m[4]+'M free'],{cls:'board',icon:act.prop,max:3});
@@ -3818,8 +3992,8 @@
   };
   /* du: the thing goes on the scales */
   SC_FX.weigh=function(act,c){
-    var e=c.hit,m=/^(\d+)/.exec(c.lines[0]||''),nm=act.prop||'scale';
-    if(!e||!m){scNope();return;}
+    var e=c.hit,m=/^([\d.]+[KMG]?)/.exec(c.lines[c.lines.length-1]||''),nm=act.prop||'scale';
+    if(!e||!m){if(rt&&c.lines.length)SC_FX.board(act,c);else scNope();return;}
     scGo(e);
     if(e.dir)scProp(nm,2200);
     scThen(function(){
@@ -3834,10 +4008,18 @@
   function scCrew(list,busy){
     return list.map(function(p,i){return {text:p.pid+' '+p.name,html:'<span class="cr" style="animation-delay:-'+(i*170)+'ms;filter:hue-rotate('+(i*67)+'deg)">'+scImg('critter')+'</span><b class="lab">'+p.pid+'</b> '+esc(p.name)+(busy?'<i class="load" style="animation-duration:'+(700+i*230)+'ms"></i>':'')};});
   }
-  SC_FX.crew=function(act,c){scThen(function(){scSnd('crew');});var sh=scSheet(act.how==='busy'?'busy right now':'programs',scCrew(procs,act.how==='busy'),{cls:'board crew',max:6,pad:act.how==='busy'?9:3});shDone(sh,3800);};
+  function scProcs(){return rt?rt.sys.procs().filter(function(p){return p.uid===rt.sh.uid&&p.name!=='ps'&&p.name!=='top';}).map(function(p){return {pid:p.pid,name:p.name};}):procs;}
+  SC_FX.crew=function(act,c){scThen(function(){scSnd('crew');});var sh=scSheet(act.how==='busy'?'busy right now':'programs',scCrew(scProcs(),act.how==='busy'),{cls:'board crew',max:6,pad:act.how==='busy'?9:3});shDone(sh,3800);};
   /* kill: a bolt of lightning stops the one with that number */
   SC_FX.zap=function(act,c){
-    var pid=parseInt(c.args[0],10),sh;
+    var pid=parseInt(c.args[0],10),sh,now=scProcs(),was;
+    if(rt){          /* who was there before the command, and is gone now? */
+      was=(sc.crew||[]).filter(function(p){return !now.some(function(q){return q.pid===p.pid;})&&!/^(kill|pkill|killall|sleep)$/.test(c.cmd===p.name?p.name:'');});
+      if(!was.length){SC_FX.crew({},c);return;}
+      sh=scSheet('programs',scCrew(now.concat(was).sort(function(a,b){return a.pid-b.pid;})),{cls:'board crew',max:6,pad:5});
+      scThen(function(){if(sh.el)sh.rows.forEach(function(r){if(was.some(function(p){return r.text.indexOf(p.pid+' ')===0;})){scSnd('zap');r.el.classList.add('zap');r.el.insertAdjacentHTML('beforeend','<span class="bolt">'+scImg(act.prop||'bolt')+'</span>');}});});
+      scAct(560);scThen(function(){shRows(sh,scCrew(now),'squash');});scAct(300);shDone(sh,2600);return;
+    }
     if(!/Stopped/.test((c.st&&c.st.out)||'')){scNope();return;}
     sh=scSheet('programs',scCrew(procs.concat([{pid:pid,name:scPn[pid]||'program'}]).sort(function(a,b){return a.pid-b.pid;})),{cls:'board crew',max:6,pad:5});
     scThen(function(){if(sh.el)sh.rows.forEach(function(r){if(r.text.indexOf(pid+' ')===0){scSnd('zap');r.el.classList.add('zap');r.el.insertAdjacentHTML('beforeend','<span class="bolt">'+scImg(act.prop||'bolt')+'</span>');}});});
@@ -3869,7 +4051,7 @@
   };
   /* ping: a ball is thrown to another computer and comes back three times; then that computer is awake */
   SC_FX.bounce=function(act,c){
-    var L=sc.L,ms=c.lines.map(function(l){var m=/time=(\d+ms)/.exec(l);return m?m[1]:'';}).filter(function(x){return x.length;}),st={on:false},far=[L.W*16-8,L.lane*16+9],me;
+    var L=sc.L,ms=c.lines.map(function(l){var m=/time=([\d.]+) ?ms/.exec(l);return m?m[1]+'ms':'';}).filter(function(x){return x.length;}),st={on:false},far=[L.W*16-8,L.lane*16+9],me;
     if(!ms.length){scNope();return;}
     scStepY(0);scWalk(Math.max(1.4,L.W-5));
     me=[sc.px*16+14,L.lane*16+8];
@@ -3923,7 +4105,7 @@
   SC_FX.book=function(act,c){scProp(act.prop||'openbook',1700,null,true);scPose('happy',300);scThen(function(){var h=scHead();scSnd('page');scBurst(h[0],h[1]-8,'#fff1b8',8,18);});};
   /* set -o noclobber: every file gets a shield; set +o noclobber: the shields fly away */
   SC_FX.guard=function(act,c){
-    var on=!!W.guard,nm=act.prop||'shield',z=scSize(nm),items=c.r.items.slice().sort(scByX);
+    var on=!!(rt?rt.sh.opts.noclobber:W.guard),nm=act.prop||'shield',z=scSize(nm),items=c.r.items.slice().sort(scByX);
     if(!/^[-+]/.test(c.args[0]||'')){scEmote('i_dots',900);return;}
     scPose('happy',300);
     scThen(function(){
@@ -4135,6 +4317,7 @@
     scFlush();scWipe();
     var old=sc.room;
     scPace(false);
+    if(rt)setTimeout(function(){if(rt&&sc)try{sc.crew=scProcs();}catch(e){}},0);
     if(s){
       sc.snds=[];sc.el.dataset.snd='';
       /* keep the moment before the command, so that a tap on the cave can show it once more (scReplay) */
@@ -4341,7 +4524,7 @@
     c=scCtx(s,cmd,args);
     if(s.w&&(e=scFind(c.r,fromAbs(s.w.abs)))){scName('far');scWrite(e,s.w,true);scThen(function(){sc.known.add(e.n);scLabels();});scHome();return;}      /* an arrow into a file behind a doorway */
     if(bad){scOops(c);return;}
-    if(act&&act.toy&&P.mode!=='sandbox'){scName('locked');scEmote('i_lock',1300);scPose('huh',650);return;}     /* a Sandbox toy, asked for in the quest */
+    if(act&&act.toy&&P.mode!=='sandbox'&&!rt){scName('locked');scEmote('i_lock',1300);scPose('huh',650);return;}     /* a Sandbox toy, asked for in the quest */
     if(act&&SC_FX[act.fx].first){
       e=cmd==='repeat'?s.inner:null;              /* repeat 3 echo hi: after the loop, what the command inside does */
       a2=e&&e.cmd?scActOf(e.cmd):null;
@@ -4556,20 +4739,303 @@
   var hist=[],histIdx=-1,sbActions=0;
   function runCommand(v){
     var i2=document.getElementById('in'),hadProj=!!proj,st0=st;
-    sfx('click');
-    if(kb)kbLine(v);          /* cat > file: this line goes into the file */
+    sfx('click');i2.value='';
+    if(rt)rtEnter(v);
+    else if(kb)kbLine(v);          /* cat > file: this line goes into the file */
     else{
       pr('<span class="ps">'+esc(prompt())+'</span> '+esc(v));
       if(v.trim()){hist.push(v);if(hist.length>60)hist.shift();exec(v);afterCmd(st0,hadProj);}
       else if(P.mode==='sandbox'&&proj&&proj.ask.length){projInput('');saveSandbox();}
       else if(blk&&P.task>=curTasks.length)blkGo('next');          /* a finished lesson: Enter goes on */
     }
-    histIdx=-1;i2.value='';if(!TOUCH)i2.focus();
+    histIdx=-1;if(!rt)i2.value='';if(!TOUCH)i2.focus();          /* (on the real terminal the next step may have put a line into the row) */
   }
   /* what follows every command: the Sandbox is saved and gets its tip, the cave shows what happened */
   function afterCmd(st0,hadProj){
     if(P.mode==='sandbox'){saveSandbox();if(!ttt&&!bs&&!sud&&!proj&&!hadProj&&!kb){sbActions++;if(sbActions%5===0&&!grown)nudgeQuest();else sandboxTip(st.cmd,st.args);}}
     scSync(st!==st0?st:null,true);
+  }
+
+  /* ---- The real terminal --------------------------------------------------
+     The quest, its challenges and the Sandbox speak with the small friendly commands above. The blocks - lessons and
+     challenges - play on a whole little Linux that lives in shell/*.js (window.GSH): words, files, rights and programs behave there
+     as on a real computer. This part joins it to the game. It draws what the computer prints, hands it the typed lines
+     and keys, and after every line it writes down what happened (st), so that the steps, the talk about a mistake and
+     the cave work as they do in the quest.
+     rt: the terminal of the world being played (null in the quest and in the Sandbox):
+       T the window (shell/run.js), ed the line being typed (shell/line.js), b the page that is shown (tmux has pages of
+       its own), did what happened inside programs since the step began, fin the lines that are done and not looked at yet. */
+  var rt=null;
+  function rtWorld(){          /* a new computer, with the files of the quest in the home folder */
+    var s=seed(),sys=GS.computer({user:USER,full:P.name||''}),day=GS.now()-864e5,lab;
+    function old(n){n.mt=day;if(n.ch)keys(n).forEach(function(k){old(n.ch[k]);});}
+    keys(s.home).forEach(function(k){GS.put(sys.home,s.home.ch[k]);});old(sys.home);
+    lab=GS.computer({user:USER,host:'lab',ip:'192.168.1.7',files:{'hello.txt':'Hello from the lab computer!\n','data/moon.txt':'The moon is 384400 km away.\n'}});
+    sys.near={'192.168.1.7':lab};lab.near={'192.168.1.42':sys};
+    return {root:sys.root,home:sys.home,vars:NP(),sys:sys,lab:lab};
+  }
+  function rtStart(){
+    var sys=W.sys,R;
+    rtStop();
+    R=rt={w:W,sys:sys,lab:W.lab,sh:GS.Sh.login(sys,USER),b:{L:lines,open:false,raw:''},main:null,pages:{},page:null,did:[],fin:[],html:'',text:'',timer:0,app:null,held:null,pre:false,tip:'',n:0,press:0,all:''};
+    rt.ed=new GS.Line(sys);vars=rt.sh.vars;
+    sys.trace=[];rt.lab.trace=sys.trace;
+    [sys,rt.lab].forEach(function(s){
+      s.did=function(a,w,x){if(rt===R)R.did.push(a+':'+w+(x?':'+x:''));};
+      s.after=function(l,sh){if(rt===R)R.fin.push({line:l,sh:sh});};
+      s.missing=function(name,argv){if(rt!==R)return null;var t=GS.notFound(s,name);if(!t)R.tip=suggest(name,argv.slice(1).filter(function(x){return typeof x==='string';}))||'';return t;};
+      s.trouble=function(e){if(window.console&&console.error)console.error('shell:',e);if(rt===R)rtWrite('something went wrong inside this command (sorry!)\n',2);};
+    });
+    rt.T=new GS.Term(sys,rt.sh,{write:function(x,fd,page,bare){if(rt===R)rtWrite(x,fd,page,bare);},clear:function(){if(rt===R)clearTerm();},page:function(id){if(rt===R)rtPage(id);}});
+    rt.lab.ui=sys.ui;rt.T.start();rtSize();
+  }
+  function rtStop(){
+    if(!rt)return;
+    clearTimeout(rt.timer);rt=null;
+    document.getElementById('app').hidden=true;document.getElementById('tmuxbar').hidden=true;
+    document.body.classList.remove('inapp','busy','kb','caps','apptype');inp.type='text';inp.placeholder='type a command, then press Enter';
+  }
+  /* how many letters fit on the screen (ls makes columns of it, programs fill it) */
+  function rtSize(){
+    var t=document.getElementById(document.body.classList.contains('inapp')?'app':'term'),p=document.createElement('span'),c=window.getComputedStyle?getComputedStyle(t):null,w,h;
+    p.textContent=new Array(51).join('M');p.style.cssText='position:absolute;visibility:hidden;white-space:pre';t.appendChild(p);
+    w=p.getBoundingClientRect().width/50;h=c?parseFloat(c.lineHeight)||20:20;t.removeChild(p);
+    if(!(w>0))return;
+    [rt.sys,rt.lab].forEach(function(s){s.cols=Math.max(24,Math.floor((t.clientWidth-(c?parseFloat(c.paddingLeft)+parseFloat(c.paddingRight):32))/w));s.rows=Math.max(8,Math.floor((t.clientHeight-(c?parseFloat(c.paddingTop)+parseFloat(c.paddingBottom):28))/h));});
+  }
+
+  /* ---- what is on the screen ---- */
+  /* colours and other signs a program prints (ESC [ 31 m) become spans; \ue000 and \ue001 stand around the cursor */
+  function rtHTML(s,fd){
+    var out='',at=0,m,on=false,A={b:'',f:'',g:'',v:false},re=/\x1b\[([\d;]*)m|\x1b\[[\d;?]*[A-Za-z]|\x1b\][^\x07]*\x07|[\x00-\x08\x0b-\x1f\x7f\ue000\ue001]/g;
+    if(fd===2&&s.indexOf('\x1b')<0&&/^[\w.\/+-]+: /.test(s))return '<span class="er">'+esc(s)+'</span>';
+    function text(t){if(t)out+=esc(t);}
+    function cls(){var c=[];if(A.b)c.push('ab');if(A.v)c.push('av');else{if(A.f!=='')c.push('f'+A.f);if(A.g!=='')c.push('g'+A.g);}return c.join(' ');}
+    while((m=re.exec(s))){
+      text(s.slice(at,m.index));at=re.lastIndex;
+      if(m[0]==='\ue000')out+='<i class="cur">';else if(m[0]==='\ue001')out+='</i>';
+      else if(m[1]!=null){
+        (m[1]||'0').split(';').forEach(function(c){c=+c;if(!c)A={b:'',f:'',g:'',v:false};else if(c===1)A.b=1;else if(c===7)A.v=true;else if(c===27)A.v=false;else if(c>=30&&c<38)A.f=c-30;else if(c>=90&&c<98)A.f=c-90;else if(c===39)A.f='';else if(c>=40&&c<48)A.g=c-40;else if(c===49)A.g='';});
+        if(on)out+='</span>';
+        on=!!cls();if(on)out+='<span class="'+cls()+'">';
+      }
+    }
+    text(s.slice(at));return out+(on?'</span>':'');
+  }
+  function rtPlain(s){return s.replace(/\x1b\[[\d;?]*[A-Za-z]|\x1b\][^\x07]*\x07|[\x00-\x08\x0b-\x1f]/g,'');}
+  /* a line that goes back to its start (\r) is written over */
+  function rtOver(s){return s.indexOf('\r')<0?s:s.split('\r').reduce(function(a,b){return b+rtPlain(a).slice(rtPlain(b).length);});}
+  /* x: as the program prints it for a screen (colours, columns); bare: the same as plain lines - that is what the checks read */
+  function rtWrite(x,fd,page,bare){
+    var b=(page||null)===rt.page?rt.b:page?(rt.pages[page]=rt.pages[page]||{L:[],open:false,raw:''}):rt.main,L=b.L,Q,i;
+    if(!x)return;
+    if(bare==null)bare=x;
+    if(b===rt.b&&rt.text.length<200000){rt.text+=rtPlain(bare);rt.html+=bare.split('\n').map(function(l){return rtHTML(rtOver(l),fd);}).join('\n');}
+    Q=x.split('\n');if(Q.length>700)Q=Q.slice(-700);
+    for(i=0;i<Q.length;i++){
+      if(i===Q.length-1&&Q[i]==='')break;
+      if(!i&&b.open&&L.length){b.raw+=Q[0];L[L.length-1]=rtHTML(rtOver(b.raw),fd);}else{b.raw=Q[i];L.push(rtHTML(rtOver(Q[i]),fd));}
+    }
+    b.open=Q[Q.length-1]!=='';
+    while(L.length>600)L.shift();
+  }
+  function rtDraw(){if(rt&&rt.still)return;var t=document.getElementById('term');          /* (Ctrl+S: the screen stands still, the program goes on) */
+    t.innerHTML=lines.join('\n');t.scrollTop=t.scrollHeight;}
+  /* tmux: another page is put on the table, with a green bar under it; the old one waits below */
+  function rtPage(id){
+    var bar=document.getElementById('tmuxbar');
+    if(id){rt.main=rt.b;rt.b=rt.pages[id]=rt.pages[id]||{L:[],open:false,raw:''};}else if(rt.main){rt.b=rt.main;rt.main=null;}
+    rt.page=id||null;lines=rt.b.L;bar.hidden=!id;
+    if(id)bar.innerHTML='<span>['+esc(rt.T&&rt.T.inTmux?rt.T.inTmux.name:'0')+'] 0:bash*</span><span>'+esc(rt.sys.host)+' '+esc(GS.strftime('%H:%M %d-%b-%y',GS.now()))+'</span>';
+  }
+  function rtPrompt(){var w=rt.T?rt.T.want:null;return w&&w.prompt?rtPlain(w.prompt).replace(/\s+$/,'').split('\n').pop():'';}
+  /* the row where one types: its prompt, and what may be typed there now */
+  function rtLook(){
+    if(!rt)return;
+    var m=rt.T.mode,w=rt.T.want,b=document.body.classList,t=curTasks&&curTasks[P.task];
+    document.getElementById('ps').textContent=rt.ed.prompt||(m==='busy'?'':rtPrompt());
+    inp.type=w.silent&&m==='line'?'password':'text';
+    if(m!=='busy')rt.still=false;
+    inp.placeholder=rt.held||rt.still?'the screen is frozen \u00b7 Ctrl+Q wakes it':m==='busy'?'it is working\u2026 Ctrl+C stops it':m==='line'?(w.silent?'it stays invisible, then Enter':'type here, then Enter'+(w.prompt?'':' \u00b7 Ctrl+D when you are done')):w.more?'the line goes on: type the rest':'type a command, then press Enter';
+    b.toggle('busy',m==='busy');b.toggle('kb',m==='line'||!!w.more);b.toggle('caps',!!(t&&t.caps)&&m!=='key');
+    rtScreen();
+  }
+  /* a program that fills the screen: its picture lies over the terminal, and it gets every key */
+  function rtScreen(){
+    var el=document.getElementById('app'),A=rt.T.mode==='key'?rt.T.want.key:null,L,at;
+    if(!A){if(rt.app){rt.app=null;el.hidden=true;document.body.classList.remove('inapp','apptype');rtSize();focusInp();}return;}
+    if(!rt.app){document.body.classList.add('inapp');el.hidden=false;rtSize();if(!TOUCH)try{el.focus();}catch(e){}}
+    rt.app=A;L=A.lines();at=A.at;
+    el.setAttribute('aria-label',A.name);
+    el.innerHTML=L.map(function(l,i){return rtHTML(at&&at[0]===i?rtCur(l,at[1]):l);}).join('\n');
+  }
+  /* put the cursor's marks around letter n of a row (colour signs do not count) */
+  function rtCur(l,n){var i=0,k=0,m;for(;i<l.length;){m=/^\x1b\[[\d;]*m/.exec(l.slice(i));if(m){i+=m[0].length;continue;}if(k===n)break;k++;i++;}while(k<n){l+=' ';k++;i=l.length;}return l.slice(0,i)+'\ue000'+(l.charAt(i)||' ')+'\ue001'+l.slice(i+1);}
+
+  /* ---- the clock of the computer: programs that sleep are woken, and what is new is drawn ---- */
+  function rtPump(){
+    var R=rt,n,f,k;
+    if(!R)return;
+    clearTimeout(R.timer);n=R.T.pump();rtDraw();
+    if(R.T.mode==='closed'){pr('<span class="dim">(this terminal is closed. A new one opens.)</span>');blkGo('again');return;}
+    while(rt===R&&(f=R.fin.shift()))rtDone(f);
+    if(rt!==R){if(rt)rtPump();return;}
+    if(R.did.length!==R.n){R.n=R.did.length;rtPeek();if(rt!==R){if(rt)rtPump();return;}}
+    if(n!=null)R.timer=setTimeout(rtPump,Math.max(4,Math.min(n,1000)));
+    rtLook();k=R.T.mode+(R.app?R.app.typing+''+R.app.tiles().length:'')+(R.T.want.prompt||'');
+    if(k!==R.seen){R.seen=k;updateTap();}          /* another program has the keyboard: other tiles */
+  }
+  /* something happened that is not a line (a key, a page turned in less): is the step done? */
+  function rtPeek(){
+    var t=curTasks[P.task];
+    if(!t||t.opts||t.ch||!('did' in (t.k||{}))&&!/"did"/.test(JSON.stringify(t.k||{})))return;
+    st=projNeutral();if(t.c(st)){rt.quiet=true;done();rt.quiet=false;}
+  }
+  /* A line is typed and Enter is pressed - at the prompt, or for a program that asks something. */
+  function rtEnter(v){
+    var T=rt.T,m=T.mode,w=T.want,tl=v.trim();
+    if(m==='key')return;
+    if(rt.held){rt.held.push(v);return;}
+    rt.ed.reset();
+    if(m==='prompt'&&!w.more){
+      pr('<span class="ps">'+esc(rtPrompt())+'</span> '+esc(v));
+      if(!tl&&blk&&P.task>=curTasks.length){blkGo('next');return;}
+      if(tl&&(w.sh===rt.sh?rtWord(tl):false)){rtLook();return;}
+      if(tl&&!(w.sh!==rt.sh&&/^(exit|logout|quit)$/.test(tl))&&(blkWord(tl)||pickAnswer(tl))){if(rt)rtPump();return;}
+      if(tl){hist.push(v);if(hist.length>60)hist.shift();stepLines.push(tl);if(blk&&P.task<curTasks.length)blkN++;petMood('think',12);}
+      rt.html='';rt.text='';rt.sys.trace.length=0;rt.tip='';rtSize();
+    }else{
+      pr('<span class="ps">'+esc(rtPrompt())+'</span>'+(w.prompt?' ':'')+(w.silent?'':esc(v)));
+      if(w.more&&tl)stepLines.push(tl);
+      if(m==='line'&&w.prompt&&!w.silent){rt.text+=rtPlain(w.prompt)+v+'\n';rt.html+=esc(rtPlain(w.prompt)+v)+'\n';}          /* what the program asked belongs to what it said */
+    }
+    T.enter(v);rtPump();
+  }
+  /* words that would end the terminal itself, and the plain help of the game */
+  function rtWord(tl){
+    if(/^(exit|logout)$/.test(tl)){pr('<span class="dim">exit closes a terminal. This one stays open: type <b>stop</b> to go back to your quest.</span>');return true;}
+    if((tl in PRACTICE_CMDS)||/^(quest|sandbox|projects|play|again)$/.test(tl)){doCmd(tl,[],tl);return true;}
+    if(tl==='help'){pr('Every command here works as on a real Linux computer. <b>man ls</b> or <b>ls --help</b> tells you about ls.\nWords of the game: <b>goal</b> the step again, <b>next</b> <b>back</b> another lesson, <b>restart</b> begin again, <b>stop</b> back to the quest.');return true;}
+    return false;
+  }
+  /* A line is done: write down what happened (st, as the old commands do), then look at the step and let the cave show it. */
+  function rtDone(f){
+    var tr=rt.sys.trace.slice(),st0=st;
+    rt.sys.trace.length=0;
+    if(stepLines.indexOf(f.line)<0)stepLines.push(f.line);
+    st=rtState(f,tr);cwd=f.sh.cwd;vars=rt.sh.vars;
+    if(st.code===127){sfx('error');if(rt.tip){pr('<span class="dim">Greppo:</span> '+rt.tip);rt.tip='';}}
+    if(rt.all.length<60000)rt.all+=rt.text;
+    rt.html='';rt.text='';
+    var k=P.task,t=curTasks[k],R=rt;
+    done();afterCmd(st0,false);
+    if(rt===R&&P.task===k&&t&&t.line&&R.T.mode==='prompt'&&!inp.value){R.ed.set(t.line);inp.value=t.line;}
+  }
+  function rtState(f,tr){
+    var o={cmd:'',args:[],cwdAbs:abspath(f.sh.cwd),catAbs:null,out:rt.html,raw:f.line,code:f.sh.st,sh:f.sh},e=null,i,a,w,far=f.sh.sys!==rt.sys;
+    for(i=tr.length-1;i>=0&&!e;i--)if(tr[i].pipe||tr[i].argv.length)e=tr[i];
+    function files(L){return L.filter(function(x){return typeof x==='string'&&x&&x.charAt(0)!=='-';}).map(function(x){return f.sh.sys.walk(x,f.sh.cwd,null).n;}).filter(function(n){return n&&n.t==='f';});}
+    if(e&&e.pipe){
+      o.cmd='pipe';o.stages=e.pipe.map(function(p){return rtWords(p.src);});o.texts=e.pipe.map(function(p){return p.text;});o.texts[o.texts.length-1]=rt.text;
+    }else if(e){
+      a=e.argv.slice();
+      while(a.length>1&&/^(sudo|time|command|nohup|env|nice|exec)$/.test(a[0])){a.shift();while(a.length>1&&(/^-[^u]|^\w+=/.test(a[0])||a[0]==='-u'&&a.splice(1,1)))a.shift();}
+      o.cmd=String(a[0]).split('/').pop();o.args=a.slice(1).map(String);
+      if(/^\.{0,2}\/|^\//.test(a[0])&&!GS.C[o.cmd]&&!GS.B[o.cmd]){o.cmd='run';o.args=[a[0]];}
+      if(/^(bash|sh|source|\.)$/.test(o.cmd)&&o.args.some(function(x){return x.charAt(0)!=='-';}))o.cmd='run';
+      if(o.cmd==='cat'){o.cats=files(o.args).map(abspath);o.catAbs=o.cats[o.cats.length-1]||null;}
+    }else if(tr.length&&tr[tr.length-1].assigns.length){i=tr[tr.length-1].assigns[0];o.cmd='set';o.args=[i,String([].concat(f.sh.vars[i]).join(' '))];}
+    for(i=tr.length-1;i>=0&&!w;i--)if(tr[i].w&&tr[i].w.length)w=[tr[i].w[tr[i].w.length-1],tr[i]];
+    if(w&&!far&&w[0].node.parent)o.w={path:w[0].path,abs:abspath(w[0].node),how:w[0].how,was:w[0].was,now:w[0].node.text,from:w[1].argv&&w[1].argv[0]==='cat'?w[1].argv.slice(1):[],trap:w[0].how!=='>>'&&(tr.some(function(q){return q.argv&&files(q.argv.slice(1)).indexOf(w[0].node)>=0;})||(o.stages||[]).some(function(L){return files(L.slice(1)).indexOf(w[0].node)>=0;}))};
+    if(!w&&/^(nano|vim|vi)$/.test(o.cmd)&&rt.ed0&&rt.ed0.n)o.w=rt.ed0.w;
+    if(!o.cmd&&/^\s*(for|while|until|if|case|\[\[|\(\(|select)/.test(f.line))o.cmd=/^\s*(for|while|until)/.test(f.line)?'for':'if';
+    if(o.cmd==='set'&&/^[-+]/.test(o.args[0]||''))o.cmd='guard';
+    return o;
+  }
+  /* the words of a piece of a line, without their quotes */
+  function rtWords(src){return GS.wordsOf(src).map(function(w){return w.replace(/^(["'])([^]*)\1$/,'$2');});}
+  /* A question to the shell that nobody sees (a check that needs one, "pre"). */
+  function rtRun(text,name){
+    var sys=rt.sys,b=new GS.Buf(),io={i:new GS.In(''),o:b,e:new GS.Hole()},sh=name?rt.sh:rt.sh.fork(),tr=sys.trace,did=rt.did.slice(),k,n=0;
+    sys.trace=null;
+    k=new GS.Task(sys,(function(){return sh.lines(text,io);})(),{hidden:true});k.step();
+    while(k.state!=='Z'&&n++<3000)sys.tick();
+    sys.trace=tr;rt.did=did;return {st:k.st,out:b.t};
+  }
+  /* (on a copy of the disk: a check may try the player's script out, and leaves nothing behind) */
+  function rtTest(t){return GS.apart(rt.sys,rt.sh,function(){rt.sh.cwd=rt.sys.home;return rtRun(t).st===0;});}
+  /* A step begins. start: files put in place. pre: lines the shell runs first, unseen. at: the folder to stand in (home, if nothing is said; "-": wherever the player is). line: what already
+     stands in the row to type in. hist: commands that were "typed before". guard: noclobber. */
+  function rtStep(o){
+    if(o.fresh&&rt.n0){
+      QW=rtWorld();useWorld(QW);rtStart();putFiles(youFill(curLesson().start));if(sc)sc.lit.add(home);
+      pr('<span class="dim">(A fresh start for this step: your files are as they were.)</span>');
+    }
+    rt.n0=1;
+    if(o.start)putFiles(o.start);
+    if('guard' in o)rt.sh.opts.noclobber=!!o.guard;
+    if(o.hist)o.hist.forEach(function(l){rt.sys.hist.push(l);});
+    if(o.pre)rtRun([].concat(o.pre).join('\n'),'pre');
+    var to=o.at==='-'?null:o.at||(o.opts||o.ch?null:'~'),n;
+    if(to&&abspath(rt.sh.cwd)!==norm(to)&&(n=resolve(to))&&n.t==='d'){
+      rt.sh.vars.OLDPWD=abspath(rt.sh.cwd);rt.sh.cwd=cwd=n;rt.sh.vars.PWD=abspath(n);
+      pr('<span class="dim">\ud83d\udccd Greppo carries you: now you are '+(norm(to)===HOME()?'at home (~)':'in '+esc(to))+'.</span>');
+    }
+    rt.did=[];rt.n=0;rt.all='';rt.press=0;document.body.classList.remove('apptype');
+    if(rt.T.mode==='prompt')rt.T.want.prompt=rt.sh.prompt(rt.sh.vars.PS1==null?'$ ':rt.sh.vars.PS1);
+    rt.ed.reset();inp.value=o.line||'';if(o.line){rt.ed.set(o.line);if(!TOUCH)try{inp.setSelectionRange(o.line.length,o.line.length);}catch(e){}}
+    rtLook();
+  }
+
+  /* ---- keys ---- */
+  function rtKeyName(e){
+    var k=e.key||'',c;
+    if(!k||/^(Shift|Control|Alt|AltGraph|Meta|CapsLock|NumLock|Dead|Process|Unidentified|Fn|ContextMenu|OS)$/.test(k)||e.isComposing)return null;
+    k={ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Escape:'Esc'}[k]||k;
+    if(e.metaKey)return null;
+    if(e.ctrlKey&&!e.altKey)return 'Ctrl+'+(k.length===1?k.toUpperCase():k);
+    if(e.altKey&&!e.ctrlKey){c=/^Key([A-Z])$/.exec(e.code||'');return 'Alt+'+(c?c[1]:e.code==='Period'?'.':k.length===1?k.toUpperCase():k);}
+    return k;
+  }
+  /* a key in the row where one types: true when the game has dealt with it (letters are left to the browser) */
+  function rtKeydown(e){
+    var k=rtKeyName(e),plain=k&&(k.length===1||/^(Backspace|Delete|Left|Right|Home|End)$/.test(k));
+    if(!k||k==='Enter'&&!rt.ed.find)return false;
+    if(k==='Ctrl+C'&&(inp.selectionStart!==inp.selectionEnd||window.getSelection&&String(window.getSelection())))return false;          /* copy */
+    if(/^Ctrl\+(V|Shift|Insert|\+|-|0|=)$/.test(k)||/^F\d/.test(k)||plain&&!rt.ed.find&&!rt.pre)return false;
+    e.preventDefault();rtKey(k);return true;
+  }
+  /* a key, from the keyboard or from a tile: for the program on the screen, or for the line that is being typed */
+  function rtKey(k){
+    var T=rt.T,ed=rt.ed,r,m,R=rt;
+    if(k==='Space')k=' ';
+    if(rt.pre){rt.pre=false;T.tmux(k);rtPump();return;}
+    if(k==='Ctrl+B'&&T.inTmux){rt.pre=true;rtLook();return;}
+    m=T.mode;
+    if(m==='key'){T.key(k);sfx(k.length===1?'key':'click');rtPump();return;}
+    if(m==='busy'){if(k==='Ctrl+S'||k==='Ctrl+Q')rt.still=k==='Ctrl+S';if(k==='Ctrl+C'){rt.still=false;T.intr();}else if(k==='Ctrl+Z')T.stop();rt.did.push('key:'+k);rtPump();return;}
+    if(!ed.find&&(ed.text!==inp.value||!TOUCH)){ed.text=inp.value;ed.pos=inp.selectionStart==null?inp.value.length:inp.selectionStart;}
+    r=ed.key(k,T.want.sh||rt.sh);
+    if(r&&r.enter!=null){inp.value='';rt.did.push('key:Enter');sfx('click');rtEnter(r.enter);if(rt===R)rtAfterKey();return;}
+    inp.value=ed.text;try{inp.setSelectionRange(ed.pos,ed.pos);}catch(e){}
+    rt.did.push('key:'+k);
+    if(r){
+      if(r.intr){pr('<span class="ps">'+esc(rtPrompt())+'</span> '+esc(ed.text)+'^C');T.intr();}
+      if(r.eof){if(m==='prompt'&&T.want.sh===rt.sh&&!T.want.more)rtWord('exit');else{pr('<span class="dim">^D</span>');T.eof();}}
+      if(r.clear)clearTerm();
+      if(r.freeze===true){rt.held=rt.held||[];}
+      if(r.freeze===false&&rt.held){var H=rt.held;rt.held=null;H.forEach(function(l){if(rt===R)rtEnter(l);});}
+      if(r.list)pr('<span class="dim">'+esc(GS.grid(r.list,rt.sys.cols||80,r.list).replace(/\n$/,''))+'</span>');
+    }
+    if(k.length===1)sfx('key');
+    if(rt===R)rtPump();
+    if(rt===R)rtAfterKey();
+  }
+  function rtAfterKey(){if(TOUCH||document.body.classList.contains('caps'))rtLine();}
+  /* where there is no cursor to see (a phone, the keys as tiles) the line is shown once more with one */
+  function rtLine(){
+    var el=document.getElementById('tline');if(!el||el.hidden)return;
+    el.innerHTML='<span class="ps">'+esc(rt.ed.prompt||rtPrompt())+'</span> '+rtHTML(rtCur(rt.ed.text,rt.ed.pos));
   }
 
   /* ---- Mobile tap-tile builder (Duolingo style). Touch devices only; desktop
@@ -4587,14 +5053,22 @@
     tokens.forEach(function(t){used[t]=1;});
     var hasOp=tokens.some(function(t){return OPS.indexOf(t)>=0;});
     function pick(pool){for(var k=0;k<25;k++){var c=pool[Math.floor(Math.random()*pool.length)];if(c&&!used[c]){used[c]=1;return c;}}return null;}
-    var order=[CMDS,FNAMES,(hasOp?OPS:FNAMES),FNAMES,CMDS,FNAMES];
+    var C=rt?CMDS.filter(function(c){return c in GS.C||c in GS.B;}):CMDS,order=[C,FNAMES,(hasOp?OPS:FNAMES),FNAMES,C,FNAMES];
     for(var i=0;i<n;i++){var c=pick(order[i%order.length]);if(c)out.push(c);}
     return out;
   }
   /* the pieces of a command: "words in quotes" are one piece; with phrases, so is the text after echo (a challenge needs the pieces of many commands, so they are bigger) */
   function tapPieces(cmd,phrases){
+    if(rt)return rtPieces(String(cmd||''),phrases);
     var L=String(cmd||'').match(/"(?:[^"\\]|\\.)*"|'[^']*'|>\||>>|>|\||[^\s"'>|]+/g)||[],m=phrases&&/^(echo(?:\s+-[neE]+)*)\s+([^">|]+?)\s*(>\||>>|>)\s*(\S+)$/.exec(cmd);
     return m?m[1].split(/\s+/).concat([m[2],m[3],m[4]]):L;
+  }
+  /* on the real terminal the content writes a blank around every sign, so the words are the pieces; only ; may stick to a word */
+  function rtPieces(cmd,phrases){
+    var m=phrases&&/^(echo(?:\s+-[neE]+)*)\s+([^">|;&$]+?)\s*(>\||>>|>)\s*(\S+)$/.exec(cmd),out=[];
+    if(m)return m[1].split(/\s+/).concat([m[2],m[3],m[4]]);
+    GS.wordsOf(cmd).forEach(function(w){var e=/^;+$/.test(w)?null:/;;?$/.exec(w);if(e&&/^\(?[^"'$(\\]+$/.test(w))out.push(w.slice(0,-e[0].length),e[0]);else out.push(w);});
+    return out;
   }
   function tapUnion(cmds){          /* every piece as often as the command that needs it most (a | b | c needs two pipes) */
     var out=[];
@@ -4627,8 +5101,38 @@
     }else if(tapMode==='done'&&blk)h='<div class="tapchips">'+blkWays().map(function(w){return '<button class="'+(w[2]==='go'?'run':'key')+'" data-way="'+w[0]+'">'+w[1]+'</button>';}).join('')+'</div>';
     bar.innerHTML=h;bar.hidden=!h;
   }
+  var KEYCAP={Up:'\u2191',Down:'\u2193',Left:'\u2190',Right:'\u2192',Enter:'Enter \u21b5',Space:'space',Backspace:'\u232b'};
+  function isKey(x){return /^(Ctrl|Alt)\+.+$|^(Enter|Esc|Tab|Space|Up|Down|Left|Right|Home|End|PageUp|PageDown|Backspace|Delete)$/.test(x);}
+  /* a tile of the real terminal is pressed: a key, or a word that is typed letter by letter */
+  function rtType(x){var R=rt;rt.press++;if(isKey(x)){rtKey(x);return;}Array.from(x).forEach(function(c){if(rt===R)rtKey(c);});}
+  /* Tiles that act at once: the keys of the program on the screen (and the words the step wants typed into it), or of a step about keys.
+     On a computer only the last kind is shown: a browser keeps some of these keys for itself (Ctrl+W closes the page). */
+  /* The words of a step that can be tapped inside a program. vim and less have a row for commands (:wq, /word; app.row is its
+     first sign): there only these are offered, without that sign, and everywhere else in the program they are left out. */
+  function appWords(t){
+    var W=(t.type||[]).concat((t.keys||[]).filter(function(k){return !isKey(k)&&k.length>1&&!/^@\d/.test(k);})),r=rt.app.row;
+    return W.filter(function(k,i){return W.indexOf(k)===i&&(r==null||(/^[:\/?]\S/.test(k)?r===k[0]:!r));}).map(function(k){return r?k.slice(1):k;});
+  }
+  function rtTap(bar){
+    var m=rt.T.mode,t=curTasks&&curTasks[P.task],K=[],X=[],line=document.getElementById('tline'),caps=!!(t&&t.caps&&!t.opts&&m!=='key');
+    if(line)line.hidden=!(TOUCH&&caps);
+    if(m==='key'&&rt.app){K=rt.app.tiles().concat(((t&&t.keys)||[]).filter(function(k,i,a){return (k==='Ctrl+Z'||k==='Delete'||rt.T.inTmux&&(k==='Ctrl+B'||k==='d'))&&a.indexOf(k)===i;}).map(function(k){return [k,{'Ctrl+Z':'step out',Delete:'rub out to the right',d:'after Ctrl+B'}[k]||'to tmux'];}));if(t&&rt.app.typing)X=appWords(t).filter(function(x){return !K.some(function(k){return k[0]===x;});});}
+    else if(caps)X=t.caps;
+    else if(m==='busy')K=((t&&t.keys)||[]).filter(function(k,i,a){return /^Ctrl\+[SQ]$/.test(k)&&a.indexOf(k)===i;}).map(function(k){return [k,k==='Ctrl+S'?'freeze':'go on'];}).concat([['Ctrl+C','stop it'],['Ctrl+Z','let it wait']]);
+    else if(m==='line'&&TOUCH){
+      tapMode='kb';tapJoin=' ';tapSelIdx=[];
+      tapTiles=(t&&t.type?t.type:/\(y|\[y|yes\/no|\? *$/i.test(rt.T.want.prompt||'')?(/yes\/no/.test(rt.T.want.prompt)?['yes','no']:['y','n']):['Once upon a time','there was a cat','The End']).slice();tapRender();return true;
+    }else return false;
+    if(!TOUCH&&!caps)return false;
+    tapMode='keys';
+    bar.innerHTML='<div class="tapchips">'+X.map(function(x){return '<button class="cap" data-key="'+scAttr(x)+'">'+esc(isKey(x)?(KEYCAP[x]||x):x)+'</button>';}).join('')+K.map(function(k){return '<button class="cap key" data-key="'+scAttr(k[0])+'">'+esc(KEYCAP[k[0]]||k[0])+(k[1]?'<i>'+esc(k[1])+'</i>':'')+'</button>';}).join('')+(TOUCH&&(m==='key'?rt.app.typing:caps)?'<button class="key" data-act="type">\u2328 type</button>':'')+'</div>';
+    bar.hidden=false;if(line&&!line.hidden){if(rt.ed.text!==inp.value){rt.ed.set(inp.value);}rtLine();}
+    return true;
+  }
   function updateTap(){
-    if(!TOUCH)return;var bar=document.getElementById('tapbar');if(!bar)return;
+    var bar=document.getElementById('tapbar');if(!bar)return;
+    if(rt&&rt.T&&rtTap(bar))return;
+    if(!TOUCH){if(!bar.hidden){bar.innerHTML='';bar.hidden=true;}return;}
     if(document.getElementById('win').hidden){bar.innerHTML='';bar.hidden=true;return;}
     if(pendingWord&&P.mode==='quest'){tapMode='word';tapJoin='';var w=pendingWord.split(''),extra=[],A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';while(extra.length<2){var c=A[Math.floor(Math.random()*26)];if(w.indexOf(c)<0&&extra.indexOf(c)<0)extra.push(c);}tapBuild(w.concat(extra));return;}
     if(P.mode==='sandbox'){
@@ -4649,8 +5153,9 @@
     tapMode='task';tapJoin=' ';
     if(t.cmds){          /* several commands: a box with the pieces of all of them - commands, signs, then the rest - that stays in order from one command to the next */
       var U=t.tiles?t.tiles.slice():tapUnion(t.cmds.concat(t.ch?['cat','ls']:[]));
-      U=U.concat(tapArrows(U));
-      var kind=function(x){return CMDS.indexOf(x)>=0?0:(/^(>|>>|>\||\||-\w+)$/.test(x)?1:2);};
+      if(!t.tiles&&rt&&(U.length>22||t.cmds.some(function(c){return /<<|(^|[;&|(]\s*)(do|then|else|done|fi)\b/.test(c);})))U=t.cmds.concat(t.ch?['ls']:[]);          /* a script is built of whole lines */
+      else U=U.concat(tapArrows(U));
+      var kind=function(x){return CMDS.indexOf(x)>=0||rt&&(x in GS.C||x in GS.B)?0:(/^(>|>>|>\||\||-\w+)$/.test(x)?1:2);};
       tapSelIdx=[];tapTiles=U.map(function(x,i){return [kind(x),i,x];}).sort(function(a,b){return (a[0]-b[0])||(a[1]-b[1]);}).map(function(x){return x[2];});tapRender();return;
     }
     var tp=tapPieces(t.cmd);
@@ -4673,15 +5178,16 @@
   document.getElementById('tapbar').addEventListener('click',function(e){
     var bar=this,b=e.target.closest('button');if(!b)return;
     var act=b.getAttribute('data-act'),t;
+    if(b.hasAttribute('data-key')){if(rt)rtType(b.getAttribute('data-key'));if(!TOUCH)focusInp();return;}
     if(b.hasAttribute('data-n')){runCommand(b.getAttribute('data-n'));updateTap();return;}
     if(b.hasAttribute('data-way')){blkGo(b.getAttribute('data-way'));return;}
     if(act==='look'){t=pickTask();if(t){runCommand(t.tryIt[pk.look%t.tryIt.length]);pk.look++;updateTap();}return;}
-    if(act==='eof'){kbEnd('');updateTap();return;}
+    if(act==='eof'){if(rt)rtKey('Ctrl+D');else kbEnd('');updateTap();return;}
     if(act==='undo'){tapSelIdx.pop();tapRender();return;}
-    if(act==='type'){try{inp.focus();}catch(e){}return;}
+    if(act==='type'){if(rt)document.body.classList.toggle('apptype',!!rt.app||document.body.classList.contains('caps'));try{inp.focus();}catch(e){}return;}
     if(act==='check'){
       var v=tapSelIdx.map(function(i){return tapTiles[i];}).join(tapJoin);
-      if(!v.trim())return;
+      if(!v.trim()&&!(rt&&rt.T.mode==='line'))return;          /* (a program that asks takes an empty answer, too) */
       var sig=function(){return P.task+'|'+P.lesson+'|'+P.lvl+'|'+(pendingWord||'')+'|'+P.mode+'|'+(proj?proj.p.id+':'+proj.idx+':'+proj.ask.length:'-')+'|'+projCount();};
       var ps=proj&&proj.steps&&proj.steps[proj.idx];
       var before=sig(),free=(tapMode==='sandbox'||tapMode==='kb')||!!(ps&&ps.open)||!!(curTasks[P.task]&&curTasks[P.task].cmds);   /* free play and "your own choice" steps have no wrong answer */
@@ -4696,7 +5202,11 @@
     if(pos>=0)tapSelIdx.splice(pos,1);else tapSelIdx.push(i);
     tapRender();
   });
+  inp.addEventListener('input',function(){if(rt&&(rt.app||document.body.classList.contains('caps')&&TOUCH)){var v=this.value;if(rt.app){this.value='';rtType(v);}}});          /* a phone's own keyboard, typing into a program */
   inp.addEventListener('keydown',function(e){
+    if(rt&&rtKeyName(e))rt.press++;
+    if(rt&&rt.app){var ak=rtKeyName(e);if(ak&&ak.length>1){e.preventDefault();rtKey(ak);}return;}
+    if(rt&&rtKeydown(e))return;
     if(e.ctrlKey&&(e.key==='l'||e.key==='L')){e.preventDefault();clearTerm();pr('<span class="dim">(screen cleared)</span>');return;}
     if(e.ctrlKey&&(e.key==='d'||e.key==='D')){e.preventDefault();if(kb){var kv=this.value;this.value='';kbEnd(kv);}else pr('<span class="dim">(Ctrl+D means \u201cthat is all\u201d. It ends a text you type after cat &gt; file.)</span>');return;}
     if(kb&&e.ctrlKey&&(e.key==='c'||e.key==='C')&&this.selectionStart===this.selectionEnd){e.preventDefault();this.value='';kbEnd('');return;}
@@ -4711,6 +5221,14 @@
     if(e.key!=='Enter')return;
     var v=this.value;this.value='';runCommand(v);
   });
+  document.getElementById('app').addEventListener('keydown',function(e){
+    var k=rt?rtKeyName(e):null;
+    if(!k||k==='Ctrl+C'&&window.getSelection&&String(window.getSelection()))return;
+    e.preventDefault();e.stopPropagation();rtKey(k);
+  });
+  window.addEventListener('resize',function(){if(rt){rtSize();rtLook();}});
+  /* Ctrl+W closes a page: in a lesson about this key the browser asks first */
+  window.addEventListener('beforeunload',function(e){var t=rt&&curTasks&&curTasks[P.task];if(t&&t.caps&&t.caps.indexOf('Ctrl+W')>=0){e.preventDefault();e.returnValue='';}});
   document.getElementById('bSound').addEventListener('click',function(){P.muted=!P.muted;this.textContent='Sound: '+(P.muted?'off':'on');if(P.muted){musicStop();}else{sfx('ding');if(!document.getElementById('book').hidden)musicStart();}if(practice&&practiceSnap){practiceSnap.muted=P.muted;blkSave();}save();});
   document.getElementById('bHint').addEventListener('click',showHint);
   /* The Menu holds what is rarely needed (how to play, hot keys, the story, sound, animations, going home, reset). */
@@ -5125,6 +5643,9 @@
   document.getElementById('bProj').addEventListener('click',function(){trOpen();});
   document.getElementById('trtabs').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tab]');if(b)trOpen(b.getAttribute('data-tab'));});
   document.getElementById('trbox').addEventListener('click',function(e){
+    var c=e.target.closest&&e.target.closest('[data-p]');
+    if(c){trSel=c.getAttribute('data-p');trOpen(trTab);return;}
+    if(e.target.closest&&e.target.closest('[data-all]')){c=document.querySelector('#trbox .cards');if(c)c.previousElementSibling.scrollIntoView({block:'start'});return;}
     var b=e.target.closest&&e.target.closest('[data-b]'),p=b?packById(b.getAttribute('data-b')):null;
     if(!p)return;
     document.getElementById('projov').hidden=true;blkEnter(p,parseInt(b.getAttribute('data-i'),10)||0);
@@ -5178,9 +5699,9 @@
     if(openPj&&!P.proj.seen){pr('<span class="spk">\ud83d\udd28 New: Sandbox projects!</span> Build your own things, step by step, in a world that is saved. <b>'+openPj+'</b> '+(openPj===1?'project is':'projects are')+' already open for you \u2014 press the <b>Practice</b> button.');if(bPj)bPj.classList.add('fresh');}
     /* new since the last visit: blocks and challenges; or the way back to the lesson where the player stopped */
     var openPk=PACKS.filter(packOpen),curPk=P.bl.cur?PACKS.filter(function(p){return packOpen(p)&&p.lessons.some(function(l){return l.id===P.bl.cur;});})[0]:null;
-    if(openPk.length&&!P.bl.seen){
-      var bk=openPk.filter(function(p){return p.nL>0;})[0];
-      pr('<span class="spk">\u2728 New: '+(bk?esc(bk.title)+'!</span> '+esc(bk.blurb)+' And <b>challenges</b>: one':'challenges!</span> One')+' wish, many ways to get there. Press the <b>Practice</b> button.');if(bPj)bPj.classList.add('fresh');
+    if(openPk.length&&(P.bl.seen||0)<Math.max(1,BLOCKS.length)){
+      var bk=BLOCKS.filter(packOpen).length;
+      pr('<span class="spk">\u2728 New: '+(bk?(P.bl.seen?'more lessons':'lessons')+'!</span> There are <b>'+BLOCKS.length+'</b> blocks of them, from the first step to scripts of your own, and '+(bk===1?'one is':bk===BLOCKS.length?'all of them are':bk+' are')+' open for you.'+(P.bl.seen?'':' And <b>challenges</b>: one wish, many ways to get there.'):'challenges!</span> One wish, many ways to get there.')+' Press the <b>Practice</b> button.');if(bPj)bPj.classList.add('fresh');
     }else if(curPk&&packNext(curPk)>=0&&!willIntro)pr('<span class="dim">'+esc(curPk.title)+' is waiting for you, too: '+packDone(curPk,false)+' of '+curPk.nL+' lessons done. Press</span> Practice<span class="dim"> to go on.</span>');
     if(willIntro){P.seenIntro=true;save();showBook(function(){focusInp();});}
     else focusInp();

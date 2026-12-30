@@ -1,0 +1,149 @@
+{
+  "id": "read",
+  "title": "Read files",
+  "icon": "📜",
+  "after": "make",
+  "order": 1,
+  "stage": 1,
+  "blurb": "Read a file whole or in part, count it, compare it, and leaf through it like a book.",
+  "lessons": [
+    {
+      "id": "read.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Five small jobs: copy, move, tidy up."]},
+      "tasks": [
+        { "id":"read.warm.1","show":"Put copies of welcome.txt and treasure.txt into a new folder backup. Then give this folder the name safe.","cmds":["mkdir backup","cp welcome.txt treasure.txt backup/","mv backup safe"],"check":{"files":{"~/safe/welcome.txt":true,"~/safe/treasure.txt":true,"~/backup":false}} },
+        { "id":"read.warm.2","show":"Move the folder pictures into games and check it with a tree.","cmds":["mv pictures games/","tree games"],"check":{"and":[{"files":{"~/games/pictures/beach.txt":true,"~/pictures":false}},{"seen":["beach.txt"]}]} },
+        { "id":"read.warm.3","show":"Remove the folder junk with everything in it, and the empty folder nest with the safest command.","start":{"~/junk/a/b.txt":[],"~/nest/":true},"cmds":["rm -r junk","rmdir nest"],"check":{"files":{"~/junk":false,"~/nest":false}} },
+        { "id":"read.warm.4","show":"With one command build the path a/b/c. Then put an empty file end.txt at the very bottom.","cmds":["mkdir -p a/b/c","touch a/b/c/end.txt"],"check":{"files":{"~/a/b/c/end.txt":[]}} },
+        { "id":"read.warm.5","show":"Draw the tree of your whole home, but only one floor deep.","cmd":"tree -L 1","check":{"and":[{"has":["library"]},{"lacks":["poem.txt"]}]} }
+      ]
+    },
+    {
+      "id": "read.cat", "title": "cat: one file or several",
+      "article": {"title":"cat: one file or several","intro":["`cat` prints a whole file, from the first line to the last. Its name comes from \"concatenate\", a long word for \"join in a chain\": name several files, and it prints one after the other.","The files themselves do not change."],"examples":[{"cmd":"cat welcome.txt treasure.txt","desc":"first one, then the other","out":"Hi! Read notes with cat\nPeek in folders, find the hidden letters\nTREASURE FOUND! You are a real terminal explorer!"}]},
+      "tasks": [
+        { "id":"read.cat.1","ask":"Read the file poem.txt from the folder library.","cmd":"cat library/poem.txt","check":{"has":["Greppo wakes"]} },
+        { "id":"read.cat.2","ask":"You typed `cat welcome.txt treasure.txt`. Have the two files become one?","choose":["No. They only stood one after the other on the screen",["Yes, now there is only one","cat only shows. It never changes a file."],"Yes, they are in a third file"] },
+        { "id":"read.cat.3","ask":"With one command show colors.txt and numbers.txt from the folder library, one after the other.","cmd":"cat library/colors.txt library/numbers.txt","check":{"has":["purple\n3\n1"]} },
+        { "id":"read.cat.4","show":"With one command read three files from library: animals.txt, numbers.txt and colors.txt.","cmd":"cat library/animals.txt library/numbers.txt library/colors.txt","check":{"has":["cat\n3","5\nred"]} },
+        { "id":"read.cat.5","show":"Read both files from the folder box/toys with one command.","cmd":"cat box/toys/ball.txt box/toys/robot-toy.txt","check":{"like":"cat box/toys/ball.txt box/toys/robot-toy.txt"} }
+      ]
+    },
+    {
+      "id": "read.numbers", "title": "Line numbers: cat -n and nl",
+      "article": {"title":"Line numbers: cat -n and nl","intro":["`cat -n` puts a number in front of every line. `nl` means \"number lines\". It does nearly the same, but it leaves out empty lines.","The numbers are only on the screen. They do not get into the file."],"examples":[{"cmd":"cat -n library/poem.txt","desc":"every line has a number","out":"     1\tGreppo wakes inside the screen\n     2\tFolders deep and tunnels green\n     3\tType a word and watch it glow\n     4\tThrough the data winds we go\n…"},{"cmd":"nl library/colors.txt","desc":"shorter to type","out":"     1\tred\n     2\torange\n     3\tyellow\n     4\tgreen\n…"}]},
+      "tasks": [
+        { "id":"read.numbers.1","ask":"Show poem.txt with line numbers.","cmd":"cat -n library/poem.txt","check":{"has":["6\tGreppo grows"]} },
+        { "id":"read.numbers.2","ask":"Are there numbers in the file itself after `cat -n` ?","choose":["No, they are only on the screen",["Yes, now it has numbers","Look with a plain cat: the old text."],"Only in the first line"],"try":["cat -n library/poem.txt","cat library/poem.txt"] },
+        { "id":"read.numbers.3","ask":"A file has three lines, and the second is empty. How many numbers do nl and cat -n write?","start":{"~/f.txt":["a","","b"]},"pre":["printf \"a\\n\\nb\\n\" > f"],"choose":["nl writes two, cat -n writes three",["Both write three","nl leaves out the empty line."],"nl writes three, cat -n writes two"],"try":["nl f.txt","cat -n f.txt"] },
+        { "id":"read.numbers.4","show":"Which line of poem.txt is the sixth? Show the poem so that the lines are counted.","cmd":"cat -n library/poem.txt","check":{"has":["6\tGreppo grows"]} },
+        { "id":"read.numbers.5","show":"Number the colours in colors.txt with a command of two letters.","cmd":"nl library/colors.txt","check":{"has":["6\tpurple"]} }
+      ]
+    },
+    {
+      "id": "read.less", "title": "less: leaf through it like a book",
+      "article": {"title":"less: leaf through it like a book","intro":["`cat` runs a long file through to its end, and the beginning flies away. `less` opens a file page by page: Space goes forward, b goes back, the arrows move line by line.","The sign / and a word searches, and q closes the file. The command `man` opens its manuals in `less`, too."],"examples":[{"cmd":"less library/poem.txt","desc":"press q to leave"}],"tip":"Space, b, / and q: that is all you need."},
+      "tasks": [
+        { "id":"read.less.1","ask":"Open poem.txt so that you can leaf through it, and then close it.","cmd":"less library/poem.txt","keys":["q"],"check":{"did":["less:open:library/poem.txt","less:quit"]} },
+        { "id":"read.less.2","ask":"You opened a file in `less` and type `ls`, but no command works. Why?","choose":["You are still inside less. Press q first","ls is broken",["The file is too long","It would be the same with a short file."]] },
+        { "id":"read.less.3","ask":"Open poem.txt page by page and find the word glow in it. Then close it.","cmd":"less library/poem.txt","keys":["/glow","Enter","q"],"check":{"did":["less:found:glow","less:quit"]},"hint":"Inside less type / and the word, then press Enter." },
+        { "id":"read.less.4","show":"The file long.txt is long, it has three hundred lines. Open it, jump to its very end with the key G, and leave.","pre":["seq 300 > long.txt"],"cmd":"less long.txt","keys":["G","q"],"check":{"did":["less:open:long.txt","less:end","less:quit"]},"hint":"It is a big G: hold down Shift." },
+        { "id":"read.less.5","show":"Open long.txt page by page, find the number 150 in it, and leave.","pre":["seq 300 > long.txt"],"cmd":"less long.txt","keys":["/150","Enter","q"],"check":{"did":["less:found:150","less:quit"]} }
+      ]
+    },
+    {
+      "id": "read.head", "title": "head: the beginning of a file",
+      "article": {"title":"head: the beginning of a file","intro":["`head` shows the first 10 lines. The flag -n says how many lines you want: `head -n 3`. The short way is `head -3`.","So you see quickly what kind of file it is, without reading all of it."],"examples":[{"cmd":"head -n 2 library/poem.txt","desc":"the first two lines","out":"Greppo wakes inside the screen\nFolders deep and tunnels green"}]},
+      "tasks": [
+        { "id":"read.head.1","ask":"Show the first three lines of poem.txt.","cmd":"head -n 3 library/poem.txt","check":{"and":[{"has":["watch it glow"]},{"lacks":["Through"]}]} },
+        { "id":"read.head.2","ask":"There are six lines in poem.txt. How many does `head` show without a flag?","choose":["All six",["Ten","There are only six in the file."],"One"],"try":["head library/poem.txt"],"why":"head shows up to 10 lines." },
+        { "id":"read.head.3","ask":"Show only the very first line of animals.txt from the folder library.","cmd":"head -n 1 library/animals.txt","check":{"like":"head -n 1 library/animals.txt"} },
+        { "id":"read.head.4","show":"Show the first two lines of the file scores.txt.","cmd":"head -n 2 library/scores.txt","check":{"like":"head -n 2 library/scores.txt"} },
+        { "id":"read.head.5","show":"With one command show the first line of each of two files: poem.txt and colors.txt.","cmd":"head -n 1 library/poem.txt library/colors.txt","check":{"and":[{"has":["Greppo wakes","red"]},{"lacks":["orange"]}]} }
+      ]
+    },
+    {
+      "id": "read.tail", "title": "tail: the end of a file",
+      "article": {"title":"tail: the end of a file","intro":["`tail` shows the last 10 lines, and `tail -n 2` the last two. That is good for diaries and logs: new things are always added at the end.","A number with a plus means something else: `tail -n +2` prints from line two to the end."],"examples":[{"cmd":"tail -n 2 library/poem.txt","desc":"the last two lines","out":"Letters hidden letters found\nGreppo grows with every sound"}]},
+      "tasks": [
+        { "id":"read.tail.1","ask":"Show the last line of poem.txt.","cmd":"tail -n 1 library/poem.txt","check":{"like":"tail -n 1 library/poem.txt"} },
+        { "id":"read.tail.2","ask":"Why do people look at the log of a program with `tail` and not with `cat` ?","choose":["The newest lines are at the end of it",["cat cannot read logs","It can, but everything would fly past."],"tail is faster to type"],"why":"A log can have thousands of lines, and only the last ones are news." },
+        { "id":"read.tail.3","ask":"Show poem.txt without its first line, no matter how many lines there are.","cmd":"tail -n +2 library/poem.txt","check":{"and":[{"has":["Folders deep","every sound"]},{"lacks":["Greppo wakes"]}]},"hint":"Begin at line two. You need a plus." },
+        { "id":"read.tail.4","show":"Show the last three colours of colors.txt.","cmd":"tail -n 3 library/colors.txt","check":{"like":"tail -n 3 library/colors.txt"} },
+        { "id":"read.tail.5","show":"Show scores.txt without its first line.","cmd":"tail -n +2 library/scores.txt","check":{"like":"tail -n +2 library/scores.txt"} }
+      ]
+    },
+    {
+      "id": "read.follow", "title": "tail -f: watch a file grow",
+      "article": {"title":"tail -f: watch a file grow","intro":["`tail -f` means \"follow\". It shows the end of a file and does not stop. When something is added to the file, the new line appears on the screen by itself.","You stop it with Ctrl+C."],"examples":[{"cmd":"tail -n 1 notes/diary.txt","desc":"only the last line, once","out":"Dear diary, today I met greppo the pet"}],"tip":"No prompt after tail -f? It is still watching."},
+      "tasks": [
+        { "id":"read.follow.1","ask":"Begin to watch the file notes/diary.txt. Then stop watching.","cmd":"tail -f notes/diary.txt","keys":["Ctrl+C"],"check":{"and":[{"used":["tail","-f"]},{"did":"key:Ctrl+C"}]} },
+        { "id":"read.follow.2","ask":"You typed `tail -f`, and the prompt did not come back. Is the terminal broken?","choose":["No, tail waits for new lines. Ctrl+C stops it","Yes, close the window","The file is too big"] },
+        { "id":"read.follow.3","ask":"What is the difference between `tail` and `tail -f` ?","choose":["tail shows the end once, tail -f stays and watches",["tail -f shows the first lines","That is head."],"None"],"why":"With -f every new line appears by itself, until you press Ctrl+C." },
+        { "id":"read.follow.4","show":"Begin to watch the log log.txt, and then stop.","start":{"~/log.txt":["start","open","close"]},"cmd":"tail -f log.txt","keys":["Ctrl+C"],"check":{"and":[{"used":["tail","log.txt"]},{"did":"key:Ctrl+C"}]} },
+        { "id":"read.follow.5","show":"Watch log.txt, but let it begin with only one line, the last one. Then stop.","start":{"~/log.txt":["start","open","close"]},"cmd":"tail -n 1 -f log.txt","keys":["Ctrl+C"],"check":{"and":[{"has":["close"]},{"lacks":["open"]},{"did":"key:Ctrl+C"}]} }
+      ]
+    },
+    {
+      "id": "read.wc", "title": "wc: count it",
+      "article": {"title":"wc: count it","intro":["`wc` means \"word count\". It prints three numbers: how many lines, words and bytes are in the file. One English letter is one byte.","A flag picks one number: -l lines, -w words, -c bytes, -m letters."],"examples":[{"cmd":"wc library/poem.txt","desc":"lines, words, bytes","out":"  6  32 180 library/poem.txt"},{"cmd":"wc -l library/poem.txt","desc":"only the lines","out":"6 library/poem.txt"}]},
+      "tasks": [
+        { "id":"read.wc.1","ask":"Find out how many lines there are in library/animals.txt.","cmd":"wc -l library/animals.txt","check":{"like":"wc -l library/animals.txt"} },
+        { "id":"read.wc.2","ask":"`wc` answered: 6 32 180 library/poem.txt . How many words are in the poem?","choose":["32 words",["6 words","That is the number of lines. They come first."],["180 words","Those are the bytes."]],"why":"The order is always the same: lines, words, bytes." },
+        { "id":"read.wc.3","ask":"Find out how many words there are in the file welcome.txt.","cmd":"wc -w welcome.txt","check":{"like":"wc -w welcome.txt"} },
+        { "id":"read.wc.4","show":"With one command find out how many lines are in colors.txt and how many in scores.txt.","cmd":"wc -l library/colors.txt library/scores.txt","check":{"has":["6 library/colors.txt","5 library/scores.txt"]} },
+        { "id":"read.wc.5","show":"How many bytes does treasure.txt take up?","cmd":"wc -c treasure.txt","check":{"like":"wc -c treasure.txt"} }
+      ]
+    },
+    {
+      "id": "read.file", "title": "file: what is it really?",
+      "article": {"title":"file: what is it really?","intro":["The .txt at the end is only a part of the name. You can write whatever you want there.","The command `file` looks inside and says what is there: text, a picture, a folder or a program."],"examples":[{"cmd":"file welcome.txt box","desc":"a text and a folder","out":"welcome.txt: ASCII text\nbox:         directory"}]},
+      "tasks": [
+        { "id":"read.file.1","ask":"Find out what treasure.txt is: a text or something else?","cmd":"file treasure.txt","check":{"and":[{"has":["text"]},{"used":["file"]}]} },
+        { "id":"read.file.2","ask":"Somebody called a text photo.jpg. What does `file` say about it?","start":{"~/photo.jpg":["hi"]},"pre":["echo hi > photo.jpg"],"choose":["That it is text: ASCII text",["That it is a picture","It looks inside, not at the name."],"Nothing"],"try":["file photo.jpg"] },
+        { "id":"read.file.3","ask":"What kind of file is /bin/ls ? Use the flag -L, because /bin/ls is reached through a link.","cmd":"file -L /bin/ls","check":{"and":[{"has":["ELF"]},{"used":["file"]}]},"why":"ELF is the format of programs. ls is a program, too!" },
+        { "id":"read.file.4","show":"With one command find out what library is and what welcome.txt is.","cmd":"file library welcome.txt","check":{"has":["directory","ASCII text"]} },
+        { "id":"read.file.5","show":"There is a picture photo.png, but no program can open it. Find out what is really in it.","start":{"~/photo.png":["just words"]},"cmd":"file photo.png","check":{"has":["ASCII text"]} }
+      ]
+    },
+    {
+      "id": "read.sorted", "title": "ls in order: -t, -S, -r, -h",
+      "article": {"title":"ls in order: -t, -S, -r, -h","intro":["`ls` can put files in order. -t puts the newest first, -S the biggest, and -r turns the order around.","Together with -l, the flag -h writes sizes for humans: 4.0K and not 4096."],"examples":[{"cmd":"ls -lhS library","desc":"the biggest file first","out":"total 20K\n-rw-r--r-- 1 {you} {you} 180 Dec 28 18:31 poem.txt\n-rw-r--r-- 1 {you} {you}  42 Dec 28 18:31 scores.txt\n-rw-r--r-- 1 {you} {you}  36 Dec 28 18:31 colors.txt\n…"},{"cmd":"ls -t","desc":"the newest first","out":"box\ngames\nlibrary\nnotes\n…"}],"tip":"t is for time, S is for size, r is for reverse, h is for human."},
+      "tasks": [
+        { "id":"read.sorted.1","ask":"Show the long list of the folder library so that the biggest file is the first.","cmd":"ls -lS library","check":{"has":["poem.txt"]} },
+        { "id":"read.sorted.2","ask":"Yesterday you saved a file, and now you have forgotten its name. Which list helps you?","pre":["mkdir w; cd w; touch -d \"2026-12-01\" old; touch -d \"2026-12-20\" new"],"choose":["ls -t",["ls -S","That puts the biggest first."],"ls -r"],"why":"-t puts the newest files first." },
+        { "id":"read.sorted.3","ask":"Show the long list so that the newest file is the last one, right above the prompt.","cmd":"ls -ltr","check":{"has":["welcome.txt"]} },
+        { "id":"read.sorted.4","show":"Show the folder library with details, from the smallest file to the biggest.","cmd":"ls -lSr library","check":{"like":"ls -lSr library"} },
+        { "id":"read.sorted.5","show":"There are three files in the folder work. Show it so that the last one that was changed comes first.","pre":["mkdir work; touch -d 2026-12-01 work/a; touch -d 2026-12-03 work/b; touch -d 2026-12-02 work/c"],"cmd":"ls -t work","check":{"like":"ls -t work"} }
+      ]
+    },
+    {
+      "id": "read.diff", "title": "diff: how do two files differ?",
+      "article": {"title":"diff: how do two files differ?","intro":["`diff` is short for \"difference\". It compares two files line by line. A line with < is only in the first file, a line with > only in the second.","If `diff` says nothing, the files are the same."],"examples":[{"cmd":"diff welcome.txt treasure.txt","desc":"every line is different","out":"1,2c1\n< Hi! Read notes with cat\n< Peek in folders, find the hidden letters\n---\n…"}],"tip":"Silence means: no difference."},
+      "tasks": [
+        { "id":"read.diff.1","ask":"Compare the files welcome.txt and treasure.txt.","cmd":"diff welcome.txt treasure.txt","check":{"and":[{"has":["< Hi!","> TREASURE"]},{"used":["diff"]}]} },
+        { "id":"read.diff.2","ask":"In the answer of `diff a.txt b.txt` you see the line: > fish . What does it mean?","start":{"~/a.txt":["cat"],"~/b.txt":["cat","fish"]},"pre":["echo cat > a.txt; printf \"cat\\nfish\\n\" > b.txt"],"choose":["The line fish is only in the second file, b.txt",["fish is only in a.txt","< points to the first file, > to the second."],"fish was written into a file"],"try":["diff a.txt b.txt"] },
+        { "id":"read.diff.3","ask":"Make a copy of library/poem.txt called p.txt, and check that they are the same.","cmds":["cp library/poem.txt p.txt","diff library/poem.txt p.txt"],"check":{"and":[{"files":{"~/p.txt":"~/library/poem.txt"}},{"used":["diff"]}]} },
+        { "id":"read.diff.4","show":"Check how the files a.txt and b.txt differ.","start":{"~/a.txt":["cat","dog"],"~/b.txt":["cat","fox"]},"cmd":"diff a.txt b.txt","check":{"has":["< dog","> fox"]} },
+        { "id":"read.diff.5","show":"Copy colors.txt home, and make sure that the copy is exact.","cmds":["cp library/colors.txt .","diff colors.txt library/colors.txt"],"check":{"and":[{"files":{"~/colors.txt":"~/library/colors.txt"}},{"used":["diff"]}]} }
+      ]
+    },
+    {
+      "id": "read.backwards", "title": "tac and rev: backwards",
+      "article": {"title":"tac and rev: backwards","intro":["`tac` is cat written backwards: it prints the lines from the last to the first. `rev` is short for \"reverse\". It turns the letters of every line around, and the lines stay in their places."],"examples":[{"cmd":"tac library/colors.txt","desc":"from the bottom up","out":"purple\nblue\ngreen\nyellow\n…"},{"cmd":"rev library/colors.txt","desc":"red becomes der","out":"der\negnaro\nwolley\nneerg\n…"}]},
+      "tasks": [
+        { "id":"read.backwards.1","ask":"Read library/colors.txt from the bottom up.","cmd":"tac library/colors.txt","check":{"like":"tac library/colors.txt"} },
+        { "id":"read.backwards.2","ask":"How is the answer of `tac` different from the answer of `rev` ?","start":{"~/f.txt":["ab","cd"]},"pre":["printf \"ab\\ncd\\n\" > f"],"choose":["tac turns the order of the lines, rev turns the letters",["tac turns the letters, rev the lines","It is the other way round."],"They do the same"],"try":["tac f.txt","rev f.txt"] },
+        { "id":"read.backwards.3","ask":"A word in the file code.txt is written backwards. Read it the right way.","start":{"~/code.txt":["opperg"]},"cmd":"rev code.txt","check":{"like":"rev code.txt"} },
+        { "id":"read.backwards.4","show":"Read animals.txt from its end.","cmd":"tac library/animals.txt","check":{"like":"tac library/animals.txt"} },
+        { "id":"read.backwards.5","show":"Decode the note msg.txt: it is written backwards.","start":{"~/msg.txt":["!eert eht rednu kooL"]},"cmd":"rev msg.txt","check":{"like":"rev msg.txt"} }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"read.c.detective","title":"The detective","icon":"🔎","goal":"In the folder case there is original.txt and three copies. One of the copies is a fake: a line in it was changed. Find it and move it into the folder jail. Then read code.txt: a word in it is written backwards. Make an empty file in jail whose name is this word.","start":{"~/case/original.txt":["The cat sleeps","The dog barks","The door is closed"],"~/case/copy1.txt":["The cat sleeps","The dog barks","The door is closed"],"~/case/copy2.txt":["The cat sleeps","The dog barks","The door is open"],"~/case/copy3.txt":["The cat sleeps","The dog barks","The door is closed"],"~/case/code.txt":["drawkcab"],"~/jail/":true},"also":[{"say":"the fake is in jail","check":{"files":{"~/jail/copy2.txt":true,"~/case/copy2.txt":false}}},{"say":"the secret word is a file in jail","check":{"files":{"~/jail/backward":true}}},{"say":"nothing else is lost","check":{"files":{"~/case/copy1.txt":true,"~/case/copy3.txt":true}}}],"hints":["diff compares two files. If it says nothing, they are the same.","rev turns the word around."],"solution":["diff case/original.txt case/copy1.txt","diff case/original.txt case/copy2.txt","diff case/original.txt case/copy3.txt","mv case/copy2.txt jail/","rev case/code.txt","touch jail/backward"],"finish":"The fake is in jail, and the secret word is found. Case closed!" },
+    { "id":"read.c.longest","title":"The longest","icon":"📏","goal":"There are three files in the folder logs. Find out which of them has the most lines, and call it biggest.txt.","start":{"~/logs/a.txt":["1","2"],"~/logs/b.txt":["1","2","3","4","5"],"~/logs/c.txt":["1","2","3"]},"also":[{"say":"its old name is gone","check":{"files":{"~/logs/b.txt":false}}},{"say":"nothing else is lost","check":{"files":{"~/logs/a.txt":true,"~/logs/c.txt":true}}},{"say":"logs/biggest.txt has 5 lines","check":{"count":{"~/logs/biggest.txt":5}}}],"hints":["wc -l counts lines, and it takes several files at once."],"solution":["wc -l logs/a.txt logs/b.txt logs/c.txt","mv logs/b.txt logs/biggest.txt"] },
+    { "id":"read.c.fake","title":"Not a picture","icon":"🖼️","goal":"There are three files in the folder album, and all of them are called pictures. But one of them is only text. Find it and call it note.txt.","start":{"~/album/sun.jpg":["I am only words"]},"also":[{"say":"the text is not called a picture any more","check":{"files":{"~/album/sun.jpg":false}}},{"say":"the real pictures are still there","check":{"files":{"~/album/moon.jpg":true,"~/album/star.jpg":true}}},{"say":"album/note.txt has only words in it","check":{"fileHas":["~/album/note.txt","only words"]}}],"pre":["printf '\\211PNG\\r\\n\\032\\n\\0\\0\\0\\015IHDR\\0\\0\\0\\001\\0\\0\\0\\001\\010\\006\\0\\0\\0' > album/moon.jpg; printf 'GIF89a\\001\\0\\001\\0\\200\\0\\0' > album/star.jpg"],"hints":["Do not trust the name. One command looks inside."],"solution":["file album/moon.jpg album/star.jpg album/sun.jpg","mv album/sun.jpg album/note.txt"] },
+    { "id":"read.c.newest","title":"New and big","icon":"✉️","goal":"There are four letters in the folder mail. Find the newest one and the biggest one. Call the newest newest.txt, and the biggest biggest.txt.","start":{"~/mail/a.txt":["a long","long","long","letter"],"~/mail/b.txt":["hello"],"~/mail/c.txt":["hi"],"~/mail/d.txt":["how are you"]},"end":{"~/mail/newest.txt":["hi"]},"also":[{"say":"the old names are gone","check":{"files":{"~/mail/a.txt":false,"~/mail/c.txt":false}}},{"say":"nothing else is lost","check":{"files":{"~/mail/b.txt":true,"~/mail/d.txt":true}}},{"say":"mail/biggest.txt has 4 lines","check":{"count":{"~/mail/biggest.txt":4}}}],"pre":["touch -d 2026-12-01 mail/a.txt; touch -d 2026-12-05 mail/b.txt; touch -d 2026-12-20 mail/c.txt; touch -d 2026-12-11 mail/d.txt"],"hints":["ls -lt sorts by time, ls -lS by size."],"solution":["ls -lt mail","mv mail/c.txt mail/newest.txt","ls -lS mail","mv mail/a.txt mail/biggest.txt"] }
+  ]
+}

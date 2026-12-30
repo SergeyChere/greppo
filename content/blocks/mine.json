@@ -1,0 +1,127 @@
+{
+  "id": "mine",
+  "title": "My own terminal",
+  "icon": "🎛️",
+  "after": "vars",
+  "order": 2,
+  "stage": 3,
+  "blurb": "Where do commands live? Teach the terminal new words, and make them stay.",
+  "lessons": [
+    {
+      "id": "mine.warm", "title": "Warm-up: do you remember?",
+      "article": {"title":"Warm-up: do you remember?","intro":["Five small jobs with variables."]},
+      "tasks": [
+        { "id":"mine.warm.1","show":"How much is 10 divided by 4, with the fraction?","cmd":"echo \"10 / 4\" | bc -l","check":{"has":["2.5"]} },
+        { "id":"mine.warm.2","show":"There is the path games/arcade/highscore.txt in the variable p. Print the full path of the folder where this file lies.","pre":["p=games/arcade/highscore.txt"],"cmd":"realpath \"$(dirname \"$p\")\"","check":{"like":"realpath \"$(dirname \"$p\")\""} },
+        { "id":"mine.warm.3","show":"Make a variable mode with the word fast that programs can see, find it in the list of all variables, and take it away completely.","cmds":["export mode=fast","env | grep mode","unset mode"],"check":{"and":[{"seen":["mode=fast"]},{"used":["env"]},{"used":["unset","mode"]},{"var":{"mode":false}}]} },
+        { "id":"mine.warm.4","show":"Print what is in the ready-made variable USER, without echo.","cmd":"printenv USER","check":{"like":"printenv USER"} },
+        { "id":"mine.warm.5","show":"You are deep in games/arcade. Print only the name of the folder you stand in, without the whole path.","at":"~/games/arcade","cmd":"basename \"$PWD\"","check":{"like":"basename \"$PWD\""} }
+      ]
+    },
+    {
+      "id": "mine.type", "title": "type and which: what is this command?",
+      "article": {"title":"type and which: what is this command?","intro":["`type` says what runs when you type a word: a program from a file, a command that is built into the terminal, or your own short name. `which` looks only for programs, and prints the path to the file."],"examples":[{"cmd":"type cd","desc":"a part of the terminal","out":"cd is a shell builtin"},{"cmd":"type grep","desc":"a program in a file","out":"grep is /usr/bin/grep"}]},
+      "tasks": [
+        { "id":"mine.type.1","ask":"Find out in which file the program grep lives.","cmd":"which grep","check":{"and":[{"has":["/usr/bin/grep"]},{"lacks":["man1"]}]} },
+        { "id":"mine.type.2","ask":"`which cd` finds nothing, but `type cd` answers. Why?","choose":["cd is built into the terminal and has no file of its own","cd is broken","which is too old"],"try":["which cd","type cd"],"why":"`which` looks only for files." },
+        { "id":"mine.type.3","ask":"Find out what echo is: a program of its own, or a part of the terminal.","cmd":"type echo","check":{"like":"type echo"} },
+        { "id":"mine.type.4","show":"Find out in which file the program sort lives, and save this path into where.txt.","cmd":"which sort > where.txt","check":{"files":{"~/where.txt":["/usr/bin/sort"]}} },
+        { "id":"mine.type.5","show":"With one command ask about three words, cd, if and ls: which of them are built into the terminal?","cmd":"type cd if ls","check":{"has":["cd is a shell builtin","if is a shell keyword"]} }
+      ]
+    },
+    {
+      "id": "mine.locate", "title": "whereis and locate",
+      "article": {"title":"whereis and locate","intro":["`whereis` shows the program and its manual at once. `locate` looks for a file on the whole disk in no time, because it looks into a list that is ready.","The list is made anew once a day, so the newest files are not in it yet."],"examples":[{"cmd":"whereis ls","desc":"the program and its manual","out":"ls: /usr/bin/ls /usr/share/man/man1/ls.1.gz"}]},
+      "tasks": [
+        { "id":"mine.locate.1","ask":"Find out where the program bash and its manual lie.","cmd":"whereis bash","check":{"and":[{"has":["bash:"]},{"used":["whereis"]}]} },
+        { "id":"mine.locate.2","ask":"Why does `locate` find files faster than `find` ?","choose":["It reads a list that is ready, find walks through folders","It looks at fewer files","It is a newer program"],"why":"But the list can be a day old." },
+        { "id":"mine.locate.3","ask":"You have just made a file, and `locate` does not see it. What do you do?","choose":["I make the list anew with sudo updatedb, or I use find","I make the file again",["I turn the computer off and on","The list is made only once a day."]] },
+        { "id":"mine.locate.4","show":"Find out with one command where the program grep and its manual lie.","cmd":"whereis grep","check":{"has":["/usr/bin/grep","man1"]} },
+        { "id":"mine.locate.5","show":"Make the list for `locate` anew, and find the file robot-toy.txt with it.","cmds":["sudo updatedb","locate robot-toy.txt"],"check":{"seen":["/home/{you}/box/toys/robot-toy.txt"]} }
+      ]
+    },
+    {
+      "id": "mine.path", "title": "$PATH — where commands are looked for",
+      "article": {"title":"$PATH — where commands are looked for","intro":["When you type a command, the terminal looks for a file with this name in the folders from the variable $PATH, one after the other, from left to right. The folders are separated by colons.","If it is in none of them, you see \"command not found\"."],"examples":[{"cmd":"echo $PATH","desc":"the list of folders","out":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games"}]},
+      "tasks": [
+        { "id":"mine.path.1","ask":"Print the list of folders where the terminal looks for commands.","cmd":"echo $PATH","check":{"has":["/usr/bin"]} },
+        { "id":"mine.path.2","ask":"Print the same list, but every folder on a line of its own.","cmd":"echo $PATH | tr \":\" \"\\n\"","check":{"has":["/usr/bin"]} },
+        { "id":"mine.path.3","ask":"A program is on the disk, but the terminal says \"command not found\". What can be the matter?","pre":["mkdir -p tools; printf \"#!/bin/bash\\necho works\\n\" > tools/hey; chmod +x tools/hey"],"choose":["Its folder is not in $PATH","The program is too big","The disk is full"],"why":"Type the full path to the program, or add its folder to $PATH." },
+        { "id":"mine.path.4","show":"Count in how many folders the terminal looks for commands. Print the number.","cmd":"echo $PATH | tr \":\" \"\\n\" | wc -l","check":{"like":"echo $PATH | tr \":\" \"\\n\" | wc -l"} },
+        { "id":"mine.path.5","show":"Is /usr/bin one of the folders with commands? Print yes or no.","cmd":"echo $PATH | grep -q /usr/bin && echo yes || echo no","check":{"like":"echo $PATH | grep -q /usr/bin && echo yes || echo no"} }
+      ]
+    },
+    {
+      "id": "mine.add", "title": "Add a folder to $PATH",
+      "article": {"title":"Add a folder to $PATH","intro":["`PATH=$PATH:~/bin` means \"take the old list, and add my folder to its end\". Never lose the old $PATH: without it the terminal does not even find ls.","This works until the terminal is closed."],"examples":[{"cmd":"PATH=$PATH:~/bin","desc":"the old list and one more"},{"cmd":"echo $PATH","desc":"look at its end","out":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/home/{you}/bin"}]},
+      "tasks": [
+        { "id":"mine.add.1","ask":"Add the folder ~/bin to the list of folders with commands, and lose nothing.","cmd":"PATH=$PATH:~/bin","check":{"test":"[[ \"$PATH\" == */usr/bin* ]] && [[ \"$PATH\" == *:/home/{you}/bin ]]"} },
+        { "id":"mine.add.2","ask":"What breaks after `PATH=~/bin` ?","choose":["Almost everything: ls, cat and the others are not found","Nothing",["Only the prompt","The programs live in /usr/bin, and that is not in the list any more."]],"why":"Close the terminal and open a new one, and all is well again." },
+        { "id":"mine.add.3","ask":"The program hey lies in the folder ~/tools. Make it run just by its name, and run it.","pre":["mkdir -p tools; printf \"#!/bin/bash\\necho works\\n\" > tools/hey; chmod +x tools/hey"],"cmds":["PATH=$PATH:~/tools","hey"],"check":{"prints":["works"]} },
+        { "id":"mine.add.4","show":"The program dice lies in the folder ~/games/bin. Let the terminal find it by its name, and find out in which file it was found.","pre":["mkdir -p ~/games/bin; echo \"echo 4\" > ~/games/bin/dice; chmod +x ~/games/bin/dice"],"cmds":["PATH=$PATH:~/games/bin","which dice"],"check":{"prints":["/home/{you}/games/bin/dice"]} },
+        { "id":"mine.add.5","show":"Add the folder ~/tools to the list so that the terminal looks there before all the others.","cmd":"PATH=~/tools:$PATH","check":{"test":"[ \"${PATH%%:*}\" = /home/{you}/tools ] && which ls"} }
+      ]
+    },
+    {
+      "id": "mine.alias", "title": "alias: your own short name",
+      "article": {"title":"alias: your own short name","intro":["`alias` gives a command a short name: after `alias ll=\"ls -l\"` you can type just ll. The terminal puts in the long command by itself.","There are no spaces around the = , and a command with a space goes into quotes. `alias` alone shows all the short names."],"examples":[{"cmd":"alias ll=\"ls -l\"","desc":"a new word"},{"cmd":"ll library","desc":"it works like ls -l library","out":"total 20\n-rw-r--r-- 1 {you} {you}  25 Dec 28 18:31 animals.txt\n-rw-r--r-- 1 {you} {you}  36 Dec 28 18:31 colors.txt\n-rw-r--r-- 1 {you} {you}  10 Dec 28 18:31 numbers.txt\n…"}]},
+      "tasks": [
+        { "id":"mine.alias.1","ask":"Let the word ll show all the files, the hidden ones too, with details.","cmd":"alias ll=\"ls -la\"","check":{"test":"[[ \"$(alias ll)\" == *\"ls -la\"* ]]"} },
+        { "id":"mine.alias.2","ask":"You typed `alias hi=\"echo hello\"`. What does `hi {you}` print?","choose":["hello {you}",["hi {you}","The terminal puts echo hello in place of hi."],"hello"],"try":["alias hi=\"echo hello\"","hi {you}"],"why":"The terminal changes hi into echo hello, and leaves the rest." },
+        { "id":"mine.alias.3","ask":"Make the command rm careful: let it always ask before it removes.","cmd":"alias rm=\"rm -i\"","check":{"test":"[[ \"$(alias rm)\" == *\"rm -i\"* ]]"} },
+        { "id":"mine.alias.4","show":"Make a short name up that goes one floor up, and try it.","at":"~/games/arcade","cmds":["alias up=\"cd ..\"","up"],"check":{"cwd":"~/games"} },
+        { "id":"mine.alias.5","show":"Make a short name books that prints how many files there are in library. Try it.","cmds":["alias books=\"ls ~/library | wc -l\"","books"],"check":{"prints":["5"]} }
+      ]
+    },
+    {
+      "id": "mine.unalias", "title": "unalias and \\command",
+      "article": {"title":"unalias and \\command","intro":["`unalias ll` takes a short name away. And if you need the real command only once, put a backslash in front of it: `\\rm` takes the plain rm, even if there is an alias for rm."],"examples":[{"cmd":"alias hi=\"echo hello\"","desc":"first this"},{"cmd":"unalias hi","desc":"and it is gone"}]},
+      "tasks": [
+        { "id":"mine.unalias.1","ask":"Take the short name ll away.","pre":["alias ll=\"ls -l\""],"cmd":"unalias ll","check":{"test":"! alias ll"} },
+        { "id":"mine.unalias.2","ask":"You have `alias ls=\"ls -l\"`. Run the plain ls once, and do not take the short name away.","pre":["alias ls=\"ls -l\""],"cmd":"\\ls","check":{"and":[{"like":"\\ls"},{"used":["ls"]}]} },
+        { "id":"mine.unalias.3","ask":"How do you find out that ls is a short name, and not the plain command?","choose":["type ls says: ls is aliased to …",["which ls says it","which looks only for files."],"ls --help says it"],"try":["alias ls=\"ls -F\"","type ls"] },
+        { "id":"mine.unalias.4","show":"Somebody made a joke: ls prints \"no files here\". Bring the real ls back, and look at the list.","pre":["alias ls=\"echo no files here\""],"cmds":["unalias ls","ls"],"check":{"and":[{"seen":["welcome.txt"]},{"lacks":["no files here"]}]} },
+        { "id":"mine.unalias.5","show":"In place of cat you have a short name that prints a file from its end. Read poem.txt once with the plain cat, and do not take the short name away.","pre":["alias cat=\"tac\""],"cmd":"\\cat library/poem.txt","check":{"and":[{"like":"\\cat library/poem.txt"},{"test":"alias cat"}]} }
+      ]
+    },
+    {
+      "id": "mine.bashrc", "title": "~/.bashrc — so that it stays",
+      "article": {"title":"~/.bashrc — so that it stays","intro":["Variables and short names live as long as the terminal is open. But the terminal reads the file ~/.bashrc every time it starts. Add a line to it, and it works for ever.","Add it with two arrows >> , because one arrow would wipe all your settings."],"examples":[{"cmd":"echo 'alias ll=\"ls -la\"' >> ~/.bashrc","desc":"a line for every new terminal"},{"cmd":"tail -n 1 ~/.bashrc","desc":"here it is","out":"alias ll=\"ls -la\""}]},
+      "tasks": [
+        { "id":"mine.bashrc.1","ask":"Save the short name ll=\"ls -la\" for ever.","pre":["echo \"# my settings\" > ~/.bashrc"],"cmd":"echo 'alias ll=\"ls -la\"' >> ~/.bashrc","check":{"test":"grep -q \"alias ll\" ~/.bashrc && grep -q \"# my settings\" ~/.bashrc"} },
+        { "id":"mine.bashrc.2","ask":"Why must it be >> here, and not > ?","pre":["echo \"# my settings\" > ~/.bashrc"],"choose":["> starts the file anew, and all the old settings are lost","> does not work with hidden files","It does not matter"] },
+        { "id":"mine.bashrc.3","ask":"You added an alias to ~/.bashrc, but it does not work in this window. Why?","choose":["The terminal reads this file only when it starts","The file is hidden","An alias cannot be saved"],"why":"Open a new window, or type source ~/.bashrc" },
+        { "id":"mine.bashrc.4","show":"Let there be a variable EDITOR with the word nano in every new terminal, and let programs see it. Keep the old settings.","start":{"~/.bashrc":["color=blue"]},"cmd":"echo 'export EDITOR=nano' >> ~/.bashrc","check":{"and":[{"fileHas":["~/.bashrc","color=blue"]},{"test":"[ \"$(env -u EDITOR bash -c \". ~/.bashrc; printenv EDITOR\")\" = nano ]"}]} },
+        { "id":"mine.bashrc.5","show":"Take the line about the short name hi out of ~/.bashrc, and do not touch the rest.","start":{"~/.bashrc":["alias ll=\"ls -l\"","alias hi=\"echo hello\"","color=blue"]},"cmd":"sed -i '/alias hi/d' ~/.bashrc","check":{"files":{"~/.bashrc":["alias ll=\"ls -l\"","color=blue"]}} }
+      ]
+    },
+    {
+      "id": "mine.source", "title": "source: read the settings now",
+      "article": {"title":"source: read the settings now","intro":["`source` runs the lines of a file right in this terminal, as if you had typed them yourself. So new variables and short names stay.","If you run the file with `bash`, they appear in another terminal, and are gone at once. A dot is the short name of `source`."],"examples":[{"cmd":"echo color=blue > set.sh","desc":"a small file with settings"},{"cmd":"source set.sh","desc":"read it here"},{"cmd":"echo $color","desc":"it has stayed","out":"blue"}]},
+      "tasks": [
+        { "id":"mine.source.1","ask":"You changed ~/.bashrc. Let the settings work without closing the terminal.","pre":["echo \"color=green\" > ~/.bashrc"],"cmd":"source ~/.bashrc","check":{"test":"[ \"$color\" = green ]"} },
+        { "id":"mine.source.2","ask":"There is the line color=blue in the file set.sh. After `bash set.sh` the command `echo $color` prints nothing. Why?","pre":["echo color=blue > set.sh"],"choose":["bash ran another terminal, and the variable was gone with it","The file is empty","color is not a good name"],"try":["bash set.sh","echo $color","source set.sh","echo $color"],"why":"You need source set.sh" },
+        { "id":"mine.source.3","ask":"In the file go.sh there is `cd games`. Run it so that you yourself stand in games afterwards.","pre":["echo \"cd games\" > go.sh"],"cmd":"source go.sh","check":{"cwd":"~/games"} },
+        { "id":"mine.source.4","show":"In the file game.conf there are the lines level=3 and lives=5. Read them right into your terminal, and print the sum of the two variables.","start":{"~/game.conf":["level=3","lives=5"]},"cmds":["source game.conf","echo $((level + lives))"],"check":{"prints":["8"]} },
+        { "id":"mine.source.5","show":"Save the short name la=\"ls -A\" for ever, and switch it on right now, without a new terminal.","cmds":["echo 'alias la=\"ls -A\"' >> ~/.bashrc","source ~/.bashrc"],"check":{"and":[{"fileHas":["~/.bashrc","ls -A"]},{"test":"alias la"}]} }
+      ]
+    },
+    {
+      "id": "mine.prompt", "title": "PS1 — your own prompt",
+      "article": {"title":"PS1 — your own prompt","intro":["The prompt is kept in a variable, too, and its name is PS1. There are special marks in it: \\u is your name, \\h the computer, \\w the folder.","Change it, and the prompt changes at once. To keep it for ever, write the line into ~/.bashrc."],"examples":[{"cmd":"PS1='\\u in \\w> '","desc":"try it!"}]},
+      "tasks": [
+        { "id":"mine.prompt.1","ask":"Make the prompt like this: your name, the word in, the folder and the sign > , with a space at the end.","cmd":"PS1='\\u in \\w> '","check":{"test":"[ \"$PS1\" = '\\u in \\w> ' ]"} },
+        { "id":"mine.prompt.2","ask":"You have spoiled your prompt, and do not remember what it was. What do you do?","choose":["I close the terminal and open a new one","I must install everything again","Nothing helps"],"why":"If you have not changed ~/.bashrc, everything is as it was." },
+        { "id":"mine.prompt.3","ask":"What does the prompt show after `PS1='What next? '` ?","choose":["Always the same words: What next?",["The words and the folder","There are no marks in it, so it does not change."],"Nothing"],"try":["PS1='What next? '","cd games"] },
+        { "id":"mine.prompt.4","show":"Make the prompt like this: the word dragon, the sign > and a space.","cmd":"PS1='dragon> '","check":{"test":"[ \"$PS1\" = \"dragon> \" ]"} },
+        { "id":"mine.prompt.5","show":"Let there be the name of the computer and the folder in the prompt of every new terminal, like this: greppo:~$ and a space.","cmd":"echo \"PS1='\\h:\\w$ '\" >> ~/.bashrc","check":{"and":[{"fileHas":["~/.bashrc","\\h:\\w"]},{"test":". ~/.bashrc; [ \"$PS1\" = \"\\h:\\w$ \" ]"}]},"hint":"\\h is the computer, and \\w the folder. The line goes into ~/.bashrc." }
+      ]
+    }
+  ],
+  "challenges": [
+    { "id":"mine.c.mine","title":"My terminal","icon":"🛠️","goal":"Set your terminal up for ever. In every new window: ll shows all the files with details, the hidden ones too; rm always asks first; programs from the folder ~/tools run by their name; programs see a variable EDITOR with the word nano; the prompt is your name, the word in, the folder and the sign >. The old lines in ~/.bashrc must stay.","start":{"~/.bashrc":["color=blue"]},"also":[{"say":".bashrc has color=blue in it","check":{"fileHas":["~/.bashrc","color=blue"]}},{"say":"everything fits together","check":{"test":"PS1=; PATH=/usr/bin:/bin; unset EDITOR; unalias ll rm 2>/dev/null; . ~/.bashrc; alias ll | grep -qE \"ls -(la|al|a -l|l -a)\" && alias rm | grep -q \"rm -i\" && [ \"$(hey)\" = hey ] && [ \"$(printenv EDITOR)\" = nano ] && which ls && [[ \"$PS1\" == *'\\u'*'\\w'*'>'* ]]"}}],"pre":["mkdir -p ~/tools; echo \"echo hey\" > ~/tools/hey; chmod +x ~/tools/hey"],"hints":["Five lines go into ~/.bashrc, all with >> .","In single quotes nothing is changed: echo 'PATH=$PATH:~/tools' >> ~/.bashrc"],"solution":["echo 'alias ll=\"ls -la\"' >> ~/.bashrc","echo 'alias rm=\"rm -i\"' >> ~/.bashrc","echo 'PATH=$PATH:~/tools' >> ~/.bashrc","echo 'export EDITOR=nano' >> ~/.bashrc","echo \"PS1='\\u in \\w> '\" >> ~/.bashrc"],"finish":"Now it is really your terminal." },
+    { "id":"mine.c.joker","title":"The joker","icon":"🃏","goal":"Somebody spoiled your terminal: ls and cat print nonsense, and so it is in every new window. Bring both commands back now, and take the jokes out of ~/.bashrc. The line color=blue in it is yours, so leave it.","start":{"~/.bashrc":["color=blue","alias ls=\"echo Boo!\"","alias cat=\"echo Meow\""]},"end":{"~/.bashrc":["color=blue"]},"also":[{"say":"everything fits together","check":{"test":"! alias ls && ! alias cat"}}],"pre":["source ~/.bashrc"],"hints":["Two jobs: this window, and the file for new windows."],"solution":["sed -i '/alias/d' ~/.bashrc","unalias ls cat"] },
+    { "id":"mine.c.words","title":"Three magic words","icon":"✨","goal":"Make three short names. up: one floor up. home: go home and show the list at once. poem: read the poem from library, wherever you stand. Try them: you are in games/arcade.","also":[{"say":"up, home and poem work from any folder","check":{"test":"shopt -s expand_aliases; cd ~/games/arcade; eval up; [ \"$PWD\" = ~/games ] && eval poem | grep -q 'Greppo wakes' && eval home | grep -q welcome.txt"}}],"at":"~/games/arcade","hints":["A path from ~ works everywhere."],"solution":["alias up=\"cd ..\"","alias home=\"cd ~; ls\"","alias poem=\"cat ~/library/poem.txt\""] },
+    { "id":"mine.c.addresses","title":"The addresses of commands","icon":"📮","goal":"Make commands.txt. In it are the full paths of three programs, sort, grep and find, one in every line. And in the last line there is the number of folders in $PATH.","also":[{"say":"the three paths are in commands.txt","check":{"test":"[ \"$(head -n 3 ~/commands.txt)\" = \"$(which sort grep find)\" ]"}},{"say":"the number of folders is in the last line","check":{"test":"[ \"$(tail -n 1 ~/commands.txt)\" = \"$(echo $PATH | tr ':' '\\n' | wc -l)\" ] && [ $(wc -l < ~/commands.txt) = 4 ]"}}],"hints":["which takes several names at once."],"solution":["which sort grep find > commands.txt","echo $PATH | tr \":\" \"\\n\" | wc -l >> commands.txt"] }
+  ]
+}
