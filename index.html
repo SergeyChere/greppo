@@ -52,6 +52,14 @@
   .bar .blv,.bar .bst,.bar .blk{flex:none;white-space:nowrap;font-size:11.5px;}
   .bar .blk{order:1;margin:-4px auto;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:3px;color:var(--lock);transition:transform .18s ease;}
   .bar .blv{order:2;color:var(--dim);}
+  /* the Sandbox: how long he can play before it is time for a lesson. In the middle, where the quest has its letters, and as a line that gets shorter */
+  .bar{position:relative;}
+  .bar .clk{order:1;flex:none;margin:-6px auto;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--green);transition:opacity .4s ease;}
+  .bar .clk[hidden],body.timed .bar .blk{display:none;} .bar .clk small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--dim);} .bar .clk small i{font-style:normal;} @media (max-width:1000px){.bar .clk small i{display:none;}}
+  .bar .run{position:absolute;z-index:2;left:0;bottom:-2px;height:3px;border-radius:0 2px 2px 0;background:var(--green);transition:width 1s linear,background .4s ease;}
+  .bar .clk.mid{color:var(--amber);} .bar .run.mid{background:var(--amber);} .bar .clk.low{color:var(--red,#ff7b72);} .bar .run.low{background:var(--red,#ff7b72);}
+  .bar .clk.still{opacity:.45;}          /* nobody plays: it stands still */
+  @media (prefers-reduced-motion:no-preference){.bar .clk.low:not(.still) b{animation:clkbeat 1s ease-in-out infinite;}} @keyframes clkbeat{50%{transform:scale(1.12);}} .bar .clk b{display:inline-block;}
   .bar .bst{order:3;margin-left:10px;color:var(--amber);}
   .rail .stage,.rail .lvl,.rail .lock{display:none;}   /* shown in the bar */
   .body{display:flex;flex-wrap:wrap;align-items:stretch;}
@@ -106,6 +114,7 @@
   .mast{font-size:11.5px;color:var(--dim);line-height:1.5;border-top:1px solid var(--edge);padding-top:8px;}
   .mast .s{color:var(--amber);}
   .main{flex:2 1 360px;min-width:0;display:flex;flex-direction:column;}
+  .term .back{font-style:normal;}
   .term{background:var(--panel2);padding:14px 16px;font-size:14px;line-height:1.55;height:clamp(280px,52vh,680px);flex:1 1 auto;overflow-y:auto;white-space:pre-wrap;word-break:break-word;}   /* grows when the side rail (with the cave) is the taller column */
   .term .ps{color:var(--green);} .term .er{color:var(--pink);} .term .ok{color:var(--amber);} .term .hi{color:var(--blue);} .term .spk{color:var(--amber);} .term .dim{color:var(--dim);} .term .pipe{color:#bde6ff;}
   /* the real terminal: a program that fills the screen lies over the text; colours as programs print them */
@@ -149,6 +158,7 @@
   body.tap .bar .blv{order:0;}
   body.tap .bar .blk{margin:0 auto;font-size:17px;letter-spacing:1px;}
   body.tap .bar .bst{margin-left:0;}
+  body.tap .bar .clk{margin:0 auto;font-size:19px;letter-spacing:0;gap:5px;} body.tap .bar .clk small{display:none;} @media (max-width:760px){.bar .clk small{display:none;}}
   body.tap .wrap{display:flex;flex-direction:column;height:100vh;height:100dvh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:none;width:100%;margin:0;}
   body.tap .title{flex:0 0 auto;padding:6px 14px 2px;margin:0;}
   body.tap .title h1{font-size:18px;}
@@ -198,7 +208,7 @@
   body.full:not(.tap) .term,body.full:not(.tap) .app,body.full:not(.tap) #in,body.full:not(.tap) .tline{font-size:calc(14px*var(--k));} body.full:not(.tap) .inrow .ps,body.full:not(.tap) .tline .ps{font-size:calc(13px*var(--k));}
   body.full:not(.tap) .rail{--a:13px;--b:12.5px;--c:13.5px;} body.full:not(.tap) .rail[data-s="3"]{--a:14px;--b:13.5px;--c:15px;} body.full:not(.tap) .rail[data-s="4"]{--a:15.5px;--b:14.5px;--c:16.5px;}
   body.full:not(.tap) .rail .say{font-size:calc(var(--a)*var(--k));} body.full:not(.tap) .rail .check{font-size:calc(var(--b)*var(--k));} body.full:not(.tap) .rail .check .now{font-size:calc(var(--c)*var(--k));}
-  body.full:not(.tap) .bar .name,body.full:not(.tap) .bar .blv,body.full:not(.tap) .bar .bst,body.full:not(.tap) .lnav,body.full:not(.tap) .lnav button{font-size:calc(12px*var(--k));} body.full:not(.tap) .bar .blk{font-size:calc(20px*var(--k));}
+  body.full:not(.tap) .bar .name,body.full:not(.tap) .bar .blv,body.full:not(.tap) .bar .bst,body.full:not(.tap) .lnav,body.full:not(.tap) .lnav button{font-size:calc(12px*var(--k));} body.full:not(.tap) .bar .blk{font-size:calc(20px*var(--k));} body.full:not(.tap) .bar .clk{font-size:calc(22px*var(--k));} body.full:not(.tap) .bar .clk small{font-size:calc(12px*var(--k));}
   body.full:not(.tap) .btns button,body.full:not(.tap) .menu button{font-size:calc(13px*var(--k));} body.full:not(.tap) .ways .go{font-size:calc(14px*var(--k));}
   body.full:not(.tap) .confirm .card,body.full:not(.tap) .matrix>:not(canvas),body.full:not(.tap) .book>:not(canvas),body.full:not(.tap) #projov>*{zoom:var(--k);} body.full .matrix,body.full .book{position:fixed;border-radius:0;} body.full:not(.tap) .blkbox{max-width:none;}
   body.full:not(.tap) .pzov h2{font-size:calc(20px*var(--k));} body.full:not(.tap) .pzov .pzsub,body.full:not(.tap) .pzov .pzinfo{font-size:calc(13px*var(--k));max-width:none;} body.full:not(.tap) .pzbtns button{font-size:calc(14px*var(--k));}
@@ -235,7 +245,7 @@
   table.keys{width:100%;border-collapse:collapse;font-size:13.5px;}
   table.keys td{padding:6px 8px;border-bottom:1px solid var(--edge);color:var(--fg);vertical-align:top;}
   table.keys td:first-child{white-space:nowrap;width:40%;}
-  .confirm .usecard{max-width:600px;max-height:100%;overflow:auto;text-align:left;} table.use td:first-child{width:1%;} table.use td:last-child{white-space:nowrap;width:1%;} .use i{display:inline-block;width:7px;height:12px;margin-right:3px;background:#1c2836;} .use small{display:block;font-size:11.5px;color:var(--dim);}
+  .confirm .usecard{max-width:600px;max-height:100%;overflow:auto;text-align:left;} table.use td:first-child{width:1%;} table.use td:last-child{white-space:nowrap;width:1%;} .use i{display:inline-block;width:7px;height:12px;margin-right:3px;background:#1c2836;} .use small,.use em{display:block;font-size:11.5px;color:var(--dim);} .use em{font-style:normal;color:var(--amber);}
   .use .u1 i:nth-child(1){background:var(--amber);} .use .u2 i:nth-child(-n+2),.use .u3 i{background:var(--green);}
   kbd{display:inline-block;font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:2px 6px;color:var(--blue);}
   .keystip{margin:12px 0 14px;color:var(--dim);font-size:12.5px;text-align:center;}
@@ -516,7 +526,6 @@
   .gate .bcard em{flex:none;font-style:normal;font-size:12.5px;color:var(--green);} .gate .bcard small{font-size:12px;line-height:1.35;}
   .meter{height:12px;background:#0a0f16;border:1px solid var(--edge);padding:2px;margin-bottom:7px;} .meter i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--green) 0 6px,#4fc46d 6px 8px);}
   .confirm .gate .metert{margin:0 0 10px;font-size:12.5px;color:var(--dim);text-align:center;} .confirm .gate .lnk{display:block;margin:0 auto;border:none;background:none;padding:2px 8px;font-weight:400;font-size:13px;color:var(--dim);}
-  .low{color:var(--amber)!important;}
   .artcard .exout.many{display:block;white-space:pre;overflow-x:auto;color:#bde6ff;margin-top:4px;line-height:1.4;}
   .lsns{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px;}
   .lsn{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;font-family:var(--mono);font-size:13px;text-align:left;color:var(--fg);background:var(--panel2);border:1px solid var(--edge);border-radius:9px;padding:6px 10px;cursor:pointer;}
@@ -595,7 +604,7 @@
   </div>
 
   <div class="win" id="win" hidden>
-    <div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name" id="barName">greppo</span><span class="blv" id="barLvl"></span><button class="full" id="bFull" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="out" d="M1 5.5V1h4.5M10.5 1H15v4.5M15 10.5V15h-4.5M5.5 15H1v-4.5"/><path class="in" d="M5.5 1v4.5H1M10.5 1v4.5H15M10.5 15v-4.5H15M5.5 15v-4.5H1"/></svg></button><span class="blk" id="barLock" title="the secret word of this level"></span><span class="bst" id="barStage"></span></div>
+    <div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name" id="barName">greppo</span><span class="blv" id="barLvl"></span><button class="full" id="bFull" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="out" d="M1 5.5V1h4.5M10.5 1H15v4.5M15 10.5V15h-4.5M5.5 15H1v-4.5"/><path class="in" d="M5.5 1v4.5H1M10.5 1v4.5H15M10.5 15v-4.5H15M5.5 15v-4.5H1"/></svg></button><span class="blk" id="barLock" title="the secret word of this level"></span><span class="clk" id="barClock" role="timer" title="Time to play in the Sandbox. Then it is time for something new - and that gives new minutes." hidden></span><span class="bst" id="barStage"></span><i class="run" id="barRun" hidden></i></div>
     <div class="body">
       <div class="rail">
         <div class="scwrap" id="scwrap" hidden><div class="scene" id="scene"><canvas id="scv" role="img" aria-label="Greppo's cave: a picture of the folder you are in. Sub-folders are doorways, files are things on the floor."></canvas><div id="sclabs"></div><div id="scov" aria-hidden="true"></div><span id="scagain" aria-hidden="true">↻</span></div></div>
@@ -813,12 +822,66 @@
   }
   function saveSandbox(){
     if(!SW)return;
+    if(P.mode==='sandbox'&&W===SW&&!sbHold)deskTake();
     try{
       var s=JSON.stringify({v:1,user:USER,root:serNode(SW.root),vars:SW.vars});
       if(s.length>SB_MAX){if(!sbTooBig){sbTooBig=true;pr('<span class="er">Your world got too big to save! Remove some files (rm) and it will save again.</span>');}return;}
       sbTooBig=false;localStorage.setItem(SB_KEY,s);
     }catch(e){}
   }
+  /* The desk. The files of the Sandbox are a world of their own (saveSandbox). What else is there is kept, too, so that the
+     child can go away for a few lessons, or until tomorrow, and finds everything as he left it: the folder he was in, what
+     stands on the screen, the line he was typing, the lines that the arrow brings back, the rooms that are lit, a game that
+     is not over, a question about a name. (A project keeps its place in P.proj.cur.) It is taken after every command and on
+     the way out. Meanwhile the quest has its own screen and its own lines (deskQ). */
+  var DK_KEY='greppo_sandbox_desk_v1',DK_MAX=24000,desk=null,deskQ=null;
+  function deskTake(){
+    var scr=[],n=0,i,lit=[];
+    for(i=lines.length-1;i>=0&&n<DK_MAX;i--)if(notBack(lines[i])){n+=lines[i].length;scr.unshift(lines[i]);}
+    if(sc&&sc.lit)[{node:SW.root,path:'/'}].concat(listAll(SW.root,'',[])).forEach(function(x){if(x.node.t==='d'&&sc.lit.has(x.node))lit.push(x.path);});
+    desk={v:1,at:abspath(cwd),scr:scr,hist:hist.slice(-60),row:TOUCH?'':inp.value,lit:lit.slice(0,300),ttt:ttt,bs:bs,sud:sud,ask:proj&&proj.ask.length?proj.p.id:''};
+    try{localStorage.setItem(DK_KEY,JSON.stringify(desk));}catch(e){}
+  }
+  /* what was kept in the browser is checked piece by piece: a word that is not right is left out, never trusted */
+  function deskLoad(){
+    var d=null,o={},g;
+    function strs(L,n){return (Array.isArray(L)?L:[]).filter(function(x){return typeof x==='string';}).slice(-n);}
+    function nums(L,n){return Array.isArray(L)&&L.length===n&&L.every(function(x){return typeof x==='number'||typeof x==='boolean';});}
+    function sea(b){return !!b&&nums(b.fired,25)&&nums(b.flag,25)&&Array.isArray(b.ship)&&nums(b.ship,b.ship.length);}
+    try{d=JSON.parse(localStorage.getItem(DK_KEY));}catch(e){}
+    if(!d||d.v!==1)return null;
+    o.at=typeof d.at==='string'?d.at:'';o.row=typeof d.row==='string'?d.row.slice(0,400):'';o.ask=typeof d.ask==='string'?d.ask:'';
+    o.scr=strs(d.scr,180).map(function(l){return l.replace(/<(?!\/?(?:span|b|i|small|code)(?: class="[\w -]*"| style="color:#[0-9a-f]{3,8}")?>)/gi,'&lt;');});          /* only the colours of the terminal */
+    o.hist=strs(d.hist,60);o.lit=strs(d.lit,300);
+    g=d.ttt;o.ttt=g&&Array.isArray(g.b)&&g.b.length===9&&g.b.every(function(x){return x===' '||x==='X'||x==='O';})?{b:g.b}:null;
+    g=d.bs;o.bs=g&&sea(g.enemy)&&sea(g.you)&&Array.isArray(g.hunt)&&nums(g.hunt,g.hunt.length)?g:null;
+    g=d.sud;o.sud=g&&(g.N===4||g.N===6)&&nums(g.sol,g.N*g.N)&&nums(g.cur,g.N*g.N)&&nums(g.given,g.N*g.N)?g:null;
+    return o;
+  }
+  /* into the Sandbox: the desk as it was. null: there is none yet */
+  function deskPut(){
+    var d=desk||deskLoad(),n;
+    deskQ={lines:lines,hist:hist,row:inp.value};
+    lines=[];hist=[];inp.value='';
+    if(!d)return null;
+    n=d.at?fromAbs(d.at):null;if(n&&n.t==='d')cwd=n;
+    lines=d.scr.slice();hist=d.hist.slice();inp.value=TOUCH?'':d.row;ttt=d.ttt;bs=d.bs;sud=d.sud;
+    if(sc&&sc.lit)d.lit.forEach(function(p){var x=fromAbs(p);if(x&&x.t==='d')sc.lit.add(x);});
+    return d;
+  }
+  /* out of it: back to the screen of the quest */
+  function deskAway(){
+    ttt=bs=sud=null;
+    if(deskQ){lines=deskQ.lines.filter(notBack);hist=deskQ.hist;inp.value=deskQ.row;deskQ=null;}
+  }
+  /* from the Sandbox to an old level, a lesson, a question or a new game: everything is put down */
+  function deskLeave(){
+    if(P.mode!=='sandbox')return;
+    if(kb)kbEnd('');
+    saveSandbox();proj=null;P.mode='quest';deskAway();document.body.classList.remove('sb');
+  }
+  /* "welcome back" is said once: the next time it is not on the screen any more */
+  function notBack(l){return l.indexOf('<i class="back">')!==0;}
   /* true when node n is x itself or one of the folders above x */
   function holds(n,x){for(var c=x;c;c=c.parent)if(c===n)return true;return false;}
   /* like resolve(), but makes the missing folders on the way (mkdir -p, project setup) */
@@ -848,7 +911,14 @@
   var st={cmd:'',args:[],cwdAbs:'',catAbs:null,out:''};
   function prompt(){if(rt)return rtPrompt();var p=abspath(cwd),hp=HOME();if(p.indexOf(hp)===0)p='~'+p.slice(hp.length);return USER+'@greppo:'+(p||'/')+'$';}
   var lines=[];
-  function pr(h){if(rt)rt.b.open=false;lines.push(h);while(lines.length>(rt?600:180))lines.shift();var t=document.getElementById('term');t.innerHTML=lines.join('\n');t.scrollTop=t.scrollHeight;}
+  function pr(h){if(rt)rt.b.open=false;lines.push(h);while(lines.length>(rt?600:180))lines.shift();document.getElementById('term').innerHTML=lines.join('\n');termEnd();}
+  /* the last line stays in view, also when the words above the terminal grow later and it gets lower (a phone) - but not when somebody has scrolled up to read */
+  var termStay=true,termTop=0;
+  function termEnd(){var t=document.getElementById('term');termStay=true;t.scrollTop=t.scrollHeight;termTop=t.scrollTop;}
+  (function(t){
+    t.addEventListener('scroll',function(){if(t.scrollTop+t.clientHeight>=t.scrollHeight-4)termStay=true;else if(t.scrollTop<termTop-2)termStay=false;termTop=t.scrollTop;});
+    if(window.ResizeObserver)new ResizeObserver(function(){if(termStay)termEnd();}).observe(t);
+  })(document.getElementById('term'));
   function clearTerm(){lines=[];if(rt){rt.b.L=lines;rt.b.open=false;}document.getElementById('term').innerHTML='';}
   function esc(s){return(s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function matchGlob(name,pat){var re='^'+pat.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$';return new RegExp(re).test(name);}
@@ -1061,7 +1131,7 @@
       last=r;
     }
     if(cmd==='cat'&&!a.length&&!pipe){kbStart(o,last,raw);return;}          /* cat > file: the text comes from the keyboard */
-    if(pipe)res={text:feed(),errs:''};
+    if(pipe)res=feed();
     else if(!cmd)res={text:'',errs:''};
     else{
       if(cmd==='cat'&&last.op==='>>'){same=a.filter(function(p){return resolve(p)===o.f;});a=a.filter(function(p){return resolve(p)!==o.f;});same.forEach(function(p){var h='<span class="er">cat: '+esc(p)+': input file is output file</span>';errs+=h+'\n';pr(h);});}
@@ -1103,19 +1173,20 @@
   function pipeSource(cmd,args){return ((cmdText(cmd,args)||'')+'').replace(/\n$/,'');}
   /* a | b | c: what the first command prints goes through all the others */
   function runPipe(stages,reds,raw){
-    var out;
-    function flow(){
-      var f=stages[0],o,i;
-      if(cmdText(f[0],f.slice(1))!==null)o=pipeSource(f[0],f.slice(1));
-      else if(!isKnown(f[0])||NO_TEXT[f[0]]||((f[0] in CMD_LEVEL)&&!cmdLearned(f[0])))o='';
-      else o=runText(f[0],f.slice(1),raw).text.replace(/\n$/,'');
+    var o,i,m;
+    function flow(){          /* {text, errs}: what comes out at the end, and what the first command had to say about a mistake (it stands on the screen already) */
+      var f=stages[0],r=NO_TEXT[f[0]]?{text:'',errs:''}:runText(f[0],f.slice(1),raw),o=r.text.replace(/\n$/,''),i;
       for(i=1;i<stages.length;i++)o=pipeFilter(stages[i][0],stages[i].slice(1),o);
-      return o;
+      return {text:o===''?'':o+'\n',errs:r.errs,out:o};
     }
-    if(reds.length)return runArrow(stages[stages.length-1],reds,raw,function(){var o=flow();return o===''?'':o+'\n';},stages);
-    out=flow();
-    st={cmd:'pipe',args:[],cwdAbs:abspath(cwd),catAbs:null,out:out,raw:raw,stages:stages};   /* stages: for the cave, which shows the page going through every step */
-    pr('<span class="pipe">'+esc(out)+'</span>');
+    function state(out){st={cmd:'pipe',args:[],cwdAbs:abspath(cwd),catAbs:null,out:out,raw:raw,stages:stages};}   /* stages: for the cave, which shows the page going through every step */
+    for(i=0;i<stages.length;i++){          /* a wrong word in the middle of a pipe must not go unnoticed */
+      o=stages[i];m=(o[0] in CMD_LEVEL)&&!cmdLearned(o[0])?lockMsg(o[0]):isKnown(o[0])?'':unknownMsg(o[0],o.slice(1));
+      if(m){state(m);pr(m);sfx('error');return done();}
+    }
+    if(reds.length)return runArrow(stages[stages.length-1],reds,raw,flow,stages);
+    o=flow();state(o.errs+o.out);
+    if(!o.errs||o.out)pr('<span class="pipe">'+esc(o.out)+'</span>');
     done();
   }
   /* is it a command at all (typed right)? */
@@ -1229,11 +1300,11 @@
       else O('set: guard your files from &gt; with <b>set -o noclobber</b>, stop guarding with <b>set +o noclobber</b>. <span class="dim">Now it is '+(W.guard?'on':'off')+'.</span>');
       return done();
     }
-    if(cmd==='cp'){if(a.length<2){O('cp: cp <from> <to>');return done();}var s=resolve(a[0]);if(!s||s.t!=='f'){O('<span class="er">cp: can only copy a file</span>');return done();}var dd=resolve(a[1]),nm;if(dd&&dd.t==='d'){nm=s.name;}else{var nb={};dd=parentOf(a[1],nb);nm=nb.n;}if(!dd||dd.t!=='d'){O('<span class="er">cp: bad path</span>');return done();}if(dd.ch[nm]===s){O('<span class="er">cp: '+esc(a[0])+' and '+esc(a[1])+' are the same file</span>');return done();}var cpo=s.open;dd.ch[nm]=F(nm,s.content);dd.ch[nm].parent=dd;dd.ch[nm].open=cpo;return done();}
-    if(cmd==='mv'){if(a.length<2){O('mv: mv <from> <to>');return done();}var s=resolve(a[0]);if(!s||!s.parent){O('<span class="er">mv: '+esc(a[0])+': not found</span>');return done();}var dd=resolve(a[1]),nm;if(dd&&dd.t==='d'){nm=s.name;}else{var nb={};dd=parentOf(a[1],nb);nm=nb.n;}if(!dd||dd.t!=='d'){O('<span class="er">mv: bad path</span>');return done();}if(dd.ch[nm]===s){O('<span class="er">mv: '+esc(a[0])+' and '+esc(a[1])+' are the same file</span>');return done();}if(dd.ch[nm]&&(s.t!=='f'||dd.ch[nm].t!=='f')){O('<span class="er">mv: '+esc(nm)+' already exists</span>');return done();}if(dd.ch[nm]&&dd.ch[nm].locked){O('<span class="er">mv: '+esc(nm)+' is locked 🔒. Unlock it first with chmod +w '+esc(a[1])+'</span>');return done();}if(holds(s,home)){O('<span class="er">mv: that would move your home folder \u2014 it has to stay where it is</span>');return done();}if(holds(s,dd)){O('<span class="er">mv: a folder cannot move inside itself</span>');return done();}delete s.parent.ch[s.name];s.name=nm;s.parent=dd;dd.ch[nm]=s;return done();}
+    if(cmd==='cp'){if(a.length<2){O('cp: what, and where to? First the file, then its new place.');return done();}var s=resolve(a[0]);if(!s||s.t!=='f'){O('<span class="er">cp: can only copy a file</span>');return done();}var dd=resolve(a[1]),nm;if(dd&&dd.t==='d'){nm=s.name;}else{var nb={};dd=parentOf(a[1],nb);nm=nb.n;}if(!dd||dd.t!=='d'){O('<span class="er">cp: bad path</span>');return done();}if(dd.ch[nm]===s){O('<span class="er">cp: '+esc(a[0])+' and '+esc(a[1])+' are the same file</span>');return done();}var cpo=s.open;dd.ch[nm]=F(nm,s.content);dd.ch[nm].parent=dd;dd.ch[nm].open=cpo;return done();}
+    if(cmd==='mv'){if(a.length<2){O('mv: what, and where to? First the file, then its new place (or its new name).');return done();}var s=resolve(a[0]);if(!s||!s.parent){O('<span class="er">mv: '+esc(a[0])+': not found</span>');return done();}var dd=resolve(a[1]),nm;if(dd&&dd.t==='d'){nm=s.name;}else{var nb={};dd=parentOf(a[1],nb);nm=nb.n;}if(!dd||dd.t!=='d'){O('<span class="er">mv: bad path</span>');return done();}if(dd.ch[nm]===s){O('<span class="er">mv: '+esc(a[0])+' and '+esc(a[1])+' are the same file</span>');return done();}if(dd.ch[nm]&&(s.t!=='f'||dd.ch[nm].t!=='f')){O('<span class="er">mv: '+esc(nm)+' already exists</span>');return done();}if(dd.ch[nm]&&dd.ch[nm].locked){O('<span class="er">mv: '+esc(nm)+' is locked 🔒. Unlock it first with chmod +w '+esc(a[1])+'</span>');return done();}if(holds(s,home)){O('<span class="er">mv: that would move your home folder \u2014 it has to stay where it is</span>');return done();}if(holds(s,dd)){O('<span class="er">mv: a folder cannot move inside itself</span>');return done();}delete s.parent.ch[s.name];s.name=nm;s.parent=dd;dd.ch[nm]=s;return done();}
     if(cmd==='rm'){var rec=false,ts=[];for(var i=0;i<a.length;i++){if(a[i][0]==='-'){if(a[i].indexOf('r')>=0)rec=true;}else ts.push(a[i]);}if(!ts.length){O('rm: what to remove?');return done();}for(var j=0;j<ts.length;j++){var n=resolve(ts[j]);if(!n){O('<span class="er">rm: '+esc(ts[j])+': not found</span>');continue;}if(holds(n,home)){O('<span class="er">rm: that would delete your home folder \u2014 I will not do that!</span>');continue;}if(holds(n,cwd)||!n.parent){O('<span class="er">rm: step out first</span>');continue;}if(n.locked){O('<span class="er">rm: '+esc(n.name)+' is locked 🔒. Unlock it first with chmod +w '+esc(ts[j])+'</span>');continue;}if(n.t==='d'&&keys(n).length&&!rec){O('<span class="er">rm: '+esc(n.name)+' is a full folder. Use rm -r '+esc(ts[j])+'</span>');continue;}delete n.parent.ch[n.name];}return done();}
-    if(cmd==='find'){if(!a.length){O('find: find <name>');return done();}var all=listAll(cwd,abspath(cwd),[]),hits=all.filter(function(e){return a[0].indexOf('*')>=0?matchGlob(e.node.name,a[0]):e.node.name===a[0];});if(!hits.length){O('(not found)');}else hits.forEach(function(e){O(e.path);});return done();}
-    if(cmd==='grep'){if(a.length<1){O('grep: grep <word> [file]');return done();}var word=a[0];var files=[];if(a[1]){var f=resolve(a[1]);if(f&&f.t==='f')files.push({node:f,path:abspath(f)});}else{files=listAll(cwd,abspath(cwd),[]).filter(function(e){return e.node.t==='f';});}var any=false;files.forEach(function(e){e.node.content.split('\n').forEach(function(ln){if(ln.toLowerCase().indexOf(word.toLowerCase())>=0){any=true;O('<span class="hi">'+esc(e.path)+'</span>: '+esc(ln));}});});if(!any)O('(no matches)');return done();}
+    if(cmd==='find'){if(!a.length){O('find: which file? Write its name after find.');return done();}var all=listAll(cwd,abspath(cwd),[]),hits=all.filter(function(e){return a[0].indexOf('*')>=0?matchGlob(e.node.name,a[0]):e.node.name===a[0];});if(!hits.length){O('(not found)');}else hits.forEach(function(e){O(e.path);});return done();}
+    if(cmd==='grep'){if(a.length<1){O('grep: which word? Write it after grep, and then the file to look in.');return done();}var word=a[0];var files=[];if(a[1]){var f=resolve(a[1]);if(!f||f.t!=='f'){O('<span class="er">grep: '+esc(a[1])+(f?' is a folder':': no such file')+'</span>');return done();}files.push({node:f,path:abspath(f)});}else{files=listAll(cwd,abspath(cwd),[]).filter(function(e){return e.node.t==='f';});}var any=false;files.forEach(function(e){e.node.content.split('\n').forEach(function(ln){if(ln.toLowerCase().indexOf(word.toLowerCase())>=0){any=true;O('<span class="hi">'+esc(e.path)+'</span>: '+esc(ln));}});});if(!any)O('(no matches)');return done();}
     if(cmd==='head'||cmd==='tail'){
       var hq=htArgs(a),hf;
       if(!hq.files.length){O(cmd+': which file? e.g. '+cmd+' library/poem.txt');return done();}
@@ -1260,7 +1331,7 @@
     if(cmd==='history'){var hh=hist.slice(-20).map(function(x,i){return '  '+(i+1)+'  '+x;}).join('\n');O(esc(hh)||'(no history yet)');return done();}
     if(cmd==='rev'){if(!a.length){O('rev: which file? e.g. rev library/poem.txt');return done();}var rf=resolve(a[0]);if(!rf||rf.t!=='f'){O('<span class="er">rev: '+esc(a[0])+': no such file</span>');return done();}O(esc((rf.content||'').replace(/\n$/,'').split('\n').map(function(x){return x.split('').reverse().join('');}).join('\n')));return done();}
     if(cmd==='nl'){if(!a.length){O('nl: which file? e.g. nl library/poem.txt');return done();}var nf=resolve(a[0]);if(!nf||nf.t!=='f'){O('<span class="er">nl: '+esc(a[0])+': no such file</span>');return done();}O(esc((nf.content||'').replace(/\n$/,'').split('\n').map(function(x,i){return '     '+(i+1)+'  '+x;}).join('\n')));return done();}
-    if(cmd==='tr'){if(a.length<3){O('tr: tr <from> <to> <file> e.g. tr a-z A-Z library/poem.txt');return done();}var tf=resolve(a[2]);if(!tf||tf.t!=='f'){O('<span class="er">tr: '+esc(a[2])+': no such file</span>');return done();}O(esc(trApply((tf.content||'').replace(/\n$/,''),[a[0],a[1]])));return done();}
+    if(cmd==='tr'){if(a.length<3){O('tr: which letters into which, and in which file? e.g. tr a-z A-Z library/poem.txt');return done();}var tf=resolve(a[2]);if(!tf||tf.t!=='f'){O('<span class="er">tr: '+esc(a[2])+': no such file</span>');return done();}O(esc(trApply((tf.content||'').replace(/\n$/,''),[a[0],a[1]])));return done();}
     if(cmd==='cut'){if(!a.length){O('cut: e.g. cut -c1-3 library/colors.txt');return done();}var cfa=a[a.length-1],cf=resolve(cfa);if(!cf||cf.t!=='f'){O('<span class="er">cut: '+esc(cfa)+': no such file. e.g. cut -c1-3 library/colors.txt</span>');return done();}O(esc(cutApply((cf.content||'').replace(/\n$/,'').split('\n'),a.slice(0,-1))));return done();}
     if(cmd==='chmod'){if(a.length<2){O('chmod: lock a file so it can\'t change: chmod -w file  (unlock: chmod +w file)');return done();}var cf2=resolve(a[1]);if(!cf2){O('<span class="er">chmod: '+esc(a[1])+': no such file</span>');return done();}if(a[0]==='-w'){cf2.locked=true;O('<span class="ok">Locked \ud83d\udd12 '+esc(cf2.name)+'</span> \u2014 now it cannot be changed or deleted.');}else if(a[0]==='+w'){cf2.locked=false;O('<span class="ok">Unlocked \ud83d\udd13 '+esc(cf2.name)+'</span> \u2014 you can change it again.');}else{O('chmod: use -w to lock or +w to unlock');}return done();}
     if(cmd==='id'){O('uid=1000('+USER+') gid=1000(explorers) groups=explorers,players');return done();}
@@ -1284,9 +1355,16 @@
     }
     if(cmd==='repeat'){var rn=parseInt(a[0],10),rest=a.slice(1).join(' ');if(!rn||!rest){O('repeat: do something many times: repeat 3 echo hi');return done();}var rst=st;inScript=true;for(var ri=0;ri<Math.min(rn,20);ri++)exec(rest);inScript=false;st={cmd:'repeat',args:a,cwdAbs:abspath(cwd),catAbs:null,out:'',raw:rawLine,inner:st!==rst?st:null};return done();}
     if(funCmd(cmd,a,O))return done();
+    O(unknownMsg(cmd,a));sfx('error');
+    if(onlyReal(cmd))return done();
+    if(!inScript&&goalStep())tryBad(goalStep(),false,'');          /* (a mistyped word is no try that could finish the step, but it is a mistake) */
+  }
+  /* a command that only the real terminal of the blocks knows */
+  function onlyReal(cmd){return !!GS&&(cmd in GS.C||cmd in GS.B)&&PACKS.some(function(p){return p.nL&&packOpen(p);});}
+  function unknownMsg(cmd,a){
     var sug=suggest(cmd,a);
-    if(GS&&(cmd in GS.C||cmd in GS.B)&&PACKS.some(function(p){return p.nL&&packOpen(p);})){O('<span class="er">'+esc(cmd)+': command not found here.</span> It works on the real terminal, in the lessons: press <b>Practice</b>.');sfx('error');return done();}
-    O(sug?('<span class="er">'+esc(cmd)+': command not found</span> \u2014 '+sug):('<span class="er">'+esc(cmd)+': command not found \u2014 type help. Tip: try meow, dance, fortune or rainbow!</span>'));sfx('error');
+    if(onlyReal(cmd))return '<span class="er">'+esc(cmd)+': command not found here.</span> It works on the real terminal, in the lessons: press <b>Practice</b>.';
+    return sug?('<span class="er">'+esc(cmd)+': command not found</span> \u2014 '+sug):('<span class="er">'+esc(cmd)+': command not found \u2014 type help. Tip: try meow, dance, fortune or rainbow!</span>');
   }
   function lockMsg(cmd){return '<span class="hi">🔒 You haven\'t earned <b>'+esc(cmd)+'</b> yet!</span> It unlocks when you reach <b>Level '+(CMD_LEVEL[cmd]+1)+' — '+esc(LEVELS[CMD_LEVEL[cmd]].title)+'</b>. Keep going and it\'s yours!'+(P.mode==='sandbox'?' <span class="dim">(type quest to continue the story)</span>':'');}
   /* ---- "command not found" helpers: a typo, CAPITALS, a missing space, or a
@@ -1386,9 +1464,9 @@
         if(a[0]!=='yes'){O('<span class="hi">newworld</span> wipes YOUR whole sandbox world and gives you a fresh one. Everything you built would be gone! If you are really sure, type: <b>newworld yes</b>');return true;}
         proj=null;P.proj.cur=null;SW=mkWorld(seed());useWorld(SW);st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();saveSandbox();
         O('<span class="ok">A brand-new world!</span> You are home (~).');renderSandboxRail();return true;
-      case 'ttt': case 'tictactoe': tttStart(O);return true;
-      case 'battleship': case 'bs': bsStart(O);return true;
-      case 'sudoku': sudStart(O,a[0]&&/easy/i.test(a[0]));return true;
+      case 'ttt': case 'tictactoe': bs=sud=null;tttStart(O);return true;          /* (only one game is open at a time: they all want to hear a1) */
+      case 'battleship': case 'bs': ttt=sud=null;bsStart(O);return true;
+      case 'sudoku': ttt=bs=null;sudStart(O,a[0]&&/easy/i.test(a[0]));return true;
       case 'symbols': case 'operators': O(SYMBOLS);return true;
       case 'games': O('<span class="hi">Games:</span>  ttt (tic-tac-toe)   ·   bs (battleship vs Greppo, use flag b3)   ·   sudoku (or sudoku easy)\n<span class="hi">Fun:</span>    meow  woof  dance  rainbow  fortune  magic   ·   things lists what you can furnish your rooms with   ·   ls -a finds hidden files   ·   symbols explains > >> ~ .. . *');return true;
       case 'things': (function(){
@@ -1690,7 +1768,7 @@
     });});
     (G.quiz||[]).forEach(function(q){          /* what Greppo asks in the Sandbox */
       if(ids[q.id])errs.push('dup question '+q.id);ids[q.id]=1;
-      if(!q.ask||!q.of||(q.choose?q.choose.length<2:!(q.check&&(q.cmd||q.cmds))))errs.push('question '+q.id+' needs of, ask, and answers or a command with its check');
+      [q].concat(q.alts||[]).forEach(function(v){if(!v||!v.ask||!q.of||!v.choose!==!q.choose||(v.choose?v.choose.length<2:!(v.check&&(v.cmd||v.cmds))))errs.push('question '+q.id+(v===q?'':', a variant,')+' needs of, ask, and answers or a command with its check');});
     });
     var SB=G.sandbox;
     if(SB&&!(SB.minutes>0&&SB.most>=SB.minutes&&SB.earn&&['lesson','challenge','project'].every(function(k){return SB.earn[k]>0;})&&Array.isArray(SB.ask)&&SB.ask[0]>0&&SB.ask[1]>=SB.ask[0]&&SB.again>=1))errs.push('sandbox needs minutes, most, earn (lesson, challenge, project), ask [from, to] and again');
@@ -1846,7 +1924,7 @@
     /* Pick a random variant for any task that has alternatives, so repeats and
        practice runs feel different each time. */
     var t=ls.tasks.map(function(tk){if(tk.alts&&tk.alts.length){var pool=[tk].concat(tk.alts);return pool[Math.floor(Math.random()*pool.length)];}return tk;});
-    if(ls.checkpoint){var added=0;for(var i=0;i<MORDER.length;i++){var b=MORDER[i];if(P.review[b]&&REVIEWQ[b]&&added<3){t.push(REVIEWQ[b]);added++;}}}
+    if(ls.checkpoint){var added=0;for(var i=0;i<MORDER.length;i++){var b=MORDER[i];if(P.review[b]&&REVIEWQ[b]&&cmdLearned(b)&&added<3){t.push(REVIEWQ[b]);added++;}}}
     return t;
   }
 
@@ -2089,17 +2167,48 @@
     if(q.exact&&!t.ch&&!t.cmds){odd=now.length===0?'is empty':(now.length<q.lines.length?'has '+now.length+(now.length===1?' line':' lines')+', it needs '+q.lines.length:'');for(p=0;!odd&&p<now.length;p++)if(now[p]!==q.lines[p])odd='line '+(p+1)+' is not right yet';if(odd)return '<b>Almost!</b> '+esc(w.path)+' '+esc(odd)+'. Look inside with <b>cat '+esc(w.path)+'</b>, then try again.';}
     return '';
   }
-  var missN=0,missTold=false;
+  /* missN - tries that did not finish the step; badN - those of them that went wrong (looking around is no mistake), badL - in which commands */
+  var missN=0,missTold=false,badN=0,badL=[];
+  function tryNew(){missN=badN=0;badL=[];missTold=false;}
+  /* the commands of the last line; and which of them went wrong: '' - none, '?' - a word that nobody knows. A mistyped name counts for the command that was meant. */
+  function lineCmds(){
+    var L=[],first=true;
+    shRead(st.raw||'').forEach(function(w){if(w.op)first=w.op==='|';else if(first){L.push(/^\.\/|^bash$/.test(w.t)?'run':w.t);first=false;}});
+    return L;
+  }
+  function wrongCmd(){
+    var o=st.out||'',L=lineCmds(),m;
+    if(!/class="er"/.test(o)&&!(L.length===1&&o.indexOf(L[0]+': ')===0))return '';          /* (cp alone: it only says what it needs) */
+    if(/not found here/.test(o))return '?';          /* (right, but on the other terminal) */
+    if((m=/class="er">([a-z]+):/.exec(o))&&L.indexOf(m[1])>=0&&errOk(m[1]))return m[1];
+    if(L.length===1&&errOk(L[0]))return L[0];
+    return (m=/(?:mean|Try|command:|type) <b>([a-z]+)/.exec(o))&&errOk(m[1])?m[1]:'?';
+  }
+  function tryBad(t,same,talk){
+    var c=wrongCmd(),L=stepAbout(t);
+    if(talk)L=['echo'];          /* the wrong arrow: the questions about echo are about arrows */
+    else if(c&&c!=='?'){if(stepCmds(t).indexOf(c)<0)return;L=[c];}
+    else if(!c&&!same)return;
+    badN++;badL=badL.concat(L);
+  }
+  /* a step was hard: it needed the whole hint, or a wrong answer, or two tries that went wrong. Then something of this kind comes again in the Sandbox. */
+  function stepHard(t){
+    var no=t.opts&&pk&&Object.keys(pk.no).length,L=hintLevel>1||no?stepAbout(t):badN>1?badL:[],r=blk&&!t.ch&&(curLesson().raw||[])[P.task];
+    if(!L.length||t.ch)return;
+    if(blk&&blk.ask){blk.bad=blk.bad||2;return;}          /* (askDone counts it) */
+    errAdd(L,1);
+    if(r&&askSteps(curLesson()).indexOf(r)>=0&&P.sb.miss.indexOf(r.id)<0)P.sb.miss=P.sb.miss.concat(r.id).slice(-20);
+  }
   function taskMiss(t,open,inDir){
     if(!t||!t.cmd)return;
     missN++;
-    var talk=arrowTalk(t);
+    var talk=arrowTalk(t),want=t.cmd.trim().split(/\s+/),w0=want[0],pipe=t.cmd.indexOf('|')>=0;
+    var same=pipe?(st.cmd==='pipe'):(w0.indexOf('=')>0?st.cmd==='set':st.cmd===w0);
+    tryBad(t,same&&!open&&!t.cmds,talk);
     if(t.ch)blkParts();
     if(talk){say(talk);return;}
     if(t.ch)return;
     if(t.cmds){if(t.cmds.some(function(c){return st.cmd===c.trim().split(/\s+/)[0];})&&!/class="er"/.test(st.out||''))say('Good \u2014 keep going until this step is done.');else if(missN>=4&&!missTold&&!hintLevel){missTold=true;say('Not sure what to type? Press the <b>Hint</b> button \u2014 that is what it is for!');}return;}
-    var want=t.cmd.trim().split(/\s+/),w0=want[0],pipe=t.cmd.indexOf('|')>=0;
-    var same=pipe?(st.cmd==='pipe'):(w0.indexOf('=')>0?st.cmd==='set':st.cmd===w0);
     if(same&&inDir&&w0!=='cd'&&abspath(cwd)!==norm(inDir)){say('\ud83d\udccd Right idea \u2014 but this step works from the folder <b>'+esc(inDir)+'</b>. Go there first: <b>cd '+esc(inDir)+'</b>');return;}
     if(same&&open){say('Good \u2014 keep going until this step is done.');return;}
     if(same&&pipe){say('<b>Almost!</b> A pipe is the right idea \u2014 now check each part of it, letter by letter.');return;}
@@ -2108,8 +2217,8 @@
   }
   function renderHead(){
     var lv=curLevel();
-    var low=P.mode==='sandbox'&&sbOn()&&P.sb.left<=120;['lvl','barLvl'].forEach(function(x){document.getElementById(x).classList.toggle('low',low);});
-    if(P.mode==='sandbox')setLvl('Sandbox'+(sbOn()?'   \u00b7   \u23f3 '+sbMin()+' min':''),sbOn()?'Sandbox \u23f3 '+sbMin()+' min':'Sandbox');
+    clockShow();
+    if(P.mode==='sandbox')setLvl('Sandbox');
     else if(blk&&blk.ask)setLvl('\u2753 A question   \u00b7   then back to the Sandbox','\u2753 A question');
     else if(blk){var bl=curLesson(),bk=bl.ch?P.lesson-blk.nL+1:P.lesson+1,bn=bl.ch?blk.lessons.length-blk.nL:blk.nL;setLvl((bl.ch?'Challenge ':blk.title+'   \u00b7   lesson ')+bk+' of '+bn,(bl.ch?'Challenge ':blk.title+' \u00b7 ')+bk+'/'+bn);}
     else if(grown)setLvl('Graduated! ⭐');else if(lv)setLvl('Level '+(P.lvl+1)+' of '+LEVELS.length+'   ·   lesson '+(P.lesson+1)+' of '+lv.lessons.length,'Level '+(P.lvl+1)+' · '+(P.lesson+1)+'/'+lv.lessons.length);else setLvl('All done!');
@@ -2140,7 +2249,7 @@
 
   function startLesson(){
     if(kb){kb=null;kbShow();}
-    P.task=0;hintUsed=false;hintLevel=0;missN=0;missTold=false;curTasks=buildTasks(curLesson());
+    P.task=0;hintUsed=false;hintLevel=0;tryNew();curTasks=buildTasks(curLesson());
     if(blk){blkStart();return;}
     if(curLesson()&&curLesson().start)putFiles(curLesson().start);
     taskEnter();
@@ -2215,10 +2324,9 @@
   /* What the step you are on wants: its check as the content wrote it, and the
      words the child reads. Only the cave asks (it shows a ghost of the goal);
      nothing here decides anything. */
+  function goalStep(){return P.mode==='sandbox'?(proj&&proj.steps?proj.steps[proj.idx]:null):(!pendingWord&&curTasks&&P.task<curTasks.length?curTasks[P.task]:null);}
   function goalCheck(){
-    var t;
-    if(P.mode==='sandbox')t=proj&&proj.steps?proj.steps[proj.idx]:null;
-    else t=(!pendingWord&&curTasks&&P.task<curTasks.length)?curTasks[P.task]:null;
+    var t=goalStep();
     return t&&t.k?{k:t.k,text:String(t.q||t.d||'')}:null;
   }
   function sparkleLine(){pr('<span class="spk">   \u2728  \u00b7  \u2b50  \u00b7  \u2728  \u00b7  \u2b50  \u00b7  \u2728</span>');}
@@ -2235,8 +2343,9 @@
     var b=baseOf(t),lvl=t.q?2:1;
     if(t.why||t.opts)pr('<span class="ok">\u2714 '+(t.opts?'Right!':'Yes!')+'</span>'+(t.why?' '+rich(t.why):''));
     if(b){if(!(b in P.mastery)||P.mastery[b]<lvl)P.mastery[b]=lvl;if(t.q){if(hintUsed)P.review[b]=1;else delete P.review[b];}}
+    stepHard(t);
     renderMastery();
-    P.task++;hintUsed=false;hintLevel=0;missN=0;missTold=false;sfx('ding');flashPet('happy');renderChecklist();
+    P.task++;hintUsed=false;hintLevel=0;tryNew();sfx('ding');flashPet('happy');renderChecklist();
     if(P.task>=curTasks.length){awardLetters();return;}
     taskEnter();renderChecklist();
     say(t.why?(t.opts?'<b>Right!</b> ':'<b>Yes!</b> ')+rich(t.why):(t.q?'Correct! Next question \u2192':'Nice! Next step \u2192'));
@@ -2319,30 +2428,36 @@
   function backLabel(){return TOUCH?'Quest':'Back to quest';}      /* six buttons share a phone's width */
   function setMode(m,noResume){
     if(m==='sandbox'&&sbOn()&&P.sb.left<=0){sbGate();return;}
+    if(kb&&P.mode==='sandbox')kbEnd('');          /* cat > file: what was typed so far is in the file */
     if(kb){kb=null;kbShow();}
     if(m==='sandbox'&&practice)exitPractice(false);
-    P.mode=m;save();hintLevel=0;missN=0;missTold=false;tipTry='';
+    var was=P.mode,d;
+    if(was==='sandbox'&&m!=='sandbox')saveSandbox();
+    P.mode=m;save();hintLevel=0;tryNew();tipTry='';
     var b=document.getElementById('bMode');
     document.body.classList.toggle('sb',m==='sandbox');
     if(m==='sandbox'){
       if(!SW)SW=loadSandbox();
-      useWorld(SW);st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
+      if(was!=='sandbox'){useWorld(SW);d=deskPut();}
+      st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
       if(b)b.textContent=backLabel();
       sbActions=0;
-      pr('<span class="ok">Sandbox mode!</span> Your own world \u2014 what you build here is <b>saved</b>. Type <span class="hi">'+(PROJECTS.length?'projects</span> to build something, <span class="hi">':'')+'games</span> for games and fun, <span class="hi">quest</span> to go back.');
+      if(d)pr('<i class="back"><span class="ok">Sandbox mode!</span> Welcome back, everything is as you left it.'+(cwd===home?'':' You are in <b>'+esc(prompt().replace(/^[^:]*:|\$$/g,''))+'</b>.')+(ttt||bs||sud?' Your game is still open: play on, or type <b>stop</b>.':'')+' <span class="dim">('+(PROJECTS.length?'<span class="hi">projects</span>, ':'')+'<span class="hi">games</span>, <span class="hi">quest</span> to go back)</span></i>');
+      else pr('<span class="ok">Sandbox mode!</span> Your own world \u2014 what you build here is <b>saved</b>. Type <span class="hi">'+(PROJECTS.length?'projects</span> to build something, <span class="hi">':'')+'games</span> for games and fun, <span class="hi">quest</span> to go back.');
       if(sbOn()&&!P.sb.told)pr('<span class="hi">\u23f3 '+sbMin()+' min</span> to play here. Every new lesson adds '+SBC.earn.lesson+', a challenge or a project '+SBC.earn.challenge+'.');
       sbSeen=Date.now();if(P.sb){P.sb.want=0;if(sbOn())P.sb.told=1;save();}if(b)b.classList.remove('fresh');          /* (later the bar alone shows the minutes) */
-      say('<b>Sandbox:</b> this world is yours \u2014 nothing can go wrong. Type <b>projects</b> for things to build, or <b>quest</b> when you want to grow me more.');
+      say('<b>Sandbox:</b> '+(d?'everything is as you left it.':'this world is yours \u2014 nothing can go wrong.')+' Type <b>projects</b> for things to build, or <b>quest</b> when you want to grow me more.');
       if(!noResume)projResume();
+      if(d&&d.ask&&!proj&&!noResume&&projById(d.ask))projStart(projById(d.ask));          /* he was asked for a name */
       renderSandboxRail();renderHead();
       if(P.sb&&P.sb.ask&&sbOn()){askOpen();return;}          /* a question was left open: first the answer */
     }else{
-      saveSandbox();proj=null;   /* P.proj.cur is kept, so an unfinished project resumes next time */
+      proj=null;deskAway();   /* P.proj.cur is kept, so an unfinished project resumes next time */
       useWorld(QW);
       if(b)b.textContent='Sandbox';
       st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
       renderChecklist();renderHead();
-      pr('<span class="ok">Back to the quest!</span> You are home (~). Your progress is safe.');
+      pr('<i class="back"><span class="ok">Back to the quest!</span> You are home (~). Your progress is safe.</i>');
       var t=curTasks[P.task];say(pendingWord?'\u2728 Read the glowing word '+whereWord()+' and type it in!':(t?'Next step \u2192':'Keep going!'));
     }
     updateTap();
@@ -2477,7 +2592,7 @@
   function projNeutral(){return {cmd:'',args:[],cwdAbs:abspath(cwd),catAbs:null,out:'',raw:''};}
   function projBegin(){
     projSetup(proj.p,proj.vals,false);
-    proj.steps=projSteps(proj.p,proj.vals);proj.idx=0;hintLevel=0;missN=0;missTold=false;
+    proj.steps=projSteps(proj.p,proj.vals);proj.idx=0;hintLevel=0;tryNew();
     cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();
     pr('<span class="dim">Do the steps '+whereSteps()+', one at a time. Stuck? Press Hint. Type stop to leave the project.</span>');
     projSave();renderSandboxRail();projSay();
@@ -2505,7 +2620,8 @@
   }
   function projAgain(p){return 'Type <b>build '+(projSorted().indexOf(p)+1)+'</b> to start it again.';}
   function projAdvance(){
-    proj.idx++;hintLevel=0;missN=0;missTold=false;
+    stepHard(proj.steps[proj.idx]);
+    proj.idx++;hintLevel=0;tryNew();
     /* a step that is already true (the thing is there, you are already in the folder) counts as done */
     var n=projNeutral();while(proj.idx<proj.steps.length&&proj.steps[proj.idx].c(n))proj.idx++;
     if(proj.idx>=proj.steps.length){projFinish();return;}
@@ -2544,7 +2660,7 @@
     projSetup(p,vals,true);
     ok=projLost(proj.steps[proj.idx]);
     if(ok){proj=null;P.proj.cur=null;save();pr('<span class="hi">\ud83d\udd28 '+esc(projName(p))+'</span> cannot go on: <b>'+esc(ok)+'</b> is not there any more. '+projAgain(p));return;}
-    pr('<span class="ok">\ud83d\udd28 Welcome back!</span> You were building <b>'+esc(projName(p))+'</b>. Carry on with the step '+whereSteps()+' (or type stop to leave it).');
+    pr('<i class="back"><span class="ok">\ud83d\udd28 Welcome back!</span> You were building <b>'+esc(projName(p))+'</b>. Carry on with the step '+whereSteps()+' (or type stop to leave it).</i>');
     projSay();
   }
   function projHint(){
@@ -2654,7 +2770,7 @@
   function blkSave(){if(practice&&practiceSnap){practiceSnap.bl=P.bl;practiceSnap.sb=P.sb;try{localStorage.setItem('greppo_web_v4',JSON.stringify(practiceSnap));}catch(e){}}else save();}
   function blkEnter(p,i){
     if(!packOpen(p))return;
-    if(P.mode==='sandbox'){saveSandbox();proj=null;P.mode='quest';document.body.classList.remove('sb');}
+    deskLeave();
     if(!practice){practiceSnap=JSON.parse(JSON.stringify(P));practiceSnap.bl=P.bl;practiceSnap.sb=P.sb;practice=true;}
     if(!p.ask)sbHold=null;          /* (a question that is left for a lesson comes again at the door of the Sandbox) */
     P.lvl=practiceSnap.lvl;P.found=JSON.parse(JSON.stringify(practiceSnap.found));grown=((P.found[LEVELS.length-1]||[]).length>=wordFor(LEVELS.length-1).length);
@@ -2676,7 +2792,7 @@
     if(blk.ask){
       if(blk.note)pr(blk.note);
       pr('<span class="spk">\u2753 '+(blk.n>1?'One more question':'Greppo has a question')+'!</span> <span class="dim">Your Sandbox waits. Answer, and you play on exactly where you were.</span>');
-      say('<b>Greppo asks.</b> Answer, and you play on in the Sandbox.');
+      say(blk.old?'<b>Once more!</b> Something like this went wrong before. Now you can do it.':'<b>Greppo asks.</b> Answer, and you play on in the Sandbox.');
       return;
     }
     if(ls.ch){
@@ -2776,8 +2892,10 @@
      something the child has learned before (content/quiz.json, and the lessons that are done); after the answer the play
      goes on exactly where it was.
      P.sb: left - seconds to play; next - seconds until the next question; ask - the question that waits for its answer;
-     n - how many were asked; log - the last ones; miss - those that went wrong and come again; want - the clock has sent
-     the child to do something new; use - how often each command was used in the Sandbox (k: all of them together). */
+     n - how many were asked; log - the last ones; miss - those that went wrong and come again; v - how often each was asked
+     (the next time it comes with other names); err - the commands that went wrong, and how many right answers about them are
+     still to come; want - the clock has sent the child to do something new; use - how often each command was used in the
+     Sandbox (k: all of them together); full - the clock after the last minutes that were won. */
   var SBC=(window.GREPPO&&window.GREPPO.sandbox)||null,QUIZ=(window.GREPPO&&window.GREPPO.quiz)||[],sbSeen=0,sbHold=null;
   function sbSoon(){var a=(SBC&&SBC.ask)||[4,6];return Math.round((a[0]+Math.random()*(a[1]-a[0]))*60);}
   function sbFix(){
@@ -2785,8 +2903,9 @@
     if(!s||typeof s!=='object'||typeof s.left!=='number'||s.left!==s.left)s=P.sb={left:SBC?SBC.minutes*60:0};
     if(typeof s.next!=='number'||s.next!==s.next)s.next=sbSoon();
     ['log','miss'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
-    if(!s.use||typeof s.use!=='object'||Array.isArray(s.use))s.use={};
-    ['n','k','g'].forEach(function(k){s[k]=s[k]||0;});
+    ['use','err','v'].forEach(function(k){if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};});
+    Object.keys(s.err).forEach(function(c){s.err[c]=Math.min((SBC&&SBC.owe)||3,Math.floor(+s.err[c])||0);if(s.err[c]<1)delete s.err[c];});
+    ['n','k','g','full'].forEach(function(k){s[k]=+s[k]||0;});
   }
   /* how much of the whole game is done: lessons of the quest and of the blocks, challenges, projects */
   function gameCount(){
@@ -2807,6 +2926,17 @@
   function questOver(){return doneLevels()>=LEVELS.length||realP().runs>0;}
   function sbMin(){return Math.max(0,Math.ceil(P.sb.left/60));}
   function sbShow(){if(P.mode==='sandbox')renderHead();}
+  /* the timer in the window bar: minutes and seconds, and a line that gets shorter (s.full: how long it was after the last
+     minutes that were won). Green, then yellow, and red for the last two minutes; pale while it stands still. */
+  function clockShow(){
+    var on=P.mode==='sandbox'&&sbOn(),c=document.getElementById('barClock'),r=document.getElementById('barRun'),s=P.sb,l,k,m;
+    if(on===c.hidden){c.hidden=r.hidden=!on;document.body.classList.toggle('timed',on);}
+    if(!on)return;
+    l=Math.max(0,Math.ceil(s.left));k=l<=120?' low':l<=300?' mid':'';m=Math.floor(l/60);
+    c.className='clk'+k+(sbAway()?' still':'');c.innerHTML='\u23f3 <b>'+m+':'+('0'+l%60).slice(-2)+'</b> <small>left to play<i>, then a task</i></small>';
+    c.setAttribute('aria-label',sbMin()+(sbMin()===1?' minute':' minutes')+' left to play, then a task');
+    r.className='run'+k;r.style.width=(100*l/Math.max(SBC.minutes*60,s.full||0,l)).toFixed(2)+'%';
+  }
   /* nobody is playing: the page is hidden, a window lies over it, or nothing was typed or tapped for a minute */
   function sbAway(){
     return document.hidden||Date.now()-sbSeen>60000||storyActive||
@@ -2815,10 +2945,10 @@
   /* a good moment to say something: nothing is being typed, and the last answer has been read */
   function sbCalm(){return !kb&&!inp.value&&!tapSelIdx.length&&!(proj&&proj.ask.length)&&Date.now()-sbSeen>2000;}
   function sbTick(){
-    var s=P.sb,m;
-    if(P.mode!=='sandbox'||practice||!s||!sbOn()||sbAway())return;
-    m=sbMin();s.left--;s.next--;
-    if(sbMin()!==m)sbShow();
+    var s=P.sb;
+    if(P.mode!=='sandbox'||practice||!s||!sbOn())return;
+    if(sbAway()){clockShow();return;}
+    s.left--;s.next--;clockShow();
     if(s.left%10===0)save();
     if(s.left===120){flashPet('think',24);say('<b>\u23f3 Two more minutes</b> in the Sandbox, then something new. Your world is saved.');}
     if(s.left<=0){if(sbCalm()||(s.left<-30&&!kb)||s.left<-180){setMode('quest');sbGate();}}
@@ -2832,7 +2962,7 @@
   var USED=QUIZ.map(function(q){return q.of;}).filter(function(c,i,L){return L.indexOf(c)===i;}),useTurn=0;
   function useCount(){
     var s=P.sb,first=true,L=/\$\w/.test(st.raw)||st.cmd==='set'?['$']:[];
-    if(!s||/class="er"/.test(st.out||''))return;
+    if(!s||wrongCmd())return;
     shRead(st.raw||'').forEach(function(w){if(w.op){L.push(w.op);first=w.op==='|';}else if(first){L.push(w.t);first=false;}});
     if(useAdd(L)&&++s.k%200===0)Object.keys(s.use).forEach(function(c){s.use[c]=Math.floor(s.use[c]/2);});
     save();
@@ -2844,9 +2974,46 @@
   /* 0 not yet, 1 rarely, 2 sometimes, 3 often */
   function useLevel(c){var n=P.sb.use[c]||0;return n<1?0:n<3?1:n<10?2:3;}
   /* learned in the quest */
-  function useKnown(c){var at=c in CMD_LEVEL?CMD_LEVEL[c]:SYM_LEVEL[c];return at<doneLevels()||!!P.mastery[c];}
+  function useKnown(c){var at=c in CMD_LEVEL?CMD_LEVEL[c]:SYM_LEVEL[c];return at<doneLevels()||!!realP().mastery[c];}
   function useRare(){return USED.filter(function(c){return useKnown(c)&&useLevel(c)<2;});}
   function useMuch(){return USED.filter(function(c){return useLevel(c)===3;}).sort(function(a,b){return P.sb.use[b]-P.sb.use[a];});}
+  /* ---- what went wrong ----
+     Questions of the same kind come again until they are answered right: P.sb.err holds for a command how many right answers
+     are still to come (never more than SBC.owe). It gets one more when a question goes wrong or needs help, when a step was
+     hard (stepHard, in the quest, the blocks and the projects), and in free play when a command fails twice before it works
+     once. A right answer takes one away. And the next checkpoint of the quest repeats such a command, too (P.review). */
+  var oopsN=NP();
+  function errOk(c){return USED.indexOf(c)>=0||!!GS&&(c in GS.C||c in GS.B);}
+  function errAdd(cs,n){
+    var s=P.sb,R=realP().review;if(!s||!SBC)return;
+    cs.forEach(function(c,i){
+      if(!errOk(c)||cs.indexOf(c)!==i)return;
+      s.err[c]=Math.min(SBC.owe||3,(s.err[c]||0)+n);if(s.err[c]<1)delete s.err[c];
+      if(n>0&&R&&REVIEWQ[c]&&useKnown(c))R[c]=1;          /* (what only a block has taught so far is still locked in the quest) */
+    });
+    blkSave();
+  }
+  /* the commands that are still to be practised, and that can be asked: the worst first */
+  function errTop(){
+    var e=P.sb.err,K=NP();
+    if(Object.keys(e).length)askAll().forEach(function(a){a.of.forEach(function(c){K[c]=1;});});
+    return Object.keys(e).filter(function(c){return K[c];}).sort(function(a,b){return e[b]-e[a];});
+  }
+  /* the simple commands only if there is nothing else */
+  function mainOf(L){var M=L.filter(function(x){return !/^(cat|ls|cd|echo)$/.test(x);});return M.length?M:L;}
+  /* what a step is about: its commands, a pipe, a variable; a question with answers: what its lesson is about */
+  function stepAbout(t){
+    var c=(t.cmds||[t.cmd||'']).join('\n');
+    return mainOf(c?stepCmds(t).concat(/[^|]\|[^|]/.test(c)?['|']:[],/\$\w/.test(c)?['$']:[]):blk?lsMain(curLesson()):[]);
+  }
+  /* after a line in the Sandbox */
+  function oops(){
+    var c=wrongCmd();
+    if(!c){lineCmds().forEach(function(x){delete oopsN[x];});return;}
+    if(proj||c==='?'||!cmdLearned(c))return;          /* (a project looks at its steps by itself) */
+    oopsN[c]=(oopsN[c]||0)+1;
+    if(oopsN[c]>1){oopsN[c]=0;errAdd([c],1);}
+  }
   /* a tip about a command that is hardly ever used, with something to try on the child's own things */
   function useTip(){
     var L=useRare().filter(function(c){return KSUM[c];}),have={file:'','dir':'','var':''},c,t;
@@ -2888,9 +3055,9 @@
   }
   /* Menu > My commands: what is known, and how often it is used in the Sandbox */
   function useOpen(){
-    var W=['not yet','rarely','sometimes','often'],L=USED.filter(function(c){return KSUM[c]&&(useKnown(c)||useLevel(c));}).sort(function(a,b){return (P.sb.use[b]||0)-(P.sb.use[a]||0);}),ov=document.getElementById('useov');
-    ov.innerHTML='<div class="card keyscard usecard"><h3>My commands</h3><p class="keystip">'+(L.length?'How often you use them in the Sandbox. Greppo asks more about the ones you hardly ever use.':'Learn your first command in the quest, and it will stand here.')+'</p><table class="keys use">'+
-      L.map(function(c){var k=useLevel(c);return '<tr><td><kbd>'+esc(c)+'</kbd></td><td>'+esc(KSUM[c])+'</td><td class="u'+k+'"><i></i><i></i><i></i><small>'+W[k]+'</small></td></tr>';}).join('')+'</table><div class="row"><button id="useClose">Got it</button></div></div>';
+    var W=['not yet','rarely','sometimes','often'],E=P.sb.err,L=USED.filter(function(c){return KSUM[c]&&(useKnown(c)||useLevel(c));}).sort(function(a,b){return (E[b]||0)-(E[a]||0)||(P.sb.use[b]||0)-(P.sb.use[a]||0);}),ov=document.getElementById('useov');
+    ov.innerHTML='<div class="card keyscard usecard"><h3>My commands</h3><p class="keystip">'+(L.length?'How often you use them in the Sandbox. Greppo asks more about the ones you hardly ever use, and about the ones that went wrong.':'Learn your first command in the quest, and it will stand here.')+'</p><table class="keys use">'+
+      L.map(function(c){var k=useLevel(c);return '<tr><td><kbd>'+esc(c)+'</kbd></td><td>'+esc(KSUM[c])+(E[c]?'<em>went wrong: '+E[c]+' more '+(E[c]===1?'question':'questions')+'</em>':'')+'</td><td class="u'+k+'"><i></i><i></i><i></i><small>'+W[k]+'</small></td></tr>';}).join('')+'</table><div class="row"><button id="useClose">Got it</button></div></div>';
     ov.hidden=false;
   }
 
@@ -2899,18 +3066,19 @@
     var m=SBC&&SBC.earn&&SBC.earn[kind],s=P.sb,b=document.getElementById('bMode');
     if(!m||!s)return;
     if(gameCount().pc===100){pr('<span class="spk">\u2605 100% \u2605 The whole game is done!</span> From now on the Sandbox has no clock.');return;}
-    s.left=Math.min(SBC.most*60,Math.max(0,s.left)+m*60);
+    s.full=s.left=Math.min(SBC.most*60,Math.max(0,s.left)+m*60);
     pr('<span class="hi">\u23f3 +'+m+' minutes for the Sandbox</span> <span class="dim">\u2014 '+sbMin()+' min now.'+(s.want&&P.mode!=='sandbox'?' Go and play, or do one more!':'')+'</span>');
     if(s.want&&!practice&&P.mode!=='sandbox'&&b)b.classList.add('fresh');
     sbShow();
   }
   /* what can be done now: the next step of the quest, the next lesson, the next challenge. And one more lesson that fits
-     what the child does in the Sandbox: by turns about a command that is hardly ever used there, and about a favourite. */
+     what the child does: about a command that went wrong, or else by turns about one that is hardly ever used in the
+     Sandbox, and about a favourite. */
   function sbNext(){
-    var out=[],Q=realP(),lv=LEVELS[Q.lvl],e=SBC.earn,open=PACKS.filter(packOpen),p,i,rare=blkFor(useRare()),much=blkFor(useMuch(),true),u=P.sb.g%2?much||rare:rare||much;
+    var out=[],Q=realP(),lv=LEVELS[Q.lvl],e=SBC.earn,open=PACKS.filter(packOpen),p,i,rare=blkFor(useRare()),much=blkFor(useMuch(),true),bad=blkFor(errTop(),true),u=bad||(P.sb.g%2?much||rare:rare||much);
     function lesson(p,u){
       i=first(p,false);
-      out.push({go:'blk',p:p.id,i:i,icon:p.icon,kind:!u?'A lesson':u===rare?'You hardly ever use '+u.c:'You often use '+u.c+'. There is more in it',title:p.title+': '+p.lessons[i].teach,min:e.lesson});
+      out.push({go:'blk',p:p.id,i:i,icon:p.icon,kind:!u?'A lesson':u===bad?'Let us practice '+u.c:u===rare?'You hardly ever use '+u.c:'You often use '+u.c+'. There is more in it',title:p.title+': '+p.lessons[i].teach,min:e.lesson});
     }
     function left(q,ch){return q.lessons.some(function(l){return !!l.ch===ch&&!blkStars(l.id);});}
     function first(q,ch){for(i=0;i<q.lessons.length;i++)if(!!q.lessons[i].ch===ch&&!blkStars(q.lessons[i].id))return i;return -1;}
@@ -2934,7 +3102,7 @@
   function sbGate(){
     var c=gameCount(),ov=document.getElementById('artov');
     ov.innerHTML='<div class="card gate" role="dialog" aria-label="Time for something new"><h3>\u23f3 Time for something new!</h3>'+
-      '<p>Your time in the Sandbox is over for now. <b>Nothing is lost:</b> your world is saved. Do one of these, and you play on.</p><div class="gates">'+
+      '<p>Your time in the Sandbox is over for now. <b>Nothing is lost:</b> your world waits just as you left it. Do one of these, and you play on.</p><div class="gates">'+
       sbNext().map(function(x){return '<button class="bcard" data-go="'+x.go+'"'+(x.p?' data-p="'+esc(x.p)+'" data-i="'+x.i+'"':'')+'><b>'+x.icon+'</b><span>'+x.kind+'<small>'+esc(plain(x.title))+'</small></span>'+(x.min?'<em>+'+x.min+' min</em>':'')+'</button>';}).join('')+
       '</div><div class="meter"><i style="width:'+Math.max(1,c.pc)+'%"></i></div><p class="metert">The whole game: <b>'+c.pc+'%</b> done. At 100% the clock goes away!</p><button class="lnk" data-go="no">Not now</button></div>';
     ov.hidden=false;P.sb.g++;P.sb.want=1;blkSave();
@@ -2951,37 +3119,52 @@
   /* everything that can be asked: about commands the child has used in the quest, and out of the lessons that are done
      (a step to type only if it can stand alone: the first one of its lesson, or one that begins with a fresh world).
      Who has used a command on the real terminal types it there from now on, not in the simpler form of the quest. */
+  function askSteps(l){
+    var first=true;
+    return (l.raw||[]).filter(function(t){
+      var ok=!t.here&&(!!t.choose||(first||!!t.fresh)&&(t.cmds||[]).length<3&&(t.keys||[]).length<9);          /* (here: it only makes sense in its lesson) */
+      if(!t.choose&&!t.here)first=false;
+      return ok;
+    });
+  }
   function askAll(){
     var out=[],real={};
     BLOCKS.forEach(function(p){p.lessons.forEach(function(l){
-      var first=true;
       if(l.ch||!blkStars(l.id))return;
-      l.raw.forEach(function(t){
-        stepCmds(t).forEach(function(c){real[c]=1;});
-        if(t.here)return;          /* (it only makes sense in its lesson) */
-        if(t.choose){out.push({id:t.id,typed:false,of:lsMain(l)});return;}
-        if((first||t.fresh)&&(t.cmds||[]).length<3&&(t.keys||[]).length<9)out.push({id:t.id,typed:true,of:stepCmds(t)});
-        first=false;
-      });
+      l.raw.forEach(function(t){stepCmds(t).forEach(function(c){real[c]=1;});});
+      askSteps(l).forEach(function(t){out.push({id:t.id,typed:!t.choose,of:t.choose?lsMain(l):stepCmds(t)});});
     });});
     QUIZ.forEach(function(q){
       if(useKnown(q.of)&&(q.choose||!real[q.of]))out.push({id:q.id,typed:!q.choose,of:[q.of]});
     });
     return out;
   }
-  /* The next question. What went wrong comes again after four others. Then twice something about commands that are hardly
-     ever used in the Sandbox, and once about the favourites; one to type and one to choose by turns; none of the last ones. */
-  function askPick(){
-    var s=P.sb,A=askAll(),log=s.log.slice(-Math.min(30,Math.floor(A.length/2))),B,C,i,F=[useRare(),useMuch()];
+  /* The next question. Right after a wrong answer: one more of the same kind (again: the commands it was about). The very
+     question that went wrong comes again after four others. Two of three questions are about commands that went wrong, as long
+     as there are any (errTop). Then twice something about commands that are hardly ever used in the Sandbox, and once about
+     the favourites; one to type and one to choose by turns; none of the last ones. */
+  function askPick(again){
+    var s=P.sb,A=askAll(),log=s.log.slice(-Math.min(30,Math.floor(A.length/2))),B,C,i,F=[useRare(),useMuch()],E=errTop();
     function one(L){return L[Math.floor(Math.random()*L.length)].id;}
+    /* about these commands: not one of the last two, to type and to choose by turns, the one that was asked longest ago */
+    function same(cs){
+      var L=A.filter(function(a){return s.log.slice(-2).indexOf(a.id)<0&&a.of.some(function(c){return cs.indexOf(c)>=0;});}),M=L.filter(function(a){return a.typed===(s.n%2===1);}),k;
+      if(M.length)L=M;
+      k=Math.min.apply(null,L.map(function(a){return s.log.lastIndexOf(a.id);}));
+      return L.filter(function(a){return s.log.lastIndexOf(a.id)===k;});
+    }
     function about(cs,typed){return B.filter(function(a){return (typed==null||a.typed===typed)&&(!cs||a.of.some(function(c){return cs.indexOf(c)>=0;}));});}
     if(!A.length)return null;
+    if(again){C=same(again);if(C.length)return one(C);}
     C=A.filter(function(a){return s.miss.indexOf(a.id)>=0&&s.log.slice(-4).indexOf(a.id)<0;});if(C.length)return one(C);
+    if(s.n%3!==2)for(i=0;i<E.length;i++){C=same([E[i]]);if(C.length)return one(C);}
     B=A.filter(function(a){return log.indexOf(a.id)<0;});if(!B.length)B=A;
     if(s.n%3===2)F.reverse();
     for(i=0;i<2;i++){C=about(F[i],s.n%2===1);if(!C.length)C=about(F[i]);if(C.length)return one(C);}
     C=about(null,s.n%2===1);return one(C.length?C:B);
   }
+  /* the commands a question is about */
+  function askOf(id){var r=[];askAll().forEach(function(a){if(a.id===id)r=a.of;});return r;}
   /* a question is played as a tiny block: one lesson with one step (see blkStart). null: the content does not know it (any more). */
   function askBuild(id){
     var out=null;
@@ -2989,7 +3172,8 @@
     function copy(t){var o={},k;for(k in t)o[k]=t[k];return o;}
     QUIZ.forEach(function(q){
       if(q.id!==id)return;
-      var t=copy(q);if(t.choose&&!t.hint&&KSUM[q.of])t.hint='`'+q.of+'`: '+KSUM[q.of];
+      var V=[q].concat(q.alts||[]),t=copy(V[(P.sb.v[id]||0)%V.length]);t.id=id;          /* every time with other names */
+      if(t.choose&&!t.hint&&KSUM[q.of])t.hint='`'+q.of+'`: '+KSUM[q.of];
       out=pack(0,{id:'ask',teach:'',start:null},t);          /* (the commands of the quest) */
     });
     if(!out)BLOCKS.forEach(function(p){p.lessons.forEach(function(l){(l.raw||[]).forEach(function(q,i){
@@ -3007,19 +3191,21 @@
     var s=P.sb,id=s.ask,p=id&&askBuild(id);
     if(!p){id=askPick();p=id&&askBuild(id);}
     if(!p){s.ask=null;s.next=sbSoon();return;}
-    s.ask=id;
-    sbHold={lines:lines,QW:QW,tasks:curTasks,word:pendingWord,pk:pk,steps:stepLines,cwd:cwd,st:st,proj:proj,ttt:ttt,bs:bs,sud:sud,tip:tipTry,row:inp.value};
+    s.ask=id;p.old=s.miss.indexOf(id)>=0||errTop().some(function(c){return askOf(id).indexOf(c)>=0;});
+    saveSandbox();          /* (if he does not come back from here, the desk is there next time) */
+    sbHold={lines:lines,hist:hist,q:deskQ,QW:QW,tasks:curTasks,word:pendingWord,pk:pk,steps:stepLines,cwd:cwd,st:st,proj:proj,ttt:ttt,bs:bs,sud:sud,tip:tipTry,row:inp.value};
     ttt=bs=sud=null;inp.value='';sfx('letter');flashPet('think',40);
     blkEnter(p,0);
   }
   function askDone(){
-    var t=curTasks[0],s=P.sb,id=s.ask,bad=blk.bad,n=blk.n,p=null,
+    var t=curTasks[0],s=P.sb,id=s.ask,bad=blk.bad,n=blk.n,p=null,of=askOf(id),
         note='<span class="ok">\u2714 '+(t.opts?'Right!':'Yes!')+'</span>'+(t.why?' '+rich(t.why):'');
     s.miss=s.miss.filter(function(x){return x!==id;});if(bad)s.miss=s.miss.concat(id).slice(-20);
-    else askAll().forEach(function(a){if(a.id===id)useAdd(a.of);});          /* a right answer is practice, too */
-    s.log=s.log.concat(id).slice(-30);s.n++;s.ask=null;
-    if(bad===1&&n<SBC.again){id=askPick();p=id&&askBuild(id);}          /* a wrong answer costs one more question */
-    if(p){s.ask=id;p.n=n+1;p.note=note;blk=p;blkSave();startLesson();focusInp();return;}
+    else useAdd(of);          /* a right answer is practice, too */
+    errAdd(bad?mainOf(of):of,bad?3-bad:-1);          /* a wrong answer weighs more than a look at the hint */
+    s.log=s.log.concat(id).slice(-30);s.n++;if(QUIZ.some(function(q){return q.id===id&&q.alts;}))s.v[id]=(s.v[id]||0)+1;s.ask=null;
+    if(bad===1&&n<SBC.again){id=askPick(mainOf(of));p=id&&askBuild(id);}          /* a wrong answer costs one more question, of the same kind */
+    if(p){s.ask=id;p.n=n+1;p.old=true;p.note=note;blk=p;blkSave();startLesson();focusInp();return;}
     s.next=sbSoon();askClose(note);
   }
   function askClose(note){
@@ -3028,9 +3214,9 @@
     if(!h){exitPractice(false);setMode('sandbox');return;}
     P=practiceSnap;practiceSnap=null;practice=false;blk=null;
     grown=((P.found[LEVELS.length-1]||[]).length>=wordFor(LEVELS.length-1).length);
-    P.mode='sandbox';pendingWord=h.word;curTasks=h.tasks;pk=h.pk;stepLines=h.steps;QW=h.QW;hintUsed=false;hintLevel=0;missN=0;missTold=false;tipTry=h.tip;
+    P.mode='sandbox';pendingWord=h.word;curTasks=h.tasks;pk=h.pk;stepLines=h.steps;QW=h.QW;hintUsed=false;hintLevel=0;tryNew();tipTry=h.tip;
     document.body.classList.add('sb');if(b)b.textContent=backLabel();
-    useWorld(SW);cwd=h.cwd;st=h.st;proj=h.proj;ttt=h.ttt;bs=h.bs;sud=h.sud;lines=h.lines;
+    useWorld(SW);cwd=h.cwd;st=h.st;proj=h.proj;ttt=h.ttt;bs=h.bs;sud=h.sud;lines=h.lines;hist=h.hist;deskQ=h.q;
     document.getElementById('ps').textContent=prompt();inp.value=h.row;
     pr(note+' <span class="hi">Play on!</span>');
     renderHead();renderLock();renderMastery();renderStage();renderSandboxRail();
@@ -3400,9 +3586,8 @@
 
   function replay(){
     var fr=[];for(var i=0;i<LEVELS.length;i++)fr.push([]);
-    if(P.mode==='sandbox')saveSandbox();
+    deskLeave();
     P.lvl=0;P.lesson=0;P.lessonMax=0;P.task=0;P.found=fr;grown=false;P.grad=false;pendingWord=null;P.mode='quest';proj=null;
-    document.body.classList.remove('sb');
     P.words=pickWords();P.runs=(P.runs||0)+1;
     newWorld();clearTerm();
     document.getElementById('ps').textContent=prompt();
@@ -3418,7 +3603,7 @@
     if(idx<0||idx>=LEVELS.length)return;
     /* Snapshot the REAL progress only the first time, so you can freely hop
        between finished regions without losing where you actually are. */
-    if(P.mode==='sandbox'){saveSandbox();proj=null;P.mode='quest';document.body.classList.remove('sb');}
+    deskLeave();
     if(!practice){practiceSnap=JSON.parse(JSON.stringify(P));practice=true;}
     blk=null;P.lvl=idx;P.lesson=0;P.lessonMax=LEVELS[idx].lessons.length-1;P.task=0;grown=false;pendingWord=null;P.mode='quest';
     /* keep P.found[idx] full so the completed achievements stay shown */
@@ -5236,13 +5421,13 @@
       else if(P.mode==='sandbox'&&proj&&proj.ask.length){projInput('');saveSandbox();}
       else if(blk&&P.task>=curTasks.length)blkGo('next');          /* a finished lesson: Enter goes on */
     }
-    histIdx=-1;if(!rt)i2.value='';if(!TOUCH)i2.focus();          /* (on the real terminal the next step may have put a line into the row) */
+    histIdx=-1;if(!TOUCH)i2.focus();          /* (the row stays as it is: the next step, or the way back into the Sandbox, may have put a line into it) */
   }
   /* what follows every command: the Sandbox is saved and gets its tip, the cave shows what happened. free: it was not
      the answer to one of Greppo's questions (that one ends in the Sandbox, too, but it is not play) */
   function afterCmd(st0,hadProj,free){
     if(free&&P.mode==='sandbox'){
-      saveSandbox();if(st!==st0)useCount();
+      saveSandbox();if(st!==st0){useCount();oops();}
       if(!ttt&&!bs&&!sud&&!proj&&!hadProj&&!kb){sbActions++;if(sbActions%5===0&&!grown)nudgeQuest();else if(sbActions%4!==0||!useTip())sandboxTip(st.cmd,st.args);}
     }
     scSync(st!==st0?st:null,true);
@@ -5332,7 +5517,7 @@
     while(L.length>600)L.shift();
   }
   function rtDraw(){if(rt&&rt.still)return;var t=document.getElementById('term');          /* (Ctrl+S: the screen stands still, the program goes on) */
-    t.innerHTML=lines.join('\n');t.scrollTop=t.scrollHeight;}
+    t.innerHTML=lines.join('\n');termEnd();}
   /* tmux: another page is put on the table, with a green bar under it; the old one waits below */
   function rtPage(id){
     var bar=document.getElementById('tmuxbar');
@@ -5787,7 +5972,7 @@
   document.getElementById('bHome').addEventListener('click',function(){if(kb)kbEnd('');cwd=home;st.cwdAbs=abspath(cwd);document.getElementById('ps').textContent=prompt();clearTerm();flashPet('happy');sfx('ding');pr('<span class="ok">Back at the start.</span> You are home now (~). Nothing was lost \u2014 keep going!');say('You are back home.');focusInp();});
   document.getElementById('bReset').addEventListener('click',function(){document.getElementById('confirm').hidden=false;});
   document.getElementById('cfCancel').addEventListener('click',function(){document.getElementById('confirm').hidden=true;});
-  document.getElementById('cfYes').addEventListener('click',function(){document.getElementById('confirm').hidden=true;var fr=[];for(var fi=0;fi<LEVELS.length;fi++)fr.push([]);P={name:'',user:'',lvl:0,lesson:0,task:0,found:fr,mastery:{},review:{},muted:P.muted,seenIntro:false,seenArt:{},proj:{done:{}},bl:{done:{}}};practice=false;practiceSnap=null;blk=null;trTab='';pendingWord=null;grown=false;hist=[];proj=null;SW=null;try{localStorage.removeItem(SB_KEY);}catch(e){}document.body.classList.remove('sb');save();showIntro();});
+  document.getElementById('cfYes').addEventListener('click',function(){document.getElementById('confirm').hidden=true;var fr=[];for(var fi=0;fi<LEVELS.length;fi++)fr.push([]);P={name:'',user:'',lvl:0,lesson:0,task:0,found:fr,mastery:{},review:{},muted:P.muted,seenIntro:false,seenArt:{},proj:{done:{}},bl:{done:{}}};practice=false;practiceSnap=null;blk=null;trTab='';pendingWord=null;grown=false;hist=[];proj=null;SW=desk=deskQ=ttt=bs=sud=null;oopsN=NP();try{localStorage.removeItem(SB_KEY);localStorage.removeItem(DK_KEY);}catch(e){}document.body.classList.remove('sb');save();showIntro();});
   document.getElementById('mxGo').addEventListener('click',function(){if(mxDone)mxDone();});
   document.getElementById('bookNext').addEventListener('click',bookNext);
   document.getElementById('bookBack').addEventListener('click',bookBack);
@@ -6249,7 +6434,7 @@
     if(P.mode!=='sandbox')setMode('sandbox',!mine);     /* resume only if this is the one in progress */
     if(sbHold){sbHold.then=function(){if(!(proj&&proj.p===p))projStart(p);focusInp();};return;}     /* first a question */
     if(P.mode!=='sandbox')return;          /* the clock is over */
-    if(!(proj&&proj.p===p)||proj.steps&&projLost(proj.steps[proj.idx]))projStart(p);
+    if(!(proj&&proj.p===p)||proj.steps&&projLost(proj.steps[proj.idx])){inp.value='';projStart(p);}          /* (a line that was not finished has nothing to do with it) */
     focusInp();
   }
 
@@ -6308,7 +6493,7 @@
   setInterval(tick,120);
   /* the clock of the Sandbox */
   ['keydown','pointerdown','input'].forEach(function(n){document.addEventListener(n,function(){sbSeen=Date.now();},true);});
-  document.addEventListener('visibilitychange',function(){if(document.hidden&&P.mode==='sandbox')save();});
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&P.mode==='sandbox'){saveSandbox();save();}});
   setInterval(sbTick,1000);
 })();
 </script>

@@ -47,7 +47,13 @@ The whole file system is simulated in memory — no real shell, no real files.
   `quiz.json`) lead the child back to the rest of the game. They must never lose
   anything he has built or is typing, the clock stands still when nobody plays,
   and with the whole game done there is no clock. Which commands he uses there
-  (`P.sb.use`) stays in his browser: it is never sent anywhere.
+  and which went wrong (`P.sb.use`, `P.sb.err`) stays in his browser: it is never
+  sent anywhere.
+- The Sandbox waits as it was left (`desk*`): whatever new state it gets (a game, a
+  window, a half-typed line) goes onto the desk, too. What comes back from the
+  browser is checked and never trusted.
+- What went wrong comes again (`err*`) with other names: a new question in
+  `quiz.json` needs `alts`. Greppo never names the command he is asking about.
 - Keep the play screen light: the cave, Greppo's words, the step to do now, the
   terminal and six buttons. Explanations and rarely used controls go behind
   the Menu / "How to play" (see "The screen" in `docs/architecture.md`), not
@@ -64,7 +70,8 @@ The whole file system is simulated in memory — no real shell, no real files.
 ## Files
 - `index.html` — the engine: terminal, virtual FS (quest world + the child's
   saved Sandbox world), lessons runtime, blocks and challenges (the Practice
-  button), Sandbox projects, the clock of the Sandbox and Greppo's questions there,
+  button), Sandbox projects, the clock of the Sandbox, Greppo's questions there and
+  the desk that keeps it as it was left,
   the world map (fog of war), reward puzzle + 8-bit
   certificate, pet, the cave (animated scene), games, UI. Loads `content.js`
   first.

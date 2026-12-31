@@ -50,6 +50,7 @@
       "letters": [
         1
       ],
+      "start": { "~/spell.sh": ["whoami", "ls"] },
       "tasks": [
         {
           "id": "spell.run.1",

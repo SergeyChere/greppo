@@ -424,33 +424,42 @@ const projectCount = Array.isArray(G.projects) ? G.projects.length : 0;
 // --- the clock of the Sandbox ("sandbox" in meta.json), and the questions that Greppo asks there (quiz.json) ---
 if (G.sandbox !== undefined) {
   const S = G.sandbox, whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
-  Object.keys(S).forEach((k) => { if (!['minutes', 'most', 'earn', 'ask', 'again'].includes(k)) fail(`sandbox: unknown key "${k}"`); });
+  Object.keys(S).forEach((k) => { if (!['minutes', 'most', 'earn', 'ask', 'again', 'owe'].includes(k)) fail(`sandbox: unknown key "${k}"`); });
   if (!whole(S.minutes, 1, 240)) fail('sandbox: minutes is how long one can play at first');
   if (!whole(S.most, S.minutes, 600)) fail('sandbox: most is how many minutes can be saved up (not less than minutes)');
   ['lesson', 'challenge', 'project'].forEach((k) => { if (!whole((S.earn || {})[k], 1, S.most)) fail(`sandbox: earn needs the minutes for a ${k}`); });
   if (!(Array.isArray(S.ask) && S.ask.length === 2 && S.ask[0] >= 1 && S.ask[1] >= S.ask[0])) fail('sandbox: ask is [from, to]: a question comes after so many minutes of play');
   if (!whole(S.again, 1, 5)) fail('sandbox: again is the most questions in a row (a mistake costs one more)');
+  if (!whole(S.owe, 1, 9)) fail('sandbox: owe is the most right answers that a command which goes wrong still asks for');
 }
 // a question is about a command of the quest (or the sign | or $) and is played on the quest's own terminal, in a fresh quest world
 const signLevel = (ch) => G.levels.findIndex((lv) => lv.lessons.some((ls) => ls.tasks.some((t) => [t].concat(t.alts || []).some((v) => (v.cmd || '').includes(ch)))));
 const QUIZ = Array.isArray(G.quiz) ? G.quiz : [], quizOf = {};
 if (!QUIZ.length) fail('quiz: there is nothing to ask in the Sandbox');
+let quizAlts = 0;
 QUIZ.forEach((q) => {
-  const L = `question ${q.id}`, of = q.of, body = Object.assign({}, q);
+  const of = q.of, alts = q.alts === undefined ? [] : q.alts;
   uniqueId(q.id, 'question');
-  if (!/^quiz\.\w+\.\d+$/.test(q.id || '')) fail(`${L}: its id is written quiz.<what>.<number>`);
-  if (!(of in cmdLevel) && !['|', '$'].includes(of)) { fail(`${L}: "of" names a command that the quest teaches, or the sign | or $ (got "${of}")`); return; }
+  if (!/^quiz\.\w+\.\d+$/.test(q.id || '')) fail(`question ${q.id}: its id is written quiz.<what>.<number>`);
+  if (!(of in cmdLevel) && !['|', '$'].includes(of)) { fail(`question ${q.id}: "of" names a command that the quest teaches, or the sign | or $ (got "${of}")`); return; }
   const li = of in cmdLevel ? cmdLevel[of] : signLevel(of);
   (quizOf[of] = quizOf[of] || []).push(q);
-  if (!q.ask) { fail(`${L}: needs "ask"`); return; }
-  short(q.ask, 130, `${L}: the text`);
-  delete body.of; if (q.choose && !q.hint) body.hint = '-';          // (without a hint of its own the Hint button says what the command does)
-  checkTaskBody(body, L);
-  if (q.choose) { if (q.choose.length !== 3) fail(`${L}: needs three answers`); return; }
-  // whoever is asked knows this command, but not yet what comes in later levels
-  const words = (q.cmds || [q.cmd]).flatMap((c) => cmdWords(c));
-  words.forEach((w) => { if (!knownCmds.has(w)) fail(`${L}: "${w}" is not a command in knowledge`); else if (w in cmdLevel && cmdLevel[w] > li) fail(`${L}: "${w}" is only taught in level ${cmdLevel[w] + 1}`); });
-  if (!words.includes(of) && !(q.cmds || [q.cmd]).join(' ').includes(of)) fail(`${L}: its command does not use "${of}"`);
+  // "alts": the same question with other names, for the next times. Each one is complete, and of the same kind (to choose, or to type)
+  if (!Array.isArray(alts) || (q.alts && !alts.length)) { fail(`question ${q.id}: "alts" is a list of variants`); return; }
+  if (new Set([q].concat(alts).map((v) => v && v.ask)).size !== alts.length + 1) fail(`question ${q.id}: two of its variants have the same text`);
+  [q].concat(alts).forEach((v, k) => {
+    const L = `question ${q.id}` + (k ? `, variant ${k}` : ''), body = Object.assign({}, v);
+    if (k) { quizAlts++; ['id', 'of', 'alts'].forEach((x) => { if (x in v) fail(`${L}: "${x}" belongs to the question itself`); }); if (!v.choose !== !q.choose) fail(`${L}: a question to choose stays one to choose, and one to type stays one to type`); }
+    if (!v.ask) { fail(`${L}: needs "ask"`); return; }
+    short(v.ask, 130, `${L}: the text`);
+    delete body.of; delete body.alts; if (v.choose && !v.hint) body.hint = '-';          // (without a hint of its own the Hint button says what the command does)
+    checkTaskBody(body, L);
+    if (v.choose) { if (v.choose.length !== 3) fail(`${L}: needs three answers`); return; }
+    // whoever is asked knows this command, but not yet what comes in later levels
+    const words = (v.cmds || [v.cmd]).flatMap((c) => cmdWords(c));
+    words.forEach((w) => { if (!knownCmds.has(w)) fail(`${L}: "${w}" is not a command in knowledge`); else if (w in cmdLevel && cmdLevel[w] > li) fail(`${L}: "${w}" is only taught in level ${cmdLevel[w] + 1}`); });
+    if (!words.includes(of) && !(v.cmds || [v.cmd]).join(' ').includes(of)) fail(`${L}: its command does not use "${of}"`);
+  });
 });
 // a question with answers out of a lesson is asked again in the Sandbox, where nobody sees the lesson: one that points back at it has to say so
 BLOCKS.forEach((b) => b.lessons.forEach((ls) => ls.tasks.forEach((t) => { if (t.choose && !t.here && /\b(this|the same) (pipe|loop|line|script|command)\b|^You did it|\bno good here|\bnot help here|^In the answer there is/i.test(t.ask)) fail(`task ${t.id}: the question points back at its lesson - give it "here": true, or say what it is about`); })));
@@ -833,4 +842,4 @@ if (errs.length) {
   errs.forEach((e) => console.error('   - ' + e));
   process.exit(1);
 }
-console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${BLOCKS.length} ${BLOCKS.length === 1 ? 'block' : 'blocks'} (${blockLessons} lessons, ${blockSteps} steps), ${challengeCount} challenges, ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions, ${soundCount} sounds, a map of ${placeCount} places, ${glyphCount} pixel letters` : ''}`);
+console.log(`✅ content OK: ${levelCount} levels, ${taskCount} tasks, ${variantCount} variants, ${articleCount} articles, ${G.roadmap.length} regions, ${G.stageNames.length} stages, ${projectCount} projects (${projectSteps} steps), ${BLOCKS.length} ${BLOCKS.length === 1 ? 'block' : 'blocks'} (${blockLessons} lessons, ${blockSteps} steps), ${challengeCount} challenges, ${QUIZ.length} questions for the Sandbox (${quizAlts} variants), ${tipCount} tips${G.puzzle ? `, ${G.puzzle.cells.length}-piece puzzle` : ''}${G.scene ? `, ${spriteCount} sprites, ${actCount} cave actions, ${soundCount} sounds, a map of ${placeCount} places, ${glyphCount} pixel letters` : ''}`);

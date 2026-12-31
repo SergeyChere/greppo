@@ -54,7 +54,7 @@ opened from disk, on GitHub Pages and inside the artifact:
   and `_` are the keys for any pipe, `name=value` and the fallback)
 - `projects[]` — Sandbox projects, sorted by the level that unlocks them (see
   "Sandbox projects" below)
-- `sandbox` — `{minutes, most, earn, ask, again}`, the numbers of the Sandbox
+- `sandbox` — `{minutes, most, earn, ask, again, owe}`, the numbers of the Sandbox
   clock, and `quiz[]` — its questions (see "The Sandbox clock" below)
 - `puzzle` — `{title, caption, cols, rows, cells, w, h, art}`; `art` is the
   inner SVG markup of the picture (the builder makes it from the pixel rows:
@@ -183,7 +183,8 @@ Modules (functions/sections inside one file):
   survives reloads. `useWorld()` swaps the active `root/home/cwd/vars`;
   `setMode()` switches between them. Nothing made in one world shows up in the
   other. `rm`/`mv` refuse to remove or move the home folder or the folder the
-  player is standing in.
+  player is standing in. What else belongs to the Sandbox (the folder he is in,
+  the screen, a game…) is its **desk**, see "The Sandbox waits as it was left".
 - **command engine** (`exec`): `pwd ls cd cat tree mkdir touch echo cp mv rm
   find grep head tail wc sort uniq rev tr cut nl whoami date cal history chmod
   id du df stat ps kill top env which ping curl run repeat man printf set`,
@@ -200,7 +201,8 @@ Modules (functions/sections inside one file):
     `tail -n +3` (five lines if nothing is said)
   - **pipes** — `cmd | cmd | …` sends what the first command prints through text
     filters (`sort uniq head tail wc grep rev tr nl cut`); a pipe may end in an
-    arrow
+    arrow. A word in it that is no command, or a file that is not there, is told
+    as anywhere else, and nothing is written
   - **variables** — `name=value` assignment and `$name` / `${name}` / `$USER`
     expansion
   - `run`/`bash FILE` runs a saved script line by line (guarded so it doesn't
@@ -226,7 +228,8 @@ Modules (functions/sections inside one file):
   player has earned; `taskMiss()` answers a near miss ("Almost!" for the right
   command with the wrong name, a pointer when it was typed in the wrong folder,
   a one-time nudge towards Hint); `arrowTalk()` explains the two mistakes that
-  everybody makes with arrows (see "The arrows" below).
+  everybody makes with arrows (see "The arrows" below). `tryBad`/`stepHard` note a
+  step that was hard, so that it comes again in the Sandbox (see "What goes wrong").
 - **questions with answers** (`pickTask`, `pickAnswer`, `answersHTML`) — a step
   may be a question. Its answers are buttons under it (tiles on a phone); the
   number or the text of an answer may be typed as well. Everything else that is
@@ -254,9 +257,9 @@ Modules (functions/sections inside one file):
   A failed or still-locked command gets no tip. Every fifth command is the
   reminder that the quest is waiting, and every fourth the reminder of a command
   that was learned but is hardly ever used (`useTip`).
-- **the Sandbox clock and Greppo's questions** (`sb*`, `ask*`, `use*`) — what
-  leads a child who would play in the Sandbox for ever back to the game (see
-  below).
+- **the Sandbox clock and Greppo's questions** (`sb*`, `clockShow`, `ask*`, `use*`,
+  `err*`) — what leads a child who would play in the Sandbox for ever back to the
+  game (see below).
 - **sandbox projects** — guided builds inside the player's own world (see
   below).
 - **reward puzzle + certificate** — one jigsaw piece per finished level (see
@@ -279,7 +282,8 @@ Modules (functions/sections inside one file):
   `pzSeen`, `pzDate`, `grad` (the quest was finished, so a returning
   graduate is not asked for the last word again) and `anim` (`false` once the
   player has switched the cave off; absent = on). The Sandbox world is a
-  separate key (`greppo_sandbox_v1`); "Reset progress" clears both.
+  separate key (`greppo_sandbox_v1`), its desk another one
+  (`greppo_sandbox_desk_v1`); "Reset progress" clears all three.
 
 The engine reads `GREPPO`, validates it, compiles checks, and runs. It does not
 contain course content.
@@ -347,7 +351,8 @@ page of instructions. Always on screen:
   (`#stepsBtn`) opens the whole list and closes it again (`checklistHTML`,
   `stepsOpen`). Because the step is always in view, Greppo's words never
   repeat it. Finished project steps fold into one line ("[x] 3 done").
-- **the terminal** and its input.
+- **the terminal** and its input. Its last line stays in view, also when the words
+  above it grow later (`termEnd`), but not while somebody has scrolled up to read.
 - **six buttons**: Hint, Map, Puzzle, Sandbox, Practice and **Menu**. (During a
   lesson of a block or a challenge the Sandbox button is the way back to the
   quest, as it is in the Sandbox.)
@@ -369,7 +374,8 @@ Everything that is needed only now and then is one click away instead:
   page: what the game is, how a step is done, what the cave shows, the
   letters, the map and the puzzle, `help` and `man`.
 - **My commands** (`#useov`, `useOpen`) — every command that was learned, and how
-  often it is used in the Sandbox: not yet, rarely, sometimes, often.
+  often it is used in the Sandbox: not yet, rarely, sometimes, often. On top the
+  ones that went wrong, and how many questions about them are still to come.
 - the list of Sandbox games and toys — the `games` command.
 
 The title and the long explanation for grown-ups are shown on the start screen
@@ -735,18 +741,22 @@ game. So the Sandbox has a clock, and Greppo asks something now and then. All
 numbers are content: `sandbox` in `content/meta.json`.
 
 ```json
-"sandbox": { "minutes": 15, "most": 60, "earn": { "lesson": 10, "challenge": 15, "project": 15 }, "ask": [4, 6], "again": 3 }
+"sandbox": { "minutes": 15, "most": 60, "earn": { "lesson": 10, "challenge": 15, "project": 15 }, "ask": [4, 6], "again": 3, "owe": 3 }
 ```
 
 **The clock** (`sbTick`, once a second). It starts with `minutes` and runs only
 while the child really plays: in the Sandbox, with the page in view and no window
-over it, and not when nothing was typed or tapped for a minute (`sbAway`). The bar
-shows what is left. Two minutes before the end Greppo says so. At zero the Sandbox
+over it, and not when nothing was typed or tapped for a minute (`sbAway`). The
+**timer** (`clockShow`) stands big in the middle of the window bar, where the letters
+of the level are in the quest: minutes and seconds, "left to play, then a task", and a
+line along the bar that gets shorter. It is green, yellow for the last five minutes,
+red for the last two, and pale while it stands still. Two minutes before the end
+Greppo says so, too. At zero the Sandbox
 waits for a quiet moment (`sbCalm`: nothing is being typed, the last answer could be
 read), gives a half-typed line half a minute and a text for `cat > file` three, goes
 back to the quest and shows a **card** (`sbGate`) with what can be done now: the next
-step of the quest, the next lesson, a lesson that fits what the child does (see
-below), the next challenge — and how much of the whole game is done (`gameCount`).
+step of the quest, the next lesson, a lesson about what went wrong or one that fits
+what the child does (see below), the next challenge — and how much of the whole game is done (`gameCount`).
 "Not now" closes it; the Sandbox button, the word `sandbox` and the project buttons
 show it again. Nothing in the Sandbox is touched, and an open project goes on later.
 
@@ -760,12 +770,14 @@ Greppo asks something the child has learned. The Sandbox steps aside with everyt
 on its screen (`sbHold`: the lines, the folder, an open project or game), the
 question is played as a tiny block (`askBuild`: one lesson with one step, see
 `blkStart`), and after the answer everything is back where it was (`askClose`). A
-wrong answer costs one more question, `again` at the most. Whoever leaves in the
+wrong answer costs one more question of the same kind, `again` at the most. Whoever leaves in the
 middle (the button, `quest`, a lesson) finds the question at the door of the Sandbox.
 What can be asked (`askAll`):
 
 - `content/quiz.json`: questions about the commands of the quest, on the quest's own
-  terminal, once the command has been used there;
+  terminal, once the command has been used there. Every time the same question comes
+  with other names and files (its `alts`, one after the other: `v` counts), so the
+  answer has to be thought of again;
 - the steps of every lesson that is done, on the real terminal — all questions with
   answers, and a step to type if it can stand alone: the first one of its lesson, or
   one with `fresh` (never one that says `here`: it only makes sense in its lesson). Whoever has used a command there types it there from now on, not
@@ -776,20 +788,54 @@ What can be asked (`askAll`):
 what was used long ago fades. `useLevel` makes four words of it: not yet, rarely,
 sometimes, often. What follows:
 
-- the questions (`askPick`): what went wrong or needed a hint comes again after four
-  others; then two of three are about commands that were learned but are hardly ever
-  used, and one about the favourites. A right answer counts as practice;
+- the questions (`askPick`): if nothing is owed (see below), two of three are about
+  commands that were learned but are hardly ever used, and one about the favourites.
+  A right answer counts as practice;
 - the tips: every fourth one brings up a command that is hardly ever used, with
   something to try on the child's own files (`try` in `knowledge`);
-- the card: by turns a lesson about a command that is hardly ever used, and about a
-  favourite — the open block with the most lessons left about it (`blkFor`; what a
+- the card: a lesson about a command that went wrong, or else by turns about one that
+  is hardly ever used, and about a favourite — the open block with the most lessons left about it (`blkFor`; what a
   lesson is about follows from its own steps, `lsMain`);
 - the list **My commands** in the Menu, for the child and for whoever looks over his
   shoulder.
 
+**What goes wrong** (`err*`) comes again, until it goes right. `P.sb.err` holds for
+every command how many right answers are still to come, `owe` at the most. What adds to
+it (`errAdd`):
+
+- a question in the Sandbox: 2 for a wrong answer, 1 if it needed a hint or two tries
+  that went wrong;
+- a step of the quest, of a block or of a project that was hard (`stepHard`): the whole
+  hint was needed, an answer was wrong, or two tries went wrong. A try goes wrong when
+  the step's own command fails or does not do what was asked, when its name is
+  mistyped, or with the wrong arrow (`tryBad`, `wrongCmd`). Looking around with `ls`
+  is no mistake. Challenges do not count: there every way is welcome;
+- free play: a command that fails twice before it works once (`oops`).
+
+A mistyped name counts for the command that was meant. What follows: right after a
+wrong answer another question of the same kind (`mainOf`: a pipe about `sort` is not
+about `cat`); the very question that went wrong, also one out of a lesson, once more
+after four others (`miss`); and two of three questions are about what is owed, the
+worst first, by turns to choose and to type, the one that was asked longest ago. Greppo
+says "Once more!" and never names the command. Each right answer takes one away. The
+next checkpoint of the quest repeats such a command, too (`P.review`), and the card and
+**My commands** show it.
+
+**The Sandbox waits as it was left** (`desk*`). Its files are a world of their own. All
+the rest lies on the desk, taken after every command, on every way out and when the page
+is hidden (`deskTake`): the folder, the screen, the line that is being typed, the lines
+of the arrow key, the rooms that are lit, a game that is not over, a project that waits
+for a name. (A project keeps its place in `P.proj.cur`.) After a few lessons, or
+tomorrow, `deskPut` lays it out again, and the welcome says so once. Meanwhile the quest
+has a screen, a line and arrow-key lines of its own (`deskQ`). `deskLeave` is the one
+way out to an old level, a lesson or a question. What comes back from the browser is
+never trusted (`deskLoad`): every piece is checked, and of the lines on the screen only
+the colours of the terminal survive.
+
 `P.sb` in the save: `left` and `next` (seconds of play until the end, and until the
-next question), `ask` (the question that waits), `n` (asked so far), `log` (the last
-30), `miss` (come again), `want` (the clock has sent the child to do something), `told`
+next question), `full` (the length of the timer's line), `ask` (the question that
+waits), `n` (asked so far), `log` (the last 30), `miss` (come again), `v` (how often a
+question with variants was asked), `err` (what is owed), `want` (the clock has sent the child to do something), `told`
 (the line that explains the clock was shown), `g` (cards shown), `use` and `k` (commands used, and all of them together).
 
 ## Blocks and challenges

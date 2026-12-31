@@ -634,7 +634,8 @@
     "most": 60,
     "earn": { "lesson": 10, "challenge": 15, "project": 15 },
     "ask": [4, 6],
-    "again": 3
+    "again": 3,
+    "owe": 3
   },
   "levelOrder": [
     "nav",

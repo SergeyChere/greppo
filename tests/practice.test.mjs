@@ -303,6 +303,11 @@ try {
     const after = await saved(page), ids = C.blocks.flatMap((b) => b.lessons.map((l) => l.id));
     ok(ids.every((id) => after.bl.done[id] === 1) && Object.keys(after.bl.done).length === ids.length, 'every finished lesson is saved, by its id');
     ok(after.sb.left === 3600 && before.sb.left === 900, 'new lessons give minutes for the Sandbox, an hour at the most'); before.sb.left = after.sb.left;
+    // every first answer was wrong here, and every step took its whole hint: this is remembered, for the Sandbox and for the next checkpoint of the quest (there only what the quest has taught so far: the rest is still locked)
+    const err = after.sb.err, rev = Object.keys(after.review), taught = await page.evaluate(() => window.GREPPO.levels.slice(0, 4).flatMap((l) => l.lessons.flatMap((x) => x.tasks.map((t) => (t.cmd || '').split(' ')[0]))));
+    ok(after.sb.miss.length === 20 && after.sb.miss.every((x) => /^arrows\./.test(x)) && err.echo === 3 && err.printf === 3 && Object.values(err).every((n) => n >= 1 && n <= 3), 'what went wrong is remembered: ' + JSON.stringify(err));
+    ok(rev.length > 4 && rev.every((c) => taught.includes(c)), 'and the next checkpoint repeats it, as far as the quest has taught it: ' + rev.join(', '));
+    ['miss', 'err', 'full'].forEach((k) => { before.sb[k] = after.sb[k]; }); before.review = after.review;
     const moved = Object.keys(Object.assign({}, before, after)).filter((k) => k !== 'bl' && !sameList(before[k], after[k]));
     ok(!moved.length, 'and nothing else in the save has changed: the quest waits where it was (' + moved.map((k) => k + ': ' + JSON.stringify(before[k]) + ' > ' + JSON.stringify(after[k])).join('; ') + ')');
     ok((await caveErr(page)) === '', 'the cave had no trouble with any of it');

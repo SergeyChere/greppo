@@ -644,7 +644,8 @@ window.GREPPO = {
    4,
    6
   ],
-  "again": 3
+  "again": 3,
+  "owe": 3
  },
  "quiz": [
   {
@@ -662,7 +663,24 @@ window.GREPPO = {
      "cd takes you somewhere."
     ]
    ],
-   "why": "It prints the whole path, like /home/{you}/games."
+   "why": "It prints the whole path, like /home/{you}/games.",
+   "alts": [
+    {
+     "ask": "What does `pwd` print?",
+     "choose": [
+      "The path of the folder you are in",
+      [
+       "The names of the files here",
+       "That is what `ls` does."
+      ],
+      [
+       "Your secret password",
+       "The letters mean something else."
+      ]
+     ],
+     "why": "It is short for \"print working directory\"."
+    }
+   ]
   },
   {
    "id": "quiz.pwd.2",
@@ -671,7 +689,33 @@ window.GREPPO = {
    "cmd": "pwd",
    "check": {
     "ran": "pwd"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Go into the folder games. Then ask the computer for your whole path.",
+     "cmds": [
+      "cd games",
+      "pwd"
+     ],
+     "check": {
+      "and": [
+       {
+        "cwd": "~/games"
+       },
+       {
+        "ran": "pwd"
+       }
+      ]
+     }
+    },
+    {
+     "ask": "You want to tell a friend in which folder you are. Print the whole path.",
+     "cmd": "pwd",
+     "check": {
+      "ran": "pwd"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.ls.1",
@@ -685,7 +729,21 @@ window.GREPPO = {
     ],
     "What is written in the first line of a file"
    ],
-   "why": "a is for all: really all the files."
+   "why": "a is for all: really all the files.",
+   "alts": [
+    {
+     "ask": "A file is called .secret. Why does `ls` not show it?",
+     "choose": [
+      "Its name begins with a dot",
+      [
+       "It is empty",
+       "`ls` shows empty files, too."
+      ],
+      "It belongs to another player"
+     ],
+     "why": "Such files are hidden: `ls -a` shows them."
+    }
+   ]
   },
   {
    "id": "quiz.ls.2",
@@ -697,7 +755,39 @@ window.GREPPO = {
      ".secret"
     ]
    },
-   "hint": "One letter with a dash makes hidden files visible."
+   "hint": "One letter with a dash makes hidden files visible.",
+   "alts": [
+    {
+     "ask": "Is something hidden in the folder notes? Show all its files, the hidden ones, too.",
+     "start": {
+      "~/notes/.plan": [
+       "build a tree house"
+      ]
+     },
+     "cmd": "ls -a notes",
+     "check": {
+      "has": [
+       ".plan"
+      ]
+     },
+     "hint": "One letter with a dash makes hidden files visible."
+    },
+    {
+     "ask": "There is a hidden file in the folder pictures. Make its name visible.",
+     "start": {
+      "~/pictures/.me": [
+       "a funny face"
+      ]
+     },
+     "cmd": "ls -a pictures",
+     "check": {
+      "has": [
+       ".me"
+      ]
+     },
+     "hint": "One letter with a dash makes hidden files visible."
+    }
+   ]
   },
   {
    "id": "quiz.ls.3",
@@ -715,7 +805,41 @@ window.GREPPO = {
       "cwd": "~"
      }
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "What is in the folder library? Look, but stay where you are.",
+     "cmd": "ls library",
+     "check": {
+      "and": [
+       {
+        "has": [
+         "poem.txt"
+        ]
+       },
+       {
+        "cwd": "~"
+       }
+      ]
+     }
+    },
+    {
+     "ask": "What is in the folder arcade? It is inside games. Look, but stay where you are.",
+     "cmd": "ls games/arcade",
+     "check": {
+      "and": [
+       {
+        "has": [
+         "highscore.txt"
+        ]
+       },
+       {
+        "cwd": "~"
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.cd.1",
@@ -729,7 +853,21 @@ window.GREPPO = {
     ],
     "cd up"
    ],
-   "why": "Two dots are the folder above, one dot is this folder."
+   "why": "Two dots are the folder above, one dot is this folder.",
+   "alts": [
+    {
+     "ask": "You are in ~/box/toys and you type `cd ..`. Where are you now?",
+     "choose": [
+      "In ~/box",
+      [
+       "In ~",
+       "That would be two floors up."
+      ],
+      "In ~/toys"
+     ],
+     "why": "Two dots are the folder above."
+    }
+   ]
   },
   {
    "id": "quiz.cd.2",
@@ -738,7 +876,23 @@ window.GREPPO = {
    "cmd": "cd box/toys",
    "check": {
     "cwd": "~/box/toys"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Go into the folder arcade. It is inside the folder games.",
+     "cmd": "cd games/arcade",
+     "check": {
+      "cwd": "~/games/arcade"
+     }
+    },
+    {
+     "ask": "Go into the folder pictures.",
+     "cmd": "cd pictures",
+     "check": {
+      "cwd": "~/pictures"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.cd.3",
@@ -755,7 +909,21 @@ window.GREPPO = {
      "It only tells where you are."
     ]
    ],
-   "why": "The sign ~ always means your home."
+   "why": "The sign ~ always means your home.",
+   "alts": [
+    {
+     "ask": "What does the sign ~ mean in a path?",
+     "choose": [
+      "Your home folder",
+      [
+       "The folder above",
+       "For that you write two dots."
+      ],
+      "The newest file"
+     ],
+     "why": "So `cd ~` takes you home from everywhere."
+    }
+   ]
   },
   {
    "id": "quiz.cat.1",
@@ -772,7 +940,24 @@ window.GREPPO = {
      "cd goes into folders."
     ]
    ],
-   "why": "`cat diary.txt` puts the whole text on the screen."
+   "why": "`cat diary.txt` puts the whole text on the screen.",
+   "alts": [
+    {
+     "ask": "What does `cat story.txt` do?",
+     "choose": [
+      "It puts the text of the file on the screen",
+      [
+       "It makes a new file",
+       "That is what `touch` does."
+      ],
+      [
+       "It goes into the file",
+       "You can only go into folders, with cd."
+      ]
+     ],
+     "why": "cat only reads: the file stays as it was."
+    }
+   ]
   },
   {
    "id": "quiz.cat.2",
@@ -781,7 +966,23 @@ window.GREPPO = {
    "cmd": "cat games/secret.txt",
    "check": {
     "cat": "~/games/secret.txt"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Read the file clue.txt. It is in the folder box.",
+     "cmd": "cat box/clue.txt",
+     "check": {
+      "cat": "~/box/clue.txt"
+     }
+    },
+    {
+     "ask": "Read the file diary.txt. It is in the folder notes.",
+     "cmd": "cat notes/diary.txt",
+     "check": {
+      "cat": "~/notes/diary.txt"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.tree.1",
@@ -792,7 +993,24 @@ window.GREPPO = {
     "tree shows only green files",
     "tree is only for the home folder"
    ],
-   "why": "`ls` shows only one folder."
+   "why": "`ls` shows only one folder.",
+   "alts": [
+    {
+     "ask": "You want to see all your folders, and what is in them, in one picture. What do you type?",
+     "choose": [
+      "tree",
+      [
+       "ls",
+       "ls shows only one folder."
+      ],
+      [
+       "pwd",
+       "pwd only tells where you are."
+      ]
+     ],
+     "why": "It draws the folders like the branches of a tree."
+    }
+   ]
   },
   {
    "id": "quiz.tree.2",
@@ -801,7 +1019,51 @@ window.GREPPO = {
    "cmd": "tree",
    "check": {
     "ran": "tree"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Draw the folder box, with everything that is inside.",
+     "cmd": "tree box",
+     "check": {
+      "and": [
+       {
+        "ran": "tree"
+       },
+       {
+        "has": [
+         "robot-toy.txt"
+        ]
+       },
+       {
+        "lacks": [
+         "poem.txt"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "ask": "Draw the folder games, with everything that is inside.",
+     "cmd": "tree games",
+     "check": {
+      "and": [
+       {
+        "ran": "tree"
+       },
+       {
+        "has": [
+         "highscore.txt"
+        ]
+       },
+       {
+        "lacks": [
+         "poem.txt"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.mkdir.1",
@@ -818,7 +1080,24 @@ window.GREPPO = {
      "cd goes into a folder that is there already."
     ]
    ],
-   "why": "mkdir is short for \"make directory\"."
+   "why": "mkdir is short for \"make directory\".",
+   "alts": [
+    {
+     "ask": "What does `mkdir tower` do?",
+     "choose": [
+      "It makes a new folder tower",
+      [
+       "It makes a new file tower",
+       "That is what `touch` does."
+      ],
+      [
+       "It goes into the folder tower",
+       "That is what `cd` does."
+      ]
+     ],
+     "why": "You stay where you are. To go in, you need cd."
+    }
+   ]
   },
   {
    "id": "quiz.mkdir.2",
@@ -827,7 +1106,23 @@ window.GREPPO = {
    "cmd": "mkdir box/den",
    "check": {
     "isDir": "~/box/den"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Make a new folder songs in your home folder.",
+     "cmd": "mkdir songs",
+     "check": {
+      "isDir": "~/songs"
+     }
+    },
+    {
+     "ask": "Make a new folder trips inside the folder pictures.",
+     "cmd": "mkdir pictures/trips",
+     "check": {
+      "isDir": "~/pictures/trips"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.touch.1",
@@ -838,7 +1133,24 @@ window.GREPPO = {
     "Its own name",
     "The date of today"
    ],
-   "why": "The words come later, with echo and an arrow."
+   "why": "The words come later, with echo and an arrow.",
+   "alts": [
+    {
+     "ask": "Which command makes an empty file?",
+     "choose": [
+      "touch",
+      [
+       "mkdir",
+       "mkdir makes a folder."
+      ],
+      [
+       "cat",
+       "cat reads a file that is there already."
+      ]
+     ],
+     "why": "One touch, and the file is there."
+    }
+   ]
   },
   {
    "id": "quiz.touch.2",
@@ -847,7 +1159,23 @@ window.GREPPO = {
    "cmd": "touch notes/plan.txt",
    "check": {
     "isFile": "~/notes/plan.txt"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Make an empty file map.txt in the folder games.",
+     "cmd": "touch games/map.txt",
+     "check": {
+      "isFile": "~/games/map.txt"
+     }
+    },
+    {
+     "ask": "Make an empty file list.txt in your home folder.",
+     "cmd": "touch list.txt",
+     "check": {
+      "isFile": "~/list.txt"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.echo.1",
@@ -861,7 +1189,21 @@ window.GREPPO = {
     ],
     "Only cat"
    ],
-   "why": "One arrow wipes the file first."
+   "why": "One arrow wipes the file first.",
+   "alts": [
+    {
+     "ask": "In day.txt there is the line sun. You type `echo rain >> day.txt`. What is in the file now?",
+     "choose": [
+      "Both sun and rain",
+      [
+       "Only rain",
+       "For that you need one arrow: >"
+      ],
+      "Only sun"
+     ],
+     "why": "Two arrows add a line at the end."
+    }
+   ]
   },
   {
    "id": "quiz.echo.2",
@@ -875,7 +1217,21 @@ window.GREPPO = {
     ],
     "No arrow does that"
    ],
-   "why": "One arrow wipes, two arrows add."
+   "why": "One arrow wipes, two arrows add.",
+   "alts": [
+    {
+     "ask": "Which arrow wipes the file first, and then writes?",
+     "choose": [
+      "One arrow: >",
+      [
+       "Two arrows: >>",
+       "This one keeps the old lines."
+      ],
+      "Both of them"
+     ],
+     "why": "One arrow wipes, two arrows add."
+    }
+   ]
   },
   {
    "id": "quiz.echo.3",
@@ -888,7 +1244,36 @@ window.GREPPO = {
       "hello"
      ]
     }
-   }
+   },
+   "alts": [
+    {
+     "ask": "Write the word moon into a new file night.txt.",
+     "cmd": "echo moon > night.txt",
+     "check": {
+      "files": {
+       "~/night.txt": [
+        "moon"
+       ]
+      }
+     }
+    },
+    {
+     "ask": "In color.txt there is the word red. Now only the word blue should be in it.",
+     "start": {
+      "~/color.txt": [
+       "red"
+      ]
+     },
+     "cmd": "echo blue > color.txt",
+     "check": {
+      "files": {
+       "~/color.txt": [
+        "blue"
+       ]
+      }
+     }
+    }
+   ]
   },
   {
    "id": "quiz.echo.4",
@@ -907,7 +1292,47 @@ window.GREPPO = {
       "milk"
      ]
     }
-   }
+   },
+   "alts": [
+    {
+     "ask": "Add the word owl to zoo.txt. The lines that are there must stay.",
+     "start": {
+      "~/zoo.txt": [
+       "lion",
+       "bear"
+      ]
+     },
+     "cmd": "echo owl >> zoo.txt",
+     "check": {
+      "files": {
+       "~/zoo.txt": [
+        "lion",
+        "bear",
+        "owl"
+       ]
+      }
+     }
+    },
+    {
+     "ask": "Write the word sleep at the end of day.txt. The old lines must stay.",
+     "start": {
+      "~/day.txt": [
+       "eat",
+       "play"
+      ]
+     },
+     "cmd": "echo sleep >> day.txt",
+     "check": {
+      "files": {
+       "~/day.txt": [
+        "eat",
+        "play",
+        "sleep"
+       ]
+      }
+     }
+    }
+   ]
   },
   {
    "id": "quiz.cp.1",
@@ -921,7 +1346,24 @@ window.GREPPO = {
     ],
     "One: only a.txt"
    ],
-   "why": "cp makes a copy, and the first file stays."
+   "why": "cp makes a copy, and the first file stays.",
+   "alts": [
+    {
+     "ask": "You want a second file with the same text. Which command do you take?",
+     "choose": [
+      "cp",
+      [
+       "mv",
+       "mv only takes the file to another place."
+      ],
+      [
+       "cat",
+       "cat shows the text, and makes no file."
+      ]
+     ],
+     "why": "cp is short for \"copy\"."
+    }
+   ]
   },
   {
    "id": "quiz.cp.2",
@@ -932,7 +1374,27 @@ window.GREPPO = {
     "files": {
      "~/box/treasure.txt": "~/treasure.txt"
     }
-   }
+   },
+   "alts": [
+    {
+     "ask": "Put a copy of welcome.txt into the folder notes.",
+     "cmd": "cp welcome.txt notes",
+     "check": {
+      "files": {
+       "~/notes/welcome.txt": "~/welcome.txt"
+      }
+     }
+    },
+    {
+     "ask": "Make a copy of treasure.txt, and call it gold.txt.",
+     "cmd": "cp treasure.txt gold.txt",
+     "check": {
+      "files": {
+       "~/gold.txt": "~/treasure.txt"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "quiz.cp.3",
@@ -946,7 +1408,21 @@ window.GREPPO = {
     ],
     "cp cp"
    ],
-   "why": "`man` opens the page of a command, with examples."
+   "why": "`man` opens the page of a command, with examples.",
+   "alts": [
+    {
+     "ask": "You type `cp a.txt box`. Where is a.txt now?",
+     "choose": [
+      "Here, and a copy is in box",
+      [
+       "Only in box",
+       "That is what mv does."
+      ],
+      "Only here"
+     ],
+     "why": "cp never takes the first file away."
+    }
+   ]
   },
   {
    "id": "quiz.mv.1",
@@ -963,7 +1439,21 @@ window.GREPPO = {
      "touch makes an empty file."
     ]
    ],
-   "why": "To rename is to move a file to a new name."
+   "why": "To rename is to move a file to a new name.",
+   "alts": [
+    {
+     "ask": "You type `mv a.txt box`. Where is a.txt now?",
+     "choose": [
+      "Only in box",
+      [
+       "Here, and in box, too",
+       "That is what cp does."
+      ],
+      "Nowhere, it is gone"
+     ],
+     "why": "mv is short for \"move\"."
+    }
+   ]
   },
   {
    "id": "quiz.mv.2",
@@ -979,7 +1469,37 @@ window.GREPPO = {
       "gone": "~/welcome.txt"
      }
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Take treasure.txt from here into the folder box. No copy may stay here.",
+     "cmd": "mv treasure.txt box",
+     "check": {
+      "and": [
+       {
+        "isFile": "~/box/treasure.txt"
+       },
+       {
+        "gone": "~/treasure.txt"
+       }
+      ]
+     }
+    },
+    {
+     "ask": "Give treasure.txt the new name gold.txt.",
+     "cmd": "mv treasure.txt gold.txt",
+     "check": {
+      "and": [
+       {
+        "isFile": "~/gold.txt"
+       },
+       {
+        "gone": "~/treasure.txt"
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.rm.1",
@@ -993,7 +1513,24 @@ window.GREPPO = {
     ],
     "In the folder above"
    ],
-   "why": "So read the name once more before you press Enter."
+   "why": "So read the name once more before you press Enter.",
+   "alts": [
+    {
+     "ask": "Which command takes a file away for good?",
+     "choose": [
+      "rm",
+      [
+       "mv",
+       "mv only takes it to another place."
+      ],
+      [
+       "clear",
+       "clear only tidies the screen."
+      ]
+     ],
+     "why": "rm is short for \"remove\"."
+    }
+   ]
   },
   {
    "id": "quiz.rm.2",
@@ -1002,7 +1539,28 @@ window.GREPPO = {
    "cmd": "rm treasure.txt",
    "check": {
     "gone": "~/treasure.txt"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Remove the file clue.txt. It is in the folder box.",
+     "cmd": "rm box/clue.txt",
+     "check": {
+      "gone": "~/box/clue.txt"
+     }
+    },
+    {
+     "ask": "Remove the file old.txt.",
+     "start": {
+      "~/old.txt": [
+       "nothing good in here"
+      ]
+     },
+     "cmd": "rm old.txt",
+     "check": {
+      "gone": "~/old.txt"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.find.1",
@@ -1019,7 +1577,21 @@ window.GREPPO = {
      "cat reads a file, but you do not know where it is."
     ]
    ],
-   "why": "It looks into every folder and prints the path."
+   "why": "It looks into every folder and prints the path.",
+   "alts": [
+    {
+     "ask": "What does `find map.txt` print?",
+     "choose": [
+      "The path of the file, if there is one",
+      [
+       "What is written in the file",
+       "That is what `cat` does."
+      ],
+      "The names of all the maps"
+     ],
+     "why": "It looks for this name in every folder."
+    }
+   ]
   },
   {
    "id": "quiz.find.2",
@@ -1030,7 +1602,32 @@ window.GREPPO = {
     "has": [
      "arcade/highscore.txt"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Where is the file robot-toy.txt? Let the computer look for it.",
+     "cmd": "find robot-toy.txt",
+     "check": {
+      "has": [
+       "toys/robot-toy.txt"
+      ]
+     }
+    },
+    {
+     "ask": "Somebody has put key.txt into one of the folders. Let the computer look for it.",
+     "start": {
+      "~/pictures/key.txt": [
+       "a small key"
+      ]
+     },
+     "cmd": "find key.txt",
+     "check": {
+      "has": [
+       "pictures/key.txt"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.grep.1",
@@ -1044,7 +1641,24 @@ window.GREPPO = {
     ],
     "All the lines without the word cat"
    ],
-   "why": "grep looks into the file, line by line."
+   "why": "grep looks into the file, line by line.",
+   "alts": [
+    {
+     "ask": "You need the lines with one word out of a long file. Which command shows only these lines?",
+     "choose": [
+      "grep",
+      [
+       "find",
+       "find looks for files by their names."
+      ],
+      [
+       "cat",
+       "cat shows the whole file."
+      ]
+     ],
+     "why": "It reads the file for you, line by line."
+    }
+   ]
   },
   {
    "id": "quiz.grep.2",
@@ -1070,7 +1684,57 @@ window.GREPPO = {
       ]
      }
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show only the lines with the word robert from library/scores.txt.",
+     "cmd": "grep robert library/scores.txt",
+     "check": {
+      "and": [
+       {
+        "has": [
+         "robert 90"
+        ]
+       },
+       {
+        "lacks": [
+         "lily"
+        ]
+       },
+       {
+        "typed": [
+         "robert",
+         "scores.txt"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "ask": "Show only the line with the word glow from library/poem.txt.",
+     "cmd": "grep glow library/poem.txt",
+     "check": {
+      "and": [
+       {
+        "has": [
+         "watch it glow"
+        ]
+       },
+       {
+        "lacks": [
+         "tunnels"
+        ]
+       },
+       {
+        "typed": [
+         "glow",
+         "poem.txt"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.head.1",
@@ -1087,7 +1751,21 @@ window.GREPPO = {
      "cat shows all of it."
     ]
    ],
-   "why": "`head -n 3` shows just the first three lines."
+   "why": "`head -n 3` shows just the first three lines.",
+   "alts": [
+    {
+     "ask": "What does `head -n 4 story.txt` show?",
+     "choose": [
+      "The first four lines",
+      [
+       "The last four lines",
+       "That is what `tail` does."
+      ],
+      "Only the fourth line"
+     ],
+     "why": "The head is at the top."
+    }
+   ]
   },
   {
    "id": "quiz.head.2",
@@ -1099,7 +1777,29 @@ window.GREPPO = {
      "Greppo wakes inside the screen",
      "Folders deep and tunnels green"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show only the first three lines of library/colors.txt.",
+     "cmd": "head -n 3 library/colors.txt",
+     "check": {
+      "prints": [
+       "red",
+       "orange",
+       "yellow"
+      ]
+     }
+    },
+    {
+     "ask": "Show only the very first line of library/poem.txt.",
+     "cmd": "head -n 1 library/poem.txt",
+     "check": {
+      "prints": [
+       "Greppo wakes inside the screen"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.tail.1",
@@ -1113,7 +1813,21 @@ window.GREPPO = {
     ],
     "ls"
    ],
-   "why": "`tail -n 3` shows just the last three lines."
+   "why": "`tail -n 3` shows just the last three lines.",
+   "alts": [
+    {
+     "ask": "What does `tail -n 1 story.txt` show?",
+     "choose": [
+      "The last line",
+      [
+       "The first line",
+       "That is what `head` does."
+      ],
+      "Everything but the last line"
+     ],
+     "why": "The tail is at the end, as on a cat."
+    }
+   ]
   },
   {
    "id": "quiz.tail.2",
@@ -1125,7 +1839,29 @@ window.GREPPO = {
      "blue",
      "purple"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show only the last three lines of library/animals.txt.",
+     "cmd": "tail -n 3 library/animals.txt",
+     "check": {
+      "prints": [
+       "bird",
+       "dog",
+       "cat"
+      ]
+     }
+    },
+    {
+     "ask": "Show only the very last line of library/poem.txt.",
+     "cmd": "tail -n 1 library/poem.txt",
+     "check": {
+      "prints": [
+       "Greppo grows with every sound"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.wc.1",
@@ -1136,7 +1872,18 @@ window.GREPPO = {
     "Who has written it, and on which day",
     "In which folder it is, and how old it is"
    ],
-   "why": "wc is short for \"word count\"."
+   "why": "wc is short for \"word count\".",
+   "alts": [
+    {
+     "ask": "`wc` prints three numbers in front of the name: 6 12 80. What is the first one?",
+     "choose": [
+      "The number of lines",
+      "The number of words",
+      "The number of letters"
+     ],
+     "why": "Lines, words, letters: always in this order."
+    }
+   ]
   },
   {
    "id": "quiz.wc.2",
@@ -1157,7 +1904,47 @@ window.GREPPO = {
       ]
      }
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "How many words are there in library/poem.txt? Let the computer count.",
+     "cmd": "wc library/poem.txt",
+     "check": {
+      "and": [
+       {
+        "typed": [
+         "wc",
+         "library/poem.txt"
+        ]
+       },
+       {
+        "has": [
+         "32"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "ask": "How many lines are there in library/colors.txt? Let the computer count.",
+     "cmd": "wc library/colors.txt",
+     "check": {
+      "and": [
+       {
+        "typed": [
+         "wc",
+         "library/colors.txt"
+        ]
+       },
+       {
+        "has": [
+         "6"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.sort.1",
@@ -1171,7 +1958,24 @@ window.GREPPO = {
     ],
     "It turns every line around"
    ],
-   "why": "The file itself stays as it was."
+   "why": "The file itself stays as it was.",
+   "alts": [
+    {
+     "ask": "The names in a file stand in no order. Which command shows them from A to Z?",
+     "choose": [
+      "sort",
+      [
+       "uniq",
+       "uniq leaves out repeated lines."
+      ],
+      [
+       "rev",
+       "rev turns every line around."
+      ]
+     ],
+     "why": "The file itself stays as it was."
+    }
+   ]
   },
   {
    "id": "quiz.sort.2",
@@ -1187,7 +1991,43 @@ window.GREPPO = {
      "dog",
      "dog"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show library/colors.txt in the order of the alphabet.",
+     "cmd": "sort library/colors.txt",
+     "check": {
+      "prints": [
+       "blue",
+       "green",
+       "orange",
+       "purple",
+       "red",
+       "yellow"
+      ]
+     }
+    },
+    {
+     "ask": "Show the names in team.txt from A to Z.",
+     "start": {
+      "~/team.txt": [
+       "mia",
+       "ben",
+       "zoe",
+       "ana"
+      ]
+     },
+     "cmd": "sort team.txt",
+     "check": {
+      "prints": [
+       "ana",
+       "ben",
+       "mia",
+       "zoe"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.uniq.1",
@@ -1198,7 +2038,21 @@ window.GREPPO = {
     "When the line is short, or empty",
     "When the file is sorted by size"
    ],
-   "why": "That is why people sort the lines first."
+   "why": "That is why people sort the lines first.",
+   "alts": [
+    {
+     "ask": "The lines of a file are cat, cat, dog. What does `uniq` show?",
+     "choose": [
+      "cat, dog",
+      [
+       "cat, cat, dog",
+       "The second cat is left out."
+      ],
+      "Only dog"
+     ],
+     "why": "Of lines that are the same, one right below the other, only one stays."
+    }
+   ]
   },
   {
    "id": "quiz.uniq.2",
@@ -1220,7 +2074,48 @@ window.GREPPO = {
      "dog",
      "owl"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "In list.txt every line is there twice, one right below the other. Show every line only once.",
+     "start": {
+      "~/list.txt": [
+       "eat",
+       "eat",
+       "play",
+       "play"
+      ]
+     },
+     "cmd": "uniq list.txt",
+     "check": {
+      "prints": [
+       "eat",
+       "play"
+      ]
+     }
+    },
+    {
+     "ask": "In steps.txt some lines are repeated, one right below the other. Show every line only once.",
+     "start": {
+      "~/steps.txt": [
+       "up",
+       "up",
+       "up",
+       "left",
+       "down",
+       "down"
+      ]
+     },
+     "cmd": "uniq steps.txt",
+     "check": {
+      "prints": [
+       "up",
+       "left",
+       "down"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.rev.1",
@@ -1231,7 +2126,24 @@ window.GREPPO = {
     "STAR",
     "star star"
    ],
-   "why": "rev turns every line around."
+   "why": "rev turns every line around.",
+   "alts": [
+    {
+     "ask": "Which command turns every line around, so that its last letter comes first?",
+     "choose": [
+      "rev",
+      [
+       "sort",
+       "sort puts the lines in order."
+      ],
+      [
+       "tr",
+       "tr makes other letters out of the letters."
+      ]
+     ],
+     "why": "rev is short for \"reverse\"."
+    }
+   ]
   },
   {
    "id": "quiz.rev.2",
@@ -1247,7 +2159,37 @@ window.GREPPO = {
     "prints": [
      "greppo"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "The word in code.txt is written backwards. Show it the right way round.",
+     "start": {
+      "~/code.txt": [
+       "erusaert"
+      ]
+     },
+     "cmd": "rev code.txt",
+     "check": {
+      "prints": [
+       "treasure"
+      ]
+     }
+    },
+    {
+     "ask": "Show every line of library/colors.txt backwards.",
+     "cmd": "rev library/colors.txt",
+     "check": {
+      "prints": [
+       "der",
+       "egnaro",
+       "wolley",
+       "neerg",
+       "eulb",
+       "elprup"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.tr.1",
@@ -1258,7 +2200,21 @@ window.GREPPO = {
     "It sorts the text from A to Z",
     "It counts the letters"
    ],
-   "why": "Every letter from a-z becomes the big one from A-Z."
+   "why": "Every letter from a-z becomes the big one from A-Z.",
+   "alts": [
+    {
+     "ask": "Which command makes other letters out of the letters, for example big ones out of small ones?",
+     "choose": [
+      "tr",
+      [
+       "rev",
+       "rev only turns the lines around."
+      ],
+      "nl"
+     ],
+     "why": "tr is short for \"translate\": one letter becomes another one."
+    }
+   ]
   },
   {
    "id": "quiz.tr.2",
@@ -1270,7 +2226,29 @@ window.GREPPO = {
      "RED",
      "PURPLE"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show library/animals.txt in big letters: CAT, DOG and so on.",
+     "cmd": "tr a-z A-Z library/animals.txt",
+     "check": {
+      "has": [
+       "CAT",
+       "BIRD"
+      ]
+     }
+    },
+    {
+     "ask": "Show library/scores.txt in big letters: ROBERT 90, MAX 80 and so on.",
+     "cmd": "tr a-z A-Z library/scores.txt",
+     "check": {
+      "has": [
+       "ROBERT 90",
+       "LILY 95"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.whoami.1",
@@ -1284,7 +2262,21 @@ window.GREPPO = {
     ],
     "ls"
    ],
-   "why": "Read it slowly: who am I?"
+   "why": "Read it slowly: who am I?",
+   "alts": [
+    {
+     "ask": "What does `whoami` print?",
+     "choose": [
+      "Your name on this computer",
+      [
+       "The folder you are in",
+       "That is what `pwd` prints."
+      ],
+      "The name of the computer"
+     ],
+     "why": "Read it slowly: who am I?"
+    }
+   ]
   },
   {
    "id": "quiz.whoami.2",
@@ -1293,7 +2285,23 @@ window.GREPPO = {
    "cmd": "whoami",
    "check": {
     "ran": "whoami"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Under which name does this computer know you? Ask it.",
+     "cmd": "whoami",
+     "check": {
+      "ran": "whoami"
+     }
+    },
+    {
+     "ask": "Let the computer print your user name.",
+     "cmd": "whoami",
+     "check": {
+      "ran": "whoami"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.cut.1",
@@ -1307,7 +2315,21 @@ window.GREPPO = {
     ],
     "Every third letter"
    ],
-   "why": "c is for characters: the letters 1 to 3."
+   "why": "c is for characters: the letters 1 to 3.",
+   "alts": [
+    {
+     "ask": "A line is banana. What does `cut -c1-2` leave of it?",
+     "choose": [
+      "ba",
+      [
+       "na",
+       "cut counts from the beginning."
+      ],
+      "bn"
+     ],
+     "why": "The letters 1 to 2 stay, all the others go."
+    }
+   ]
   },
   {
    "id": "quiz.cut.2",
@@ -1323,7 +2345,43 @@ window.GREPPO = {
      "dog",
      "cat"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show only the first two letters of every line of library/colors.txt.",
+     "cmd": "cut -c1-2 library/colors.txt",
+     "check": {
+      "prints": [
+       "re",
+       "or",
+       "ye",
+       "gr",
+       "bl",
+       "pu"
+      ]
+     }
+    },
+    {
+     "ask": "Show only the first four letters of every line of library/animals.txt.",
+     "cmd": "cut -c1-4 library/animals.txt",
+     "check": {
+      "and": [
+       {
+        "has": [
+         "bird"
+        ]
+       },
+       {
+        "typed": [
+         "cut",
+         "1-4",
+         "animals.txt"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.nl.1",
@@ -1337,7 +2395,21 @@ window.GREPPO = {
     ],
     "sort"
    ],
-   "why": "nl is short for \"number lines\"."
+   "why": "nl is short for \"number lines\".",
+   "alts": [
+    {
+     "ask": "What does `nl` do?",
+     "choose": [
+      "It shows the text with a number in front of every line",
+      [
+       "It only tells how many lines there are",
+       "That is what `wc` does."
+      ],
+      "It writes a new line"
+     ],
+     "why": "nl is short for \"number lines\"."
+    }
+   ]
   },
   {
    "id": "quiz.nl.2",
@@ -1349,7 +2421,29 @@ window.GREPPO = {
      "1  Greppo wakes inside the screen",
      "6  Greppo grows with every sound"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show library/colors.txt with the numbers of its lines.",
+     "cmd": "nl library/colors.txt",
+     "check": {
+      "has": [
+       "1  red",
+       "6  purple"
+      ]
+     }
+    },
+    {
+     "ask": "Show library/animals.txt with a number in front of every line.",
+     "cmd": "nl library/animals.txt",
+     "check": {
+      "has": [
+       "1  cat",
+       "4  bird"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.date.1",
@@ -1363,7 +2457,21 @@ window.GREPPO = {
     ],
     "whoami"
    ],
-   "why": "It prints the day and the time."
+   "why": "It prints the day and the time.",
+   "alts": [
+    {
+     "ask": "What does `date` print?",
+     "choose": [
+      "The day and the time",
+      [
+       "A page of the calendar",
+       "That is what `cal` prints."
+      ],
+      "The day when you were born"
+     ],
+     "why": "The computer has a clock inside."
+    }
+   ]
   },
   {
    "id": "quiz.date.2",
@@ -1372,7 +2480,23 @@ window.GREPPO = {
    "cmd": "date",
    "check": {
     "ran": "date"
-   }
+   },
+   "alts": [
+    {
+     "ask": "What time is it? Ask the computer.",
+     "cmd": "date",
+     "check": {
+      "ran": "date"
+     }
+    },
+    {
+     "ask": "You write a diary, and you need the day of today. Ask the computer.",
+     "cmd": "date",
+     "check": {
+      "ran": "date"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.cal.1",
@@ -1381,7 +2505,23 @@ window.GREPPO = {
    "cmd": "cal",
    "check": {
     "ran": "cal"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show a page of the calendar.",
+     "cmd": "cal",
+     "check": {
+      "ran": "cal"
+     }
+    },
+    {
+     "ask": "On which day of the week does this month begin? Look at the calendar.",
+     "cmd": "cal",
+     "check": {
+      "ran": "cal"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.pipe.1",
@@ -1396,7 +2536,19 @@ window.GREPPO = {
     "The second one runs only if the first one fails"
    ],
    "why": "It is a pipe: the text flows from one command into the next.",
-   "hint": "Think of water in a pipe: where does it flow?"
+   "hint": "Think of water in a pipe: where does it flow?",
+   "alts": [
+    {
+     "ask": "You type `cat names.txt | sort`. What does `sort` put in order?",
+     "choose": [
+      "The lines that cat has read",
+      "The files in this folder",
+      "The letters of its own name"
+     ],
+     "why": "The pipe carries the text from cat to sort.",
+     "hint": "Think of water in a pipe: what flows into sort?"
+    }
+   ]
   },
   {
    "id": "quiz.pipe.2",
@@ -1410,7 +2562,34 @@ window.GREPPO = {
      "dog"
     ]
    },
-   "hint": "Two commands with a pipe: one puts the lines in order, the other one leaves out the repeated ones."
+   "hint": "Two commands with a pipe: one puts the lines in order, the other one leaves out the repeated ones.",
+   "alts": [
+    {
+     "ask": "Show library/scores.txt in the order of the alphabet, and every line only once.",
+     "cmd": "sort library/scores.txt | uniq",
+     "check": {
+      "prints": [
+       "lily 95",
+       "max 80",
+       "robert 90"
+      ]
+     },
+     "hint": "Two commands with a pipe: one puts the lines in order, the other one leaves out the repeated ones."
+    },
+    {
+     "ask": "Show library/numbers.txt in order, and every number only once.",
+     "cmd": "sort library/numbers.txt | uniq",
+     "check": {
+      "prints": [
+       "1",
+       "2",
+       "3",
+       "5"
+      ]
+     },
+     "hint": "Two commands with a pipe: one puts the lines in order, the other one leaves out the repeated ones."
+    }
+   ]
   },
   {
    "id": "quiz.pipe.3",
@@ -1424,7 +2603,32 @@ window.GREPPO = {
      "wc"
     ]
    },
-   "hint": "The first command lists, the second one counts lines."
+   "hint": "The first command lists, the second one counts lines.",
+   "alts": [
+    {
+     "ask": "How many things are there in the folder library? Let one command list them, and another one count the lines.",
+     "cmd": "ls library | wc -l",
+     "check": {
+      "typed": [
+       "ls library",
+       "|",
+       "wc"
+      ]
+     },
+     "hint": "The first command lists, the second one counts lines."
+    },
+    {
+     "ask": "Put the lines of library/animals.txt in the order of the alphabet, and show only the first two.",
+     "cmd": "sort library/animals.txt | head -n 2",
+     "check": {
+      "prints": [
+       "bird",
+       "cat"
+      ]
+     },
+     "hint": "The first command puts the lines in order, the second one takes the first two."
+    }
+   ]
   },
   {
    "id": "quiz.history.1",
@@ -1435,7 +2639,18 @@ window.GREPPO = {
     "In the answer of ls",
     "In the file history.txt"
    ],
-   "why": "The computer remembers every line that you type."
+   "why": "The computer remembers every line that you type.",
+   "alts": [
+    {
+     "ask": "What does `history` show?",
+     "choose": [
+      "The commands that you have typed",
+      "The files that you have removed",
+      "The old names of your files"
+     ],
+     "why": "There you can read what you did, step by step."
+    }
+   ]
   },
   {
    "id": "quiz.history.2",
@@ -1444,7 +2659,23 @@ window.GREPPO = {
    "cmd": "history",
    "check": {
     "ran": "history"
-   }
+   },
+   "alts": [
+    {
+     "ask": "What have you typed before? Let the computer show its list.",
+     "cmd": "history",
+     "check": {
+      "ran": "history"
+     }
+    },
+    {
+     "ask": "You forgot a command that worked so well. Show the list of all that you have typed.",
+     "cmd": "history",
+     "check": {
+      "ran": "history"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.var.1",
@@ -1462,7 +2693,25 @@ window.GREPPO = {
     ]
    ],
    "why": "pet is a box with a name, and $ takes out what is in it.",
-   "hint": "pet is a box with a name. What did you put into it?"
+   "hint": "pet is a box with a name. What did you put into it?",
+   "alts": [
+    {
+     "ask": "You type `snack=apple`. How do you print what is in snack?",
+     "choose": [
+      "echo $snack",
+      [
+       "echo snack",
+       "This prints only the word snack."
+      ],
+      [
+       "cat snack",
+       "cat reads files, and snack is a variable."
+      ]
+     ],
+     "why": "The sign $ takes out what is in the box.",
+     "hint": "Which sign takes a word out of its box?"
+    }
+   ]
   },
   {
    "id": "quiz.var.2",
@@ -1487,7 +2736,55 @@ window.GREPPO = {
      }
     ]
    },
-   "hint": "First name=word without spaces, and then echo."
+   "hint": "First name=word without spaces, and then echo.",
+   "alts": [
+    {
+     "ask": "Put the word cake into the variable food, and then print it with the sign $ .",
+     "cmds": [
+      "food=cake",
+      "echo $food"
+     ],
+     "check": {
+      "and": [
+       {
+        "varHas": [
+         "food",
+         "cake"
+        ]
+       },
+       {
+        "prints": [
+         "cake"
+        ]
+       }
+      ]
+     },
+     "hint": "First name=word without spaces, and then echo."
+    },
+    {
+     "ask": "Put the number 7 into the variable lucky, and then print it with the sign $ .",
+     "cmds": [
+      "lucky=7",
+      "echo $lucky"
+     ],
+     "check": {
+      "and": [
+       {
+        "varHas": [
+         "lucky",
+         "7"
+        ]
+       },
+       {
+        "prints": [
+         "7"
+        ]
+       }
+      ]
+     },
+     "hint": "First name=number without spaces, and then echo."
+    }
+   ]
   },
   {
    "id": "quiz.chmod.1",
@@ -1498,7 +2795,21 @@ window.GREPPO = {
     "To read the file",
     "To see its name"
    ],
-   "why": "w is for write: the right to write is taken away."
+   "why": "w is for write: the right to write is taken away.",
+   "alts": [
+    {
+     "ask": "A file is locked with `chmod -w`. How do you unlock it?",
+     "choose": [
+      "With chmod +w",
+      [
+       "With rm",
+       "rm would remove the file."
+      ],
+      "With a password"
+     ],
+     "why": "Minus takes a right away, plus gives it back."
+    }
+   ]
   },
   {
    "id": "quiz.chmod.2",
@@ -1507,7 +2818,23 @@ window.GREPPO = {
    "cmd": "chmod -w treasure.txt",
    "check": {
     "locked": "~/treasure.txt"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Lock diary.txt in the folder notes, so that nobody can change it.",
+     "cmd": "chmod -w notes/diary.txt",
+     "check": {
+      "locked": "~/notes/diary.txt"
+     }
+    },
+    {
+     "ask": "Lock welcome.txt, so that nobody can change it.",
+     "cmd": "chmod -w welcome.txt",
+     "check": {
+      "locked": "~/welcome.txt"
+     }
+    }
+   ]
   },
   {
    "id": "quiz.du.1",
@@ -1521,7 +2848,21 @@ window.GREPPO = {
     ],
     "cat"
    ],
-   "why": "du is short for \"disk usage\"."
+   "why": "du is short for \"disk usage\".",
+   "alts": [
+    {
+     "ask": "What does `du games` tell?",
+     "choose": [
+      "How much room the folder games takes",
+      [
+       "How much room is left on the disk",
+       "That is what `df` tells."
+      ],
+      "How many games you have won"
+     ],
+     "why": "du is short for \"disk usage\"."
+    }
+   ]
   },
   {
    "id": "quiz.du.2",
@@ -1533,7 +2874,29 @@ window.GREPPO = {
      "du",
      "library"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "How big is the folder box? Ask the computer.",
+     "cmd": "du box",
+     "check": {
+      "typed": [
+       "du",
+       "box"
+      ]
+     }
+    },
+    {
+     "ask": "How much room does the folder games take? Ask the computer.",
+     "cmd": "du games",
+     "check": {
+      "typed": [
+       "du",
+       "games"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.df.1",
@@ -1550,7 +2913,21 @@ window.GREPPO = {
      "stat tells about one file."
     ]
    ],
-   "why": "df is short for \"disk free\"."
+   "why": "df is short for \"disk free\".",
+   "alts": [
+    {
+     "ask": "What does `df` tell?",
+     "choose": [
+      "How much room is left on the disk",
+      [
+       "How big one folder is",
+       "That is what `du` tells."
+      ],
+      "How old the disk is"
+     ],
+     "why": "df is short for \"disk free\"."
+    }
+   ]
   },
   {
    "id": "quiz.stat.1",
@@ -1559,7 +2936,29 @@ window.GREPPO = {
    "cmd": "stat treasure.txt",
    "check": {
     "ran": "stat"
-   }
+   },
+   "alts": [
+    {
+     "ask": "Show the card of welcome.txt: its type, its size, and if it is locked.",
+     "cmd": "stat welcome.txt",
+     "check": {
+      "typed": [
+       "stat",
+       "welcome.txt"
+      ]
+     }
+    },
+    {
+     "ask": "Show the card of diary.txt in the folder notes: its type, its size, and if it is locked.",
+     "cmd": "stat notes/diary.txt",
+     "check": {
+      "typed": [
+       "stat",
+       "diary.txt"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.ps.1",
@@ -1570,7 +2969,21 @@ window.GREPPO = {
     "It tells how big the program is",
     "It tells how old the program is"
    ],
-   "why": "`kill` and this number stop it."
+   "why": "`kill` and this number stop it.",
+   "alts": [
+    {
+     "ask": "What does `ps` show?",
+     "choose": [
+      "The programs that are running now",
+      [
+       "The files in this folder",
+       "That is what `ls` shows."
+      ],
+      "The pictures on the disk"
+     ],
+     "why": "Every program has its own number there."
+    }
+   ]
   },
   {
    "id": "quiz.ps.2",
@@ -1586,7 +2999,37 @@ window.GREPPO = {
       "ran": "top"
      }
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "What is your computer doing right now? Show the list of its programs.",
+     "cmd": "ps",
+     "check": {
+      "or": [
+       {
+        "ran": "ps"
+       },
+       {
+        "ran": "top"
+       }
+      ]
+     }
+    },
+    {
+     "ask": "Which number does the program music-box have? Show the list of the programs.",
+     "cmd": "ps",
+     "check": {
+      "or": [
+       {
+        "ran": "ps"
+       },
+       {
+        "ran": "top"
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.kill.1",
@@ -1603,7 +3046,21 @@ window.GREPPO = {
      "ps only shows the numbers."
     ]
    ],
-   "why": "First ps shows the number, and then kill stops the program."
+   "why": "First ps shows the number, and then kill stops the program.",
+   "alts": [
+    {
+     "ask": "What does `kill 77` do?",
+     "choose": [
+      "It stops the program with the number 77",
+      [
+       "It removes 77 files",
+       "Files are removed with rm."
+      ],
+      "It stops the computer for 77 seconds"
+     ],
+     "why": "The number comes from the list that ps shows."
+    }
+   ]
   },
   {
    "id": "quiz.top.1",
@@ -1617,7 +3074,18 @@ window.GREPPO = {
     ],
     "history"
    ],
-   "why": "It stays on the screen and counts again and again."
+   "why": "It stays on the screen and counts again and again.",
+   "alts": [
+    {
+     "ask": "How is `top` different from `ps`?",
+     "choose": [
+      "top keeps on looking, ps looks only once",
+      "top shows only the big programs",
+      "top stops the programs"
+     ],
+     "why": "It counts again and again, and you can watch."
+    }
+   ]
   },
   {
    "id": "quiz.env.1",
@@ -1628,7 +3096,24 @@ window.GREPPO = {
     "The files in this folder",
     "The programs that are running"
    ],
-   "why": "One of them is USER: it holds your name."
+   "why": "One of them is USER: it holds your name.",
+   "alts": [
+    {
+     "ask": "Which command shows all the variables, like USER and HOME?",
+     "choose": [
+      "env",
+      [
+       "ls",
+       "ls shows files."
+      ],
+      [
+       "whoami",
+       "whoami shows only your name."
+      ]
+     ],
+     "why": "env is short for \"environment\"."
+    }
+   ]
   },
   {
    "id": "quiz.which.1",
@@ -1642,7 +3127,21 @@ window.GREPPO = {
     ],
     "Who has written the program cat"
    ],
-   "why": "Every command is a small program, and it lives in some folder."
+   "why": "Every command is a small program, and it lives in some folder.",
+   "alts": [
+    {
+     "ask": "You want to know in which folder the program grep lives. What do you type?",
+     "choose": [
+      "which grep",
+      [
+       "man grep",
+       "man tells what grep can do."
+      ],
+      "who grep"
+     ],
+     "why": "It prints the path of the program."
+    }
+   ]
   },
   {
    "id": "quiz.which.2",
@@ -1654,7 +3153,29 @@ window.GREPPO = {
      "which",
      "cat"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Where does the program ls live? Ask the computer.",
+     "cmd": "which ls",
+     "check": {
+      "ranArg": [
+       "which",
+       "ls"
+      ]
+     }
+    },
+    {
+     "ask": "Where does the program sort live? Ask the computer.",
+     "cmd": "which sort",
+     "check": {
+      "ranArg": [
+       "which",
+       "sort"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.ping.1",
@@ -1665,7 +3186,24 @@ window.GREPPO = {
     "What is your name?",
     "May I have your files?"
    ],
-   "why": "If an answer comes back, the other computer is awake."
+   "why": "If an answer comes back, the other computer is awake.",
+   "alts": [
+    {
+     "ask": "You want to know if another computer is awake. What do you take?",
+     "choose": [
+      "ping",
+      [
+       "curl",
+       "curl fetches a page from it."
+      ],
+      [
+       "whoami",
+       "whoami asks about you."
+      ]
+     ],
+     "why": "It calls \"are you there?\" and waits for an answer."
+    }
+   ]
   },
   {
    "id": "quiz.ping.2",
@@ -1677,7 +3215,29 @@ window.GREPPO = {
      "ping",
      "greppo.world"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Is the computer pet.greppo.world awake? Ask it.",
+     "cmd": "ping pet.greppo.world",
+     "check": {
+      "ranArg": [
+       "ping",
+       "pet.greppo.world"
+      ]
+     }
+    },
+    {
+     "ask": "Is the computer help.greppo.world awake? Ask it.",
+     "cmd": "ping help.greppo.world",
+     "check": {
+      "ranArg": [
+       "ping",
+       "help.greppo.world"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.curl.1",
@@ -1691,7 +3251,21 @@ window.GREPPO = {
     ],
     "cat"
    ],
-   "why": "`curl greppo.world` prints the page right here."
+   "why": "`curl greppo.world` prints the page right here.",
+   "alts": [
+    {
+     "ask": "What does `curl greppo.world` do?",
+     "choose": [
+      "It prints the page of that computer here",
+      [
+       "It only asks if that computer is awake",
+       "That is what `ping` does."
+      ],
+      "It sends your files there"
+     ],
+     "why": "A web page is a file on another computer."
+    }
+   ]
   },
   {
    "id": "quiz.run.1",
@@ -1702,7 +3276,18 @@ window.GREPPO = {
     "A very long command",
     "A file that only root can read"
    ],
-   "why": "The computer runs its lines from the top to the bottom."
+   "why": "The computer runs its lines from the top to the bottom.",
+   "alts": [
+    {
+     "ask": "In which order does the computer run the lines of a script?",
+     "choose": [
+      "From the top to the bottom",
+      "From the bottom to the top",
+      "The short lines first"
+     ],
+     "why": "One after the other, as if you typed them."
+    }
+   ]
   },
   {
    "id": "quiz.run.2",
@@ -1720,7 +3305,41 @@ window.GREPPO = {
      "run",
      "hello.sh"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "There is a script party.sh here. Run it.",
+     "start": {
+      "~/party.sh": [
+       "echo party",
+       "date"
+      ]
+     },
+     "cmd": "run party.sh",
+     "check": {
+      "ranArg": [
+       "run",
+       "party.sh"
+      ]
+     }
+    },
+    {
+     "ask": "There is a script tour.sh here. Run it.",
+     "start": {
+      "~/tour.sh": [
+       "pwd",
+       "ls"
+      ]
+     },
+     "cmd": "run tour.sh",
+     "check": {
+      "ranArg": [
+       "run",
+       "tour.sh"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "quiz.repeat.1",
@@ -1732,7 +3351,29 @@ window.GREPPO = {
      "repeat 4 ",
      "hello"
     ]
-   }
+   },
+   "alts": [
+    {
+     "ask": "Print the word hooray three times, each time on a new line. One command is enough.",
+     "cmd": "repeat 3 echo hooray",
+     "check": {
+      "typed": [
+       "repeat 3 ",
+       "hooray"
+      ]
+     }
+    },
+    {
+     "ask": "Print the word knock five times, each time on a new line. One command is enough.",
+     "cmd": "repeat 5 echo knock",
+     "check": {
+      "typed": [
+       "repeat 5 ",
+       "knock"
+      ]
+     }
+    }
+   ]
   }
  ],
  "articles": {
@@ -50317,6 +51958,12 @@ window.GREPPO = {
      "letters": [
       2
      ],
+     "start": {
+      "~/den/bowl.txt": [
+       "food",
+       "yummy"
+      ]
+     },
      "tasks": [
       {
        "id": "make.copy.1",
@@ -50357,6 +52004,17 @@ window.GREPPO = {
      "letters": [
       3
      ],
+     "start": {
+      "~/den/spare.txt": [
+       "food",
+       "yummy"
+      ],
+      "~/den/toys/": true,
+      "~/toys/": true,
+      "~/hello.txt": [
+       "hi"
+      ]
+     },
      "tasks": [
       {
        "id": "make.remove.1",
@@ -54643,6 +56301,12 @@ window.GREPPO = {
      "letters": [
       1
      ],
+     "start": {
+      "~/spell.sh": [
+       "whoami",
+       "ls"
+      ]
+     },
      "tasks": [
       {
        "id": "spell.run.1",

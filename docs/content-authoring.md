@@ -48,7 +48,7 @@ Rules:
   Use `letters:[]` for a teaching interlude that awards no letter.
 - A `checkpoint:true` lesson is a from-memory mix. The engine resets the player
   home and clears the screen at its start, and may append a few spaced-review
-  questions for commands the player previously needed a hint on.
+  questions for commands that went wrong or needed a hint before.
 - teach tasks use `show`; recall tasks use `ask`. Both set `cmd` and `check`.
 
 ### More kinds of steps
@@ -56,7 +56,8 @@ Every step — in a lesson of the quest or of a block — may also have:
 
 - `"start": {files}` — files put in place when the step begins (see "Lists of
   files" below), so that it does not depend on what happened before. A lesson
-  may have a `start` of its own.
+  may have a `start` of its own, and needs one if it uses what an earlier lesson has
+  made: the world of the quest is new whenever the page is opened.
 - `"why": "…"` — one or two short sentences said when the step is done: what has
   just happened, and why.
 - `"hint": "…"` — the first hint in words, instead of "use the … command".
@@ -300,6 +301,7 @@ without touching the engine:
 | `most` | how many minutes can be saved up |
 | `ask` | `[from, to]`: a question comes after so many minutes of play |
 | `again` | the most questions in a row (a mistake costs one more) |
+| `owe` | the most right answers that a command which went wrong still asks for |
 
 Take `sandbox` out, and the Sandbox has neither a clock nor questions.
 
@@ -323,6 +325,19 @@ Two kinds, and every command needs at least one of them:
   not in the child's own. Check what comes out, not what was typed, so that every way
   counts.
 - `hint` is only needed where "what the command does" (from `knowledge`) is not enough.
+- `alts` are the same question with other names, files or words. The first time the
+  question itself is asked, then its variants one after the other, then it begins
+  again. What went wrong comes again, so give every question at least one: whoever
+  remembers only the letters of the old answer has to think. A variant is complete
+  (`ask`, and `choose` + `why` or `cmd` + `check`, with its own `start`), of the same kind
+  as its question, and has no `id` of its own:
+
+```json
+{ "id": "quiz.mkdir.2", "of": "mkdir", "ask": "Make a new folder den inside the folder box.",
+  "cmd": "mkdir box/den", "check": { "isDir": "~/box/den" }, "alts": [
+    { "ask": "Make a new folder songs in your home folder.", "cmd": "mkdir songs", "check": { "isDir": "~/songs" } }
+  ] }
+```
 
 The lessons of the blocks give questions, too: their own steps are asked again, once
 the lesson is done. A step that makes no sense without its lesson ("Why does `sort`

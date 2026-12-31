@@ -37,9 +37,11 @@ Every change needs a test; integration tests are required (Definition of Done).
   that the step's own text spells out — on every step of every project — and
   it never does a step.
 - The clock of the Sandbox runs only while the child plays, only new things give
-  minutes, and nothing gets lost: after a question everything is where it was (the
-  screen, the folder, a project, a game). Every question can be answered. What is
-  counted is what worked, and what is hardly ever used is asked about first.
+  minutes, and nothing gets lost: after a question, a few lessons or a night everything
+  is where it was (the screen, the folder, the line being typed, a project, a game).
+  Every question and every variant of it can be answered. What is counted is what
+  worked; what went wrong comes again until it goes right, and after that what is
+  hardly ever used is asked about first.
 - A name with a look gets its picture (and the "written into" picture), and
   `things` lists exactly those names.
 - Sounds: played when sound is on, silent (not even a sound card) when it is
@@ -154,8 +156,8 @@ what the browser tests share):
     of every lesson and challenge is put together from the tiles that are shown;
     both arrows are always among them; nothing is cut off;
   - blocks and challenges that are broken are reported, and the game goes on.
-- **`tests/sandbox.test.mjs`** — headless Chromium. The clock of the Sandbox and
-  Greppo's questions. Time is played, not waited for: the page's one-second beat is
+- **`tests/sandbox.test.mjs`** — headless Chromium. The clock of the Sandbox,
+  Greppo's questions, and the Sandbox that waits as it was left. Time is played, not waited for: the page's one-second beat is
   caught (`beat`), and `secs(page, n, busy)` lets n seconds pass, with the child doing
   something all the time or nothing at all.
   - **the clock** — it runs only while the child plays (not in the quest, under a
@@ -165,8 +167,20 @@ what the browser tests share):
   - **the questions** — asked in a quiet moment, by turns to choose and to type; after
     the answer the screen, the folder, a game and a project are where they were; a
     mistake costs one more question, three at the most, and comes again another day;
-    whoever leaves finds the question at the door. **Every question of `quiz.json`**,
-    and two steps out of every block, are answered the way the content says;
+    whoever leaves finds the question at the door. **Every question of `quiz.json`**
+    with all its variants, and two steps out of every block, are answered the way the
+    content says;
+  - **the timer** — minutes and seconds in the middle of the bar, its line, its colours,
+    pale when it stands still; in every size of a window and on phones it touches nothing;
+  - **the Sandbox waits as it was left** — after a lesson of the quest or of a block, an
+    old level, a question, the end of the time and a reload: the folder, the screen, the
+    unfinished line, the arrow key, the light, a game, a name that was asked for; the
+    quest keeps a screen of its own; a broken desk, or one with foreign HTML in it, does
+    no harm;
+  - **what went wrong comes again** — which mistakes count (and which do not) in free
+    play, the quest, a block and a project; the next question is of the same kind, the
+    same one comes later with other names; each right answer takes one away; the card
+    and the list in the Menu;
   - **what is used** — what is counted and what is not, the list in the Menu, which
     question, tip and lesson follow from it;
   - **a phone** — the clock, the card, the answers as tiles;
@@ -178,7 +192,9 @@ what the browser tests share):
   (`chmod` lock, pipes, variables, `ps`/`kill`, `ping`/`curl`, `run`/`repeat`),
   goal-only task text + the two-level Hint, completing a checkpoint → secret
   word → level-up (also after wandering through lessons and the map), replaying a
-  finished level (and that it leaves real progress untouched), random task variants,
+  finished level (and that it leaves real progress untouched), **every lesson of the
+  quest on its own** (right after the page was opened each step can be done, and finds
+  the files that an earlier lesson has made), random task variants,
   the Hot keys panel, file-vs-folder checks, in-level lesson review,
   mini-articles and the story → article → task order, the phone tap builder,
   and:

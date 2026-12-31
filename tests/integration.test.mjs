@@ -13,7 +13,7 @@ import {
   overlayFits, lines, goal, wantTags, spells, dishonest, fakeAudio, heard, menuClick, nowText, allSteps
 } from './helpers.mjs';
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(), plainAnswer = (x) => (Array.isArray(x) ? x[0] : x).replace(/`/g, '');
 try {
   // ---- content loads clean ----
   section('content & boot');
@@ -26,6 +26,32 @@ try {
     ok(!/Content check/.test(banner), 'no content-validation errors on load');
     ok((await page.evaluate(() => document.compatMode)) === 'CSS1Compat' && (await page.evaluate(() => !!document.doctype && document.documentElement.lang === 'en' && !!document.querySelector('head > title') && !!document.querySelector('head > meta[name="claude:search"]'))), 'the page is a complete HTML document (doctype, head, lang) and renders in standards mode');
     await ctx.close();
+  }
+
+  // ---- the child comes back tomorrow, or out of the Sandbox: the world of the quest is new then ----
+  section('every lesson stands on its own');
+  {
+    const L = await (async () => { const { ctx, page } = await freshPage(browser, null); const v = await page.evaluate(() => window.GREPPO.levels.map((l) => l.lessons)); await ctx.close(); return v; })();
+    const left = L.flatMap((ls, l) => ls.map((x, k) => [l, k])), stuck = [], red = []; let steps = 0;
+    await Promise.all([0, 1, 2, 3].map(async () => {
+      // (no dice: every step shows its first variant)
+      const { ctx, page } = await freshPage(browser, seed(), { keep: true, context: { reducedMotion: 'reduce' }, init: () => { Math.random = () => 0; } }), r = run(page), at = async () => { const m = /step (\d+) of/.exec(await checkText(page)); return m ? m[1] - 1 : -1; };
+      for (let x; (x = left.shift());) {
+        const [l, k] = x, T = L[l][k].tasks;
+        await page.evaluate((s) => localStorage.setItem('greppo_web_v4', JSON.stringify(s)), seed({ lvl: l, lesson: k, lessonMax: k, found: doneFound(l), pz: l, pzSeen: l, anim: false, bl: { done: {}, seen: 24 }, proj: { done: {}, seen: 1 } }));
+        await page.reload(); await page.waitForTimeout(80); await dismissArticle(page);
+        for (const [i, t] of T.entries()) {
+          steps++; let said = '';
+          if (t.choose) await r(plainAnswer(t.choose[0])); else for (const c of (t.cmds || [t.cmd]).concat(t.type || [])) { const a = await r(c); said += (a.split('$ ' + c).length > 1 ? a.split('$ ' + c).pop() : '') + '\n'; }
+          if (/no such file|not found|can only copy/.test(said) && !/^(guard\.try|motor)\b/.test(t.id)) red.push(t.id + ': ' + said.trim().split('\n')[0]);
+          if (t.type) { await page.press('#in', 'Control+d'); await page.waitForTimeout(40); }
+          if (i < T.length - 1 ? (await at()) !== i + 1 : (await page.evaluate(() => !!document.querySelector('#check .now'))) && (await saved(page)).lesson === k && !(await page.evaluate(() => /glowing word/.test(document.getElementById('say').textContent)))) { stuck.push(t.id); break; }
+        }
+      }
+      await ctx.close();
+    }));
+    ok(!stuck.length && steps > 200, 'right after the page was opened every step of every lesson can be done by its own command, all ' + steps + ' of them: ' + stuck.join(', '));
+    ok(!red.length, 'and finds the files that it needs, also those that an earlier lesson has made: ' + red.join('; '));
   }
 
   // ---- new region commands ----
@@ -1807,7 +1833,7 @@ try {
     const intro = async () => { const all = await term(page); return all.slice(all.lastIndexOf('Sandbox mode!')).split('\n').filter(Boolean); }, first = await intro();
     ok(first.length === 2 && /^\u23f3 15 min to play here\. .{40,70}$/.test(first[1]), 'the first time the Sandbox explains its clock in one line (' + first[1] + ')');
     await page.click('#bMode'); await page.waitForTimeout(100); await page.click('#bMode'); await page.waitForTimeout(150); const again = await intro();
-    ok(again.length === 1 && again[0] === first[0] && /projects/.test(again[0]) && /games/.test(again[0]) && /quest/.test(again[0]) && !/tic-tac-toe/.test(again[0]), 'entering the Sandbox prints one short line');
+    ok(again.length === 1 && /^Sandbox mode! Welcome back, everything is as you left it\. \(/.test(again[0]) && /projects/.test(again[0]) && /games/.test(again[0]) && /quest/.test(again[0]) && !/tic-tac-toe/.test(again[0]), 'entering the Sandbox again prints one short line: ' + again.join(' / '));
     const g = await out(page)('games');
     ok(/tic-tac-toe/.test(g) && /battleship/.test(g) && /sudoku/.test(g) && /meow/.test(g) && /symbols/.test(g), 'the games and toys are listed by one command: games');
     const free = await checkText(page);

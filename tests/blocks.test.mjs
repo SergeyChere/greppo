@@ -174,7 +174,10 @@ try {
       const { ctx, page } = await freshPage(browser, grown(), how), before = await saved(page); let mine = 0;
       while (left.length) { const id = left.shift(), r = await page.evaluate(player, { what: [id], tiles, other: OTHER }); mine++; all.steps += r.steps; all.challenges += r.challenges; all.bad.push(...r.bad); all.seen.push(...r.seen); const c = await caveErr(page); if (c) all.bad.push('the cave stumbled in ' + id + ': ' + c); }
       const after = await saved(page); all.done += Object.keys((after.bl || {}).done || {}).length;
-      if (mine) ['lvl', 'lesson', 'task', 'found', 'grad', 'words', 'proj', 'pz', 'mastery', 'review', 'name'].forEach((k) => { if (!sameList(before[k], after[k])) all.bad.push('the save has changed: ' + k); });
+      if (mine) ['lvl', 'lesson', 'task', 'found', 'grad', 'words', 'proj', 'pz', 'mastery', 'name'].concat(tiles ? 'review' : []).forEach((k) => { if (!sameList(before[k], after[k])) all.bad.push('the save has changed: ' + k); });
+      // on a computer every wrong answer is pressed, too: this is remembered for the Sandbox. On the phone every step is right at the first try: nothing of it may be taken for a mistake
+      if (mine && tiles && (Object.keys(after.sb.err).length || after.sb.miss.length)) all.bad.push('right answers are taken for mistakes: ' + JSON.stringify([after.sb.err, after.sb.miss]));
+      if (mine && !tiles && !(after.sb.miss.length && Object.keys(after.sb.err).length)) all.bad.push('wrong answers are not remembered');
       await ctx.close();
     }));
     return all;
